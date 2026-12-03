@@ -85,3 +85,21 @@ test("le nom de fichier est propre et porte Fablab-Riviera", () => {
   const p = creerProjet("Thermomètre à écran, version 2 !");
   assert.equal(nomFichier(p), "Fablab-Riviera-EAO-thermometre-a-ecran-version-2.json");
 });
+
+test("le boîtier imprimé en 3D est facultatif et validé quand il est présent", () => {
+  const p = creerProjet("Veilleuse");
+  assert.equal(validerProjet(p).valide, true);
+  p.boitier = {
+    objet: "carte",
+    interieur: { largeur_mm: 54, profondeur_mm: 34, hauteur_mm: 22 },
+    paroi_mm: 2,
+    jeu_mm: 0.4,
+    couvercle: "emboite",
+    fixation_carte: "entretoises",
+    ouvertures: [{ nom: "USB", face: "avant", forme: "rectangle", largeur_mm: 9, hauteur_mm: 4, x_mm: 20, y_mm: 3 }],
+  };
+  p.fabrication.fichiers.push({ nom: "Fablab-Riviera-EAO-veilleuse-boitier.3mf", type: "3mf" });
+  assert.deepEqual(validerProjet(p).erreurs, []);
+  (p.boitier as { paroi_mm: number }).paroi_mm = 0.2;
+  assert.equal(validerProjet(p).valide, false);
+});

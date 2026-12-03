@@ -78,4 +78,18 @@ export const MODULES: ModuleEAO[] = [
     controles: ["Broches du code = broches du schéma", "Carte et port choisis dans l'IDE", "Premier test réussi"],
     phase: "Phase 3e",
   },
+  {
+    id: "boitier",
+    numero: 8,
+    titre: "Boîtier imprimé en 3D",
+    resume: "Claude propose un boîtier adapté à ta carte ou à ton appareil (taille, ouvertures pour les prises et boutons, fixation) ; la page en calcule le fichier 3MF pour l'imprimante 3D.",
+    astuce: "Mesure tes prises et boutons au pied à coulisse et ajoute un peu de jeu : une ouverture trop juste ne laisse pas passer le câble.",
+    controles: [
+      "Dimensions intérieures = carte + composants les plus hauts + jeu",
+      "Ouvertures alignées sur les connecteurs et boutons",
+      "Secteur 230 V : boîtier fermé, aucune partie sous tension accessible",
+      "Aperçu 3D vérifié avant l'impression",
+    ],
+    phase: "Phase 3f",
+  },
 ];

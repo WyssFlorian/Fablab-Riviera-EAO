@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 test("la page s'affiche en français, sans défilement horizontal", async ({ page }) => {
   await expect(page).toHaveTitle("EAO Fablab-Riviera");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Créer une carte électronique");
-  await expect(page.locator(".etape")).toHaveCount(7);
+  await expect(page.locator(".etape")).toHaveCount(8);
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(debord).toBeLessThanOrEqual(0);
   await expect(page.getByText("CC BY-SA 4.0")).toBeVisible();

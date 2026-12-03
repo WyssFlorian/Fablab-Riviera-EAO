@@ -8,7 +8,7 @@ export type EtatRelais =
 
 export type EtatMoteur = { disponible: boolean; detail: string };
 
-export type Tache = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation" | "test";
+export type Tache = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation" | "boitier" | "test";
 
 export interface MessageIA {
   role: "user" | "assistant";

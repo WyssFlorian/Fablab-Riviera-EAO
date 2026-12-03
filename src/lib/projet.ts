@@ -8,7 +8,7 @@ export const VERSION_FORMAT = "0.1.0";
 
 export type Mode = "debutant" | "confirme";
 export type Moteur = "navigateur" | "robuste";
-export type Etape = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation";
+export type Etape = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation" | "boitier";
 
 export interface Broche {
   numero: string;
@@ -77,7 +77,27 @@ export interface Projet {
     pistes: { net: string; largeur_mm: number; face?: "dessus" | "dessous"; points: [number, number][] }[];
   };
   fabrication: {
-    fichiers: { nom: string; type: "gerber" | "excellon" | "gcode" | "pdf" | "autre"; outil?: string; contenu?: string }[];
+    fichiers: { nom: string; type: "gerber" | "excellon" | "gcode" | "3mf" | "pdf" | "autre"; outil?: string; contenu?: string }[];
+  };
+  /** Boîtier imprimé en 3D (facultatif). */
+  boitier?: {
+    objet?: "carte" | "appareil";
+    interieur?: { largeur_mm?: number; profondeur_mm?: number; hauteur_mm?: number };
+    paroi_mm?: number;
+    jeu_mm?: number;
+    couvercle?: "emboite" | "visse" | "clipse" | "aucun";
+    fixation_carte?: "entretoises" | "glissieres" | "colle" | "aucune";
+    ouvertures?: {
+      nom: string;
+      face: "avant" | "arriere" | "gauche" | "droite" | "dessus" | "dessous";
+      forme: "rectangle" | "rond";
+      largeur_mm: number;
+      hauteur_mm: number;
+      x_mm: number;
+      y_mm: number;
+    }[];
+    materiau?: string;
+    remarques?: string;
   };
   verifications: Verification[];
   historique: {

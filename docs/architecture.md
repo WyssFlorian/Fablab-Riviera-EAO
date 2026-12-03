@@ -25,7 +25,7 @@
 
 ## Format de projet commun (`schema/projet-eao.schema.json`)
 
-Un projet = un fichier JSON, versionné (`version` 0.1.x). Sections : `meta`, `besoins`, `composants` (avec toutes leurs broches), `netlist`, `carte`, `fabrication`, `verifications`, `historique`.
+Un projet = un fichier JSON, versionné (`version` 0.1.x). Sections : `meta`, `besoins`, `composants` (avec toutes leurs broches), `netlist`, `carte`, `fabrication`, `verifications`, `historique`, et `boitier` (facultatif : dimensions intérieures, parois, couvercle, fixation, ouvertures ; le fichier `.3mf` calculé est rangé dans `fabrication.fichiers`).
 
 En plus du schéma, `validerProjet` contrôle :
 
@@ -49,7 +49,7 @@ Choix du modèle par tâche (la page ne peut pas l'imposer) :
 
 | Tâche | Modèle | Plafond de sortie |
 | --- | --- | --- |
-| pre-etude, carte, cnc | Claude Sonnet 5.5 | 3000 à 4000 tokens |
+| pre-etude, carte, cnc, boitier | Claude Sonnet 5.5 | 3000 à 4000 tokens |
 | programmation | Claude Sonnet 5.5 | 12 000 tokens |
 | schema | Claude Opus 5.5 | 16 000 tokens |
 | pieces, montage, test | Claude Haiku 5.5 | 200 à 4000 tokens |

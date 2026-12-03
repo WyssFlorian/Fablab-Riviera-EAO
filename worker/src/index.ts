@@ -26,7 +26,7 @@ export interface Env {
   QUOTAS?: KVNamespace;
 }
 
-export type Tache = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation" | "test";
+export type Tache = "pre-etude" | "pieces" | "schema" | "carte" | "cnc" | "montage" | "programmation" | "boitier" | "test";
 
 interface ReglageTache {
   modele: "claude-opus-5-5" | "claude-sonnet-5-5" | "claude-haiku-5-5";
@@ -43,6 +43,7 @@ export const REGLAGES: Record<Tache, ReglageTache> = {
   cnc: { modele: "claude-sonnet-5-5", maxTokens: 3000, effort: "low" },
   montage: { modele: "claude-haiku-5-5", maxTokens: 3000, effort: "low" },
   programmation: { modele: "claude-sonnet-5-5", maxTokens: 12000, effort: "medium" },
+  boitier: { modele: "claude-sonnet-5-5", maxTokens: 4000, effort: "medium" },
   test: { modele: "claude-haiku-5-5", maxTokens: 200, effort: "low" },
 };
 
