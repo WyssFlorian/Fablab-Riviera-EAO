@@ -13,7 +13,7 @@ import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
-const VERSION = "0.4.0";
+const VERSION = __VERSION_EAO__;
 const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte"]);
 
 let projet: Projet | null = null;
@@ -48,7 +48,10 @@ function gabarit(): string {
   return `
   <div class="wrap">
     <header class="hero">
-      <p class="eyebrow">Fablab-Riviera · Électronique assistée par ordinateur</p>
+      <div class="hero-haut">
+        <p class="eyebrow">Fablab-Riviera · Électronique assistée par ordinateur</p>
+        <span class="version" title="Version du logiciel (numéro de la dernière mise à jour)">${VERSION}</span>
+      </div>
       <h1>Créer une carte électronique</h1>
       <p class="lead">Décris ce que ta carte doit faire avec tes mots. Le logiciel t'accompagne jusqu'au schéma, à la gravure sur la CNC du Fablab, à la soudure et au programme.</p>
     </header>
@@ -117,7 +120,7 @@ function gabarit(): string {
     </section>
 
     <footer class="pied">
-      <span>Fablab-Riviera · EAO version ${VERSION}</span>
+      <span>Fablab-Riviera · EAO ${VERSION}</span>
       <span>Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license">CC BY-SA 4.0</a> · code sous licence MIT</span>
       <span><a href="https://github.com/WyssFlorian/Fablab-Riviera-EAO">Code source</a></span>
     </footer>

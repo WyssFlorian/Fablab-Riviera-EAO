@@ -3,7 +3,7 @@
 import type { Projet } from "./projet.ts";
 import { composantsPlaces } from "./carte.ts";
 
-const LOGICIEL = "Fablab-Riviera,EAO,0.4.0";
+const LOGICIEL = `Fablab-Riviera,EAO,${typeof __VERSION_EAO__ === "string" ? __VERSION_EAO__ : "V.1.dev"}`;
 
 /** Coordonnée Gerber au format 4.6 (millionièmes de mm). */
 function c(v: number): string {

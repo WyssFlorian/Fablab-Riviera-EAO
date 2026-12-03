@@ -21,6 +21,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          # historique récent : le numéro de version « V.1.<n° de PR> » vient du dernier commit de fusion
+          fetch-depth: 50
       - uses: actions/setup-node@v4
         with:
           node-version: 22
