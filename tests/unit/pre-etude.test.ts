@@ -11,6 +11,8 @@ import {
   repondreQuestion,
   reponsesDepuisProjet,
   QUESTION_REFORMULATION,
+  PREFIXE_SECTEUR,
+  concerneSecteur,
 } from "../../src/lib/pre-etude.ts";
 
 const REPONSES = {
@@ -69,7 +71,10 @@ test("l'invite contient le besoin, les règles du Fablab et le format attendu", 
   appliquerReponses(p, REPONSES);
   const invite = construireInvite(p);
   assert.match(invite, /Une veilleuse qui s'allume/);
-  assert.match(invite, /230 V/);
+  assert.match(invite, /230 V est autorisée/);
+  assert.match(invite, /fusible/);
+  assert.match(invite, /terre/);
+  assert.match(invite, /membre expérimenté avant la première mise sous tension/);
   assert.match(invite, /```json/);
   assert.match(invite, /questions_ouvertes/);
   assert.match(invite, /tutoiement/);
@@ -129,4 +134,34 @@ test("le cahier s'intègre au projet sans effacer les réponses, et le projet re
   assert.ok(p.besoins.questions_reponses.some((q) => q.reponse === "Oui, avec un potentiomètre"));
   assert.equal(p.besoins.questions_reponses.find((q) => q.question === QUESTION_REFORMULATION)!.reponse, "Nouveau résumé");
   assert.deepEqual(p.verifications.map((v) => v.message), ["Autre point"]);
+});
+
+test("un projet sur le 230 V n'est pas bloqué mais reçoit les exigences de sécurité", () => {
+  const p = creerProjet("Lampe de bureau");
+  appliquerReponses(p, { ...REPONSES, alimentation: "secteur230" });
+  assert.equal(p.besoins.contraintes.tension_v, 230);
+  assert.equal(concerneSecteur(p), true);
+  const secu = p.verifications.filter((v) => v.message.startsWith(PREFIXE_SECTEUR)).map((v) => v.message);
+  assert.equal(secu.length, 5);
+  assert.ok(secu.some((m) => /Fusible/.test(m)));
+  assert.ok(secu.some((m) => /terre/.test(m)));
+  assert.ok(secu.some((m) => /membre expérimenté avant la première mise sous tension/.test(m)));
+  assert.equal(validerProjet(p).valide, true);
+  assert.ok(controlerPreEtude(p).some((c) => /membre expérimenté/.test(c.libelle) && !c.ok));
+
+  // Les exigences survivent au cahier des charges de l'IA, sans doublon.
+  integrerCahier(p, { resume: "Lampe", fonctions: [], contraintes: {}, questions_ouvertes: [], points_a_verifier: ["Autre"] });
+  assert.equal(p.verifications.filter((v) => v.message.startsWith(PREFIXE_SECTEUR)).length, 5);
+
+  // Retour en USB : les exigences disparaissent.
+  appliquerReponses(p, REPONSES);
+  assert.equal(p.verifications.filter((v) => v.message.startsWith(PREFIXE_SECTEUR)).length, 0);
+});
+
+test("le secteur est aussi détecté dans la description, pas pour un bloc secteur 12 V", () => {
+  const p = creerProjet("Variateur");
+  appliquerReponses(p, { ...REPONSES, alimentation: "bloc12", description: "Un variateur pour une lampe branchée sur la prise murale" });
+  assert.equal(concerneSecteur(p), true);
+  appliquerReponses(p, { ...REPONSES, alimentation: "bloc12", description: "Un ruban LED" });
+  assert.equal(concerneSecteur(p), false);
 });

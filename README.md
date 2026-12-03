@@ -11,7 +11,7 @@ Adresse : **https://eao.fablab-riviera.ch**
 | 0. Fondations | Application, format de projet commun, relais Cloudflare, publication, tests | Fait |
 | 1. Socle et pré-étude | Modes débutant et confirmé, questionnaire guidé, dialogue avec Claude, cahier des charges | En cours |
 | 2. Recherche de pièces | Inventaire du Fablab, puis recherche web | À venir |
-| 3. Chaîne dans le navigateur | Schéma, carte et Gerber, G-code CNC, montage, programmation | À venir |
+| 3. Chaîne dans le navigateur | Schéma, carte et Gerber, G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
 | 4. Moteur robuste | KiCad, SKiDL, Freerouting sur le PC connecté | À venir |
 
 Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fablab-Riviera – Plan de réalisation du logiciel EAO ».
@@ -50,7 +50,8 @@ Pour brancher la page locale sur un relais, créez un fichier `.env.local` avec 
 
 - **Jamais bloqué** : tout fonctionne dans le navigateur. Si le PC du moteur robuste répond, l'application l'utilise ; sinon elle continue en mode navigateur, avec un bandeau « à vérifier » et une check-list.
 - **IA sans clé API ni frais pour le Fablab** (voir ci-dessous).
-- **Le G-code et le Gerber sont calculés**, jamais écrits par l'IA.
+- **Secteur 230 V autorisé, jamais sans garde-fous** : avertissement, fusible et mise à la terre au schéma, contrôle du circuit par un membre expérimenté avant la première mise sous tension.
+- **Le G-code, le Gerber et le 3MF du boîtier sont calculés**, jamais écrits par l'IA : Claude propose les paramètres (dimensions, ouvertures), la page calcule le fichier.
 - **Un seul fichier par projet** (`.json`), décrit par `schema/projet-eao.schema.json`. Toutes les longueurs sont en millimètres.
 - Tout est en français. Les membres sont tutoyé·es.
 

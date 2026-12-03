@@ -63,7 +63,7 @@ export const QUESTIONS: QuestionPreEtude[] = [
     id: "alimentation",
     titre: "L'alimentation",
     question: "Comment la carte sera-t-elle alimentée ?",
-    aide: "La tension décide de presque tous les composants. Si tu hésites, l'USB 5 V est le plus simple. Le Fablab ne fait pas de cartes branchées directement sur le 230 V.",
+    aide: "La tension décide de presque tous les composants. Si tu hésites, l'USB 5 V est le plus simple. Une carte branchée sur le secteur 230 V est possible, mais dangereuse : fusible, mise à la terre et contrôle par un membre expérimenté avant la première mise sous tension sont alors obligatoires.",
     type: "choix",
     options: [
       { valeur: "usb", libelle: "USB 5 V", tension_v: 5 },
@@ -72,6 +72,7 @@ export const QUESTIONS: QuestionPreEtude[] = [
       { valeur: "aa3", libelle: "3 piles AA (4,5 V)", tension_v: 4.5 },
       { valeur: "lipo", libelle: "Batterie LiPo 3,7 V", tension_v: 3.7 },
       { valeur: "bloc12", libelle: "Bloc secteur 12 V", tension_v: 12 },
+      { valeur: "secteur230", libelle: "Secteur 230 V (directement)", tension_v: 230 },
       { valeur: "inconnu", libelle: "Je ne sais pas encore" },
     ],
   },
@@ -212,6 +213,7 @@ export function appliquerReponses(p: Projet, r: ReponsesPreEtude): void {
     } else if (i >= 0) b.questions_reponses[i]!.reponse = reponse.slice(0, 2000);
     else b.questions_reponses.push({ question: q.question, reponse: reponse.slice(0, 2000) });
   }
+  appliquerSecuriteSecteur(p);
 }
 
 export interface ControlePreEtude {
@@ -230,6 +232,9 @@ export function controlerPreEtude(p: Projet): ControlePreEtude[] {
     { libelle: "Alimentation et tension connues", ok: Boolean(c.alimentation) && c.tension_v !== undefined },
     { libelle: "Dimensions maximales fixées", ok: c.largeur_max_mm !== undefined && c.hauteur_max_mm !== undefined },
     { libelle: "Simple ou double face choisi", ok: c.faces !== undefined },
+    ...(concerneSecteur(p)
+      ? [{ libelle: "Secteur 230 V : contrôle par un membre expérimenté prévu avant la première mise sous tension", ok: false }]
+      : []),
     { libelle: ouvertes ? `Questions de l'IA à répondre (${ouvertes})` : "Pas de question ouverte", ok: ouvertes === 0 },
   ];
 }
@@ -261,7 +266,7 @@ export function construireInvite(p: Projet): string {
     "",
     "Règles du Fablab à respecter :",
     "- La carte est gravée sur la fraiseuse CNC du Fablab : la simple face est fortement conseillée ; pistes larges et composants traversants (faciles à souder) de préférence.",
-    "- Pas de carte branchée directement sur le secteur 230 V : seulement des tensions de sécurité (60 V au plus).",
+    "- Une carte branchée sur le secteur 230 V est autorisée, mais si le projet touche au secteur (ou à plus de 50 V), tu dois : le signaler clairement comme dangereux ; prévoir un fusible sur la phase et la mise à la terre des parties métalliques accessibles ; séparer nettement la partie secteur de la basse tension (distances d'isolement, valeurs à confirmer avec un·e animateur·ice) ; rappeler que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension. Mets ces points dans « points_a_verifier ».",
     "- À cette étape, on ne choisit pas encore les composants précis et on ne dessine pas de schéma : on clarifie le besoin.",
     "- Si une information manque, ne l'invente pas : pose la question.",
     "",
@@ -371,7 +376,7 @@ export function lireReponseIA(texte: string): LectureCahier {
   const ci = (o.contraintes && typeof o.contraintes === "object" ? o.contraintes : {}) as Record<string, unknown>;
   const contraintes: Contraintes = {};
   if (typeof ci.alimentation === "string" && ci.alimentation.trim()) contraintes.alimentation = ci.alimentation.trim().slice(0, 200);
-  const tension = positif(ci.tension_v, 60);
+  const tension = positif(ci.tension_v, 400);
   if (tension !== undefined) contraintes.tension_v = tension;
   const largeur = positif(ci.largeur_max_mm);
   if (largeur !== undefined) contraintes.largeur_max_mm = largeur;
@@ -392,6 +397,40 @@ export function lireReponseIA(texte: string): LectureCahier {
   const erreurs: string[] = [];
   if (!cahier.resume && !cahier.fonctions.length) erreurs.push("Le cahier des charges ne contient ni résumé ni fonctions.");
   return { ok: erreurs.length === 0, cahier, explication, erreurs };
+}
+
+// ---------------------------------------------------------------------------
+// Sécurité secteur : on ne bloque pas les projets en 230 V, mais on avertit et on impose des exigences.
+
+export const PREFIXE_SECTEUR = "Sécurité secteur : ";
+export const EXIGENCES_SECTEUR = [
+  "Danger : tension secteur mortelle. Ne touche jamais la carte quand elle est branchée.",
+  "Fusible obligatoire sur la phase, à l'entrée de l'alimentation (calibre à confirmer avec un·e animateur·ice).",
+  "Mise à la terre obligatoire des parties métalliques accessibles et du boîtier s'il est conducteur.",
+  "Partie secteur nettement séparée de la basse tension (distances d'isolement à confirmer avec un·e animateur·ice).",
+  "Contrôle obligatoire du circuit par un membre expérimenté avant la première mise sous tension.",
+];
+
+const MOTS_SECTEUR = /\b(230\s?v|220\s?v|secteur|prise (électrique|murale)|ampoule 230|phase et neutre)\b/i;
+
+/** Vrai si le projet touche au secteur 230 V (ou à plus de 50 V). Détection volontairement large. */
+export function concerneSecteur(p: Projet): boolean {
+  const b = p.besoins;
+  const c = b.contraintes;
+  if ((c.tension_v ?? 0) > 50) return true;
+  if (c.alimentation && /230|220/.test(c.alimentation)) return true;
+  const textes = [b.description, c.remarques ?? "", ...b.fonctions, ...b.questions_reponses.map((q) => q.reponse)];
+  // « Bloc secteur 12 V » est un adaptateur basse tension : pas de 230 V sur la carte.
+  return textes.some((t) => MOTS_SECTEUR.test(t.replace(/bloc secteur \d+([.,]\d+)? ?v/gi, "")));
+}
+
+/** Ajoute ou retire les exigences de sécurité secteur dans les vérifications du projet. */
+export function appliquerSecuriteSecteur(p: Projet): boolean {
+  const secteur = concerneSecteur(p);
+  p.verifications = p.verifications.filter((v) => !v.message.startsWith(PREFIXE_SECTEUR));
+  if (secteur)
+    for (const m of EXIGENCES_SECTEUR) p.verifications.push({ etape: "pre-etude", statut: "a_verifier", message: PREFIXE_SECTEUR + m });
+  return secteur;
 }
 
 export const QUESTION_REFORMULATION = "Reformulation du besoin (IA)";
@@ -421,6 +460,7 @@ export function integrerCahier(p: Projet, c: CahierIA, maintenant = new Date()):
 
   p.verifications = p.verifications.filter((v) => !(v.etape === "pre-etude" && v.statut === "a_verifier"));
   for (const m of c.points_a_verifier) p.verifications.push({ etape: "pre-etude", statut: "a_verifier", message: m });
+  appliquerSecuriteSecteur(p);
 
   p.historique.push({
     date: maintenant.toISOString(),
