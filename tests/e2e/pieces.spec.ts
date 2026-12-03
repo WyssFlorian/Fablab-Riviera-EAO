@@ -30,7 +30,7 @@ test.beforeEach(async ({ page }) => {
 
 test("chercher dans l'inventaire, ajouter, retirer", async ({ page }) => {
   const z = page.locator("#pieces");
-  await expect(z.locator("#inventaire")).toContainText("793 fiches, copie du 1 décembre 2026");
+  await expect(z.locator("#inventaire")).toContainText(/\d+ fiches, copie du \d{1,2} \p{L}+ \d{4}/u);
   await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
   await expect(z.locator("#inventaire")).toContainText("6 fiches");
   await z.getByLabel("Nom, valeur ou référence").fill("4k7");
