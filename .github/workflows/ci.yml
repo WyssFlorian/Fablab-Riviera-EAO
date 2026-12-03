@@ -21,6 +21,8 @@ jobs:
         run: npm test
       - name: Construction
         run: npm run build
+      - name: Version artefact claude.ai (fichier unique)
+        run: npm run artefact
       - name: Navigateur de test
         run: npx playwright install --with-deps chromium
       - name: Tests de la page (1200 et 390 px)

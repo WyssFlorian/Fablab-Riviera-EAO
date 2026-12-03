@@ -79,7 +79,7 @@ section.bloc { padding-block: 32px 4px; display: grid; gap: 16px; }
 .ligne { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
 .champ { display: grid; gap: 4px; flex: 1 1 240px; min-width: 0; }
 .champ span { font-size: .82rem; color: var(--muted); font-weight: 600; }
-input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; width: 100%; }
+input[type="text"], textarea { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; width: 100%; }
 .btn { font: 600 .95rem/1 var(--f-body); background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: 6px; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
 .btn.discret { background: transparent; color: var(--accent); }
 .btn[disabled] { opacity: .5; cursor: default; }
@@ -112,6 +112,49 @@ dl.resume dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .controles li::before { content: "☐ "; color: var(--accent); }
 body[data-mode="debutant"] .controles { display: none; }
 body[data-mode="confirme"] .astuce, body[data-mode="confirme"] .etape p { display: none; }
+
+a.puce { text-decoration: none; }
+textarea { resize: vertical; min-height: 2.6em; line-height: 1.45; }
+h4 { font: 600 .74rem/1.2 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.vide { color: var(--muted); background: var(--panel); border: 1px dashed var(--line); border-radius: 8px; padding: 18px; }
+.note { font-size: .88rem; color: var(--muted); }
+.champ.large { flex-basis: 100%; }
+.champ.court { flex: 0 1 180px; }
+
+/* Pré-étude */
+#pre-etude { display: grid; gap: 14px; min-width: 0; }
+.progression { height: 6px; border-radius: 3px; background: var(--none-bg); overflow: hidden; }
+.progression span { display: block; height: 100%; background: var(--accent); }
+#questionnaire h3 { font-size: 1.4rem; }
+#questionnaire .eyebrow { margin-bottom: -6px; }
+.navigation { justify-content: space-between; }
+.options { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.options legend { font-size: .82rem; color: var(--muted); font-weight: 600; padding: 0; margin-bottom: 6px; }
+.option { position: relative; }
+.option input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.option span { display: block; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); font-weight: 600; font-size: .95rem; }
+.option input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.option input:focus-visible + span { outline: 3px solid var(--accent); outline-offset: 2px; }
+.grille-compacte { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px 18px; }
+.grille-compacte .cellule { min-width: 0; display: grid; }
+.grille-compacte .cellule.large { grid-column: 1 / -1; }
+.dims { gap: 10px; }
+.dims .etiquette { flex-basis: 100%; font-size: .82rem; color: var(--muted); font-weight: 600; }
+.etapes-copie { margin: 0; padding-left: 1.3em; display: grid; gap: 14px; }
+.etapes-copie li { display: grid; gap: 8px; }
+details summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: .93rem; }
+details[open] summary { margin-bottom: 10px; }
+#invite { font: .8rem/1.45 var(--f-mono); }
+.sortie-ia { white-space: pre-wrap; background: var(--info-bg); border-left: 4px solid var(--info); border-radius: 6px; padding: 12px 14px; font-size: .95rem; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
+.reformulation { font-size: 1.05rem; border-left: 3px solid var(--accent); padding-left: 12px; }
+.liste { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; }
+.liste.a-verifier li::marker { content: "⚠ "; color: var(--warn); }
+.questions-ouvertes { display: grid; gap: 10px; background: var(--warn-bg); border-radius: 6px; padding: 12px; }
+.a-definir { color: var(--muted); font-weight: 400; font-style: italic; }
+.verifs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.verifs li span[aria-hidden] { color: var(--muted); display: inline-block; width: 1.2em; }
+.verifs li.ok span[aria-hidden] { color: var(--ok); font-weight: 700; }
 
 footer.pied { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--muted); }
 

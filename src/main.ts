@@ -1,18 +1,17 @@
 import "./styles.css";
 import { MODULES } from "./modules.ts";
 import { creerProjet, ecrireProjet, lireProjet, nomFichier, type Mode, type Projet } from "./lib/projet.ts";
-import { lireEtatMoteur, lireEtatRelais } from "./lib/relais.ts";
+import { lireEtatMoteur } from "./lib/relais.ts";
+import { dansArtefact } from "./lib/ia.ts";
+import { PreEtude, echapper } from "./pre-etude-ui.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
-
-function echapper(texte: string): string {
-  return texte.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
-}
+let preEtude: PreEtude | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -26,7 +25,7 @@ function gabarit(): string {
       <li class="etape" data-etape="${m.id}">
         <header>
           <div class="titre"><span class="num" aria-hidden="true">${m.numero}</span><h3>${echapper(m.titre)}</h3></div>
-          <span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>
+          ${m.id === "pre-etude" ? `<a class="puce ok" href="#titre-pre-etude">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
         </header>
         <p>${echapper(m.resume)}</p>
         <div class="astuce"><b>Astuce :</b> ${echapper(m.astuce)}</div>
@@ -50,7 +49,7 @@ function gabarit(): string {
         <label><input type="radio" name="mode" value="confirme" /><span>Confirmé</span></label>
       </fieldset>
       <div class="etats" aria-live="polite">
-        <span class="puce none" id="etat-relais">Relais IA : vérification…</span>
+        <span class="puce none" id="etat-ia">IA : vérification…</span>
         <span class="puce none" id="etat-moteur">Moteur : vérification…</span>
       </div>
     </div>
@@ -77,6 +76,12 @@ function gabarit(): string {
       </div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-pre-etude">
+      <h2 id="titre-pre-etude">Étape 1 · Pré-étude</h2>
+      <p class="intro">Réponds aux questions avec tes mots. Tes réponses forment déjà le cahier des charges ; Claude peut ensuite le relire, te poser les questions qui manquent et le compléter.</p>
+      <div id="pre-etude"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -85,7 +90,7 @@ function gabarit(): string {
 
     <footer class="pied">
       <span>Fablab-Riviera · EAO version ${VERSION}</span>
-      <span>Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license">CC BY-SA 4.0</a></span>
+      <span>Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license">CC BY-SA 4.0</a> · code sous licence MIT</span>
       <span><a href="https://github.com/WyssFlorian/Fablab-Riviera-EAO">Code source</a></span>
     </footer>
   </div>`;
@@ -97,6 +102,7 @@ function appliquerMode(m: Mode): void {
   ecrireMode(m);
   for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === m;
   if (projet) projet.meta.mode = m;
+  preEtude?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -145,10 +151,25 @@ function ouvrirTexte(texte: string, origine: string): void {
   appliquerMode(mode);
   afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
   afficherProjet();
+  preEtude?.rendre();
 }
 
-function telecharger(): void {
+async function telecharger(): Promise<void> {
   if (!projet) return;
+  if (dansArtefact()) {
+    // Dans claude.ai, le téléchargement passe par la capacité « downloads » de l'artefact.
+    const claude = (globalThis as { claude?: { use(n: string): Promise<unknown> } }).claude;
+    const dl = (await claude?.use("downloads").catch(() => null)) as { save?: (r: { filename: string; data: string }) => Promise<unknown> } | null;
+    if (dl?.save) {
+      try {
+        await dl.save({ filename: nomFichier(projet), data: ecrireProjet(projet) });
+      } catch (e) {
+        const code = (e as { code?: string })?.code;
+        if (code !== "declined") afficherMessages([`Enregistrement impossible (${code ?? "erreur"}).`], []);
+      }
+      return;
+    }
+  }
   const blob = new Blob([ecrireProjet(projet)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
@@ -161,22 +182,8 @@ function telecharger(): void {
 }
 
 async function verifierServices(): Promise<void> {
-  const puceRelais = $("#etat-relais");
   const puceMoteur = $("#etat-moteur");
   const bandeau = $("#bandeau-moteur");
-
-  const relais = await lireEtatRelais();
-  if (relais.etat === "non_configure") {
-    puceRelais.className = "puce none";
-    puceRelais.textContent = "Relais IA : pas encore configuré";
-  } else if (relais.etat === "hors_ligne") {
-    puceRelais.className = "puce bad";
-    puceRelais.textContent = "Relais IA : hors ligne";
-    puceRelais.title = relais.detail;
-  } else {
-    puceRelais.className = relais.iaConfiguree ? "puce ok" : "puce warn";
-    puceRelais.textContent = relais.iaConfiguree ? "Relais IA : prêt" : "Relais IA : clé manquante";
-  }
 
   const moteur = await lireEtatMoteur();
   if (moteur.disponible) {
@@ -205,8 +212,9 @@ function demarrer(): void {
     const champ = $("#titre") as HTMLInputElement;
     projet = creerProjet(champ.value, mode);
     champ.value = "";
-    afficherMessages([], [], `Projet « ${projet.meta.titre} » créé. Enregistre-le pour le garder.`);
+    afficherMessages([], [], `Projet « ${projet.meta.titre} » créé. Réponds maintenant aux questions de la pré-étude.`);
     afficherProjet();
+    preEtude?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -222,7 +230,7 @@ function demarrer(): void {
   });
 
   $("#exemple").addEventListener("click", () => ouvrirTexte(exemple, "Exemple"));
-  $("#enregistrer").addEventListener("click", telecharger);
+  $("#enregistrer").addEventListener("click", () => void telecharger());
 
   const brouillon = lireBrouillon();
   if (brouillon) {
@@ -233,6 +241,8 @@ function demarrer(): void {
     }
   }
 
+  preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: afficherProjet });
+  void preEtude.demarrer();
   void verifierServices();
 }
 
