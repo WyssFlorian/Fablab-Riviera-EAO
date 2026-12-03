@@ -1,0 +1,72 @@
+import { test, expect, type Page } from "@playwright/test";
+
+async function sansDebord(page: Page) {
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+}
+
+const REPONSE = `La pile alimente la LED à travers R1, qui limite le courant.
+
+\`\`\`json
+{
+  "composants": [
+    { "ref": "J1", "broches": [{ "numero": "1", "nom": "+9V", "type": "alimentation" }, { "numero": "2", "nom": "GND", "type": "masse" }] },
+    { "ref": "R1", "broches": [{ "numero": "1", "nom": "1", "type": "passive" }, { "numero": "2", "nom": "2", "type": "passive" }] },
+    { "ref": "D1", "broches": [{ "numero": "A", "nom": "Anode", "type": "passive" }, { "numero": "K", "nom": "Cathode", "type": "passive" }] }
+  ],
+  "nets": [
+    { "nom": "VBAT", "classe": "alimentation", "connexions": [{ "ref": "J1", "broche": "1" }, { "ref": "D1", "broche": "A" }] },
+    { "nom": "GND", "classe": "masse", "connexions": [{ "ref": "D1", "broche": "K" }, { "ref": "J1", "broche": "2" }] },
+    { "nom": "LIBRE", "connexions": [{ "ref": "R1", "broche": "1" }] }
+  ],
+  "points_a_verifier": ["Sens de la LED : méplat côté cathode"]
+}
+\`\`\``;
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto("/");
+});
+
+test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }) => {
+  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  const z = page.locator("#schema");
+  await expect(z.locator("#erc")).toContainText("Aucune erreur ni avertissement");
+  const svg = z.locator(".schema-svg svg");
+  await expect(svg).toBeVisible();
+  await expect(svg.locator('[data-ref="D1"]')).toHaveCount(1);
+  await expect(svg.locator('[data-net="GND"]')).toHaveCount(2);
+  const relecture = z.getByLabel("Schéma relu avec un·e animateur·ice");
+  await relecture.check();
+  await expect(z.getByLabel("Schéma relu avec un·e animateur·ice")).toBeChecked();
+  const telechargement = page.waitForEvent("download");
+  await z.getByRole("button", { name: "Enregistrer le dessin (SVG)" }).click();
+  expect((await telechargement).suggestedFilename()).toMatch(/-schema\.svg$/);
+  await sansDebord(page);
+});
+
+test("schéma par copier-coller : le contrôle trouve la LED sans résistance", async ({ page }) => {
+  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  const z = page.locator("#schema");
+  const d = z.locator("#dialogue-schema");
+  await d.getByText("Voir l'invite").click();
+  await expect(d.locator("[data-r=invite]")).toHaveValue(/D1/);
+  await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
+  await d.getByRole("button", { name: "Lire la réponse" }).click();
+  await expect(d.locator("[data-r=messages]")).toContainText("3 liaisons");
+  await expect(z.locator("#erc")).toContainText("résistance en série");
+  await expect(z.locator("#erc")).toContainText("ne relie qu'une seule broche");
+  await expect(z.locator("#controles-schema")).toContainText("Sens de la LED");
+  await expect(z.locator("#controles-schema")).toContainText("Erreurs du contrôle électrique (1)");
+  await sansDebord(page);
+});
+
+test("projet sur secteur 230 V : avertissement et contrôle obligatoire", async ({ page }) => {
+  await page.getByLabel("Nom de la carte").fill("Lampe 230 V");
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
+  await page.locator("#questionnaire textarea").fill("Allumer une lampe 230 V sur le secteur avec un relais");
+  const z = page.locator("#schema");
+  await expect(z.locator(".danger")).toContainText("fusible");
+  await expect(z.locator("#controles-schema")).toContainText("contrôlé par un membre expérimenté");
+  await sansDebord(page);
+});

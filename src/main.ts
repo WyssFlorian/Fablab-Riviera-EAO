@@ -2,20 +2,23 @@ import "./styles.css";
 import { MODULES } from "./modules.ts";
 import { creerProjet, ecrireProjet, lireProjet, nomFichier, type Mode, type Projet } from "./lib/projet.ts";
 import { lireEtatMoteur } from "./lib/relais.ts";
-import { dansArtefact } from "./lib/ia.ts";
+import { enregistrerFichier } from "./lib/telechargement.ts";
 import { PreEtude, echapper } from "./pre-etude-ui.ts";
 import { Pieces } from "./pieces-ui.ts";
+import { Schema } from "./schema-ui.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
 let preEtude: PreEtude | null = null;
 let pieces: Pieces | null = null;
+let schema: Schema | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -29,7 +32,7 @@ function gabarit(): string {
       <li class="etape" data-etape="${m.id}">
         <header>
           <div class="titre"><span class="num" aria-hidden="true">${m.numero}</span><h3>${echapper(m.titre)}</h3></div>
-          ${m.id === "pre-etude" || m.id === "pieces" ? `<a class="puce ok" href="#titre-${m.id}">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
+          ${DISPONIBLES.has(m.id) ? `<a class="puce ok" href="#titre-${m.id}">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
         </header>
         <p>${echapper(m.resume)}</p>
         <div class="astuce"><b>Astuce :</b> ${echapper(m.astuce)}</div>
@@ -92,6 +95,12 @@ function gabarit(): string {
       <div id="pieces"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-schema">
+      <h2 id="titre-schema">Étape 3 · Schéma électronique</h2>
+      <p class="intro">Claude relie les pièces entre elles ; la page contrôle les liaisons et dessine le schéma. Rien n'est gravé tant que le schéma n'a pas été relu.</p>
+      <div id="schema"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -114,6 +123,7 @@ function appliquerMode(m: Mode): void {
   if (projet) projet.meta.mode = m;
   preEtude?.rendre();
   pieces?.rendre();
+  schema?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -151,6 +161,7 @@ function afficherProjet(): void {
     </dl>`;
   ecrireBrouillon(ecrireProjet(p));
   pieces?.rafraichir();
+  schema?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -168,29 +179,8 @@ function ouvrirTexte(texte: string, origine: string): void {
 
 async function telecharger(): Promise<void> {
   if (!projet) return;
-  if (dansArtefact()) {
-    // Dans claude.ai, le téléchargement passe par la capacité « downloads » de l'artefact.
-    const claude = (globalThis as { claude?: { use(n: string): Promise<unknown> } }).claude;
-    const dl = (await claude?.use("downloads").catch(() => null)) as { save?: (r: { filename: string; data: string }) => Promise<unknown> } | null;
-    if (dl?.save) {
-      try {
-        await dl.save({ filename: nomFichier(projet), data: ecrireProjet(projet) });
-      } catch (e) {
-        const code = (e as { code?: string })?.code;
-        if (code !== "declined") afficherMessages([`Enregistrement impossible (${code ?? "erreur"}).`], []);
-      }
-      return;
-    }
-  }
-  const blob = new Blob([ecrireProjet(projet)], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = nomFichier(projet);
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const r = await enregistrerFichier(nomFichier(projet), ecrireProjet(projet), "application/json");
+  if (r) afficherMessages([r], []);
 }
 
 async function verifierServices(): Promise<void> {
@@ -228,6 +218,7 @@ function demarrer(): void {
     afficherProjet();
     preEtude?.rendre();
     pieces?.rendre();
+    schema?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -256,8 +247,13 @@ function demarrer(): void {
 
   preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: afficherProjet });
   pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  void preEtude.demarrer().then(() => pieces?.rendre());
+  schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  void preEtude.demarrer().then(() => {
+    pieces?.rendre();
+    schema?.rendre();
+  });
   pieces.rendre();
+  schema.rendre();
   void verifierServices();
 }
 

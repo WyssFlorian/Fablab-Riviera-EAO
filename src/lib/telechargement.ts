@@ -1,0 +1,29 @@
+// Enregistrement d'un fichier sur l'ordinateur de la personne.
+// Dans claude.ai, la page est un artefact : le téléchargement passe par sa capacité « downloads ».
+import { dansArtefact } from "./ia.ts";
+
+/** Rend null si tout s'est bien passé (ou si la personne a refusé), sinon un message d'erreur. */
+export async function enregistrerFichier(nom: string, contenu: string, type: string): Promise<string | null> {
+  if (dansArtefact()) {
+    const claude = (globalThis as { claude?: { use(n: string): Promise<unknown> } }).claude;
+    const dl = (await claude?.use("downloads").catch(() => null)) as { save?: (r: { filename: string; data: string }) => Promise<unknown> } | null;
+    if (dl?.save) {
+      try {
+        await dl.save({ filename: nom, data: contenu });
+      } catch (e) {
+        const code = (e as { code?: string })?.code;
+        if (code !== "declined") return `Enregistrement impossible (${code ?? "erreur"}).`;
+      }
+      return null;
+    }
+  }
+  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = nom;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  return null;
+}
