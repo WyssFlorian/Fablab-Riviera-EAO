@@ -1,6 +1,6 @@
 // Étape 3 : schéma électronique. Claude propose les broches et les liaisons (netlist) ;
 // la page contrôle le résultat (ERC) et le dessine. L'IA ne décide jamais seule : tout reste « à vérifier ».
-import type { Broche, Composant, Net, Projet } from "./projet.ts";
+import type { Broche, Composant, Etape, Net, Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { extraireJSON, prefixeReference } from "./pieces.ts";
 
@@ -345,9 +345,13 @@ export function controlerSchema(p: Projet, erc = controlerERC(p)): ControleSchem
   return res;
 }
 
-export function cocher(p: Projet, message: string, ok: boolean): void {
-  p.verifications = p.verifications.filter((v) => !(v.etape === "schema" && v.statut === "ok" && v.message === message));
-  if (ok) p.verifications.push({ etape: "schema", statut: "ok", message });
+export function cocher(p: Projet, message: string, ok: boolean, etape: Etape = "schema"): void {
+  p.verifications = p.verifications.filter((v) => !(v.etape === etape && v.statut === "ok" && v.message === message));
+  if (ok) p.verifications.push({ etape, statut: "ok", message });
+}
+
+export function estCoche(p: Projet, message: string, etape: Etape): boolean {
+  return p.verifications.some((v) => v.etape === etape && v.statut === "ok" && v.message === message);
 }
 
 /** Préfixe de référence d'un composant (utile pour le dessin). */

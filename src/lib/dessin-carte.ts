@@ -1,0 +1,70 @@
+// Aperçu de la carte en SVG (vue de dessus côté composants, ou vue de dessous côté cuivre, en miroir).
+import type { Projet } from "./projet.ts";
+import { composantsPlaces } from "./carte.ts";
+import type { PointDRC } from "./drc.ts";
+
+function esc(t: string): string {
+  return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
+}
+
+const C = { fr4: "#e6dcc0", cuivre: "#c46a1f", trou: "#ffffff", serigraphie: "#1d1d1b", pont: "#b3261e", drc: "#b3261e", bord: "#1d1d1b" };
+const n = (v: number) => Number(v.toFixed(3));
+
+export interface OptionsDessinCarte {
+  vue?: "dessus" | "dessous";
+  drc?: PointDRC[];
+}
+
+export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
+  const W = p.carte.largeur_mm ?? 0;
+  const H = p.carte.hauteur_mm ?? 0;
+  if (!W || !H) return "";
+  const dessous = o.vue === "dessous";
+  const places = composantsPlaces(p);
+  const m = 3; // marge autour de la carte, en mm
+  // y vers le haut sur la carte, vers le bas en SVG ; vue de dessous = miroir horizontal
+  const X = (x: number) => n(dessous ? W - x : x);
+  const Y = (y: number) => n(H - y);
+  const parts: string[] = [];
+  parts.push(`<rect x="0" y="0" width="${n(W)}" height="${n(H)}" fill="${C.fr4}" stroke="${C.bord}" stroke-width="0.25"/>`);
+
+  const opacite = dessous ? 1 : 0.55;
+  for (const t of p.carte.pistes) {
+    const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");
+    parts.push(`<path class="piste" data-net="${esc(t.net)}" d="${d}" fill="none" stroke="${C.cuivre}" stroke-opacity="${opacite}" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(t.net)}</title></path>`);
+  }
+  for (const q of places)
+    for (const pad of q.pastilles)
+      parts.push(
+        `<g class="pastille"><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="${C.cuivre}" fill-opacity="${dessous ? 1 : 0.85}"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="${C.trou}"/><title>${esc(`${q.c.ref}.${pad.broche ?? pad.n}${pad.net ? ` · ${pad.net}` : ""}`)}</title></g>`,
+      );
+
+  if (!dessous) {
+    for (const q of places) {
+      const b = q.boite;
+      parts.push(
+        `<g class="empreinte" data-ref="${esc(q.c.ref)}"><rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.4" fill="none" stroke="${C.serigraphie}" stroke-width="0.15" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>` +
+          `<text x="${n((X(b.x0) + X(b.x1)) / 2)}" y="${n(Y(b.y1) - 0.6)}" font-size="1.6" text-anchor="middle" fill="${C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(q.c.ref)}</text></g>`,
+      );
+      const p1 = q.pastilles.find((x) => x.n === 1);
+      if (p1 && q.pastilles.length > 2) parts.push(`<circle cx="${X(p1.x)}" cy="${Y(p1.y)}" r="${n(p1.diametre / 2 + 0.35)}" fill="none" stroke="${C.serigraphie}" stroke-width="0.15"/>`);
+    }
+    for (const pt of p.carte.ponts ?? [])
+      parts.push(
+        `<g class="pont" data-net="${esc(pt.net)}"><line x1="${X(pt.de[0])}" y1="${Y(pt.de[1])}" x2="${X(pt.a[0])}" y2="${Y(pt.a[1])}" stroke="${C.pont}" stroke-width="0.5" stroke-dasharray="1 0.6" stroke-linecap="round"/><title>Pont ${esc(pt.net)}</title></g>`,
+      );
+  }
+  for (const d of o.drc ?? [])
+    if (d.x !== undefined && d.y !== undefined && d.niveau === "erreur") parts.push(`<circle class="marque-drc" cx="${X(d.x)}" cy="${Y(d.y)}" r="1.8" fill="none" stroke="${C.drc}" stroke-width="0.4"><title>${esc(d.message)}</title></circle>`);
+
+  const texte = `${W} × ${H} mm · ${dessous ? "côté cuivre (miroir)" : "côté composants"}`;
+  const taille = n(Math.min(1.2, (W + 2 * m) / (texte.length * 0.6)));
+  const legende = `<text x="${-m + 0.5}" y="${n(H + 2.4)}" font-size="${taille}" fill="#6b6b66" font-family="system-ui, sans-serif">${esc(texte)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${n(W + 2 * m)} ${n(H + 2 * m + 1.5)}" width="${n((W + 2 * m) * 4)}mm" height="${n((H + 2 * m + 1.5) * 4)}mm" role="img" aria-label="Aperçu de la carte ${esc(p.meta.titre)}">` +
+    `<rect x="${-m}" y="${-m}" width="${n(W + 2 * m)}" height="${n(H + 2 * m + 1.5)}" fill="#ffffff"/>${parts.join("")}${legende}</svg>`;
+}
+
+/** Même dessin à l'échelle 1 (pour imprimer la carte et poser les composants dessus). */
+export function dessinerCarteEchelle1(p: Projet): string {
+  return dessinerCarte(p).replace(/width="[\d.]+mm" height="[\d.]+mm"/, (s) => s.replace(/([\d.]+)mm/g, (_, v) => `${Number((Number(v) / 4).toFixed(3))}mm`));
+}

@@ -6,19 +6,21 @@ import { enregistrerFichier } from "./lib/telechargement.ts";
 import { PreEtude, echapper } from "./pre-etude-ui.ts";
 import { Pieces } from "./pieces-ui.ts";
 import { Schema } from "./schema-ui.ts";
+import { Carte } from "./carte-ui.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
-const VERSION = "0.3.0";
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema"]);
+const VERSION = "0.4.0";
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
 let preEtude: PreEtude | null = null;
 let pieces: Pieces | null = null;
 let schema: Schema | null = null;
+let carte: Carte | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -101,6 +103,12 @@ function gabarit(): string {
       <div id="schema"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-carte">
+      <h2 id="titre-carte">Étape 4 · Carte et Gerber</h2>
+      <p class="intro">La page place les composants, trace les pistes côté cuivre (simple face) et prépare les fichiers pour la fraiseuse. Imprime la carte à l'échelle 1 avant de graver.</p>
+      <div id="carte"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -124,6 +132,7 @@ function appliquerMode(m: Mode): void {
   preEtude?.rendre();
   pieces?.rendre();
   schema?.rendre();
+  carte?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -162,6 +171,7 @@ function afficherProjet(): void {
   ecrireBrouillon(ecrireProjet(p));
   pieces?.rafraichir();
   schema?.rafraichir();
+  carte?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -219,6 +229,7 @@ function demarrer(): void {
     preEtude?.rendre();
     pieces?.rendre();
     schema?.rendre();
+    carte?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -248,12 +259,15 @@ function demarrer(): void {
   preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: afficherProjet });
   pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();
+    carte?.rendre();
   });
   pieces.rendre();
   schema.rendre();
+  carte.rendre();
   void verifierServices();
 }
 

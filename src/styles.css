@@ -189,3 +189,13 @@ footer.pied { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--l
 .liste.erc .puce { flex: none; }
 label.case { display: inline-flex; gap: 8px; align-items: baseline; cursor: pointer; }
 label.case input { accent-color: var(--accent); }
+
+/* Étape 4 · carte */
+input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; width: 100%; }
+.regles .champ.court { flex: 1 1 150px; }
+.carte-svg { overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 6px; max-height: 80vh; }
+.carte-svg svg { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; }
+.carte-svg:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.fichiers { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.fichiers li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; min-width: 0; }
+.fichiers .btn { white-space: normal; overflow-wrap: anywhere; text-align: left; }

@@ -134,6 +134,7 @@
         "largeur_mm": { "type": "number", "exclusiveMinimum": 0 },
         "hauteur_mm": { "type": "number", "exclusiveMinimum": 0 },
         "placements": {
+          "description": "Position de la pastille 1 de chaque composant (origine en bas à gauche de la carte) ; rotation en degrés, sens trigonométrique, autour de la pastille 1.",
           "type": "array",
           "items": {
             "type": "object",
@@ -164,6 +165,32 @@
                 "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
               }
             }
+          }
+        },
+        "ponts": {
+          "description": "Liaisons que le routage simple face n'a pas pu tracer : un fil (strap) à souder côté composants entre deux points.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["net", "de", "a"],
+            "properties": {
+              "net": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "de": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "a": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+            }
+          }
+        },
+        "regles": {
+          "description": "Règles de gravure utilisées pour router la carte.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "piste_mm": { "type": "number", "minimum": 0.2, "maximum": 5 },
+            "piste_alim_mm": { "type": "number", "minimum": 0.2, "maximum": 5 },
+            "ecart_mm": { "type": "number", "minimum": 0.1, "maximum": 5 },
+            "ecart_secteur_mm": { "type": "number", "minimum": 0.5, "maximum": 10 },
+            "marge_bord_mm": { "type": "number", "minimum": 0, "maximum": 10 }
           }
         }
       }

@@ -1,0 +1,150 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validerProjet, type Composant, type Projet } from "../../src/lib/projet.ts";
+import { brochesVersPastilles, choisirEmpreinte, dip } from "../../src/lib/empreintes.ts";
+import { composantsPlaces, netsSecteur, placerAutomatiquement } from "../../src/lib/carte.ts";
+import { simplifier } from "../../src/lib/routage.ts";
+import { controlerDRC, distSegments } from "../../src/lib/drc.ts";
+import { excellon, fichiersFabrication, gerberContour, gerberCuivre } from "../../src/lib/gerber.ts";
+import { appliquerPropositionCarte, controlerCarte, IMPRESSION, placerEtRouter, routerANouveau } from "../../src/lib/etape-carte.ts";
+import { construireInviteCarte, lireReponseCarte } from "../../src/lib/conseil-carte.ts";
+import { cocher } from "../../src/lib/schema.ts";
+import { dessinerCarte } from "../../src/lib/dessin-carte.ts";
+
+const lire = (f: string): Projet => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
+const exemple = () => lire("../../exemples/projet-exemple.json");
+const p555 = () => lire("../donnees/projet-555.json");
+const erreurs = (p: Projet) => controlerDRC(p).filter((d) => d.niveau === "erreur").map((d) => d.message);
+
+test("empreintes : DIP-8 numérotée en U, LED cathode sur la pastille 1, résistance axiale", () => {
+  const d = dip(8);
+  assert.deepEqual(d.pastilles.map((x) => [x.n, x.x, Number(x.y.toFixed(2))]), [
+    [1, 0, 0], [2, 0, 2.54], [3, 0, 5.08], [4, 0, 7.62], [5, 7.62, 7.62], [6, 7.62, 5.08], [7, 7.62, 2.54], [8, 7.62, 0],
+  ]);
+  const led: Composant = { ref: "D1", designation: "LED rouge 5 mm", quantite: 1, source: "inventaire", broches: [{ numero: "A", nom: "Anode" }, { numero: "K", nom: "Cathode" }] };
+  const e = choisirEmpreinte(led);
+  assert.match(e.nom, /LED/);
+  const m = brochesVersPastilles(led, e);
+  assert.equal(m.get("K")!.n, 1);
+  assert.equal(m.get("A")!.n, 2);
+  assert.match(choisirEmpreinte({ ref: "R1", designation: "Résistance", quantite: 1, source: "inventaire", broches: [{ numero: "1", nom: "1" }, { numero: "2", nom: "2" }] }).nom, /axiale/);
+  assert.equal(choisirEmpreinte({ ref: "J1", designation: "Bornier 3 points", quantite: 1, source: "inventaire", broches: [1, 2, 3].map((n) => ({ numero: String(n), nom: String(n) })) }).pastilles.length, 3);
+});
+
+test("placement : tout dans la carte, sans chevauchement", () => {
+  const p = p555();
+  const r = placerAutomatiquement(p);
+  assert.deepEqual(r.horsCarte, []);
+  Object.assign(p.carte, { largeur_mm: r.largeur, hauteur_mm: r.hauteur, placements: r.placements });
+  const places = composantsPlaces(p);
+  assert.equal(places.length, 9);
+  for (const q of places) assert.ok(q.boite.x0 >= 0 && q.boite.y0 >= 0 && q.boite.x1 <= r.largeur && q.boite.y1 <= r.hauteur, q.c.ref);
+  for (let i = 0; i < places.length; i++)
+    for (let j = i + 1; j < places.length; j++) {
+      const a = places[i]!.boite;
+      const b = places[j]!.boite;
+      assert.ok(!(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1), `${places[i]!.c.ref}/${places[j]!.c.ref}`);
+    }
+});
+
+test("exemple : placé, routé sans pont ni erreur DRC, projet toujours valide", () => {
+  const p = exemple();
+  const b = placerEtRouter(p);
+  assert.equal(b.ponts, 0);
+  assert.equal(b.pistes, 3);
+  assert.deepEqual(controlerDRC(p), []);
+  assert.ok(validerProjet(p).valide, validerProjet(p).erreurs.join(" "));
+  assert.ok(p.carte.pistes.every((t) => t.face === "dessous"));
+  assert.equal(p.historique.at(-1)?.par, "moteur-navigateur");
+});
+
+test("clignotant 555 : routé, sans erreur DRC (les ponts éventuels sont signalés)", () => {
+  const p = p555();
+  const b = placerEtRouter(p);
+  assert.ok(b.ponts <= 2, `${b.ponts} ponts`);
+  assert.deepEqual(erreurs(p), []);
+  assert.equal(controlerDRC(p).filter((d) => d.message.startsWith("Pont")).length, b.ponts);
+  assert.ok(validerProjet(p).valide);
+});
+
+test("DRC : écart trop faible, piste coupée, composant hors de la carte", () => {
+  const p = exemple();
+  placerEtRouter(p);
+  const t = p.carte.pistes[0]!;
+  // une piste d'un autre net posée sur une pastille
+  const autre = p.carte.pistes.find((x) => x.net !== t.net)!;
+  p.carte.pistes.push({ net: autre.net, largeur_mm: 0.8, face: "dessous", points: [t.points[0]!, t.points[t.points.length - 1]!] });
+  assert.ok(erreurs(p).some((m) => m.includes("trop pr")));
+  const q = exemple();
+  placerEtRouter(q);
+  q.carte.pistes = q.carte.pistes.slice(1);
+  assert.ok(erreurs(q).some((m) => m.includes("pas entièrement relié")));
+  q.carte.placements[0]!.x = -20;
+  assert.ok(erreurs(q).some((m) => m.includes("dépasse du bord")));
+});
+
+test("secteur 230 V : nets secteur reconnus, écart de 3 mm exigé", () => {
+  const p = exemple();
+  p.besoins.contraintes.tension_v = 230;
+  p.netlist.nets[0]!.nom = "L";
+  assert.ok(netsSecteur(p).has("L"));
+  placerEtRouter(p);
+  for (const t of p.carte.pistes.filter((x) => x.net === "L")) assert.ok(t.largeur_mm >= 1.5);
+  assert.ok(controlerCarte(p).some((c) => c.libelle.includes("Isolement secteur")));
+  // pastilles serrées : pas d'erreur imprévue, mais la règle de 3 mm s'applique
+  p.carte.regles = { ...p.carte.regles, ecart_secteur_mm: 30 };
+  routerANouveau(p);
+  assert.ok(erreurs(p).length > 0);
+});
+
+test("fichiers Gerber et Excellon bien formés", () => {
+  const p = exemple();
+  placerEtRouter(p);
+  const cu = gerberCuivre(p);
+  assert.match(cu, /%FSLAX46Y46\*%/);
+  assert.match(cu, /%MOMM\*%/);
+  assert.match(cu, /%TF\.FileFunction,Copper,L1,Bot\*%/);
+  assert.ok(cu.trimEnd().endsWith("M02*"));
+  const definis = new Set([...cu.matchAll(/%ADD(\d+)C,[\d.]+\*%/g)].map((m) => m[1]));
+  const utilises = new Set([...cu.matchAll(/^D(\d+)\*$/gm)].map((m) => m[1]));
+  for (const d of utilises) assert.ok(definis.has(d), `D${d}`);
+  for (const l of cu.split("\n")) if (!l.startsWith("%") && l) assert.match(l, /^(G04 .*|G01|D\d+|X-?\d+Y-?\d+D0[123]|M02)\*$/, l);
+  assert.equal((cu.match(/D03\*/g) ?? []).length, composantsPlaces(p).flatMap((q) => q.pastilles).length);
+  assert.match(gerberContour(p), /X30000000Y20000000D01\*/);
+  const drl = excellon(p);
+  assert.match(drl, /^M48\n/);
+  assert.match(drl, /METRIC/);
+  assert.match(drl, /T1C0\.800/);
+  assert.ok(drl.trimEnd().endsWith("M30"));
+  assert.equal(fichiersFabrication(p, "x").length, 3);
+});
+
+test("conseil de Claude : centres convertis, composant oublié refusé, routage refait", () => {
+  const p = exemple();
+  placerEtRouter(p);
+  assert.match(construireInviteCarte(p), /J1/);
+  const rep = (o: unknown) => `Je regroupe tout en ligne.\n\`\`\`json\n${JSON.stringify(o)}\n\`\`\``;
+  assert.ok(!lireReponseCarte(rep({ placements: [{ ref: "J1", x: 6, y: 10 }] }), p).ok);
+  const r = lireReponseCarte(rep({ largeur_mm: 40, hauteur_mm: 20, placements: [{ ref: "J1", x: 7, y: 10, rotation: 0 }, { ref: "R1", x: 20, y: 10, rotation: 0 }, { ref: "D1", x: 32, y: 10, rotation: 91 }], conseils: ["Mets la LED au bord"] }), p);
+  assert.ok(r.ok, r.erreurs.join(" "));
+  assert.equal(r.proposition!.placements.find((x) => x.ref === "D1")!.rotation, 90);
+  cocher(p, IMPRESSION, true, "carte");
+  appliquerPropositionCarte(p, r.proposition!);
+  assert.equal(p.carte.largeur_mm, 40);
+  assert.ok(!controlerCarte(p).find((c) => c.manuel === IMPRESSION)!.ok, "l'impression est à refaire");
+  assert.ok(p.verifications.some((v) => v.etape === "carte" && v.message === "Mets la LED au bord"));
+  const q = composantsPlaces(p).find((x) => x.c.ref === "R1")!;
+  assert.ok(Math.abs((q.boite.x0 + q.boite.x1) / 2 - 20) < 1e-6);
+});
+
+test("outils géométriques et aperçu SVG", () => {
+  assert.equal(distSegments([0, 0], [10, 0], [5, -5], [5, 5]), 0);
+  assert.equal(distSegments([0, 0], [10, 0], [0, 3], [10, 3]), 3);
+  assert.deepEqual(simplifier([[0, 0], [1, 0], [2, 0], [3, 1], [4, 2]]), [[0, 0], [2, 0], [4, 2]]);
+  const p = exemple();
+  placerEtRouter(p);
+  const svg = dessinerCarte(p, { vue: "dessous" });
+  assert.ok(svg.startsWith("<svg") && svg.includes("côté cuivre"));
+  assert.equal((svg.match(/class="piste"/g) ?? []).length, 3);
+});
