@@ -1,0 +1,53 @@
+# Architecture
+
+```
+ Navigateur du membre                     Cloudflare (plan gratuit)              PC connecté (phase 4)
+ ┌──────────────────────────┐   HTTPS   ┌────────────────────────────┐  Tunnel  ┌───────────────────────┐
+ │ Application (GitHub Pages)│ ───────▶ │ Worker « eao-relais »       │ ───────▶ │ Moteur robuste Python │
+ │  - format de projet       │          │  /sante                     │          │  KiCad, SKiDL,        │
+ │  - moteur navigateur      │          │  /ia  → API Claude          │          │  Freerouting, DRC     │
+ │    (JS + Pyodide, ph. 3)  │          │  /moteur/etat               │          └───────────────────────┘
+ └──────────────────────────┘          │  KV : quotas, inventaire    │
+                                        └────────────────────────────┘
+```
+
+## Application web (`src/`)
+
+- Vite et TypeScript, sans framework, publiée sur GitHub Pages.
+- `src/lib/projet.ts` : création, validation (schéma JSON + contrôles de cohérence), lecture et écriture du projet.
+- `src/lib/relais.ts` : appels au relais. L'adresse est fixée à la construction (`VITE_RELAIS_URL`).
+- `src/lib/preferences.ts` : mode débutant ou confirmé et brouillon du projet, dans le stockage local du navigateur (facultatif).
+- `src/modules.ts` : les sept étapes, avec astuce (débutant) et check-list (confirmé).
+
+## Format de projet commun (`schema/projet-eao.schema.json`)
+
+Un projet = un fichier JSON, versionné (`version` 0.1.x). Sections : `meta`, `besoins`, `composants` (avec toutes leurs broches), `netlist`, `carte`, `fabrication`, `verifications`, `historique`.
+
+En plus du schéma, `validerProjet` contrôle :
+
+- références de composants uniques, nets uniques ;
+- chaque connexion pointe vers un composant et une broche existants ;
+- une broche n'appartient qu'à un seul net (sinon court-circuit) ;
+- **toute broche d'alimentation ou de masse est reliée** (avertissement « à vérifier ») : leçon de la carte du canon à flammes, dont la masse de la Nano avait été oubliée sans que le contrôle le voie ;
+- les pistes appartiennent à des nets existants, et aucune piste côté dessus sur une carte simple face.
+
+Le moteur robuste (Python) lira le même fichier avec le même schéma (`jsonschema`).
+
+## Relais (`worker/`)
+
+| Route | Rôle |
+| --- | --- |
+| `GET /sante` | Version et présence de la clé API (sans la révéler) |
+| `GET /moteur/etat` | Le moteur robuste répond-il ? Délai de 4 s, jamais d'erreur bloquante |
+| `POST /ia` | Demande à Claude : `{ tache, messages, systeme? }` avec l'en-tête `x-code-membre` |
+
+Choix du modèle par tâche (la page ne peut pas l'imposer) :
+
+| Tâche | Modèle | Plafond de sortie |
+| --- | --- | --- |
+| pre-etude, carte, cnc | Claude Sonnet 5.5 | 3000 à 4000 tokens |
+| programmation | Claude Sonnet 5.5 | 12 000 tokens |
+| schema | Claude Opus 5.5 | 16 000 tokens |
+| pieces, montage, test | Claude Haiku 5.5 | 200 à 4000 tokens |
+
+Protections : code membre (secret `CODES_MEMBRES`), origines autorisées, quota par membre et par jour (KV `QUOTAS`, 40 par défaut), taille de demande limitée, cache automatique des invites, repli serveur en cas de refus à tort (Opus et Sonnet).

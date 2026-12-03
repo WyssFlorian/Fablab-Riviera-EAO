@@ -1,0 +1,51 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  // Les polices Google ne sont pas nécessaires au test et peuvent être bloquées hors ligne.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto("/");
+});
+
+test("la page s'affiche en français, sans défilement horizontal", async ({ page }) => {
+  await expect(page).toHaveTitle("EAO Fablab-Riviera");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Créer une carte électronique");
+  await expect(page.locator(".etape")).toHaveCount(7);
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+  await expect(page.getByText("CC BY-SA 4.0")).toBeVisible();
+});
+
+test("sans relais, la page le dit et reste utilisable en mode navigateur", async ({ page }) => {
+  await expect(page.locator("#etat-relais")).toHaveText("Relais IA : pas encore configuré");
+  await expect(page.locator("#etat-moteur")).toHaveText("Moteur : navigateur");
+  await expect(page.locator("#bandeau-moteur")).toContainText("à vérifier");
+});
+
+test("le mode confirmé remplace les astuces par les check-lists", async ({ page }) => {
+  const premiere = page.locator(".etape").first();
+  await expect(premiere.locator(".astuce")).toBeVisible();
+  await expect(premiere.locator(".controles")).toBeHidden();
+  await page.getByRole("radio", { name: "Confirmé" }).check();
+  await expect(premiere.locator(".astuce")).toBeHidden();
+  await expect(premiere.locator(".controles")).toBeVisible();
+  await page.reload();
+  await expect(page.locator("body")).toHaveAttribute("data-mode", "confirme");
+});
+
+test("créer un projet puis l'enregistrer", async ({ page }) => {
+  await page.getByLabel("Nom de la carte").fill("Veilleuse de nuit");
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
+  await expect(page.locator("#resume-projet")).toContainText("Veilleuse de nuit");
+  const [telechargement] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("button", { name: "Enregistrer" }).click(),
+  ]);
+  expect(telechargement.suggestedFilename()).toBe("Fablab-Riviera-EAO-veilleuse-de-nuit.json");
+});
+
+test("l'exemple s'ouvre et un fichier invalide est refusé", async ({ page }) => {
+  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await expect(page.locator("#resume-projet")).toContainText("Témoin LED sur pile 9 V");
+  await page.locator("#ouvrir").setInputFiles({ name: "faux.json", mimeType: "application/json", buffer: Buffer.from('{"format":"autre"}') });
+  await expect(page.locator(".message.erreur")).toContainText("ne peut pas être ouvert");
+});

@@ -1,0 +1,27 @@
+{
+  "name": "fablab-riviera-eao",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Fablab-Riviera EAO : créer une carte électronique à partir d'un besoin exprimé en langage courant.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173 --strictPort",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"tests/unit/**/*.test.ts\"",
+    "test:e2e": "playwright test --trace off"
+  },
+  "dependencies": {
+    "ajv": "8.20.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0",
+    "@types/node": "22.19.1",
+    "typescript": "6.0.3",
+    "vite": "8.3.8"
+  },
+  "engines": {
+    "node": ">=22.18"
+  }
+}

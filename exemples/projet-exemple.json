@@ -1,0 +1,50 @@
+{
+  "format": "fablab-riviera-eao",
+  "version": "0.1.0",
+  "meta": {
+    "id": "exemple-led-temoin-0001",
+    "titre": "Témoin LED sur pile 9 V",
+    "auteur": "Fablab-Riviera",
+    "cree_le": "2026-12-03T10:00:00Z",
+    "modifie_le": "2026-12-03T10:00:00Z",
+    "mode": "debutant",
+    "moteur": "navigateur"
+  },
+  "besoins": {
+    "description": "Allumer une LED rouge quand on branche une pile 9 V, pour tester la chaîne du Fablab.",
+    "fonctions": ["Allumer une LED rouge en continu"],
+    "contraintes": { "alimentation": "Pile 9 V", "tension_v": 9, "largeur_max_mm": 30, "hauteur_max_mm": 20, "faces": 1 },
+    "questions_reponses": [
+      { "question": "Faut-il un interrupteur ?", "reponse": "Non, la pile se débranche." }
+    ]
+  },
+  "composants": [
+    {
+      "ref": "J1", "designation": "Bornier 2 points pas 5,08 mm", "quantite": 1, "source": "inventaire",
+      "broches": [ { "numero": "1", "nom": "+9V", "type": "alimentation" }, { "numero": "2", "nom": "GND", "type": "masse" } ]
+    },
+    {
+      "ref": "R1", "designation": "Résistance 1/4 W", "valeur": "680 Ω", "quantite": 1, "source": "inventaire",
+      "broches": [ { "numero": "1", "nom": "1", "type": "passive" }, { "numero": "2", "nom": "2", "type": "passive" } ]
+    },
+    {
+      "ref": "D1", "designation": "LED rouge 5 mm", "quantite": 1, "source": "inventaire",
+      "broches": [ { "numero": "A", "nom": "Anode", "type": "passive" }, { "numero": "K", "nom": "Cathode", "type": "passive" } ]
+    }
+  ],
+  "netlist": {
+    "nets": [
+      { "nom": "VBAT", "classe": "alimentation", "connexions": [ { "ref": "J1", "broche": "1" }, { "ref": "R1", "broche": "1" } ] },
+      { "nom": "LED_A", "classe": "signal", "connexions": [ { "ref": "R1", "broche": "2" }, { "ref": "D1", "broche": "A" } ] },
+      { "nom": "GND", "classe": "masse", "connexions": [ { "ref": "D1", "broche": "K" }, { "ref": "J1", "broche": "2" } ] }
+    ]
+  },
+  "carte": { "faces": 1, "largeur_mm": 30, "hauteur_mm": 20, "placements": [], "pistes": [] },
+  "fabrication": { "fichiers": [] },
+  "verifications": [
+    { "etape": "schema", "statut": "a_verifier", "message": "Vérifier le sens de la LED (méplat côté cathode)." }
+  ],
+  "historique": [
+    { "date": "2026-12-03T10:00:00Z", "etape": "pre-etude", "action": "Projet créé", "par": "membre" }
+  ]
+}
