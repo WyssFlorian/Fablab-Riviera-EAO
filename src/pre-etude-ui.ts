@@ -48,6 +48,11 @@ export class PreEtude {
     private readonly lien: LienPreEtude,
   ) {}
 
+  /** Voie IA détectée (artefact, relais ou copier-coller). */
+  voieIA(): EtatIA {
+    return this.etatIA;
+  }
+
   async demarrer(): Promise<void> {
     this.rendre();
     this.etatIA = await detecterVoie();

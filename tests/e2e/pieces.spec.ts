@@ -1,0 +1,63 @@
+import { test, expect, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+
+const INVENTAIRE = readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url));
+
+const REPONSE = `Voici une proposition.
+
+\`\`\`json
+{
+  "pieces": [
+    { "designation": "Résistance 1/4 W", "valeur": "10 kΩ", "quantite": 1, "role": "Diviseur", "inventaire_id": "t2-res-10k" },
+    { "designation": "Transistor BC547", "quantite": 1, "role": "Commande la LED", "recherche_web": "BC547 TO-92" }
+  ],
+  "points_a_verifier": ["Seuil de la LDR"]
+}
+\`\`\``;
+
+async function sansDebord(page: Page) {
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+}
+
+test.beforeEach(async ({ page }) => {
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto("/");
+  await page.getByLabel("Nom de la carte").fill("Veilleuse");
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
+  await page.locator("#questionnaire textarea").fill("Une veilleuse qui s'allume la nuit");
+});
+
+test("chercher dans l'inventaire, ajouter, retirer", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await expect(z.locator("#inventaire")).toContainText("pas encore chargé");
+  await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
+  await expect(z.locator("#inventaire")).toContainText("6 fiches");
+  await z.getByLabel("Nom, valeur ou référence").fill("4k7");
+  const res = z.locator("#resultats-inventaire li");
+  await expect(res).toHaveCount(1);
+  await expect(res.first()).toContainText("Tiroir T2 · R1-C3");
+  await res.first().getByRole("button", { name: "Ajouter" }).click();
+  await expect(res.first().getByRole("button")).toHaveText("Ajouté (R1)");
+  await expect(z.locator("#liste-pieces")).toContainText("R1");
+  await expect(z.locator("[data-r=web] a").first()).toHaveAttribute("href", /distrelec\.ch\/search\?q=4k7/);
+  await sansDebord(page);
+  await z.locator("#liste-pieces").getByRole("button", { name: "Retirer R1" }).click();
+  await expect(z.locator("#liste-pieces")).toContainText("Aucune pièce");
+});
+
+test("liste de pièces par copier-coller depuis claude.ai", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
+  const d = z.locator("#dialogue-pieces");
+  await d.getByText("Voir l'invite").click();
+  await expect(d.locator("[data-r=invite]")).toHaveValue(/t2-res-10k/);
+  await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
+  await d.getByRole("button", { name: "Lire la réponse" }).click();
+  const liste = z.locator("#liste-pieces");
+  await expect(liste).toContainText("Tiroir T2 · R1-C2");
+  await expect(liste).toContainText("À commander");
+  await expect(liste).toContainText("Seuil de la LDR");
+  await expect(d.locator("[data-r=messages]")).toContainText("dont 1 dans l'inventaire");
+  await sansDebord(page);
+});

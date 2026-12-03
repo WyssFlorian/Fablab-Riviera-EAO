@@ -9,8 +9,8 @@ Adresse : **https://eao.fablab-riviera.ch**
 | Phase | Contenu | État |
 | --- | --- | --- |
 | 0. Fondations | Application, format de projet commun, relais Cloudflare, publication, tests | Fait |
-| 1. Socle et pré-étude | Modes débutant et confirmé, questionnaire guidé, dialogue avec Claude, cahier des charges | En cours |
-| 2. Recherche de pièces | Inventaire du Fablab, puis recherche web | À venir |
+| 1. Socle et pré-étude | Modes débutant et confirmé, questionnaire guidé, dialogue avec Claude, cahier des charges | Fait |
+| 2. Recherche de pièces | Inventaire du Fablab, puis recherche web | En cours |
 | 3. Chaîne dans le navigateur | Schéma, carte et Gerber, G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
 | 4. Moteur robuste | KiCad, SKiDL, Freerouting sur le PC connecté | À venir |
 
@@ -23,6 +23,7 @@ Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fa
 | `src/` | Application web (TypeScript, Vite), publiée sur GitHub Pages |
 | `schema/` | Format de projet commun, lu et écrit par les deux moteurs |
 | `exemples/` | Projet d'exemple valide |
+| `inventaire/` | Copie publique de l'inventaire du Fablab (sans prix ni liens d'achat), préparée par `scripts/reduire-inventaire.mjs` |
 | `worker/` | Relais Cloudflare Worker : IA Claude, quotas, détection du moteur robuste |
 | `tests/` | Tests du format (`node --test`) et de la page (Playwright, 1200 et 390 px) |
 | `docs/` | Architecture et installation |

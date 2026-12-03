@@ -1,0 +1,116 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { creerProjet, validerProjet } from "../../src/lib/projet.ts";
+import { appliquerReponses } from "../../src/lib/pre-etude.ts";
+import {
+  ajouterDepuisInventaire,
+  chercher,
+  construireInvitePieces,
+  controlerPieces,
+  integrerPieces,
+  liensRecherche,
+  lireReponsePieces,
+  normaliser,
+  prefixeReference,
+  reduireInventaire,
+} from "../../src/lib/pieces.ts";
+
+const brut = JSON.parse(readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url), "utf8"));
+const inv = reduireInventaire(brut, "2026-12-03").composants;
+
+test("la copie publique de l'inventaire ne garde ni prix, ni date, ni lien d'achat", () => {
+  assert.equal(inv.length, 6);
+  const json = JSON.stringify(inv);
+  assert.doesNotMatch(json, /prix_unitaire|date_achat|lien_produit|CHF/);
+  assert.equal(inv.find((f) => f.id === "t3-led-rouge")!.fiche_technique, "https://exemple.invalid/led.pdf");
+  assert.equal(inv.find((f) => f.id === "t1-ldr")!.fiche_technique, undefined); // http refusé
+});
+
+test("la recherche comprend les notations d'atelier (4k7, accents)", () => {
+  assert.equal(normaliser("4k7 Ω"), "4.7k");
+  assert.deepEqual(chercher(inv, "4k7").map((f) => f.id), ["t2-res-4k7"]);
+  assert.deepEqual(chercher(inv, "resistance 10k").map((f) => f.id), ["t2-res-10k"]);
+  assert.deepEqual(chercher(inv, "photoresistance").map((f) => f.id), ["t1-ldr"]);
+  assert.deepEqual(chercher(inv, ""), []);
+  // Les résistances (mot entier) passent avant la photorésistance (mot partiel).
+  assert.deepEqual(chercher(inv, "résistance").map((f) => f.id).slice(0, 2).sort(), ["t2-res-10k", "t2-res-4k7"]);
+  assert.equal(chercher(inv, "résistance").at(-1)!.id, "t1-ldr");
+});
+
+test("ajouter une pièce de l'inventaire donne une référence libre et un projet valide", () => {
+  const p = creerProjet("Veilleuse");
+  const a = ajouterDepuisInventaire(p, inv.find((f) => f.id === "t2-res-10k")!);
+  const b = ajouterDepuisInventaire(p, inv.find((f) => f.id === "t2-res-4k7")!);
+  const c = ajouterDepuisInventaire(p, inv.find((f) => f.id === "t3-led-rouge")!);
+  assert.deepEqual([a.ref, b.ref, c.ref], ["R1", "R2", "D1"]);
+  assert.equal(a.source, "inventaire");
+  assert.equal(validerProjet(p).valide, true);
+  assert.equal(prefixeReference("Bornier 2 points"), "J");
+  assert.equal(prefixeReference("Porte-fusible 5x20"), "F");
+});
+
+test("l'invite contient le cahier des charges et l'inventaire utile, sans les outils", () => {
+  const p = creerProjet("Veilleuse");
+  p.besoins.description = "Une veilleuse";
+  const invite = construireInvitePieces(p, inv);
+  assert.match(invite, /Une veilleuse/);
+  assert.match(invite, /t2-res-10k \| Résistance 1\/4 W \| 10 kΩ/);
+  assert.doesNotMatch(invite, /Pince coupante/);
+  assert.doesNotMatch(invite, /nl-relais/); // pas encore rangé
+  assert.doesNotMatch(invite, /porte-fusible/);
+});
+
+test("en 230 V, l'invite et les contrôles exigent fusible et terre", () => {
+  const p = creerProjet("Lampe");
+  appliquerReponses(p, { description: "Lampe", alimentation: "secteur230" });
+  assert.match(construireInvitePieces(p, inv), /porte-fusible et un fusible sur la phase, un bornier de terre/);
+  const ctl = controlerPieces(p);
+  assert.ok(ctl.some((c) => /fusible/.test(c.libelle) && !c.ok));
+  assert.ok(ctl.some((c) => /terre/.test(c.libelle) && !c.ok));
+});
+
+const REPONSE = `Voici les pièces.
+
+\`\`\`json
+{
+  "pieces": [
+    { "designation": "Résistance 1/4 W", "valeur": "10 kΩ", "quantite": 1, "role": "Diviseur avec la LDR", "inventaire_id": "t2-res-10k" },
+    { "designation": "Photorésistance", "quantite": "1", "role": "Capteur de lumière", "inventaire_id": "t1-ldr" },
+    { "designation": "Transistor BC547", "quantite": 1, "role": "Commande la LED", "inventaire_id": "inexistant", "recherche_web": "BC547 TO-92" },
+    { "designation": "Bornier 2 points", "quantite": 0, "role": "Alimentation" },
+    { "quantite": 3 }
+  ],
+  "points_a_verifier": ["Seuil de la LDR"]
+}
+\`\`\``;
+
+test("la liste de Claude est lue, vérifiée contre l'inventaire et intégrée", () => {
+  const r = lireReponsePieces(REPONSE, inv);
+  assert.equal(r.ok, true);
+  assert.equal(r.liste!.pieces.length, 4);
+  assert.equal(r.liste!.pieces[2]!.inventaire_id, undefined);
+  assert.match(r.liste!.points_a_verifier[0]!, /identifiant d'inventaire inconnu/);
+  assert.equal(r.liste!.pieces[3]!.quantite, 1);
+
+  const p = creerProjet("Veilleuse");
+  integrerPieces(p, r.liste!, inv, new Date("2026-12-03T12:00:00Z"));
+  assert.deepEqual(p.composants.map((c) => `${c.ref}:${c.source}`), ["R1:inventaire", "R2:inventaire", "Q1:web", "J1:a_definir"]);
+  assert.match(p.composants[2]!.lien!, /^https:\/\/www\.distrelec\.ch\/search\?q=BC547/);
+  assert.equal(p.verifications.filter((v) => v.etape === "pieces").length, 2);
+  assert.equal(p.historique.at(-1)!.par, "ia");
+  assert.deepEqual(validerProjet(p).erreurs, []);
+  const ctl = controlerPieces(p);
+  assert.ok(ctl.some((c) => /à définir \(1\)/.test(c.libelle)));
+});
+
+test("une réponse sans liste de pièces est refusée avec un message clair", () => {
+  assert.equal(lireReponsePieces("rien", inv).ok, false);
+  assert.match(lireReponsePieces('```json\n{"pieces": []}\n```', inv).erreurs[0]!, /vide/);
+});
+
+test("les liens de recherche web sont encodés", () => {
+  const l = liensRecherche("LM7805 TO-220");
+  assert.equal(l.length, 4);
+  assert.ok(l.every((x) => x.url.startsWith("https://") && x.url.includes("LM7805%20TO-220")));
+});

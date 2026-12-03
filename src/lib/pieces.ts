@@ -1,0 +1,348 @@
+// Recherche de pièces : inventaire du Fablab d'abord, puis recherche web.
+// Tout fonctionne sans IA : la recherche dans l'inventaire est locale.
+import type { Composant, Projet } from "./projet.ts";
+import { concerneSecteur } from "./pre-etude.ts";
+
+/** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
+export interface FicheInventaire {
+  id: string;
+  nom: string;
+  valeur?: string;
+  famille: string;
+  tiroir: string;
+  emplacement?: string;
+  quantite?: string;
+  statut?: string;
+  reference?: string;
+  fiche_technique?: string;
+}
+
+export interface Inventaire {
+  date: string;
+  source: string;
+  composants: FicheInventaire[];
+}
+
+const CHAMPS: (keyof FicheInventaire)[] = ["id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique"];
+
+/** Garde seulement les champs publics d'un inventaire (export de la page « Composants Fablab-Riviera »). */
+export function reduireInventaire(brut: unknown, date = new Date().toISOString().slice(0, 10), source = "Composants Fablab-Riviera"): Inventaire {
+  const liste = Array.isArray(brut) ? brut : ((brut as { composants?: unknown[] })?.composants ?? []);
+  const composants: FicheInventaire[] = [];
+  for (const x of liste) {
+    if (!x || typeof x !== "object") continue;
+    const o = x as Record<string, unknown>;
+    if (typeof o.id !== "string" || typeof o.nom !== "string") continue;
+    const f: Record<string, string> = {};
+    for (const c of CHAMPS) {
+      const v = o[c];
+      if (typeof v === "string" && v.trim()) f[c] = v.trim().slice(0, 300);
+    }
+    if (f.fiche_technique && !/^https:\/\//.test(f.fiche_technique)) delete f.fiche_technique;
+    f.famille ??= "Divers";
+    f.tiroir ??= "?";
+    composants.push(f as unknown as FicheInventaire);
+  }
+  return { date, source, composants };
+}
+
+/** Normalise un texte pour la recherche : accents, « 4k7 » → « 4.7k », µ → u, Ω supprimé. */
+export function normaliser(s: string): string {
+  return s
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .toLowerCase()
+    .replace(/ω|ohms?\b/g, "")
+    .replace(/µ/g, "u")
+    .replace(/,/g, ".")
+    .replace(/(\d)\s+([a-z])/g, "$1$2")
+    .replace(/(\d)([kmnpu])(\d)/g, "$1.$3$2")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const indexes = new WeakMap<FicheInventaire, string>();
+function botte(f: FicheInventaire): string {
+  let h = indexes.get(f);
+  if (h === undefined) {
+    h = normaliser([f.nom, f.valeur, f.famille, f.reference, f.tiroir].filter(Boolean).join(" "));
+    indexes.set(f, h);
+  }
+  return h;
+}
+
+/** Les fiches qui contiennent tous les mots de la requête, les plus pertinentes d'abord. */
+export function chercher(inv: FicheInventaire[], requete: string, max = 30): FicheInventaire[] {
+  const mots = normaliser(requete).split(" ").filter((m) => m.length > 0);
+  if (!mots.length) return [];
+  const res: { f: FicheInventaire; score: number }[] = [];
+  for (const f of inv) {
+    const h = botte(f);
+    if (!mots.every((m) => h.includes(m))) continue;
+    const nom = normaliser(f.nom);
+    let score = 0;
+    for (const m of mots) {
+      if (new RegExp(`(^|[^a-z0-9.])${m.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}([^a-z0-9]|$)`).test(h)) score += 2;
+      if (nom.startsWith(m)) score += 1;
+    }
+    if (f.tiroir === "NL") score -= 1; // commandé, pas encore rangé
+    if (f.statut === "à vérifier") score -= 0.5;
+    res.push({ f, score });
+  }
+  return res
+    .sort((a, b) => b.score - a.score || a.f.nom.localeCompare(b.f.nom, "fr", { numeric: true }))
+    .slice(0, max)
+    .map((x) => x.f);
+}
+
+export function emplacement(f: FicheInventaire): string {
+  if (f.tiroir === "NL") return "Commandé, pas encore rangé";
+  return [`Tiroir ${f.tiroir}`, f.emplacement].filter(Boolean).join(" · ");
+}
+
+// ---------------------------------------------------------------------------
+// Références (R1, C1…) et ajout au projet
+
+const PREFIXES: [RegExp, string][] = [
+  [/r[ée]sistance|r[ée]sistor|^r\b/i, "R"],
+  [/potentiom|trimmer/i, "RV"],
+  [/condensateur|capacit/i, "C"],
+  [/led|diode|zener|schottky/i, "D"],
+  [/transistor|mosfet|bc5|2n2|irf/i, "Q"],
+  [/fusible|polyfuse/i, "F"],
+  [/relais/i, "K"],
+  [/inductance|bobine|self/i, "L"],
+  [/interrupteur|bouton|switch|poussoir/i, "SW"],
+  [/connecteur|bornier|jack|usb|header|prise|wago/i, "J"],
+  [/buzzer|haut-parleur/i, "BZ"],
+  [/quartz|cristal|oscillateur/i, "Y"],
+  [/pile|batterie|accu/i, "BT"],
+  [/moteur/i, "M"],
+];
+
+export function prefixeReference(designation: string, famille = ""): string {
+  const t = `${designation} ${famille}`;
+  for (const [re, p] of PREFIXES) if (re.test(t)) return p;
+  return "U";
+}
+
+export function prochaineReference(p: Projet, prefixe: string): string {
+  let n = 1;
+  const pris = new Set(p.composants.map((c) => c.ref));
+  while (pris.has(`${prefixe}${n}`)) n++;
+  return `${prefixe}${n}`;
+}
+
+/** Ajoute une fiche de l'inventaire au projet comme composant. */
+export function ajouterDepuisInventaire(p: Projet, f: FicheInventaire, quantite = 1): Composant {
+  const c: Composant = {
+    ref: prochaineReference(p, prefixeReference(f.nom, f.famille)),
+    designation: f.nom.slice(0, 200),
+    quantite,
+    source: "inventaire",
+    inventaire_id: f.id,
+  };
+  if (f.valeur) c.valeur = f.valeur.slice(0, 60);
+  if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
+  p.composants.push(c);
+  return c;
+}
+
+// ---------------------------------------------------------------------------
+// Recherche web (pièces absentes de l'inventaire)
+
+export interface LienWeb {
+  nom: string;
+  url: string;
+}
+
+/** Liens de recherche chez des fournisseurs (liste à confirmer par le Fablab). */
+export function liensRecherche(texte: string): LienWeb[] {
+  const q = encodeURIComponent(texte.trim());
+  return [
+    { nom: "Distrelec (Suisse)", url: `https://www.distrelec.ch/search?q=${q}` },
+    { nom: "DigiKey", url: `https://www.digikey.ch/fr/products/result?keywords=${q}` },
+    { nom: "Mouser", url: `https://www.mouser.ch/c/?q=${q}` },
+    { nom: "AliExpress", url: `https://www.aliexpress.com/w/wholesale-${q}.html` },
+  ];
+}
+
+// ---------------------------------------------------------------------------
+// Dialogue avec Claude : liste de pièces
+
+export interface PieceProposee {
+  designation: string;
+  valeur?: string;
+  quantite: number;
+  role: string;
+  inventaire_id?: string;
+  recherche_web?: string;
+}
+
+export interface ListePieces {
+  pieces: PieceProposee[];
+  points_a_verifier: string[];
+}
+
+function ligneInventaire(f: FicheInventaire): string {
+  return [f.id, f.nom, f.valeur, f.quantite].filter(Boolean).join(" | ");
+}
+
+/** Familles utiles pour une carte électronique (on n'envoie pas les outils ni la mécanique). */
+const FAMILLES_UTILES = /Microcontr|Modules|Relais|Alimentation|Affichage|R[ée]sistance|Condensateur|Potentiom|Inductance|Semi-conducteur|Protection|Interrupteur|Connecteur|R[ée]gulateur|Circuits int|Moteur|Domotique/i;
+
+export function construireInvitePieces(p: Projet, inv: FicheInventaire[]): string {
+  const b = p.besoins;
+  const utiles = inv.filter((f) => FAMILLES_UTILES.test(f.famille) && f.tiroir !== "NL");
+  const secteur = concerneSecteur(p);
+  return [
+    "Tu aides un·e membre du Fablab-Riviera (Suisse romande) à choisir les pièces d'une carte électronique gravée sur la fraiseuse CNC du Fablab.",
+    "Réponds en français de Suisse romande, au tutoiement, en écriture inclusive avec le point médian.",
+    "",
+    "Règles :",
+    "- Utilise en priorité les pièces de l'inventaire du Fablab (liste ci-dessous) : indique alors leur identifiant exact dans « inventaire_id ».",
+    "- Pour une pièce absente de l'inventaire, laisse « inventaire_id » vide et donne dans « recherche_web » les mots à chercher chez un fournisseur (référence précise si possible).",
+    "- Préfère les composants traversants, faciles à souder. N'oublie pas les pièces discrètes (résistances, condensateurs de découplage, connecteurs d'alimentation).",
+    secteur
+      ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
+      : "",
+    "- Si une information manque pour choisir, ne l'invente pas : mets la question dans « points_a_verifier ».",
+    "",
+    "Cahier des charges (JSON) :",
+    JSON.stringify({ titre: p.meta.titre, description: b.description, fonctions: b.fonctions, contraintes: b.contraintes, questions_reponses: b.questions_reponses }, null, 2),
+    "",
+    `Inventaire du Fablab (${utiles.length} fiches, format « identifiant | nom | valeur | quantité ») :`,
+    utiles.map(ligneInventaire).join("\n"),
+    "",
+    "Ta réponse : quelques phrases pour la personne, puis un seul bloc ```json exactement dans cette forme :",
+    "```json",
+    JSON.stringify(
+      {
+        pieces: [{ designation: "Résistance", valeur: "680 Ω", quantite: 1, role: "Limite le courant de la LED", inventaire_id: "identifiant ou vide", recherche_web: "mots à chercher si absente" }],
+        points_a_verifier: ["Point à vérifier avec un·e animateur·ice"],
+      },
+      null,
+      2,
+    ),
+    "```",
+  ]
+    .filter((l) => l !== "")
+    .join("\n");
+}
+
+function extraireJSON(texte: string): { valeur?: unknown; explication: string; erreur?: string } {
+  const brut = texte.trim();
+  if (!brut) return { explication: "", erreur: "La réponse est vide : colle toute la réponse de Claude." };
+  const blocs = [...brut.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/gi)];
+  let source: string | undefined;
+  let explication = brut;
+  if (blocs.length) {
+    const d = blocs[blocs.length - 1]!;
+    source = d[1];
+    explication = (brut.slice(0, d.index) + brut.slice(d.index! + d[0].length)).trim();
+  } else {
+    const a = brut.indexOf("{");
+    const z = brut.lastIndexOf("}");
+    if (a >= 0 && z > a) {
+      source = brut.slice(a, z + 1);
+      explication = (brut.slice(0, a) + brut.slice(z + 1)).trim();
+    }
+  }
+  if (!source) return { explication: brut, erreur: "Aucune liste de pièces trouvée : la réponse doit contenir un bloc ```json. Vérifie que tu as tout copié." };
+  try {
+    return { valeur: JSON.parse(source), explication };
+  } catch {
+    return { explication, erreur: "Le bloc JSON est incomplet ou abîmé. Copie à nouveau toute la réponse." };
+  }
+}
+
+export interface LecturePieces {
+  ok: boolean;
+  liste?: ListePieces;
+  explication: string;
+  erreurs: string[];
+}
+
+export function lireReponsePieces(texte: string, inv: FicheInventaire[]): LecturePieces {
+  const r = extraireJSON(texte);
+  if (r.erreur) return { ok: false, explication: r.explication, erreurs: [r.erreur] };
+  const o = (r.valeur ?? {}) as Record<string, unknown>;
+  const ids = new Set(inv.map((f) => f.id));
+  const pieces: PieceProposee[] = [];
+  const avertissements: string[] = [];
+  for (const x of Array.isArray(o.pieces) ? o.pieces.slice(0, 80) : []) {
+    if (!x || typeof x !== "object") continue;
+    const q = x as Record<string, unknown>;
+    if (typeof q.designation !== "string" || !q.designation.trim()) continue;
+    const piece: PieceProposee = {
+      designation: q.designation.trim().slice(0, 200),
+      quantite: Math.max(1, Math.min(999, Math.round(Number(q.quantite) || 1))),
+      role: typeof q.role === "string" ? q.role.trim().slice(0, 300) : "",
+    };
+    if (typeof q.valeur === "string" && q.valeur.trim()) piece.valeur = q.valeur.trim().slice(0, 60);
+    if (typeof q.inventaire_id === "string" && q.inventaire_id.trim()) {
+      if (ids.has(q.inventaire_id.trim())) piece.inventaire_id = q.inventaire_id.trim();
+      else avertissements.push(`« ${piece.designation} » : identifiant d'inventaire inconnu, à chercher à la main.`);
+    }
+    if (typeof q.recherche_web === "string" && q.recherche_web.trim()) piece.recherche_web = q.recherche_web.trim().slice(0, 200);
+    pieces.push(piece);
+  }
+  if (!pieces.length) return { ok: false, explication: r.explication, erreurs: ["La liste de pièces est vide."] };
+  const points = (Array.isArray(o.points_a_verifier) ? o.points_a_verifier : [])
+    .filter((x): x is string => typeof x === "string" && x.trim() !== "")
+    .slice(0, 10)
+    .map((x) => x.trim().slice(0, 1000));
+  return { ok: true, liste: { pieces, points_a_verifier: [...avertissements, ...points] }, explication: r.explication, erreurs: [] };
+}
+
+/** Remplace la liste de composants par celle proposée. Les composants déjà reliés au schéma (netlist) sont gardés. */
+export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[], maintenant = new Date()): void {
+  const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((c) => c.ref)));
+  p.composants = p.composants.filter((c) => relies.has(c.ref));
+  const parId = new Map(inv.map((f) => [f.id, f]));
+  for (const x of l.pieces) {
+    const f = x.inventaire_id ? parId.get(x.inventaire_id) : undefined;
+    const c: Composant = {
+      ref: prochaineReference(p, prefixeReference(x.designation, f?.famille)),
+      designation: x.designation,
+      quantite: x.quantite,
+      source: f ? "inventaire" : x.recherche_web ? "web" : "a_definir",
+    };
+    if (x.valeur) c.valeur = x.valeur;
+    if (f) {
+      c.inventaire_id = f.id;
+      if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
+    } else if (x.recherche_web) c.lien = liensRecherche(x.recherche_web)[0]!.url;
+    p.composants.push(c);
+  }
+  p.verifications = p.verifications.filter((v) => !(v.etape === "pieces" && v.statut === "a_verifier"));
+  for (const m of l.points_a_verifier) p.verifications.push({ etape: "pieces", statut: "a_verifier", message: m });
+  p.historique.push({
+    date: maintenant.toISOString(),
+    etape: "pieces",
+    action: `Liste de pièces proposée par l'IA (${l.pieces.length} pièces, ${l.pieces.filter((x) => x.inventaire_id).length} dans l'inventaire)`,
+    par: "ia",
+  });
+}
+
+export interface ControlePieces {
+  libelle: string;
+  ok: boolean;
+}
+
+export function controlerPieces(p: Projet): ControlePieces[] {
+  const c = p.composants;
+  const aDefinir = c.filter((x) => x.source === "a_definir").length;
+  const web = c.filter((x) => x.source === "web").length;
+  const res: ControlePieces[] = [
+    { libelle: "Au moins une pièce choisie", ok: c.length > 0 },
+    { libelle: aDefinir ? `Pièces encore à définir (${aDefinir})` : "Toutes les pièces sont définies", ok: c.length > 0 && aDefinir === 0 },
+    { libelle: web ? `Pièces à commander (${web}) : délai et prix vérifiés` : "Rien à commander", ok: web === 0 },
+  ];
+  if (concerneSecteur(p)) {
+    const t = c.map((x) => `${x.designation} ${x.valeur ?? ""}`).join(" ");
+    res.push({ libelle: "Secteur 230 V : fusible et porte-fusible prévus", ok: /fusible/i.test(t) });
+    res.push({ libelle: "Secteur 230 V : bornier de terre prévu", ok: /terre|PE\b/i.test(t) });
+  }
+  return res;
+}

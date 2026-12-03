@@ -159,6 +159,19 @@ details[open] summary { margin-bottom: 10px; }
 .verifs li span[aria-hidden] { color: var(--muted); display: inline-block; width: 1.2em; }
 .verifs li.ok span[aria-hidden] { color: var(--ok); font-weight: 700; }
 
+/* Pièces */
+#pieces { display: grid; gap: 14px; min-width: 0; }
+.resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.resultats:empty { display: none; }
+.resultats li { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; background: var(--bg); border-radius: 6px; min-width: 0; }
+.resultats .fiche { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.resultats .valeur { font-family: var(--f-mono); font-size: .85em; color: var(--accent); }
+.resultats .ou { display: block; font-size: .85rem; color: var(--muted); }
+.resultats .ou .puce { margin-right: 6px; }
+.resultats .ref { font: 700 .85rem/1 var(--f-mono); min-width: 2.6em; }
+.resultats .vide-liste { color: var(--muted); }
+input[type="search"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 9px 10px; width: 100%; }
+
 footer.pied { margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .88rem; color: var(--muted); }
 
 @media (max-width: 560px) {
