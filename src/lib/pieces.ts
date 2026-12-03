@@ -15,6 +15,8 @@ export interface FicheInventaire {
   statut?: string;
   reference?: string;
   fiche_technique?: string;
+  /** Prix indicatif en CHF pour l'article tel que listé (lot éventuel), arrondi aux 5 centimes. */
+  prix_estimatif_chf?: number;
 }
 
 export interface Inventaire {
@@ -25,7 +27,31 @@ export interface Inventaire {
 
 const CHAMPS: (keyof FicheInventaire)[] = ["id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique"];
 
-/** Garde seulement les champs publics d'un inventaire (export de la page « Composants Fablab-Riviera »). */
+/** Taux de conversion indicatif pour les prix en USD (à confirmer). */
+export const TAUX_USD_CHF = 0.9;
+
+/** Prix indicatif en CHF à partir d'un texte comme « CHF 1.20 », « USD 3–4 » ou « USD 2 / CHF 1.80 ». */
+export function prixEstimatif(texte: unknown): number | undefined {
+  if (typeof texte !== "string") return undefined;
+  const lire = (devise: string) => {
+    const m = texte.match(new RegExp(`${devise}\\s*([0-9]+(?:[.,][0-9]+)?)(?:\\s*[–-]\\s*([0-9]+(?:[.,][0-9]+)?))?`, "i"));
+    if (!m) return undefined;
+    const a = Number(m[1]!.replace(",", "."));
+    const b = m[2] ? Number(m[2].replace(",", ".")) : a;
+    return (a + b) / 2;
+  };
+  const chf = lire("CHF");
+  const usd = lire("USD");
+  const v = chf ?? (usd !== undefined ? usd * TAUX_USD_CHF : undefined);
+  return v !== undefined && Number.isFinite(v) && v > 0 ? Math.round(v * 20) / 20 : undefined;
+}
+
+const MENTION_ACHAT = /ali\s?express|ali-express/i;
+
+/**
+ * Garde seulement les champs publics d'un inventaire (export de la page « Composants Fablab-Riviera »).
+ * Aucun prix d'achat exact, date, lien d'achat ni mention du fournisseur des achats : seulement un prix estimatif.
+ */
 export function reduireInventaire(brut: unknown, date = new Date().toISOString().slice(0, 10), source = "Composants Fablab-Riviera"): Inventaire {
   const liste = Array.isArray(brut) ? brut : ((brut as { composants?: unknown[] })?.composants ?? []);
   const composants: FicheInventaire[] = [];
@@ -39,9 +65,15 @@ export function reduireInventaire(brut: unknown, date = new Date().toISOString()
       if (typeof v === "string" && v.trim()) f[c] = v.trim().slice(0, 300);
     }
     if (f.fiche_technique && !/^https:\/\//.test(f.fiche_technique)) delete f.fiche_technique;
+    for (const c of CHAMPS) if (f[c] && MENTION_ACHAT.test(f[c]!)) delete f[c];
+    if (!f.id || !f.nom) continue;
+    f.id = f.id.replace(/^ae-/, "nl-");
     f.famille ??= "Divers";
     f.tiroir ??= "?";
-    composants.push(f as unknown as FicheInventaire);
+    const fiche = f as unknown as FicheInventaire;
+    const prix = prixEstimatif(o.prix_unitaire);
+    if (prix !== undefined) fiche.prix_estimatif_chf = prix;
+    composants.push(fiche);
   }
   return { date, source, composants };
 }

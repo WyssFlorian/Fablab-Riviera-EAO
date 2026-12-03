@@ -14,15 +14,22 @@ import {
   normaliser,
   prefixeReference,
   reduireInventaire,
+  prixEstimatif,
 } from "../../src/lib/pieces.ts";
 
 const brut = JSON.parse(readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url), "utf8"));
 const inv = reduireInventaire(brut, "2026-12-03").composants;
 
-test("la copie publique de l'inventaire ne garde ni prix, ni date, ni lien d'achat", () => {
+test("la copie publique ne garde ni prix exact, ni date, ni lien d'achat, ni mention d'AliExpress", () => {
   assert.equal(inv.length, 6);
   const json = JSON.stringify(inv);
-  assert.doesNotMatch(json, /prix_unitaire|date_achat|lien_produit|CHF/);
+  assert.doesNotMatch(json, /prix_unitaire|date_achat|lien_produit|source|notes|CHF|USD/);
+  assert.doesNotMatch(json, /ali\s?express/i);
+  const relais = inv.find((f) => f.nom === "Module relais 5 V")!;
+  assert.equal(relais.id, "nl-007-relais");
+  assert.equal(relais.reference, "SRD-05VDC");
+  assert.equal(relais.prix_estimatif_chf, 2.25); // moyenne de 2 et 3 USD × 0,9, arrondie aux 5 centimes
+  assert.equal(inv.find((f) => f.id === "t2-res-10k")!.prix_estimatif_chf, 0.1);
   assert.equal(inv.find((f) => f.id === "t3-led-rouge")!.fiche_technique, "https://exemple.invalid/led.pdf");
   assert.equal(inv.find((f) => f.id === "t1-ldr")!.fiche_technique, undefined); // http refusé
 });
@@ -57,7 +64,7 @@ test("l'invite contient le cahier des charges et l'inventaire utile, sans les ou
   assert.match(invite, /Une veilleuse/);
   assert.match(invite, /t2-res-10k \| Résistance 1\/4 W \| 10 kΩ/);
   assert.doesNotMatch(invite, /Pince coupante/);
-  assert.doesNotMatch(invite, /nl-relais/); // pas encore rangé
+  assert.doesNotMatch(invite, /nl-007-relais/); // pas encore rangé
   assert.doesNotMatch(invite, /porte-fusible/);
 });
 
@@ -113,4 +120,13 @@ test("les liens de recherche web sont encodés", () => {
   const l = liensRecherche("LM7805 TO-220");
   assert.equal(l.length, 4);
   assert.ok(l.every((x) => x.url.startsWith("https://") && x.url.includes("LM7805%20TO-220")));
+});
+
+test("prix estimatif lu depuis CHF, USD ou une fourchette", () => {
+  assert.equal(prixEstimatif("CHF 9.62"), 9.6);
+  assert.equal(prixEstimatif("CHF 1–2"), 1.5);
+  assert.equal(prixEstimatif("USD 2 / CHF 1.83"), 1.85);
+  assert.equal(prixEstimatif("USD 10"), 9);
+  assert.equal(prixEstimatif(""), undefined);
+  assert.equal(prixEstimatif(undefined), undefined);
 });

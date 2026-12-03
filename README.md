@@ -23,7 +23,7 @@ Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fa
 | `src/` | Application web (TypeScript, Vite), publiée sur GitHub Pages |
 | `schema/` | Format de projet commun, lu et écrit par les deux moteurs |
 | `exemples/` | Projet d'exemple valide |
-| `inventaire/` | Copie publique de l'inventaire du Fablab (sans prix ni liens d'achat), préparée par `scripts/reduire-inventaire.mjs` |
+| `inventaire/` | Copie publique de l'inventaire du Fablab (prix estimatif seulement, sans date, lien ni fournisseur d'achat), préparée par `scripts/reduire-inventaire.mjs` |
 | `worker/` | Relais Cloudflare Worker : IA Claude, quotas, détection du moteur robuste |
 | `tests/` | Tests du format (`node --test`) et de la page (Playwright, 1200 et 390 px) |
 | `docs/` | Architecture et installation |

@@ -128,7 +128,7 @@ export class Pieces {
       ? res
           .map(
             (f) => `<li><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
-              <span class="ou">${echapper(emplacement(f))}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span></div>
+              <span class="ou">${echapper(emplacement(f))}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.prix_estimatif_chf ? ` · ≈ ${f.prix_estimatif_chf.toFixed(2)} CHF` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span></div>
               <button class="btn discret" type="button" data-ajouter="${echapper(f.id)}">Ajouter</button></li>`,
           )
           .join("")
