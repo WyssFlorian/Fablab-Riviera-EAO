@@ -7,3 +7,7 @@ playwright-report/
 *.log
 .DS_Store
 dist-artefact/
+
+# Fichier source complet de l'inventaire (jamais dans le dépôt public)
+inventaire/source*.json
+inventaire/*complet*.json
