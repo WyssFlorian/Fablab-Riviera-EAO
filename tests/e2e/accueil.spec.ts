@@ -15,6 +15,15 @@ test("la page s'affiche en français, sans défilement horizontal", async ({ pag
   await expect(page.getByText("CC BY-SA 4.0")).toBeVisible();
 });
 
+test("le numéro de version s'affiche en haut à droite", async ({ page }) => {
+  const v = page.locator(".hero .version");
+  await expect(v).toHaveText(/^V\.1\.(\d+|dev)$/);
+  const boite = (await v.boundingBox())!;
+  const largeur = page.viewportSize()!.width;
+  expect(boite.y).toBeLessThan(80);
+  expect(boite.x + boite.width).toBeGreaterThan(largeur * 0.75);
+});
+
 test("sans relais ni artefact, l'IA passe par le copier-coller et la page reste en mode navigateur", async ({ page }) => {
   await expect(page.locator("#etat-ia")).toHaveText("IA : copier-coller vers claude.ai");
   await expect(page.locator("#etat-moteur")).toHaveText("Moteur : navigateur");

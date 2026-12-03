@@ -12,9 +12,11 @@ Adresse : **https://eao.fablab-riviera.ch**
 | 1. Socle et pré-étude | Modes débutant et confirmé, questionnaire guidé, dialogue avec Claude, cahier des charges | Fait |
 | 2. Recherche de pièces | Inventaire du Fablab, puis recherche web | Fait |
 | 3a. Schéma | Schéma proposé par Claude, contrôle électrique (ERC), dessin SVG, netlist, règles 230 V | Fait |
-| 3b. Carte et Gerber | Empreintes traversantes, placement automatique, routage simple face avec ponts, DRC, Gerber et perçages, conseils de placement par Claude | En cours |
+| 3b. Carte et Gerber | Empreintes traversantes, placement automatique, routage simple face avec ponts, DRC, Gerber et perçages, conseils de placement par Claude | Fait |
 | 3c à 3f. Suite de la chaîne | G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
 | 4. Moteur robuste | KiCad, SKiDL, Freerouting sur le PC connecté | À venir |
+
+Le numéro de version affiché en haut à droite, « V.1.<n° de PR> », est calculé à la construction à partir du dernier commit de fusion (`scripts/version.mjs`) : il se met à jour seul à chaque fusion.
 
 Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fablab-Riviera – Plan de réalisation du logiciel EAO ».
 
