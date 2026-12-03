@@ -1,0 +1,17 @@
+# Relais de l'EAO Fablab-Riviera.
+# Avant le premier déploiement (voir docs/installation-cloudflare.md) :
+#   1. créer l'espace KV « eao-quotas » et coller son id ci-dessous ;
+#   2. enregistrer les secrets ANTHROPIC_API_KEY et CODES_MEMBRES (jamais dans ce fichier).
+name = "eao-relais"
+main = "src/index.ts"
+compatibility_date = "2026-11-20"
+compatibility_flags = ["nodejs_compat"]
+
+[vars]
+ORIGINES_AUTORISEES = "https://eao.fablab-riviera.ch,https://wyssflorian.github.io"
+QUOTA_JOUR = "40"
+# MOTEUR_URL = "https://moteur-eao.exemple.ch"   # phase 4 (à confirmer)
+
+# [[kv_namespaces]]
+# binding = "QUOTAS"
+# id = "<id de l'espace KV eao-quotas>"

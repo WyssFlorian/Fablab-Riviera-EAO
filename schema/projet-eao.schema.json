@@ -1,0 +1,228 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://eao.fablab-riviera.ch/schema/projet-eao-0.1.json",
+  "title": "Projet de carte Fablab-Riviera EAO",
+  "description": "Format commun lu et écrit par le moteur du navigateur et par le moteur robuste. Toutes les longueurs sont en millimètres, vues de dessus, origine en bas à gauche de la carte.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "meta", "besoins", "composants", "netlist", "carte", "fabrication", "verifications", "historique"],
+  "properties": {
+    "format": { "const": "fablab-riviera-eao" },
+    "version": { "type": "string", "pattern": "^0\\.1\\.[0-9]+$" },
+    "meta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "titre", "cree_le", "modifie_le", "mode", "moteur"],
+      "properties": {
+        "id": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "titre": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "auteur": { "type": "string", "maxLength": 120 },
+        "cree_le": { "$ref": "#/definitions/horodatage" },
+        "modifie_le": { "$ref": "#/definitions/horodatage" },
+        "mode": { "enum": ["debutant", "confirme"] },
+        "moteur": {
+          "description": "Moteur qui a produit la dernière étape : navigateur (fonctionnel mais à vérifier) ou robuste (KiCad sur le PC connecté).",
+          "enum": ["navigateur", "robuste"]
+        }
+      }
+    },
+    "besoins": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "fonctions", "contraintes", "questions_reponses"],
+      "properties": {
+        "description": { "type": "string", "maxLength": 4000 },
+        "fonctions": { "type": "array", "items": { "type": "string", "maxLength": 300 } },
+        "contraintes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "alimentation": { "type": "string", "maxLength": 200 },
+            "tension_v": { "type": "number", "minimum": 0, "maximum": 60 },
+            "largeur_max_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "hauteur_max_mm": { "type": "number", "exclusiveMinimum": 0 },
+            "faces": { "enum": [1, 2] },
+            "budget_chf": { "type": "number", "minimum": 0 },
+            "remarques": { "type": "string", "maxLength": 2000 }
+          }
+        },
+        "questions_reponses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["question", "reponse"],
+            "properties": {
+              "question": { "type": "string", "maxLength": 1000 },
+              "reponse": { "type": "string", "maxLength": 2000 }
+            }
+          }
+        }
+      }
+    },
+    "composants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["ref", "designation", "quantite", "source"],
+        "properties": {
+          "ref": { "$ref": "#/definitions/reference" },
+          "designation": { "type": "string", "minLength": 1, "maxLength": 200 },
+          "valeur": { "type": "string", "maxLength": 60 },
+          "empreinte": { "type": "string", "maxLength": 120 },
+          "broches": {
+            "description": "Toutes les broches du composant, y compris GND et alimentation, pour que le contrôle puisse vérifier qu'aucune ne reste en l'air.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["numero", "nom"],
+              "properties": {
+                "numero": { "type": "string", "minLength": 1, "maxLength": 10 },
+                "nom": { "type": "string", "minLength": 1, "maxLength": 40 },
+                "type": { "enum": ["entree", "sortie", "bidirectionnelle", "alimentation", "masse", "passive", "non_connectee"] }
+              }
+            }
+          },
+          "quantite": { "type": "integer", "minimum": 1 },
+          "source": { "enum": ["inventaire", "web", "a_definir"] },
+          "inventaire_id": { "type": "string", "maxLength": 60 },
+          "lien": { "type": "string", "pattern": "^https?://", "maxLength": 500 },
+          "fiche_technique": { "type": "string", "pattern": "^https?://", "maxLength": 500 }
+        }
+      }
+    },
+    "netlist": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nets"],
+      "properties": {
+        "nets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nom", "connexions"],
+            "properties": {
+              "nom": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "classe": { "enum": ["signal", "alimentation", "masse"] },
+              "connexions": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["ref", "broche"],
+                  "properties": {
+                    "ref": { "$ref": "#/definitions/reference" },
+                    "broche": { "type": "string", "minLength": 1, "maxLength": 10 }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "carte": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["faces", "placements", "pistes"],
+      "properties": {
+        "faces": { "enum": [1, 2] },
+        "largeur_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "hauteur_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "placements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["ref", "x", "y"],
+            "properties": {
+              "ref": { "$ref": "#/definitions/reference" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "rotation": { "type": "number", "minimum": 0, "exclusiveMaximum": 360 },
+              "face": { "enum": ["dessus", "dessous"] }
+            }
+          }
+        },
+        "pistes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["net", "largeur_mm", "points"],
+            "properties": {
+              "net": { "type": "string", "minLength": 1, "maxLength": 40 },
+              "largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+              "face": { "enum": ["dessus", "dessous"] },
+              "points": {
+                "type": "array",
+                "minItems": 2,
+                "items": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fabrication": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fichiers"],
+      "properties": {
+        "fichiers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nom", "type"],
+            "properties": {
+              "nom": { "type": "string", "minLength": 1, "maxLength": 120 },
+              "type": { "enum": ["gerber", "excellon", "gcode", "pdf", "autre"] },
+              "outil": { "type": "string", "maxLength": 120 },
+              "contenu": { "type": "string", "maxLength": 5000000 }
+            }
+          }
+        }
+      }
+    },
+    "verifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["etape", "statut", "message"],
+        "properties": {
+          "etape": { "$ref": "#/definitions/etape" },
+          "statut": { "enum": ["a_verifier", "ok", "probleme"] },
+          "message": { "type": "string", "maxLength": 1000 }
+        }
+      }
+    },
+    "historique": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "etape", "action", "par"],
+        "properties": {
+          "date": { "$ref": "#/definitions/horodatage" },
+          "etape": { "$ref": "#/definitions/etape" },
+          "action": { "type": "string", "maxLength": 300 },
+          "par": { "enum": ["membre", "ia", "moteur-navigateur", "moteur-robuste"] }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "horodatage": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\\.[0-9]+)?Z$"
+    },
+    "reference": { "type": "string", "pattern": "^[A-Z]{1,4}[0-9]{1,4}$" },
+    "etape": { "enum": ["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation"] }
+  }
+}

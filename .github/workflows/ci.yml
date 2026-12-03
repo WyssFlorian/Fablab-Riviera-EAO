@@ -1,0 +1,47 @@
+name: Contrôles
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  application:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Tests du format de projet
+        run: npm test
+      - name: Construction
+        run: npm run build
+      - name: Navigateur de test
+        run: npx playwright install --with-deps chromium
+      - name: Tests de la page (1200 et 390 px)
+        run: npm run test:e2e
+
+  relais:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: worker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - name: Types
+        run: npm run typecheck
+      - name: Tests du relais
+        run: npm test
+      - name: Paquet du Worker (sans déploiement)
+        run: npx wrangler deploy --dry-run --outdir dist

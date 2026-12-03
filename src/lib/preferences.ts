@@ -1,0 +1,39 @@
+// Préférences propres à ce navigateur. Le stockage local peut être indisponible
+// (navigation privée, données bloquées) : tout fonctionne sans lui.
+import type { Mode } from "./projet.ts";
+
+const CLE_MODE = "eao.mode";
+const CLE_PROJET = "eao.projet-en-cours";
+
+function lire(cle: string): string | null {
+  try {
+    return globalThis.localStorage?.getItem(cle) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function ecrire(cle: string, valeur: string | null): void {
+  try {
+    if (valeur === null) globalThis.localStorage?.removeItem(cle);
+    else globalThis.localStorage?.setItem(cle, valeur);
+  } catch {
+    /* stockage indisponible : on continue sans */
+  }
+}
+
+export function lireMode(): Mode {
+  return lire(CLE_MODE) === "confirme" ? "confirme" : "debutant";
+}
+
+export function ecrireMode(mode: Mode): void {
+  ecrire(CLE_MODE, mode);
+}
+
+export function lireBrouillon(): string | null {
+  return lire(CLE_PROJET);
+}
+
+export function ecrireBrouillon(json: string | null): void {
+  ecrire(CLE_PROJET, json);
+}
