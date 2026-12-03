@@ -262,7 +262,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[]): strin
     .join("\n");
 }
 
-function extraireJSON(texte: string): { valeur?: unknown; explication: string; erreur?: string } {
+export function extraireJSON(texte: string): { valeur?: unknown; explication: string; erreur?: string } {
   const brut = texte.trim();
   if (!brut) return { explication: "", erreur: "La réponse est vide : colle toute la réponse de Claude." };
   const blocs = [...brut.matchAll(/```(?:json)?\s*\n([\s\S]*?)```/gi)];

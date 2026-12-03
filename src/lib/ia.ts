@@ -106,7 +106,8 @@ export async function demander(voie: VoieIA, invite: string, o: OptionsDemande =
     if (!s) throw new ErreurIA("Claude n'est pas disponible ici.", true);
     try {
       const r = await s(invite, {
-        modelTier: "default",
+        // Le schéma demande le plus de raisonnement (Opus côté relais).
+        modelTier: o.tache === "schema" ? "complex" : "default",
         cache: false,
         signal: o.signal,
         onText: o.onTexte ? ({ text }) => o.onTexte!(text) : undefined,

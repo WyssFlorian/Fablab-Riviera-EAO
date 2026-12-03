@@ -1,0 +1,357 @@
+// Étape 3 : schéma électronique. Claude propose les broches et les liaisons (netlist) ;
+// la page contrôle le résultat (ERC) et le dessine. L'IA ne décide jamais seule : tout reste « à vérifier ».
+import type { Broche, Composant, Net, Projet } from "./projet.ts";
+import { concerneSecteur } from "./pre-etude.ts";
+import { extraireJSON, prefixeReference } from "./pieces.ts";
+
+const TYPES_BROCHE = ["entree", "sortie", "bidirectionnelle", "alimentation", "masse", "passive", "non_connectee"] as const;
+type TypeBroche = (typeof TYPES_BROCHE)[number];
+const REFERENCE = /^[A-Z]{1,4}[0-9]{1,4}$/;
+
+// ---------------------------------------------------------------------------
+// Invite pour Claude
+
+export function construireInviteSchema(p: Projet): string {
+  const b = p.besoins;
+  const secteur = concerneSecteur(p);
+  const composants = p.composants.map((c) => ({
+    ref: c.ref,
+    designation: c.designation,
+    valeur: c.valeur,
+    quantite: c.quantite,
+    fiche_technique: c.fiche_technique,
+    broches_connues: c.broches?.map((x) => `${x.numero}:${x.nom}`),
+  }));
+  return [
+    "Tu aides un·e membre du Fablab-Riviera (Suisse romande) à dessiner le schéma électronique d'une carte simple face, gravée sur la fraiseuse CNC du Fablab.",
+    "Réponds en français de Suisse romande, au tutoiement, en écriture inclusive avec le point médian.",
+    "",
+    "Règles :",
+    "- Pars des composants ci-dessous et garde leurs références (R1, D1…). Une pièce en quantité 2 ou plus est un seul composant dans la liste : si le schéma en utilise plusieurs, ajoute les suivants dans « composants_ajoutes » avec une nouvelle référence.",
+    "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
+      TYPES_BROCHE.join(", ") +
+      ".",
+    "- Brochage : suis la fiche technique du boîtier traversant (DIP, TO-92, TO-220…). Si tu n'es pas sûr·e d'un brochage, dis-le dans « points_a_verifier ».",
+    "- Chaque liaison est un net : nom court en majuscules (GND, VCC, +5V, LED_A…), classe « masse », « alimentation » ou « signal », et la liste des broches reliées. Une broche n'apparaît que dans un seul net.",
+    "- La masse s'appelle GND. Chaque circuit intégré reçoit un condensateur de découplage de 100 nF entre son alimentation et GND. Chaque LED a sa résistance en série.",
+    "- S'il manque une pièce indispensable (découplage, résistance, diode de roue libre pour un relais ou un moteur…), ajoute-la dans « composants_ajoutes » et dis-le dans ton explication.",
+    secteur
+      ? "- Ce projet touche au secteur 230 V : le schéma DOIT contenir un fusible (référence F…) en série sur la phase juste après le bornier d'entrée, un net de terre nommé PE relié au bornier de terre et aux parties métalliques, et la partie secteur séparée de la basse tension. Rappelle dans « points_a_verifier » que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension."
+      : "",
+    "- N'invente pas une valeur que tu ne peux pas justifier : mets la question dans « points_a_verifier ».",
+    "",
+    "Cahier des charges (JSON) :",
+    JSON.stringify({ titre: p.meta.titre, description: b.description, fonctions: b.fonctions, contraintes: b.contraintes, questions_reponses: b.questions_reponses }, null, 2),
+    "",
+    "Composants choisis (JSON) :",
+    JSON.stringify(composants, null, 2),
+    "",
+    "Ta réponse : quelques phrases qui expliquent le fonctionnement du schéma à la personne, puis un seul bloc ```json exactement dans cette forme :",
+    "```json",
+    JSON.stringify(
+      {
+        composants: [{ ref: "R1", broches: [{ numero: "1", nom: "1", type: "passive" }, { numero: "2", nom: "2", type: "passive" }] }],
+        composants_ajoutes: [{ ref: "C1", designation: "Condensateur céramique", valeur: "100 nF", broches: [{ numero: "1", nom: "1", type: "passive" }, { numero: "2", nom: "2", type: "passive" }] }],
+        nets: [{ nom: "GND", classe: "masse", connexions: [{ ref: "C1", broche: "2" }] }],
+        points_a_verifier: ["Point à vérifier avec un·e animateur·ice"],
+      },
+      null,
+      2,
+    ),
+    "```",
+  ]
+    .filter((l) => l !== "")
+    .join("\n");
+}
+
+// ---------------------------------------------------------------------------
+// Lecture de la réponse
+
+export interface PropositionSchema {
+  broches: Map<string, Broche[]>;
+  ajoutes: Composant[];
+  nets: Net[];
+  points_a_verifier: string[];
+}
+
+export interface LectureSchema {
+  ok: boolean;
+  schema?: PropositionSchema;
+  explication: string;
+  erreurs: string[];
+}
+
+function texte(v: unknown, max: number): string {
+  return typeof v === "string" ? v.trim().slice(0, max) : typeof v === "number" ? String(v) : "";
+}
+
+function lireBroches(v: unknown): Broche[] {
+  const res: Broche[] = [];
+  const vus = new Set<string>();
+  for (const x of Array.isArray(v) ? v.slice(0, 200) : []) {
+    if (!x || typeof x !== "object") continue;
+    const o = x as Record<string, unknown>;
+    const numero = texte(o.numero, 10);
+    if (!numero || vus.has(numero)) continue;
+    vus.add(numero);
+    const b: Broche = { numero, nom: texte(o.nom, 40) || numero };
+    const type = texte(o.type, 20).toLowerCase().replace(/[ -]/g, "_") as TypeBroche;
+    if ((TYPES_BROCHE as readonly string[]).includes(type)) b.type = type;
+    res.push(b);
+  }
+  return res;
+}
+
+function classeNet(nom: string, v: unknown): Net["classe"] {
+  const c = texte(v, 20).toLowerCase();
+  if (c === "masse" || c === "alimentation" || c === "signal") return c;
+  if (/^(gnd|masse|0v|vss)$/i.test(nom)) return "masse";
+  if (/^(vcc|vdd|v\+|\+?\d+([.,]\d+)?v\d*|vbat|vin)$/i.test(nom)) return "alimentation";
+  return "signal";
+}
+
+export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
+  const r = extraireJSON(texteBrut);
+  if (r.erreur) return { ok: false, explication: r.explication, erreurs: [r.erreur.replace("liste de pièces", "proposition de schéma")] };
+  const o = (r.valeur ?? {}) as Record<string, unknown>;
+  const erreurs: string[] = [];
+  const avertissements: string[] = [];
+  const existants = new Set(p.composants.map((c) => c.ref));
+
+  const broches = new Map<string, Broche[]>();
+  for (const x of Array.isArray(o.composants) ? o.composants.slice(0, 120) : []) {
+    const c = (x ?? {}) as Record<string, unknown>;
+    const ref = texte(c.ref, 8).toUpperCase();
+    if (!existants.has(ref)) {
+      avertissements.push(`Claude parle de ${ref || "un composant sans référence"}, absent de ta liste : ignoré.`);
+      continue;
+    }
+    const bs = lireBroches(c.broches);
+    if (bs.length) broches.set(ref, bs);
+  }
+
+  const ajoutes: Composant[] = [];
+  for (const x of Array.isArray(o.composants_ajoutes) ? o.composants_ajoutes.slice(0, 60) : []) {
+    const c = (x ?? {}) as Record<string, unknown>;
+    const designation = texte(c.designation, 200);
+    const ref = texte(c.ref, 8).toUpperCase();
+    if (!designation) continue;
+    if (!REFERENCE.test(ref) || existants.has(ref)) {
+      erreurs.push(`Composant ajouté « ${designation} » : la référence « ${ref} » est invalide ou déjà prise. Redemande le schéma.`);
+      continue;
+    }
+    existants.add(ref);
+    const comp: Composant = { ref, designation, quantite: 1, source: "a_definir" };
+    const valeur = texte(c.valeur, 60);
+    if (valeur) comp.valeur = valeur;
+    const bs = lireBroches(c.broches);
+    if (bs.length) comp.broches = bs;
+    ajoutes.push(comp);
+  }
+
+  const nets: Net[] = [];
+  const noms = new Set<string>();
+  for (const x of Array.isArray(o.nets) ? o.nets.slice(0, 300) : []) {
+    const n = (x ?? {}) as Record<string, unknown>;
+    let nom = texte(n.nom, 40).toUpperCase().replace(/\s+/g, "_");
+    if (!nom) continue;
+    if (noms.has(nom)) {
+      let i = 2;
+      while (noms.has(`${nom}_${i}`)) i++;
+      avertissements.push(`Le net ${nom} apparaît deux fois : le second devient ${nom}_${i}. À vérifier.`);
+      nom = `${nom}_${i}`;
+    }
+    const connexions: Net["connexions"] = [];
+    const vues = new Set<string>();
+    for (const y of Array.isArray(n.connexions) ? n.connexions.slice(0, 200) : []) {
+      const c = (y ?? {}) as Record<string, unknown>;
+      const ref = texte(c.ref, 8).toUpperCase();
+      const broche = texte(c.broche, 10);
+      if (!ref || !broche || vues.has(`${ref}:${broche}`)) continue;
+      if (!existants.has(ref)) {
+        erreurs.push(`Le net ${nom} relie ${ref}, qui n'existe pas. Redemande le schéma.`);
+        continue;
+      }
+      vues.add(`${ref}:${broche}`);
+      connexions.push({ ref, broche });
+    }
+    if (!connexions.length) continue;
+    noms.add(nom);
+    nets.push({ nom, classe: classeNet(nom, n.classe), connexions });
+  }
+  if (!nets.length) erreurs.push("La proposition ne contient aucune liaison (nets).");
+
+  const points = (Array.isArray(o.points_a_verifier) ? o.points_a_verifier : [])
+    .map((x) => texte(x, 1000))
+    .filter(Boolean)
+    .slice(0, 12);
+  if (erreurs.length) return { ok: false, explication: r.explication, erreurs };
+  return { ok: true, schema: { broches, ajoutes, nets, points_a_verifier: [...avertissements, ...points] }, explication: r.explication, erreurs: [] };
+}
+
+/** Applique la proposition au projet : broches, composants ajoutés, netlist et points à vérifier. */
+export function integrerSchema(p: Projet, s: PropositionSchema, maintenant = new Date()): void {
+  for (const c of p.composants) {
+    const bs = s.broches.get(c.ref);
+    if (bs) c.broches = bs;
+  }
+  p.composants.push(...s.ajoutes);
+  p.netlist = { nets: s.nets };
+  p.verifications = p.verifications.filter((v) => !(v.etape === "schema" && v.statut === "a_verifier"));
+  for (const m of s.points_a_verifier) p.verifications.push({ etape: "schema", statut: "a_verifier", message: m });
+  // Une relecture faite sur l'ancien schéma ne vaut plus.
+  p.verifications = p.verifications.filter((v) => !(v.etape === "schema" && v.statut === "ok" && v.message === RELECTURE));
+  p.historique.push({
+    date: maintenant.toISOString(),
+    etape: "schema",
+    action: `Schéma proposé par l'IA (${s.nets.length} nets, ${s.ajoutes.length} composants ajoutés)`,
+    par: "ia",
+  });
+}
+
+// ---------------------------------------------------------------------------
+// Contrôles électriques (ERC)
+
+export interface PointERC {
+  niveau: "erreur" | "avertissement";
+  message: string;
+  refs: string[];
+}
+
+const SOURCES: TypeBroche[] = ["sortie", "bidirectionnelle", "alimentation", "passive"];
+const estLED = (c: Composant) => /\bled\b/i.test(c.designation);
+const estCI = (c: Composant) => /^U\d/.test(c.ref) && (c.broches?.length ?? 0) > 3;
+
+/** Nom de la classe effective d'un net : la classe déclarée, sinon déduite du nom. */
+function classe(n: Net): NonNullable<Net["classe"]> {
+  return n.classe ?? classeNet(n.nom, undefined) ?? "signal";
+}
+
+export function controlerERC(p: Projet): PointERC[] {
+  const res: PointERC[] = [];
+  const erreur = (message: string, ...refs: string[]) => res.push({ niveau: "erreur", message, refs });
+  const avert = (message: string, ...refs: string[]) => res.push({ niveau: "avertissement", message, refs });
+  const parRef = new Map(p.composants.map((c) => [c.ref, c]));
+  const typeDe = (ref: string, numero: string): TypeBroche | undefined => parRef.get(ref)?.broches?.find((b) => b.numero === numero)?.type;
+  const nomDe = (ref: string, numero: string) => parRef.get(ref)?.broches?.find((b) => b.numero === numero)?.nom ?? numero;
+  const netDe = new Map<string, Net>();
+
+  for (const n of p.netlist.nets) {
+    for (const { ref, broche } of n.connexions) {
+      const cle = `${ref}:${broche}`;
+      const autre = netDe.get(cle);
+      if (autre && autre.nom !== n.nom) erreur(`${ref} broche ${broche} est dans deux nets (${autre.nom} et ${n.nom}) : court-circuit.`, ref);
+      netDe.set(cle, n);
+      const c = parRef.get(ref);
+      if (!c) erreur(`Le net ${n.nom} relie ${ref}, absent de la liste des composants.`, ref);
+      else if (c.broches && !c.broches.some((b) => b.numero === broche)) erreur(`${ref} n'a pas de broche ${broche} (net ${n.nom}).`, ref);
+    }
+    const types = n.connexions.map((x) => typeDe(x.ref, x.broche));
+    const cl = classe(n);
+    if (n.connexions.length === 1) avert(`Le net ${n.nom} ne relie qu'une seule broche (${n.connexions[0]!.ref}).`, n.connexions[0]!.ref);
+    const sorties = n.connexions.filter((_, i) => types[i] === "sortie");
+    if (sorties.length > 1) erreur(`Le net ${n.nom} relie plusieurs sorties (${sorties.map((x) => x.ref).join(", ")}) : elles se court-circuitent.`, ...sorties.map((x) => x.ref));
+    if (types.includes("entree") && !types.some((t) => t && SOURCES.includes(t)))
+      avert(`Le net ${n.nom} n'a que des entrées : rien ne fixe sa tension (résistance de tirage ?).`, ...n.connexions.map((x) => x.ref));
+    n.connexions.forEach((x, i) => {
+      if (types[i] === "masse" && cl !== "masse") erreur(`${x.ref} : la broche ${nomDe(x.ref, x.broche)} est une masse, mais elle est reliée au net ${n.nom}.`, x.ref);
+      if (types[i] === "alimentation" && cl === "masse") erreur(`${x.ref} : la broche d'alimentation ${nomDe(x.ref, x.broche)} est reliée à la masse ${n.nom} : court-circuit.`, x.ref);
+      if (types[i] === "non_connectee") avert(`${x.ref} : la broche ${nomDe(x.ref, x.broche)} est marquée « non connectée », mais elle est dans le net ${n.nom}.`, x.ref);
+    });
+  }
+
+  let sansBroches = 0;
+  for (const c of p.composants) {
+    if (!c.broches?.length) {
+      sansBroches++;
+      continue;
+    }
+    for (const b of c.broches) {
+      if (netDe.has(`${c.ref}:${b.numero}`) || b.type === "non_connectee") continue;
+      if (b.type === "masse" || b.type === "alimentation") erreur(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Une alimentation ou une masse oubliée empêche la carte de marcher.`, c.ref);
+      else avert(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Si c'est voulu, marque-la « non connectée ».`, c.ref);
+    }
+  }
+  if (sansBroches) avert(`${sansBroches} composant${sansBroches > 1 ? "s n'ont" : " n'a"} pas encore de broches : ${sansBroches > 1 ? "ils ne sont pas" : "il n'est pas"} dans le schéma.`);
+
+  if (p.netlist.nets.length && !p.netlist.nets.some((n) => classe(n) === "masse")) erreur("Aucun net de masse (GND) dans le schéma.");
+
+  // LED sans résistance : ses deux broches sont directement sur l'alimentation et la masse.
+  for (const c of p.composants.filter(estLED)) {
+    const classes = (c.broches ?? []).map((b) => netDe.get(`${c.ref}:${b.numero}`)).map((n) => (n ? classe(n) : undefined));
+    if (classes.includes("alimentation") && classes.includes("masse")) erreur(`${c.ref} : la LED est branchée directement entre l'alimentation et la masse. Il faut une résistance en série, sinon elle grille.`, c.ref);
+  }
+
+  // Découplage : chaque circuit intégré a un condensateur entre son alimentation et la masse.
+  for (const c of p.composants.filter(estCI)) {
+    const alim = c.broches!.filter((b) => b.type === "alimentation").map((b) => netDe.get(`${c.ref}:${b.numero}`)).filter((n): n is Net => !!n);
+    if (!alim.length) continue;
+    const decouple = alim.some((n) =>
+      n.connexions.some((x) => {
+        if (!/^C\d/.test(x.ref)) return false;
+        const cond = parRef.get(x.ref);
+        return (cond?.broches ?? []).some((b) => {
+          const m = netDe.get(`${x.ref}:${b.numero}`);
+          return m && classe(m) === "masse";
+        });
+      }),
+    );
+    if (!decouple) avert(`${c.ref} : pas de condensateur de découplage (100 nF) entre son alimentation et GND.`, c.ref);
+  }
+
+  if (concerneSecteur(p)) res.push(...controlerSecteur(p, netDe));
+  return res;
+}
+
+function controlerSecteur(p: Projet, netDe: Map<string, Net>): PointERC[] {
+  const res: PointERC[] = [];
+  const fusibles = p.composants.filter((c) => /^F\d/.test(c.ref) || /fusible/i.test(c.designation));
+  if (!fusibles.length) res.push({ niveau: "erreur", message: "Secteur 230 V : aucun fusible dans le schéma. Il faut un fusible en série sur la phase, juste après l'entrée.", refs: [] });
+  for (const f of fusibles) {
+    const relies = (f.broches ?? []).filter((b) => netDe.has(`${f.ref}:${b.numero}`)).length;
+    if (relies < 2) res.push({ niveau: "erreur", message: `Secteur 230 V : le fusible ${f.ref} n'est pas branché en série (ses deux broches doivent être reliées).`, refs: [f.ref] });
+  }
+  const terre = p.netlist.nets.find((n) => /^(PE|TERRE|EARTH)(_\d+)?$/i.test(n.nom));
+  if (!terre) res.push({ niveau: "erreur", message: "Secteur 230 V : pas de net de terre (PE). Relie la terre du bornier d'entrée aux parties métalliques et au boîtier s'il est conducteur.", refs: [] });
+  else if (terre.connexions.length < 2) res.push({ niveau: "avertissement", message: "Secteur 230 V : le net de terre PE ne relie qu'une broche. Vérifie qu'il atteint les parties métalliques.", refs: terre.connexions.map((x) => x.ref) });
+  return res;
+}
+
+// ---------------------------------------------------------------------------
+// Check-list de l'étape
+
+export const RELECTURE = "Schéma relu avec un·e animateur·ice";
+export const CONTROLE_SECTEUR = "Circuit secteur contrôlé par un membre expérimenté (avant la première mise sous tension)";
+
+export interface ControleSchema {
+  libelle: string;
+  ok: boolean;
+  /** Case que la personne coche elle-même. */
+  manuel?: string;
+}
+
+export function controlerSchema(p: Projet, erc = controlerERC(p)): ControleSchema[] {
+  const n = p.netlist.nets.length;
+  const erreurs = erc.filter((x) => x.niveau === "erreur").length;
+  const avert = erc.filter((x) => x.niveau === "avertissement").length;
+  const coche = (m: string) => p.verifications.some((v) => v.etape === "schema" && v.statut === "ok" && v.message === m);
+  const res: ControleSchema[] = [
+    { libelle: "Toutes les broches déclarées, GND compris", ok: p.composants.length > 0 && p.composants.every((c) => c.broches?.length) },
+    { libelle: erreurs ? `Erreurs du contrôle électrique (${erreurs})` : "Aucune erreur du contrôle électrique", ok: n > 0 && erreurs === 0 },
+    { libelle: avert ? `Avertissements à lire (${avert})` : "Aucun avertissement", ok: n > 0 && avert === 0 },
+    { libelle: RELECTURE, ok: coche(RELECTURE), manuel: RELECTURE },
+  ];
+  if (concerneSecteur(p)) res.push({ libelle: CONTROLE_SECTEUR, ok: coche(CONTROLE_SECTEUR), manuel: CONTROLE_SECTEUR });
+  return res;
+}
+
+export function cocher(p: Projet, message: string, ok: boolean): void {
+  p.verifications = p.verifications.filter((v) => !(v.etape === "schema" && v.statut === "ok" && v.message === message));
+  if (ok) p.verifications.push({ etape: "schema", statut: "ok", message });
+}
+
+/** Préfixe de référence d'un composant (utile pour le dessin). */
+export function familleSymbole(c: Composant): string {
+  const m = c.ref.match(/^[A-Z]+/);
+  return m ? m[0] : prefixeReference(c.designation);
+}
