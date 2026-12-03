@@ -1,0 +1,154 @@
+// Empreintes traversantes pour une carte simple face gravée à la CNC du Fablab.
+// Toutes les pastilles sont rondes (plus simples à isoler à la fraise) ; la broche 1 est repérée par la sérigraphie.
+// Les cotes viennent des boîtiers standard ; celles marquées « approx » sont à confirmer avec la pièce en main.
+import type { Composant } from "./projet.ts";
+import { familleSymbole } from "./schema.ts";
+
+export interface Pastille {
+  /** Numéro de la pastille dans l'empreinte, de 1 à n. */
+  n: number;
+  x: number;
+  y: number;
+  diametre: number;
+  percage: number;
+}
+
+export interface Empreinte {
+  nom: string;
+  pastilles: Pastille[];
+  /** Encombrement du corps, relatif à la pastille 1 (mm). */
+  corps: { x0: number; y0: number; x1: number; y1: number };
+  /** Vrai si les cotes sont supposées : à vérifier sur la pièce. */
+  approx: boolean;
+}
+
+const PAS = 2.54;
+
+function pad(n: number, x: number, y: number, percage = 0.8): Pastille {
+  // Pastilles plus petites au pas de 2,54 mm pour laisser l'écart d'isolation.
+  return { n, x, y, percage, diametre: percage >= 1.2 ? 2.8 : percage >= 1 ? 2.2 : 1.9 };
+}
+
+function encadrer(pastilles: Pastille[], marge = 1.2): Empreinte["corps"] {
+  const xs = pastilles.map((p) => p.x);
+  const ys = pastilles.map((p) => p.y);
+  return { x0: Math.min(...xs) - marge, y0: Math.min(...ys) - marge, x1: Math.max(...xs) + marge, y1: Math.max(...ys) + marge };
+}
+
+export function axiale(entraxe: number, percage = 0.8, nom = `Axial ${entraxe} mm`, corps = 2.4): Empreinte {
+  const p = [pad(1, 0, 0, percage), pad(2, entraxe, 0, percage)];
+  return { nom, pastilles: p, corps: { x0: 1.6, y0: -corps / 2 - 0.4, x1: entraxe - 1.6, y1: corps / 2 + 0.4 }, approx: false };
+}
+
+export function radiale(entraxe: number, diametreCorps: number, percage = 0.8, nom = `Radial ${entraxe} mm`): Empreinte {
+  const p = [pad(1, 0, 0, percage), pad(2, entraxe, 0, percage)];
+  const r = diametreCorps / 2;
+  return { nom, pastilles: p, corps: { x0: entraxe / 2 - r, y0: -r, x1: entraxe / 2 + r, y1: r }, approx: false };
+}
+
+export function enLigne(n: number, pas = PAS, percage = 0.8, nom = `Ligne ${n} × ${pas} mm`, profondeur = 2.5): Empreinte {
+  const p = Array.from({ length: n }, (_, i) => pad(i + 1, i * pas, 0, percage));
+  const c = encadrer(p);
+  return { nom, pastilles: p, corps: { ...c, y0: -profondeur, y1: profondeur }, approx: false };
+}
+
+export function dip(n: number, ecart = 7.62): Empreinte {
+  const m = n / 2;
+  const p: Pastille[] = [];
+  for (let i = 0; i < m; i++) p.push(pad(i + 1, 0, i * PAS));
+  for (let i = 0; i < m; i++) p.push(pad(m + i + 1, ecart, (m - 1 - i) * PAS));
+  return { nom: `DIP-${n}`, pastilles: p, corps: { x0: 1.2, y0: -1.3, x1: ecart - 1.2, y1: (m - 1) * PAS + 1.3 }, approx: false };
+}
+
+/** Deux rangées de broches (module type Arduino Nano). */
+export function module(n: number, ecart: number): Empreinte {
+  const e = dip(n, ecart);
+  return { ...e, nom: `Module ${n} broches, rangées à ${ecart} mm`, corps: { x0: -1.5, y0: -2.5, x1: ecart + 1.5, y1: (n / 2 - 1) * PAS + 2.5 }, approx: true };
+}
+
+function poussoir(): Empreinte {
+  const p = [pad(1, 0, 0, 1), pad(2, 6.5, 0, 1), pad(3, 0, 4.5, 1), pad(4, 6.5, 4.5, 1)];
+  return { nom: "Bouton poussoir 6 × 6 mm", pastilles: p, corps: { x0: 0.25, y0: -0.75, x1: 6.25, y1: 5.25 }, approx: false };
+}
+
+function to220(): Empreinte {
+  const e = enLigne(3, PAS, 1.0, "TO-220 vertical", 2.4);
+  return { ...e, corps: { x0: -2.5, y0: -3.2, x1: 7.6, y1: 1.6 } };
+}
+
+/** Choisit l'empreinte d'un composant d'après son champ « empreinte », sinon d'après sa famille et ses broches. */
+export function choisirEmpreinte(c: Composant): Empreinte {
+  const n = Math.max(1, c.broches?.length ?? 2);
+  const t = `${c.designation} ${c.valeur ?? ""} ${c.empreinte ?? ""}`;
+  const e = (c.empreinte ?? "").toUpperCase();
+  const dipN = e.match(/DIP-?(\d+)/);
+  if (dipN && Number(dipN[1]) % 2 === 0) return dip(Number(dipN[1]), Number(dipN[1]) > 28 ? 15.24 : 7.62);
+  if (/TO-?220/.test(e) || /\b(78\d\d|LM317|IRF\w+|TIP\d+|L78)/i.test(t)) return to220();
+  if (/TO-?92/.test(e)) return enLigne(3, PAS, 0.8, "TO-92", 2.2);
+
+  const fam = familleSymbole(c);
+  const approx = (x: Empreinte): Empreinte => ({ ...x, approx: true });
+  switch (fam) {
+    case "R":
+      return axiale(10.16, 0.8, "Résistance axiale 10,16 mm");
+    case "RV":
+      return approx(enLigne(n, 5, 1.0, "Potentiomètre", 5));
+    case "C":
+      return /[ée]lectrolyt|chimique|polaris/i.test(t) ? radiale(2.54, 6.3, 0.8, "Condensateur chimique Ø6,3 mm") : radiale(5.08, 5, 0.8, "Condensateur céramique 5,08 mm");
+    case "L":
+      return approx(axiale(10.16, 0.8, "Inductance axiale"));
+    case "D":
+      return /\bled\b/i.test(t) ? radiale(2.54, 5.8, 0.8, "LED 5 mm") : axiale(10.16, 1.0, "Diode axiale (DO-41)", 2.8);
+    case "F":
+      return /5\s?[x×]\s?20|porte/i.test(t) ? approx(axiale(22.6, 1.3, "Porte-fusible 5 × 20 mm", 9)) : approx(axiale(10.16, 1.0, "Fusible"));
+    case "SW":
+      return n === 4 ? poussoir() : approx(enLigne(n, 5.08, 1.0, "Interrupteur", 3));
+    case "J":
+      return /bornier|wago|vis/i.test(t) ? enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4) : enLigne(n, PAS, 1.0, `Connecteur ${n} broches 2,54 mm`);
+    case "BT":
+    case "M":
+      return enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4);
+    case "Q":
+      return n === 3 ? enLigne(3, PAS, 0.8, "TO-92", 2.2) : approx(enLigne(n, PAS));
+    case "Y":
+      return approx(radiale(4.88, 4.7, 0.8, "Quartz HC-49"));
+    case "BZ":
+      return approx(radiale(7.6, 12, 0.8, "Buzzer Ø12 mm"));
+    case "K":
+      return approx(n >= 4 && n % 2 === 0 ? dip(n, 12.7) : enLigne(n, 5.08, 1.0, "Relais", 8));
+    case "U":
+      if (/arduino nano/i.test(t) && n === 30) return module(30, 15.24);
+      if (/module|esp|arduino|capteur|hc-|dht/i.test(t)) return approx(enLigne(n, PAS, 1.0, `Module ${n} broches 2,54 mm`, 6));
+      if (n >= 4 && n % 2 === 0) return dip(n, n > 28 ? 15.24 : 7.62);
+      return n === 3 ? approx(to220()) : approx(enLigne(n, PAS));
+    default:
+      return approx(enLigne(n, PAS));
+  }
+}
+
+/** Associe chaque broche du composant à une pastille de son empreinte. */
+export function brochesVersPastilles(c: Composant, e: Empreinte): Map<string, Pastille> {
+  const res = new Map<string, Pastille>();
+  const broches = c.broches ?? [];
+  const parN = new Map(e.pastilles.map((p) => [p.n, p]));
+  const numeriques = broches.every((b) => /^\d+$/.test(b.numero) && parN.has(Number(b.numero)));
+  if (numeriques) {
+    for (const b of broches) res.set(b.numero, parN.get(Number(b.numero))!);
+    return res;
+  }
+  // Diode et LED : pastille 1 = cathode, comme dans KiCad.
+  if (familleSymbole(c) === "D" && broches.length === 2) {
+    const k = broches.find((b) => /^(k|c|-)$/i.test(b.numero) || /cathode|^k$/i.test(b.nom));
+    if (k) {
+      const a = broches.find((b) => b !== k)!;
+      res.set(k.numero, parN.get(1)!);
+      res.set(a.numero, parN.get(2)!);
+      return res;
+    }
+  }
+  broches.forEach((b, i) => {
+    const p = parN.get(i + 1);
+    if (p) res.set(b.numero, p);
+  });
+  return res;
+}

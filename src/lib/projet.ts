@@ -75,6 +75,9 @@ export interface Projet {
     hauteur_mm?: number;
     placements: { ref: string; x: number; y: number; rotation?: number; face?: "dessus" | "dessous" }[];
     pistes: { net: string; largeur_mm: number; face?: "dessus" | "dessous"; points: [number, number][] }[];
+    /** Fils (straps) à souder quand une liaison ne passe pas en simple face. */
+    ponts?: { net: string; de: [number, number]; a: [number, number] }[];
+    regles?: { piste_mm?: number; piste_alim_mm?: number; ecart_mm?: number; ecart_secteur_mm?: number; marge_bord_mm?: number };
   };
   fabrication: {
     fichiers: { nom: string; type: "gerber" | "excellon" | "gcode" | "3mf" | "pdf" | "autre"; outil?: string; contenu?: string }[];

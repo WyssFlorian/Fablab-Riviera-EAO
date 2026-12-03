@@ -11,8 +11,9 @@ Adresse : **https://eao.fablab-riviera.ch**
 | 0. Fondations | Application, format de projet commun, relais Cloudflare, publication, tests | Fait |
 | 1. Socle et pré-étude | Modes débutant et confirmé, questionnaire guidé, dialogue avec Claude, cahier des charges | Fait |
 | 2. Recherche de pièces | Inventaire du Fablab, puis recherche web | Fait |
-| 3a. Schéma | Schéma proposé par Claude, contrôle électrique (ERC), dessin SVG, netlist, règles 230 V | En cours |
-| 3b à 3f. Suite de la chaîne | Carte et Gerber, G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
+| 3a. Schéma | Schéma proposé par Claude, contrôle électrique (ERC), dessin SVG, netlist, règles 230 V | Fait |
+| 3b. Carte et Gerber | Empreintes traversantes, placement automatique, routage simple face avec ponts, DRC, Gerber et perçages, conseils de placement par Claude | En cours |
+| 3c à 3f. Suite de la chaîne | G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
 | 4. Moteur robuste | KiCad, SKiDL, Freerouting sur le PC connecté | À venir |
 
 Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fablab-Riviera – Plan de réalisation du logiciel EAO ».

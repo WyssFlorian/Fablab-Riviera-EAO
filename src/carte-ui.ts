@@ -1,0 +1,217 @@
+// Interface de l'étape 4 : placement, routage simple face, contrôle DRC, aperçu et fichiers Gerber.
+import { nomFichier, type Projet } from "./lib/projet.ts";
+import type { EtatIA } from "./lib/ia.ts";
+import { concerneSecteur } from "./lib/pre-etude.ts";
+import { composantsCarte, regles, type Regles } from "./lib/carte.ts";
+import { controlerDRC } from "./lib/drc.ts";
+import { dessinerCarte, dessinerCarteEchelle1 } from "./lib/dessin-carte.ts";
+import { fichiersFabrication } from "./lib/gerber.ts";
+import { appliquerPropositionCarte, controlerCarte, placerEtRouter, routerANouveau, type Bilan } from "./lib/etape-carte.ts";
+import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
+import { cocher } from "./lib/schema.ts";
+import { enregistrerFichier } from "./lib/telechargement.ts";
+import { DialogueIA, echapper } from "./dialogue-ia.ts";
+
+export interface LienCarte {
+  projet(): Projet | null;
+  etatIA(): EtatIA;
+  modifie(): void;
+}
+
+const CHAMPS: { cle: keyof Regles; libelle: string }[] = [
+  { cle: "piste_mm", libelle: "Piste signal (mm)" },
+  { cle: "piste_alim_mm", libelle: "Piste alimentation (mm)" },
+  { cle: "ecart_mm", libelle: "Écart entre cuivres (mm)" },
+  { cle: "marge_bord_mm", libelle: "Marge au bord (mm)" },
+];
+
+const f1 = (v: number) => v.toLocaleString("fr-CH", { maximumFractionDigits: 2 });
+
+export class Carte {
+  private dialogue: DialogueIA | null = null;
+  private vue: "dessus" | "dessous" = "dessus";
+  private cle = "";
+
+  constructor(
+    private readonly racine: HTMLElement,
+    private readonly lien: LienCarte,
+  ) {}
+
+  rendre(): void {
+    const p = this.lien.projet();
+    if (!p) {
+      this.racine.innerHTML = `<p class="vide">Crée ou ouvre un projet pour dessiner sa carte.</p>`;
+      return;
+    }
+    const r = regles(p);
+    const secteur = concerneSecteur(p);
+    this.racine.innerHTML = `
+      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte.</div>` : ""}
+      <div class="panneau" id="routage">
+        <h3>Placer et router</h3>
+        <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>
+        <div class="ligne regles">
+          ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="0.05" min="0.1" max="5" data-regle="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
+        </div>
+        <div class="ligne">
+          <button class="btn" type="button" data-r="placer">Placer et router</button>
+          <button class="btn discret" type="button" data-r="router" ${p.carte.placements.length ? "" : "disabled"}>Router à nouveau</button>
+        </div>
+        <div class="messages" data-r="msg-routage" aria-live="polite"></div>
+      </div>
+      <div class="panneau" id="apercu-carte"></div>
+      <div class="panneau" id="drc"></div>
+      <div class="panneau" id="dialogue-carte"></div>
+      <div class="panneau" id="controles-carte"></div>`;
+
+    const lireRegles = (): Partial<Regles> => {
+      const res: Partial<Regles> = {};
+      this.racine.querySelectorAll<HTMLInputElement>("[data-regle]").forEach((i) => {
+        const v = Number(i.value.replace(",", "."));
+        if (Number.isFinite(v) && v >= 0.1 && v <= 5) res[i.dataset.regle as keyof Regles] = v;
+      });
+      return res;
+    };
+    const lancer = (fn: () => Bilan & { horsCarte?: string[] }) => {
+      const msg = this.racine.querySelector('[data-r="msg-routage"]')!;
+      msg.innerHTML = `<div class="message succes">Calcul en cours…</div>`;
+      // laisse le navigateur afficher le message avant le calcul
+      setTimeout(() => {
+        try {
+          const b = fn();
+          this.lien.modifie();
+          this.rendre();
+          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : agrandis-la dans la pré-étude.` : "";
+          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${echapper(hors)}</div>`;
+        } catch (e) {
+          msg.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))}</div>`;
+        }
+      }, 30);
+    };
+    const avant = () => {
+      if (!composantsCarte(p).length) return "Il faut d'abord un schéma avec les broches des composants (étape 3).";
+      return null;
+    };
+    this.racine.querySelector('[data-r="placer"]')!.addEventListener("click", () => {
+      const e = avant();
+      if (e) {
+        this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(e)}</div>`;
+        return;
+      }
+      lancer(() => placerEtRouter(p, lireRegles()));
+    });
+    this.racine.querySelector('[data-r="router"]')!.addEventListener("click", () => lancer(() => routerANouveau(p, lireRegles())));
+
+    this.dialogue = new DialogueIA(this.racine.querySelector("#dialogue-carte")!, this.lien.etatIA, {
+      tache: "carte",
+      titre: "Demander à Claude un meilleur placement",
+      intro: "Claude voit les composants, les liaisons et les problèmes de la carte, et propose un placement. La page re-route et recontrôle : Claude ne trace jamais les pistes lui-même.",
+      invite: () => construireInviteCarte(this.lien.projet()!),
+      avant: () => (this.lien.projet()?.carte.placements.length ? null : "Lance d'abord « Placer et router »."),
+      traiter: (texte) => {
+        const projet = this.lien.projet()!;
+        const r = lireReponseCarte(texte, projet);
+        if (!r.ok || !r.proposition) throw new Error(r.erreurs.join(" "));
+        const b = appliquerPropositionCarte(projet, r.proposition);
+        this.lien.modifie();
+        this.rendreResultat();
+        const erreurs = controlerDRC(projet).filter((d) => d.niveau === "erreur").length;
+        return {
+          explication: r.explication,
+          message: `Placement de Claude appliqué : ${b.pistes} pistes, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, ${erreurs} erreur${erreurs > 1 ? "s" : ""} DRC. Compare avec le placement automatique et garde le meilleur.`,
+        };
+      },
+    });
+    this.dialogue.rendre();
+    this.rendreResultat();
+  }
+
+  rafraichir(): void {
+    const p = this.lien.projet();
+    // le calcul (DRC, aperçu, Gerber) ne se refait que si la carte ou le schéma ont changé
+    const cle = p ? JSON.stringify([p.carte, p.netlist, p.composants, p.verifications, p.besoins.contraintes, this.vue]) : "";
+    if (cle === this.cle) return;
+    this.cle = cle;
+    this.dialogue?.majInvite();
+    this.rendreResultat();
+  }
+
+  private rendreResultat(): void {
+    const p = this.lien.projet();
+    const zApercu = this.racine.querySelector("#apercu-carte");
+    const zDrc = this.racine.querySelector("#drc");
+    const zCtrl = this.racine.querySelector("#controles-carte");
+    if (!p || !zApercu || !zDrc || !zCtrl) return;
+    const routee = !!(p.carte.placements.length && p.carte.largeur_mm && p.carte.hauteur_mm);
+    const drc = routee ? controlerDRC(p) : [];
+
+    if (!routee) {
+      zApercu.innerHTML = `<h3>Aperçu de la carte</h3><p class="note">L'aperçu apparaîtra ici après « Placer et router ».</p>`;
+    } else {
+      const base = nomFichier(p).replace(/\.json$/, "");
+      const fichiers = fichiersFabrication(p, base);
+      zApercu.innerHTML = `
+        <h3>Aperçu de la carte</h3>
+        <div class="ligne" role="group" aria-label="Vue">
+          <button class="btn ${this.vue === "dessus" ? "" : "discret"}" type="button" data-vue="dessus" aria-pressed="${this.vue === "dessus"}">Côté composants</button>
+          <button class="btn ${this.vue === "dessous" ? "" : "discret"}" type="button" data-vue="dessous" aria-pressed="${this.vue === "dessous"}">Côté cuivre (miroir)</button>
+        </div>
+        <div class="carte-svg" tabindex="0" aria-label="Aperçu de la carte (fais défiler si besoin)">${dessinerCarte(p, { vue: this.vue, drc })}</div>
+        <p class="note">${p.carte.ponts?.length ? "Trait rouge pointillé : pont à souder côté composants. " : ""}Cercle rouge : erreur du contrôle DRC. Contour pointillé : empreinte supposée, à vérifier.</p>
+        <h4>Fichiers pour la fabrication</h4>
+        <ul class="fichiers">
+          ${fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-fichier="${i}">${echapper(f.nom)}</button> <span class="note">${echapper(f.description)}</span></li>`).join("")}
+          <li><button class="btn discret" type="button" data-r="echelle1">${echapper(base)}-echelle-1.svg</button> <span class="note">Aperçu à l'échelle 1, à imprimer sans mise à l'échelle</span></li>
+        </ul>
+        <div class="messages" data-r="msg-fichiers" aria-live="polite"></div>`;
+      const msg = (m: string | null) => {
+        const z = zApercu.querySelector('[data-r="msg-fichiers"]');
+        if (z) z.innerHTML = m ? `<div class="message erreur">${echapper(m)}</div>` : "";
+      };
+      zApercu.querySelectorAll<HTMLButtonElement>("[data-vue]").forEach((b) =>
+        b.addEventListener("click", () => {
+          this.vue = b.dataset.vue === "dessous" ? "dessous" : "dessus";
+          this.rendreResultat();
+        }),
+      );
+      zApercu.querySelectorAll<HTMLButtonElement>("[data-fichier]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          const f = fichiers[Number(b.dataset.fichier)]!;
+          msg(await enregistrerFichier(f.nom, f.contenu, f.type === "gerber" ? "application/vnd.gerber" : "text/plain"));
+        }),
+      );
+      zApercu.querySelector('[data-r="echelle1"]')?.addEventListener("click", async () => msg(await enregistrerFichier(`${base}-echelle-1.svg`, dessinerCarteEchelle1(p), "image/svg+xml")));
+    }
+
+    const erreurs = drc.filter((d) => d.niveau === "erreur");
+    const avert = drc.filter((d) => d.niveau === "avertissement");
+    zDrc.innerHTML = `
+      <h3>Contrôle DRC</h3>
+      <p class="astuce"><b>Astuce :</b> le contrôle mesure les écarts entre cuivres, la largeur des pistes, la marge au bord et vérifie que chaque liaison est bien tracée.</p>
+      ${
+        !routee
+          ? `<p class="note">Pas encore de carte à contrôler.</p>`
+          : drc.length
+            ? `<ul class="liste erc">${[...erreurs, ...avert].map((x) => `<li><span class="puce ${x.niveau === "erreur" ? "bad" : "warn"}">${x.niveau === "erreur" ? "Erreur" : "À vérifier"}</span> ${echapper(x.message)}</li>`).join("")}</ul>`
+            : `<p class="message succes">Aucune erreur ni avertissement. Imprime la carte à l'échelle 1 pour vérifier les empreintes.</p>`
+      }`;
+
+    const points = p.verifications.filter((v) => v.etape === "carte" && v.statut === "a_verifier");
+    zCtrl.innerHTML = `
+      ${points.length ? `<div><h4>Conseils de Claude, à vérifier</h4><ul class="liste a-verifier">${points.map((v) => `<li>${echapper(v.message)}</li>`).join("")}</ul></div>` : ""}
+      <div><h4>Contrôles avant de passer au fraisage</h4><ul class="verifs">${controlerCarte(p, drc)
+        .map((x) =>
+          x.manuel
+            ? `<li class="${x.ok ? "ok" : ""}"><label class="case"><input type="checkbox" data-cocher="${echapper(x.manuel)}" ${x.ok ? "checked" : ""} ${routee ? "" : "disabled"}/> ${echapper(x.libelle)}</label></li>`
+            : `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "☐"}</span> ${echapper(x.libelle)}<span class="sr">${x.ok ? " : fait" : " : à faire"}</span></li>`,
+        )
+        .join("")}</ul></div>`;
+    zCtrl.querySelectorAll<HTMLInputElement>("[data-cocher]").forEach((c) =>
+      c.addEventListener("change", () => {
+        cocher(p, c.dataset.cocher!, c.checked, "carte");
+        this.lien.modifie();
+        this.rendreResultat();
+      }),
+    );
+  }
+}

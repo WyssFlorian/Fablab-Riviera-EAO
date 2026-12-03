@@ -1,0 +1,390 @@
+{
+ "format": "fablab-riviera-eao",
+ "version": "0.1.0",
+ "meta": {
+  "id": "test-555-clignotant",
+  "titre": "Clignotant NE555",
+  "auteur": "Fablab-Riviera",
+  "cree_le": "2026-12-03T10:00:00Z",
+  "modifie_le": "2026-12-03T10:00:00Z",
+  "mode": "debutant",
+  "moteur": "navigateur"
+ },
+ "besoins": {
+  "description": "Allumer une LED rouge quand on branche une pile 9 V, pour tester la chaîne du Fablab.",
+  "fonctions": [
+   "Allumer une LED rouge en continu"
+  ],
+  "contraintes": {
+   "alimentation": "Pile 9 V",
+   "tension_v": 9,
+   "faces": 1
+  },
+  "questions_reponses": [
+   {
+    "question": "Faut-il un interrupteur ?",
+    "reponse": "Non, la pile se débranche."
+   }
+  ]
+ },
+ "composants": [
+  {
+   "ref": "J1",
+   "designation": "Bornier 2 points pas 5,08 mm",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "+9V",
+     "type": "alimentation"
+    },
+    {
+     "numero": "2",
+     "nom": "GND",
+     "type": "masse"
+    }
+   ]
+  },
+  {
+   "ref": "U1",
+   "designation": "NE555",
+   "empreinte": "DIP-8",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "GND",
+     "type": "masse"
+    },
+    {
+     "numero": "2",
+     "nom": "TRIG",
+     "type": "entree"
+    },
+    {
+     "numero": "3",
+     "nom": "OUT",
+     "type": "sortie"
+    },
+    {
+     "numero": "4",
+     "nom": "RESET",
+     "type": "entree"
+    },
+    {
+     "numero": "5",
+     "nom": "CTRL",
+     "type": "passive"
+    },
+    {
+     "numero": "6",
+     "nom": "THR",
+     "type": "entree"
+    },
+    {
+     "numero": "7",
+     "nom": "DIS",
+     "type": "sortie"
+    },
+    {
+     "numero": "8",
+     "nom": "VCC",
+     "type": "alimentation"
+    }
+   ]
+  },
+  {
+   "ref": "R1",
+   "designation": "Résistance 1/4 W",
+   "valeur": "1 kΩ",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "1",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "2",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R2",
+   "designation": "Résistance 1/4 W",
+   "valeur": "10 kΩ",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "1",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "2",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "R3",
+   "designation": "Résistance 1/4 W",
+   "valeur": "470 Ω",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "1",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "2",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C1",
+   "designation": "Condensateur électrolytique",
+   "valeur": "10 µF",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "+",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "-",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C2",
+   "designation": "Condensateur céramique",
+   "valeur": "10 nF",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "1",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "2",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "C3",
+   "designation": "Condensateur céramique",
+   "valeur": "100 nF",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "1",
+     "nom": "1",
+     "type": "passive"
+    },
+    {
+     "numero": "2",
+     "nom": "2",
+     "type": "passive"
+    }
+   ]
+  },
+  {
+   "ref": "D1",
+   "designation": "LED rouge 5 mm",
+   "quantite": 1,
+   "source": "inventaire",
+   "broches": [
+    {
+     "numero": "A",
+     "nom": "Anode",
+     "type": "passive"
+    },
+    {
+     "numero": "K",
+     "nom": "Cathode",
+     "type": "passive"
+    }
+   ]
+  }
+ ],
+ "netlist": {
+  "nets": [
+   {
+    "nom": "VCC",
+    "classe": "alimentation",
+    "connexions": [
+     {
+      "ref": "J1",
+      "broche": "1"
+     },
+     {
+      "ref": "U1",
+      "broche": "8"
+     },
+     {
+      "ref": "U1",
+      "broche": "4"
+     },
+     {
+      "ref": "R1",
+      "broche": "1"
+     },
+     {
+      "ref": "C3",
+      "broche": "1"
+     }
+    ]
+   },
+   {
+    "nom": "GND",
+    "classe": "masse",
+    "connexions": [
+     {
+      "ref": "J1",
+      "broche": "2"
+     },
+     {
+      "ref": "U1",
+      "broche": "1"
+     },
+     {
+      "ref": "C1",
+      "broche": "2"
+     },
+     {
+      "ref": "C2",
+      "broche": "2"
+     },
+     {
+      "ref": "C3",
+      "broche": "2"
+     },
+     {
+      "ref": "D1",
+      "broche": "K"
+     }
+    ]
+   },
+   {
+    "nom": "DIS",
+    "classe": "signal",
+    "connexions": [
+     {
+      "ref": "U1",
+      "broche": "7"
+     },
+     {
+      "ref": "R1",
+      "broche": "2"
+     },
+     {
+      "ref": "R2",
+      "broche": "1"
+     }
+    ]
+   },
+   {
+    "nom": "THR",
+    "classe": "signal",
+    "connexions": [
+     {
+      "ref": "U1",
+      "broche": "6"
+     },
+     {
+      "ref": "U1",
+      "broche": "2"
+     },
+     {
+      "ref": "R2",
+      "broche": "2"
+     },
+     {
+      "ref": "C1",
+      "broche": "1"
+     }
+    ]
+   },
+   {
+    "nom": "CTRL",
+    "classe": "signal",
+    "connexions": [
+     {
+      "ref": "U1",
+      "broche": "5"
+     },
+     {
+      "ref": "C2",
+      "broche": "1"
+     }
+    ]
+   },
+   {
+    "nom": "OUT",
+    "classe": "signal",
+    "connexions": [
+     {
+      "ref": "U1",
+      "broche": "3"
+     },
+     {
+      "ref": "R3",
+      "broche": "1"
+     }
+    ]
+   },
+   {
+    "nom": "LED",
+    "classe": "signal",
+    "connexions": [
+     {
+      "ref": "R3",
+      "broche": "2"
+     },
+     {
+      "ref": "D1",
+      "broche": "A"
+     }
+    ]
+   }
+  ]
+ },
+ "carte": {
+  "faces": 1,
+  "placements": [],
+  "pistes": []
+ },
+ "fabrication": {
+  "fichiers": []
+ },
+ "verifications": [],
+ "historique": [
+  {
+   "date": "2026-12-03T10:00:00Z",
+   "etape": "pre-etude",
+   "action": "Projet créé",
+   "par": "membre"
+  }
+ ]
+}
