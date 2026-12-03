@@ -1,151 +1,7 @@
 {
- "date": "2026-12-01",
+ "date": "2026-12-03",
  "source": "Composants Fablab-Riviera",
  "composants": [
-  {
-   "id": "t9-cordon-caoutchouc-noir-pour-joints",
-   "nom": "Cordon caoutchouc noir pour joints",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R1-C1",
-   "quantite": "1 lot",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-cordons-silicone-joints-fins",
-   "nom": "Cordons silicone / joints fins",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R1-C2",
-   "quantite": "1 lot",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-coupe-tube",
-   "nom": "Coupe-tube",
-   "famille": "Outils",
-   "tiroir": "T9",
-   "emplacement": "R1-C3",
-   "quantite": "1",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-coupleurs-rapides-pneumatiques",
-   "nom": "Coupleurs rapides pneumatiques",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R1-C4",
-   "quantite": "~12",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-rondelles-plastique-et-caoutchouc",
-   "nom": "Rondelles plastique et caoutchouc",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R2-C1",
-   "quantite": "~80",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-joints-plats-fibre-rouges-et-klingerite-",
-   "nom": "Joints plats fibre (rouges) et klingérite (verts)",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R2-C2",
-   "quantite": "~200",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-boite-de-joints-raccords",
-   "nom": "Boîte de joints + raccords",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R2-C3",
-   "quantite": "?",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-raccords-laiton-inox",
-   "nom": "Raccords laiton / inox",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R2-C4",
-   "quantite": "~40",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-joints-toriques-o-rings-grands",
-   "nom": "Joints toriques (O-rings) grands",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R3-C1",
-   "quantite": "~200",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-joints-toriques-o-rings-petits",
-   "nom": "Joints toriques (O-rings) petits",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R3-C2",
-   "quantite": "~400",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-joints-et-colliers-de-serrage",
-   "nom": "Joints et colliers de serrage",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R3-C3",
-   "quantite": "~100",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-raccords-pneumatiques-plastique",
-   "nom": "Raccords pneumatiques plastique",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R3-C4",
-   "quantite": "~40",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-bouchons-et-embouts-caoutchouc-noirs",
-   "nom": "Bouchons et embouts caoutchouc noirs",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R4-C1",
-   "quantite": "~20",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-patins-bouchons-et-pieds-divers",
-   "nom": "Patins, bouchons et pieds divers",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R4-C2",
-   "quantite": "~60",
-   "statut": "lu sur photo"
-  },
-  {
-   "id": "t9-raccord-en-t-laiton-raccords-plastique-g",
-   "nom": "Raccord en T laiton + raccords plastique (goutte-à-goutte, Luer)",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R4-C3",
-   "quantite": "~30",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "t9-joints-caoutchouc-de-forme",
-   "nom": "Joints caoutchouc de forme",
-   "famille": "Mécanique & fluides",
-   "tiroir": "T9",
-   "emplacement": "R4-C4",
-   "quantite": "~30",
-   "statut": "à vérifier"
-  },
   {
    "id": "nl-000-roues-codeuses-rotatives-rh3ha",
    "nom": "Roues codeuses rotatives RH3HAF-10R-V-B (10 positions, lot de 5)",
@@ -223,9 +79,9 @@
    "valeur": "10 paires",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R7-C1 (« Connecteurs XT60 / XT30 (batterie) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "MR30",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MR30",
    "prix_estimatif_chf": 7.2
@@ -236,9 +92,9 @@
    "valeur": "5 paires",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R7-C1 (« Connecteurs XT60 / XT30 (batterie) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "XT60",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XT60",
    "prix_estimatif_chf": 1.15
@@ -327,9 +183,9 @@
    "valeur": "Ø12 mm, 2 m",
    "famille": "Fixation & isolation",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 bac transparent (« Gaine thermorétractable grand diamètre (rouge, noire) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.95
   },
   {
@@ -371,9 +227,9 @@
    "valeur": "10 pcs",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C3 (« Modules chargeur Li-ion TP4056 »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "TP4056",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TP4056",
    "prix_estimatif_chf": 2.9
@@ -386,6 +242,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "LCR-101A",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LCR-101A",
    "prix_estimatif_chf": 19.9
   },
   {
@@ -404,9 +262,9 @@
    "valeur": "5521 mâle",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R2-C4 (« Embases DC jack 5,5 / 2,1 mm »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.5
   },
   {
@@ -417,6 +275,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "LIR2032",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LIR2032",
    "prix_estimatif_chf": 2.7
   },
   {
@@ -457,9 +317,9 @@
    "valeur": "5 V",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 3.15
   },
   {
@@ -489,9 +349,9 @@
    "valeur": "20 pcs",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R1-C4 (« Modules LED COB 230 V et petits drivers LED »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.35
   },
   {
@@ -552,9 +412,9 @@
    "valeur": "10 pcs",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R7-C2 (« Modules tactiles capacitifs TTP223 (BoardCore) »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "TTP223",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TTP223",
    "prix_estimatif_chf": 1.1
@@ -618,9 +478,9 @@
    "nom": "Sondes de température DS18B20 étanches inox",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R3-C5 (« Sondes de température étanches DS18B20 (sachet) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "DS18B20",
    "fiche_technique": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf",
    "prix_estimatif_chf": 1.9
@@ -631,9 +491,9 @@
    "valeur": "DC12V 1/2\"",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R2-C4 (« Mini pompe à air et électrovanne »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 14.9
   },
   {
@@ -663,9 +523,9 @@
    "valeur": "8 pcs",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L2 bac (« Accus Li-ion 18650 / 14500 et petites batteries LiPo »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "18650",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=18650",
    "prix_estimatif_chf": 14
@@ -678,6 +538,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "P6100",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=P6100",
    "prix_estimatif_chf": 10
   },
   {
@@ -709,6 +571,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "TS101",
+   "fiche_technique": "https://www.miniware.com.cn/product/ts101-smart-soldering-iron/",
    "prix_estimatif_chf": 45.8
   },
   {
@@ -720,6 +584,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "TS-C1",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TS-C1",
    "prix_estimatif_chf": 5.5
   },
   {
@@ -760,6 +626,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "CR2032",
+   "fiche_technique": "https://www.farnell.com/datasheets/1496885.pdf",
    "prix_estimatif_chf": 2.55
   },
   {
@@ -770,6 +638,8 @@
    "emplacement": "à localiser",
    "quantite": "10 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "CR2032",
+   "fiche_technique": "https://www.farnell.com/datasheets/1496885.pdf",
    "prix_estimatif_chf": 1.75
   },
   {
@@ -778,9 +648,9 @@
    "valeur": "PCB blanc, IP30",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bacs (« Rubans LED RGB adressables WS2812B (rouleaux et morceaux) »)",
    "quantite": "4 + 4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "WS2812B",
    "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 6
@@ -790,9 +660,11 @@
    "nom": "Mini interrupteurs à bascule ronds 20 mm ON-OFF (KCD1)",
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R4-C3 (« Interrupteurs à bascule ronds blancs et noirs »)",
    "quantite": "4 + 2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "KCD1",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KCD1",
    "prix_estimatif_chf": 1.45
   },
   {
@@ -812,9 +684,11 @@
    "valeur": "17/21 touches",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bacs (« Contrôleurs et télécommandes RF / IR pour rubans LED »)",
    "quantite": "10 + 16 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "WS2812B",
+   "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 2.7
   },
   {
@@ -825,6 +699,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "WS2812B",
+   "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 7.15
   },
   {
@@ -833,9 +709,9 @@
    "valeur": "1×AA",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L2 bac (« Boîtiers de piles AA avec câble et interrupteur »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.1
   },
   {
@@ -895,9 +771,9 @@
    "valeur": "Blanc chaud",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT divers (« Filaments LED COB flexibles (sachets) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 11
   },
   {
@@ -905,9 +781,9 @@
    "nom": "Connecteurs rapides pour bandes LED 3 broches 10 mm (lot de 20)",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bac (« Connecteurs de ruban LED 3 broches avec câble »)",
    "quantite": "1 + 2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 6.5
   },
   {
@@ -948,9 +824,9 @@
    "nom": "Interrupteurs à bascule ronds ON-OFF 2 broches (noirs)",
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R4-C3 (« Interrupteurs à bascule ronds blancs et noirs »)",
    "quantite": "15 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.15
   },
   {
@@ -969,9 +845,9 @@
    "valeur": "PCB blanc et noir",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bacs (« Rubans LED RGB adressables WS2812B (rouleaux et morceaux) »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "WS2812B",
    "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 10.9
@@ -1066,9 +942,9 @@
    "nom": "Alimentation étanche IP67 24 V 50 W",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT divers (« Alimentation LED étanche 24 V 50 W IP67 »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 11
   },
   {
@@ -1097,9 +973,9 @@
    "valeur": "DA",
    "famille": "Relais",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C2 (« Relais statiques EARU SSR-25 DA »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "SSR-25DA",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SSR-25DA",
    "prix_estimatif_chf": 3.05
@@ -1109,9 +985,9 @@
    "nom": "Capteur de poussière optique (GP2Y1010)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT à ranger (« Capteur de poussière optique Sharp GP2Y1010AU0F (kit avec câble) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "GP2Y1010AU0F",
    "fiche_technique": "https://global.sharp/products/device/lineup/data/pdf/datasheet/gp2y1010au_e.pdf",
    "prix_estimatif_chf": 3.15
@@ -1121,9 +997,9 @@
    "nom": "Boîtiers plastique transparents étanches 85×58×33 mm",
    "famille": "Boîtiers",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bac (« Petits boîtiers étanches transparents »)",
    "quantite": "10 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.65
   },
   {
@@ -1131,9 +1007,11 @@
    "nom": "Pompe à eau brushless 12 V JT-750D",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R1-C3 (« Pompes à eau brushless 12 V »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "JT-750D",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=JT-750D",
    "prix_estimatif_chf": 12.7
   },
   {
@@ -1141,9 +1019,9 @@
    "nom": "Modules encodeur rotatif KY-040 (lot de 5)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT à ranger (« Modules encodeur rotatif KY-040 avec bouton »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "KY-040",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KY-040",
    "prix_estimatif_chf": 2.3
@@ -1169,6 +1047,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "BM550",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BM550",
    "prix_estimatif_chf": 15
   },
   {
@@ -1180,6 +1060,8 @@
    "emplacement": "à localiser",
    "quantite": "2 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "TR16",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TR16",
    "prix_estimatif_chf": 25.4
   },
   {
@@ -1187,9 +1069,9 @@
    "nom": "Modules capteur de pression BMP280 3,3 V",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT à ranger (« Modules capteur BME280 / BMP280 (GY-BME/PMP280) »)",
    "quantite": "7 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "BMP280",
    "fiche_technique": "https://www.bosch-sensortec.com/media/boschsensortec/downloads/datasheets/bst-bmp280-ds001.pdf",
    "prix_estimatif_chf": 0.45
@@ -1263,9 +1145,11 @@
    "nom": "Colle silicone thermoconductrice (RTV-905 et autres)",
    "famille": "Fixation & isolation",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R4-C4 (« Pâte thermique HY510, colle thermique et pads thermiques »)",
    "quantite": "1 + 1 + 4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "RTV-905",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=RTV-905",
    "prix_estimatif_chf": 1.4
   },
   {
@@ -1274,9 +1158,9 @@
    "valeur": "PCB noir",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L3 bacs (« Rubans LED RGB adressables WS2812B (rouleaux et morceaux) »)",
    "quantite": "3 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "WS2812B",
    "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 8.7
@@ -1297,9 +1181,9 @@
    "valeur": "180°",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R3-C2 (« Servomoteurs Tower Pro MG996R et Feetech »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "MG996R",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MG996R",
    "prix_estimatif_chf": 2.85
@@ -1309,9 +1193,9 @@
    "nom": "Driver de moteur pas-à-pas TB6600 4 A",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R5-C5 (« Module driver pas-à-pas avec dissipateur »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "TB6600",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TB6600HG",
    "prix_estimatif_chf": 8.05
@@ -1331,9 +1215,11 @@
    "nom": "Interrupteurs à bascule KCD11 10×15 mm (boîte de 30)",
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R5-C1 (« Interrupteurs à bascule carrés (noirs) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "KCD11",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KCD11",
    "prix_estimatif_chf": 2.8
   },
   {
@@ -1341,9 +1227,9 @@
    "nom": "Interrupteurs à bascule ronds 6 A (2 et 3 broches)",
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R4-C3 (« Interrupteurs à bascule ronds blancs et noirs »)",
    "quantite": "20 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 0.3
   },
   {
@@ -1373,9 +1259,9 @@
    "nom": "Fiches IEC C13/C14 à câbler",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R1-C3 (« Fiches et prolongateurs IEC C13 / C14 »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.55
   },
   {
@@ -1383,9 +1269,9 @@
    "nom": "Embases IEC C13/C14 pour panneau",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R1-C6 (« Embases secteur IEC C14 avec fusible »)",
    "quantite": "6 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.25
   },
   {
@@ -1414,9 +1300,9 @@
    "nom": "Barrettes de broches mâles/femelles 2,54 mm (20 pièces)",
    "famille": "Prototypage",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 R7-C3 (« Barrettes de broches femelles »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.55
   },
   {
@@ -1424,9 +1310,9 @@
    "nom": "Mini pompes à eau submersibles brushless 12 V",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R1-C3 (« Pompes à eau brushless 12 V »)",
    "quantite": "3 + 4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 4.4
   },
   {
@@ -1445,9 +1331,9 @@
    "valeur": "5V",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C2 (2) (« Buzzers, haut-parleurs et disques piézo »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.55
   },
   {
@@ -1478,9 +1364,9 @@
    "valeur": "TEC1-12710",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R3-C4 (« Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs »)",
    "quantite": "8 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "TEC1-12710",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TEC1-12710",
    "prix_estimatif_chf": 2.85
@@ -1490,9 +1376,9 @@
    "nom": "Ventilateurs radiaux 4010 12 V",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R3-C3 (« Ventilateurs radiaux (blowers) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.45
   },
   {
@@ -1500,9 +1386,9 @@
    "nom": "Drivers moteur double BTS7960 43 A",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R3-C5 (« Modules drivers de moteur à borniers »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "BTS7960",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BTS7960",
    "prix_estimatif_chf": 2.8
@@ -1512,9 +1398,9 @@
    "nom": "Disques piézoélectriques",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C2 (2) (« Buzzers, haut-parleurs et disques piézo »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.1
   },
   {
@@ -1553,9 +1439,9 @@
    "nom": "Coffret LEDs 3 et 5 mm 5 couleurs (300 pièces)",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R3-C2 (2) (« Assortiment de LEDs 3 et 5 mm (rouge, vert, bleu, jaune, blanc) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 3.55
   },
   {
@@ -1576,9 +1462,9 @@
    "nom": "Funduino Nano 3.0 ATmega328",
    "famille": "Microcontrôleurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R5-C3 (« Arduino Nano (clones) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "ATmega328P",
    "fiche_technique": "https://www.microchip.com/en-us/product/ATmega328P",
    "prix_estimatif_chf": 21.05
@@ -1589,9 +1475,11 @@
    "valeur": "5 kΩ",
    "famille": "Potentiomètres",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T2 R6-C1…C5 (« Potentiomètres rotatifs à axe et commutateurs »)",
    "quantite": "3 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "RK097N",
+   "fiche_technique": "https://tech.alpsalpine.com/e/products/detail/RK097111080J/",
    "prix_estimatif_chf": 1.15
   },
   {
@@ -1635,6 +1523,8 @@
    "emplacement": "à localiser",
    "quantite": "2 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "TS-300B",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TS-300B",
    "prix_estimatif_chf": 4.45
   },
   {
@@ -1652,9 +1542,9 @@
    "nom": "Mini thermomètres numériques 0,28\" avec sonde NTC",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R1-C2 (« Modules thermomètres / afficheurs 7 segments à sonde »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.8
   },
   {
@@ -1663,9 +1553,9 @@
    "valeur": "3 chiffres",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C1 (2) (« Modules afficheur 7 segments 4 chiffres »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "74HC595",
    "fiche_technique": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
    "prix_estimatif_chf": 1.2
@@ -1675,9 +1565,9 @@
    "nom": "Afficheurs 7 segments 4 chiffres 0,36\" blancs",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C1 (2) (« Modules afficheur 7 segments 4 chiffres »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1
   },
   {
@@ -1698,9 +1588,9 @@
    "valeur": "10 kΩ",
    "famille": "Potentiomètres",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T2 R6-C1…C5 (« Potentiomètres rotatifs à axe et commutateurs »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.8
   },
   {
@@ -1753,9 +1643,11 @@
    "nom": "Pâte thermique (HY510 et autres)",
    "famille": "Fixation & isolation",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R4-C4 (« Pâte thermique HY510, colle thermique et pads thermiques »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "HY510",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HY510",
    "prix_estimatif_chf": 1.2
   },
   {
@@ -1763,9 +1655,9 @@
    "nom": "Drivers moteur DC 2 voies 1,5 A (MX1508)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R4-C4 (« Modules drivers de moteur rouges (petits ponts en H) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "MX1508",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MX1508",
    "prix_estimatif_chf": 1.2
@@ -1796,9 +1688,11 @@
    "valeur": "V4",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R5-C4 (« Carte CNC Shield / RAMPS et barrettes »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "A4988",
+   "fiche_technique": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
    "prix_estimatif_chf": 1.45
   },
   {
@@ -1830,9 +1724,11 @@
    "nom": "Cartes support pour drivers DRV8825/A4988",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R5-C4 (« Carte CNC Shield / RAMPS et barrettes »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "DRV8825",
+   "fiche_technique": "https://www.ti.com/lit/ds/symlink/drv8825.pdf",
    "prix_estimatif_chf": 0.65
   },
   {
@@ -1851,9 +1747,11 @@
    "nom": "Micromoteurs N20 à réducteur",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R5-C1 (« Micromoteurs N20 à réducteur »)",
    "quantite": "6 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "N20",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=N20",
    "prix_estimatif_chf": 1.1
   },
   {
@@ -1923,9 +1821,9 @@
    "nom": "Assortiment fusibles automobiles (50 pièces)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R6-C1 (« Porte-fusibles automobiles / interrupteur lumineux »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 2.7
   },
   {
@@ -1933,9 +1831,9 @@
    "nom": "Porte-fusibles de panneau (lot de 10)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R4-C1 (« Porte-fusibles de panneau 5×20 mm »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.7
   },
   {
@@ -1943,9 +1841,9 @@
    "nom": "Fusibles céramique 5×20 mm temporisés 1-15 A (100 pièces)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R6-C2 (« Coffret fusibles verre 5×20 mm 0,2 A à 20 A »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.45
   },
   {
@@ -1953,9 +1851,9 @@
    "nom": "Fusibles verre 5×20 mm rapides assortis (100 pièces)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R5-C2 (« Coffret fusibles verre 5×20 mm 1 A à 15 A »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 2.2
   },
   {
@@ -1963,9 +1861,11 @@
    "nom": "Voltmètres-ampèremètres numériques 0-100 V 10 A",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C2 (« Voltmètres-ampèremètres numériques 0-100 V / 10 A (DSN-VC288) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "DSN-VC288",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DSN-VC288",
    "prix_estimatif_chf": 1.1
   },
   {
@@ -1983,9 +1883,11 @@
    "nom": "Sondes thermocouple type K (1 m)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C7 (« Sondes de température étanches (thermocouple / DS18B20) et câbles »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "MAX6675",
+   "fiche_technique": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX6675.pdf",
    "prix_estimatif_chf": 1.05
   },
   {
@@ -2006,9 +1908,9 @@
    "valeur": "Bleu",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R2-C1 (« Écran LCD 20×4 avec interface I2C »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "HD44780",
    "fiche_technique": "https://www.sparkfun.com/datasheets/LCD/HD44780.pdf",
    "prix_estimatif_chf": 3.4
@@ -2040,9 +1942,9 @@
    "nom": "Fiches DC 5,5×2,1 mm mâles et femelles (lot de 10)",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R2-C4 (« Embases DC jack 5,5 / 2,1 mm »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.35
   },
   {
@@ -2053,6 +1955,8 @@
    "emplacement": "à localiser",
    "quantite": "3 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "E-TEN1322",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=E-TEN1322",
    "prix_estimatif_chf": 1
   },
   {
@@ -2061,9 +1965,9 @@
    "valeur": "30 valeurs",
    "famille": "Condensateurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T2 Coffret condensateurs 2 pF à 220 pF (« Condensateurs céramiques de faible valeur »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.5
   },
   {
@@ -2071,9 +1975,9 @@
    "nom": "Barrettes de broches coudées + cavaliers 2,54 mm",
    "famille": "Prototypage",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 R5-C5 (« Barrettes de broches de couleur et cavaliers »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 2.6
   },
   {
@@ -2081,9 +1985,9 @@
    "nom": "Barrettes de broches mâles 1×40 (lot de 10)",
    "famille": "Prototypage",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 R7-C4 (« Barrettes de broches mâles »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.1
   },
   {
@@ -2091,9 +1995,11 @@
    "nom": "Mini inverseurs à levier MTS-103 / MTS-203 (lots de 10)",
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R4-C4…C5 (« Interrupteurs à levier miniatures »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "MTS-103",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MTS-103",
    "prix_estimatif_chf": 2.45
   },
   {
@@ -2101,9 +2007,9 @@
    "nom": "Capuchons de potentiomètre axe 6 mm (12 pièces)",
    "famille": "Potentiomètres",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T2 R5-C3 (« Boutons de potentiomètre à capuchon de couleur »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.9
   },
   {
@@ -2111,9 +2017,11 @@
    "nom": "Embases IEC C14 avec interrupteur et fusible 10 A",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R1-C7 (« Embases secteur IEC C14 avec interrupteur et fusible »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "IEC C14",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IEC+C14",
    "prix_estimatif_chf": 0.8
   },
   {
@@ -2122,9 +2030,9 @@
    "valeur": "10 kΩ",
    "famille": "Potentiomètres",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T2 R5-C1 (« Potentiomètres multitours 10 tours (bleus, Bourns / Vishay) »)",
    "quantite": "20 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "3590S",
    "fiche_technique": "https://www.bourns.com/docs/Product-Datasheets/3590.pdf",
    "prix_estimatif_chf": 1
@@ -2137,6 +2045,8 @@
    "emplacement": "à localiser",
    "quantite": "14 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "NTC 10K B3950",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=NTC+10K+B3950",
    "prix_estimatif_chf": 0.25
   },
   {
@@ -2144,9 +2054,9 @@
    "nom": "Cartes Mega 2560 PRO (CH340G)",
    "famille": "Microcontrôleurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R2-C2 (« Arduino Mega 2560 (clone, en sachet) et carte en sachet »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "ATmega2560",
    "fiche_technique": "https://www.microchip.com/en-us/product/ATmega2560",
    "prix_estimatif_chf": 6.15
@@ -2156,9 +2066,9 @@
    "nom": "Variateurs PWM pour moteur DC 5-30 V 5 A",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R5-C3 (« Variateur de vitesse moteur ZK-MG (afficheur) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 2.5
   },
   {
@@ -2198,9 +2108,9 @@
    "nom": "Driver moteur double pont en H 30 A",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R3-C5 (« Modules drivers de moteur à borniers »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 13.2
   },
   {
@@ -2211,6 +2121,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "STC-3008",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=STC-3008",
    "prix_estimatif_chf": 7.65
   },
   {
@@ -2218,9 +2130,9 @@
    "nom": "Kit refroidisseur thermoélectrique Peltier",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R3-C4 (« Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 9.95
   },
   {
@@ -2228,9 +2140,11 @@
    "nom": "Pince à sertir SN-48B + 600 cosses",
    "famille": "Outils",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T5 bac transparent (« Pinces à sertir (rouges / bleues) et pince coupante »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "SN-48B",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SN-48B",
    "prix_estimatif_chf": 11.7
   },
   {
@@ -2249,9 +2163,9 @@
    "valeur": "5V",
    "famille": "Relais",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C4 (« Modules 4 relais 5 V »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 9.15
   },
   {
@@ -2280,9 +2194,9 @@
    "valeur": "12V2A",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C5 (« Alimentations AC-DC à découpage nues (cartes) »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.05
   },
   {
@@ -2300,9 +2214,11 @@
    "nom": "Thermostat numérique XH-W3001 220 V",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R1-C3 (« Régulateur de température XH-W3001 (boîtier) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "XH-W3001",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XH-W3001",
    "prix_estimatif_chf": 2.75
   },
   {
@@ -2313,6 +2229,8 @@
    "emplacement": "à localiser",
    "quantite": "2 commandés",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "XH-M203",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XH-M203",
    "prix_estimatif_chf": 2
   },
   {
@@ -2330,9 +2248,9 @@
    "nom": "Télécommandes relais RF 433 MHz 1 canal",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement AT divers (« Récepteur relais radio 433 MHz 230 V »)",
    "quantite": "3 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 7.95
   },
   {
@@ -2360,9 +2278,9 @@
    "nom": "Barrettes femelles 1×40 2,54 mm (lot de 10)",
    "famille": "Prototypage",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 R7-C3 (« Barrettes de broches femelles »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.9
   },
   {
@@ -2370,9 +2288,11 @@
    "nom": "Kit connecteurs KF2510 2,54 mm (50 jeux)",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R2-C3 (« Câbles avec connecteurs JST / Dupont »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "KF2510",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KF2510",
    "prix_estimatif_chf": 3.05
   },
   {
@@ -2390,9 +2310,9 @@
    "nom": "Drivers moteur HG7881 (L9110)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R4-C4 (« Modules drivers de moteur rouges (petits ponts en H) »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "L9110",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=L9110",
    "prix_estimatif_chf": 0.65
@@ -2402,9 +2322,11 @@
    "nom": "Motoréducteurs JGB37-550 12 V",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement L1 R5-C3 (« Motoréducteurs DC »)",
    "quantite": "2 + 4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
+   "reference": "JGB37-550",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=JGB37-550",
    "prix_estimatif_chf": 16.5
   },
   {
@@ -2422,9 +2344,9 @@
    "nom": "Mini convertisseurs abaisseurs 4,5-24 V → 5 V 3 A",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
    "quantite": "10 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.6
   },
   {
@@ -2432,9 +2354,9 @@
    "nom": "Régulateurs XL6009E1 TO-263 (lot de 5)",
    "famille": "Semi-conducteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "XL6009",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XL6009",
    "prix_estimatif_chf": 4.4
@@ -2444,9 +2366,9 @@
    "nom": "Cartes Arduino Uno R3 (CH340G)",
    "famille": "Microcontrôleurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R5-C2 (« Arduino Uno R3 »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "ATmega328P",
    "fiche_technique": "https://www.microchip.com/en-us/product/ATmega328P",
    "prix_estimatif_chf": 2.95
@@ -2456,9 +2378,9 @@
    "nom": "Module relais statique 4 canaux 5 A",
    "famille": "Relais",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R1-C4 (« Modules 4 relais statiques Omron G3MB (jaunes) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "G3MB-202P",
    "fiche_technique": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3mb.pdf",
    "prix_estimatif_chf": 9.65
@@ -2468,9 +2390,11 @@
    "nom": "Connecteurs circulaires GX16 3 broches (5 paires)",
    "famille": "Connecteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T3 R2-C1 (« Connecteurs circulaires type aviation GX16 »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "reference": "GX16",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GX16",
    "prix_estimatif_chf": 4.3
   },
   {
@@ -2478,9 +2402,9 @@
    "nom": "Modules Bluetooth HC-05 (lot de 4)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R3-C3 (« Modules Bluetooth HC-05/HC-06, convertisseurs de niveau, modules à borniers »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "HC-05",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HC-05",
    "prix_estimatif_chf": 12
@@ -2493,6 +2417,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "YZC-526",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=YZC-526",
    "prix_estimatif_chf": 34.3
   },
   {
@@ -2510,9 +2436,9 @@
    "nom": "Assortiment de visserie et entretoises nylon M2,5/M3 (210 pièces)",
    "famille": "Fixation & isolation",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T4 bac transparent (« Coffrets d'entretoises nylon noires M2 / M3 (200 pcs) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 9
   },
   {
@@ -2520,9 +2446,9 @@
    "nom": "Capteurs infrarouges d'obstacle",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R3-C2 (« Modules capteurs d'obstacle infrarouge »)",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 0.25
   },
   {
@@ -2530,9 +2456,9 @@
    "nom": "Mini convertisseurs abaisseurs 3 A (lot de 5)",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "reference": "MP1584",
    "fiche_technique": "https://www.monolithicpower.com/en/mp1584.html",
    "prix_estimatif_chf": 1.95
@@ -2542,9 +2468,9 @@
    "nom": "ProtoShield Uno avec mini breadboard",
    "famille": "Prototypage",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "Probablement T1 R4-C3 (« Shields prototypage / alimentation pour Arduino »)",
    "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.9
   },
   {
@@ -2579,6 +2505,8 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
+   "reference": "ATmega2560",
+   "fiche_technique": "https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf",
    "prix_estimatif_chf": 13.3
   },
   {
@@ -2609,9 +2537,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC238B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC238B"
   },
@@ -2621,9 +2549,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC237A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC237A"
   },
@@ -2633,9 +2561,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC182",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC182"
   },
@@ -2645,9 +2573,9 @@
    "valeur": "PNP",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC177",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC177"
   },
@@ -2657,9 +2585,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC140-16",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC140-16"
   },
@@ -2669,9 +2597,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC108B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC108B"
   },
@@ -2681,9 +2609,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC107B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC107B"
   },
@@ -2693,9 +2621,9 @@
    "valeur": "NPN faible bruit",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC550C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC550C"
   },
@@ -2705,9 +2633,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC548B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC548B"
   },
@@ -2717,9 +2645,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC547",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC547"
   },
@@ -2729,9 +2657,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC546B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC546B"
   },
@@ -2741,9 +2669,9 @@
    "valeur": "NPN Darlington",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BC517",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC517"
   },
@@ -2753,9 +2681,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BC337",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC337"
   },
@@ -2765,8 +2693,8 @@
    "valeur": "NPN (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BC316",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC316"
@@ -2777,9 +2705,9 @@
    "valeur": "PNP",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC308",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC308"
   },
@@ -2789,9 +2717,9 @@
    "valeur": "PNP Darlington",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 3 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BD676",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD676"
   },
@@ -2801,9 +2729,9 @@
    "valeur": "NPN Darlington",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BD651",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD651"
   },
@@ -2813,9 +2741,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BD241C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD241C"
   },
@@ -2825,9 +2753,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BD237",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD237"
   },
@@ -2837,9 +2765,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BD233",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD233"
   },
@@ -2849,9 +2777,9 @@
    "valeur": "PNP 80 V 1,5 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BD140",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD140"
   },
@@ -2861,8 +2789,8 @@
    "valeur": "NPN Darlington CMS (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BSR52",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSR52"
@@ -2873,9 +2801,9 @@
    "valeur": "PNP",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BC556",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC556"
   },
@@ -2885,9 +2813,9 @@
    "valeur": "NPN 75 V 0,8 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N2219A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2219A"
   },
@@ -2897,9 +2825,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N2102",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2102"
   },
@@ -2909,9 +2837,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N1711",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N1711"
   },
@@ -2921,8 +2849,8 @@
    "valeur": "NPN haute tension (lecture « BXX34A » incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BUX84A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUX84A"
@@ -2933,9 +2861,9 @@
    "valeur": "PNP Darlington",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BD680A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD680A"
   },
@@ -2945,9 +2873,9 @@
    "valeur": "NPN Darlington 80 V 4 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BD679A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD679A"
   },
@@ -2957,9 +2885,9 @@
    "valeur": "NPN Darlington 60 V 40 W",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BD677",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD677"
   },
@@ -2969,9 +2897,9 @@
    "valeur": "Transistor unijonction (UJT)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N4871",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4871"
   },
@@ -2981,9 +2909,9 @@
    "valeur": "JFET canal N",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N4093",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4093"
   },
@@ -2993,9 +2921,9 @@
    "valeur": "PNP 80 V 1 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N4033",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4033"
   },
@@ -3005,9 +2933,9 @@
    "valeur": "NPN 250 V 1 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "à vérifier",
    "reference": "2N3440",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N3440"
   },
@@ -3017,9 +2945,9 @@
    "valeur": "PNP",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N2907A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2907A"
   },
@@ -3029,9 +2957,9 @@
    "valeur": "PNP 40 V 0,6 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N2904A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2904A"
   },
@@ -3041,9 +2969,9 @@
    "valeur": "Transistor unijonction (UJT)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "2N2646",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2646"
   },
@@ -3053,9 +2981,9 @@
    "valeur": "NPN Darlington",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "MPSA14",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MPSA14"
   },
@@ -3065,9 +2993,9 @@
    "valeur": "NPN 80 V 10 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 4 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "D44H11",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=D44H11"
   },
@@ -3077,9 +3005,9 @@
    "valeur": "PNP haute tension",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BF423",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BF423"
   },
@@ -3089,8 +3017,8 @@
    "valeur": "PNP (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BF597",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BF597"
@@ -3101,8 +3029,8 @@
    "valeur": "NPN (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BFS60",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BFS60"
@@ -3113,8 +3041,8 @@
    "valeur": "NPN (lecture « BW67A » incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BU407A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BU407A"
@@ -3125,9 +3053,9 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BSX63-10",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSX63-10"
   },
@@ -3137,8 +3065,8 @@
    "valeur": "NPN (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "BSW43",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSW43"
@@ -3149,9 +3077,9 @@
    "valeur": "MOSFET canal N",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "BUZ71",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUZ71"
   },
@@ -3161,8 +3089,8 @@
    "valeur": "(lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "SG2501",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SG2501"
@@ -3173,9 +3101,9 @@
    "valeur": "NPN Ferranti (Zetex)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "ZTX651",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ZTX651"
   },
@@ -3185,9 +3113,9 @@
    "valeur": "NPN Ferranti (Zetex)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "ZTX451",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ZTX451"
   },
@@ -3197,9 +3125,9 @@
    "valeur": "PNP 80 V 10 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "D45H11",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=D45H11"
   },
@@ -3209,9 +3137,9 @@
    "valeur": "Capteur de température (boîtier métal)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "LM335AH",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM335AH"
   },
@@ -3221,8 +3149,8 @@
    "valeur": "(lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
    "statut": "à vérifier",
    "reference": "T319BU",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T319BU"
@@ -3233,9 +3161,9 @@
    "valeur": "MOSFET canal N",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 1 (vus sur la photo du vrac)",
+   "statut": "à vérifier",
    "reference": "BUZ330",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUZ330"
   },
@@ -3245,9 +3173,9 @@
    "valeur": "MOSFET canal N 50 V",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "compté sur photo",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 6 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BUZ11A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUZ11A"
   },
@@ -3259,7 +3187,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "10",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "BD242C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD242C"
   },
@@ -3271,7 +3199,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "10",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "BC640",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC640"
   },
@@ -3283,19 +3211,19 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "10",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "IRFZ24N",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IRFZ24N"
   },
   {
    "id": "at-057-transistors-et-composants-to-2",
-   "nom": "Transistors et composants TO-220 / TO-92 / TO-5 en vrac",
+   "nom": "Vrac de transistors, MOSFET, IGBT, thyristors et triacs des listes manuscrites",
    "valeur": "environ 300 pièces mélangées (BUZ11A, D44H11, D45H11, MJE2955, BUK657, TLC386B, BD676, MBR4045PT…)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "~300",
-   "statut": "à vérifier"
+   "statut": "rapproché des listes (à trier)"
   },
   {
    "id": "at-058-transistor-g4pc50w",
@@ -3303,9 +3231,9 @@
    "valeur": "IGBT IRG4PC50W",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "G4PC50W",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=G4PC50W"
   },
@@ -3315,9 +3243,9 @@
    "valeur": "PNP de puissance",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "MJE2955",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MJE2955"
   },
@@ -3327,9 +3255,9 @@
    "valeur": "IGBT avec diode",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "IRG4BC20KD",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IRG4BC20KD"
   },
@@ -3339,8 +3267,8 @@
    "valeur": "Triac / thyristor Teccor (lecture « Q400 » incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
    "statut": "à vérifier",
    "reference": "Q4006",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=Q4006"
@@ -3351,9 +3279,9 @@
    "valeur": "MOSFET Philips",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "BUK657",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUK657"
   },
@@ -3363,9 +3291,9 @@
    "valeur": "Transistor NPN « spécial » protégé",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "LM395T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM395T"
   },
@@ -3375,7 +3303,7 @@
    "valeur": "NPN 50 V 30 A (TO-3)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
    "statut": "liste manuscrite",
    "reference": "2N3771",
@@ -3387,7 +3315,7 @@
    "valeur": "NPN de puissance (TO-3)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
    "statut": "liste manuscrite",
    "reference": "2N3055",
@@ -3399,7 +3327,7 @@
    "valeur": "NPN haute tension",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
    "statut": "liste manuscrite",
    "reference": "BUX80",
@@ -3411,7 +3339,7 @@
    "valeur": "NPN",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
    "statut": "liste manuscrite",
    "reference": "BUX41",
@@ -3423,7 +3351,7 @@
    "valeur": "NPN haute tension",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
+   "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
    "statut": "liste manuscrite",
    "reference": "BU126",
@@ -3437,7 +3365,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM334Z",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM334Z"
   },
@@ -3449,7 +3377,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM329",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM329"
   },
@@ -3461,7 +3389,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM320T-15",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM320T-15"
   },
@@ -3473,7 +3401,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM350T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM350T"
   },
@@ -3485,7 +3413,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM342P15",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM342P15"
   },
@@ -3497,7 +3425,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~6",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM340T15",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM340T15"
   },
@@ -3509,7 +3437,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM340T5",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM340T5"
   },
@@ -3521,7 +3449,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM340T12",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM340T12"
   },
@@ -3533,7 +3461,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~6",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "L78S24CV",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=L78S24CV"
   },
@@ -3545,7 +3473,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~6",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "78L12",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=78L12"
   },
@@ -3557,7 +3485,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM337T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM337T"
   },
@@ -3569,7 +3497,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM336",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM336"
   },
@@ -3581,7 +3509,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM396K",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM396K"
   },
@@ -3593,7 +3521,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "LM350K",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM350K"
   },
@@ -3605,7 +3533,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM338K",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM338K"
   },
@@ -3617,7 +3545,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM323",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM323"
   },
@@ -3629,7 +3557,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM317K",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM317K"
   },
@@ -3641,7 +3569,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM317T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM317T"
   },
@@ -3653,7 +3581,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM7805",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM7805"
   },
@@ -3665,7 +3593,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "LM369DRG",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM369DRG"
   },
@@ -3677,7 +3605,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "MC78M24CT",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MC78M24CT"
   },
@@ -3689,7 +3617,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "MC7824CT",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MC7824CT"
   },
@@ -3701,7 +3629,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "MC78L15ACP",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MC78L15ACP"
   },
@@ -3713,7 +3641,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "79L15",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=79L15"
   },
@@ -3725,7 +3653,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~8",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM320T-12",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM320T-12"
   },
@@ -3737,7 +3665,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM320T-5.0",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM320T-5.0"
   },
@@ -3749,7 +3677,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "ICL8069",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ICL8069"
   },
@@ -3761,7 +3689,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "SI-3554M",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SI-3554M"
   },
@@ -3773,7 +3701,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "SI-8243B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SI-8243B"
   },
@@ -3785,7 +3713,9 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~8",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place",
+   "reference": "MJ2955",
+   "fiche_technique": "https://www.onsemi.com/download/data-sheet/pdf/mj2955-d.pdf"
   },
   {
    "id": "at-099-capots-supports-et-micas-pour-",
@@ -3795,7 +3725,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~8",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-100-transistor-ecg5687",
@@ -3803,9 +3733,9 @@
    "valeur": "Thyristor 8 A 600 V",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "ECG5687",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ECG5687"
   },
@@ -3815,9 +3745,9 @@
    "valeur": "Thyristor 15 A 400 V",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "T4700D",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T4700D"
   },
@@ -3827,9 +3757,9 @@
    "valeur": "Triac (TO-92)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "MAC92-6",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MAC92-6"
   },
@@ -3839,9 +3769,9 @@
    "valeur": "Thyristor SGS-Thomson 3 A 700 V",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 5 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "TLC386B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TLC386B"
   },
@@ -3851,9 +3781,9 @@
    "valeur": "Triac 8 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "T2800D",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T2800D"
   },
@@ -3863,9 +3793,9 @@
    "valeur": "Triac 6 A",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "T2500D",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T2500D"
   },
@@ -3875,8 +3805,8 @@
    "valeur": "Triac 16 A (lecture incertaine)",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
    "statut": "à vérifier",
    "reference": "T6000M",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T6000M"
@@ -3887,9 +3817,9 @@
    "valeur": "Triac General Electric",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "inconnue (dans le vrac de ~300)",
+   "statut": "liste manuscrite, en vrac",
    "reference": "SC142M",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SC142M"
   },
@@ -3898,10 +3828,10 @@
    "nom": "Diode 1N5408",
    "valeur": "Diode 3 A 1000 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N5408",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N5408"
   },
@@ -3910,10 +3840,10 @@
    "nom": "Diode 1N5406",
    "valeur": "Diode 3 A 600 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N5406",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N5406"
   },
@@ -3922,10 +3852,10 @@
    "nom": "Diode 1N4735A",
    "valeur": "Zener 6,2 V 1 W",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N4735A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4735A"
   },
@@ -3937,7 +3867,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N4148",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4148"
   },
@@ -3946,10 +3876,10 @@
    "nom": "Diode 1N4007",
    "valeur": "Diode 1 A 1000 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N4007",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4007"
   },
@@ -3958,10 +3888,10 @@
    "nom": "Diode 1N4005",
    "valeur": "Diode 1 A 600 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N4005",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4005"
   },
@@ -3970,10 +3900,10 @@
    "nom": "Diode 1N4004",
    "valeur": "Diode 1 A 400 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "1N4004",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4004"
   },
@@ -3982,10 +3912,10 @@
    "nom": "Diode B7V40C",
    "valeur": "Redresseur (lecture incertaine)",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "B7V40C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=B7V40C"
   },
@@ -3994,10 +3924,10 @@
    "nom": "Diode BY246",
    "valeur": "Diode 2,5 A",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BY246",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BY246"
   },
@@ -4006,10 +3936,10 @@
    "nom": "Diode BY127",
    "valeur": "Diode 1 A 1250 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BY127",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BY127"
   },
@@ -4018,10 +3948,10 @@
    "nom": "Diode BA159",
    "valeur": "Diode rapide",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BA159",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BA159"
   },
@@ -4031,9 +3961,9 @@
    "valeur": "Double diode Schottky 40 A 45 V",
    "famille": "Semi-conducteurs",
    "tiroir": "AT",
-   "emplacement": "à ranger",
-   "quantite": "inconnue",
-   "statut": "compté sur photo",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
    "reference": "MBR4045PT",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MBR4045PT"
   },
@@ -4042,129 +3972,141 @@
    "nom": "Diodes Zener (assortiment)",
    "valeur": "3 / 3,3 / 3,9 / 4,3 / 5,1 / 6,2 / 6,8 / 7,5 / 8,2 / 10 / 12 / 15 / 20 / 24 / 27 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-121-ponts-de-diodes-5-tailles",
    "nom": "Ponts de diodes (5 tailles)",
    "valeur": "Ponts de Graetz",
    "famille": "Semi-conducteurs",
-   "tiroir": "AT",
+   "tiroir": "T2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-122-supports-de-led",
    "nom": "Supports de LED",
    "famille": "Affichage & LEDs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-123-avertisseurs-sonores-klaxons-6",
    "nom": "Avertisseurs sonores (klaxons), 6 à 7 modèles",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-124-boutons-poussoirs-rouge-noir-g",
    "nom": "Boutons poussoirs (rouge, noir, gris)",
    "famille": "Interrupteurs & boutons",
-   "tiroir": "AT",
+   "tiroir": "T3",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
+  },
+  {
+   "id": "at-125-transistor-bdx34a",
+   "nom": "Transistor Darlington BDX34A",
+   "valeur": "PNP Darlington 45 V 10 A, TO-220",
+   "famille": "Semi-conducteurs",
+   "tiroir": "AT",
+   "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
+   "quantite": "≥ 2 (vus sur la photo du vrac)",
+   "statut": "vu dans le vrac (photo)",
+   "reference": "BDX34A",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BDX34A"
   },
   {
    "id": "at-125-voyants-indicateurs-6-a-7-mode",
    "nom": "Voyants indicateurs, 6 à 7 modèles",
    "famille": "Affichage & LEDs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-126-corps-de-chauffe-325-w",
    "nom": "Corps de chauffe 325 W",
    "valeur": "env. 15 × 10 cm",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-127-pieds-et-entretoises-environ-2",
    "nom": "Pieds et entretoises, environ 25 modèles",
    "famille": "Fixation & isolation",
-   "tiroir": "AT",
+   "tiroir": "T4",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-128-prises-d-alimentation-3-gros-m",
    "nom": "Prises d'alimentation, 3 gros modèles",
    "famille": "Connecteurs",
-   "tiroir": "AT",
+   "tiroir": "T3",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-129-supports-de-piles-6aaa-4aa-8aa",
    "nom": "Supports de piles 6×AAA, 4×AA, 8×AA",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-130-supports-de-circuits-integres-",
    "nom": "Supports de circuits intégrés 8, 14, 16, 24, 28 et 40 broches",
    "famille": "Prototypage",
-   "tiroir": "AT",
+   "tiroir": "T4",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-131-borniers-a-ressort-et-a-vis-mi",
    "nom": "Borniers à ressort et à vis (mini)",
    "famille": "Connecteurs",
-   "tiroir": "AT",
+   "tiroir": "T4",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-132-blocs-dip-de-3-et-6-interrupte",
    "nom": "Blocs DIP de 3 et 6 interrupteurs",
    "famille": "Interrupteurs & boutons",
-   "tiroir": "AT",
+   "tiroir": "T3",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-133-supports-de-relais",
    "nom": "Supports de relais",
    "famille": "Relais",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-134-amplificateur-lm3875t-audio-56",
@@ -4173,7 +4115,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "4",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM3875T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM3875T"
   },
@@ -4181,46 +4123,46 @@
    "id": "at-135-bornes-a-souder-2-3-4-6-l-n",
    "nom": "Bornes à souder 2×, 3×, 4×, 6× (L+N)",
    "famille": "Connecteurs",
-   "tiroir": "AT",
+   "tiroir": "T4",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-136-connecteurs-fiche-banane",
    "nom": "Connecteurs fiche banane",
    "famille": "Connecteurs",
-   "tiroir": "AT",
+   "tiroir": "T5",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-137-relais-temporises-a-souder",
    "nom": "Relais temporisés à souder",
    "famille": "Relais",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-138-afficheurs-voltmetre",
    "nom": "Afficheurs voltmètre",
    "famille": "Affichage & LEDs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-139-barres-de-led-bargraph",
    "nom": "Barres de LED (bargraph)",
    "famille": "Affichage & LEDs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "inconnue",
-   "statut": "liste manuscrite"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-140-lm675t",
@@ -4230,7 +4172,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~9",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM675T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM675T"
   },
@@ -4242,7 +4184,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM1875T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM1875T"
   },
@@ -4254,7 +4196,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM556CN",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM556CN"
   },
@@ -4266,7 +4208,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "NE556N",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=NE556N"
   },
@@ -4278,7 +4220,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "4",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "UC3637N",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=UC3637N"
   },
@@ -4290,7 +4232,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "3",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LM318N",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM318N"
   },
@@ -4299,10 +4241,10 @@
    "nom": "CA3161E",
    "valeur": "Décodeur/driver 7 segments BCD",
    "famille": "Circuits intégrés",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CA3161E",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CA3161E"
   },
@@ -4313,7 +4255,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-148-dissipateurs-etoile-to-5",
@@ -4323,7 +4265,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~8",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-149-dissipateurs-clip-to-220",
@@ -4333,7 +4275,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~12",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-150-dissipateurs-to-220-a-picots",
@@ -4343,7 +4285,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~4",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-151-dissipateurs-en-u-to-220",
@@ -4353,7 +4295,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-152-dissipateurs-extrudes-to-220",
@@ -4363,7 +4305,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~9",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-153-dissipateur-3-fentes",
@@ -4373,7 +4315,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at-154-ressort-de-fixation-dissipateur",
@@ -4383,7 +4325,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-000-capteur-de-poussiere-optique-s",
@@ -4392,7 +4334,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "GP2Y1010AU0F",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GP2Y1010AU0F"
   },
@@ -4401,10 +4343,10 @@
    "nom": "Modules capteur de gaz MQ à capuchon orange (Flying-Fish)",
    "valeur": "Probablement MQ-3 (alcool) ou MQ-7",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "MQ-3",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-3"
   },
@@ -4413,10 +4355,10 @@
    "nom": "Module capteur de gaz MQ à grille métal (Flying-Fish)",
    "valeur": "Probablement MQ-2 ou MQ-135",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "MQ-2",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-2"
   },
@@ -4425,10 +4367,10 @@
    "nom": "Modules capteur BME280 / BMP280 (GY-BME/PMP280)",
    "valeur": "I2C/SPI, 6 broches",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "à ranger",
    "quantite": "~7",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "BME280",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BME280"
   },
@@ -4436,10 +4378,10 @@
    "id": "at2-004-modules-encodeur-rotatif-ky-04",
    "nom": "Modules encodeur rotatif KY-040 avec bouton",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "KY-040",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KY-040"
   },
@@ -4451,7 +4393,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "~6 + supports",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-006-programmateur-debogueur-microc",
@@ -4461,7 +4403,7 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "PICkit 3",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PICkit 3"
   },
@@ -4470,10 +4412,12 @@
    "nom": "Microcontrôleurs PIC 40 broches (DIP-40)",
    "valeur": "Un sur support tulipe",
    "famille": "Microcontrôleurs",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place",
+   "reference": "PIC16F877A",
+   "fiche_technique": "https://ww1.microchip.com/downloads/en/DeviceDoc/39582C.pdf"
   },
   {
    "id": "at2-008-cartes-adaptateur-a-borniers-p",
@@ -4482,7 +4426,9 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "reference": "ESP8266",
+   "fiche_technique": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf"
   },
   {
    "id": "at2-009-cartes-adaptateur-a-borniers-p",
@@ -4491,17 +4437,19 @@
    "tiroir": "AT",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "reference": "ESP32",
+   "fiche_technique": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf"
   },
   {
    "id": "at2-010-piles-bouton-lithium-cr2032",
    "nom": "Piles bouton lithium CR2032",
    "valeur": "3 V",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR2032",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR2032"
   },
@@ -4510,10 +4458,10 @@
    "nom": "Piles bouton lithium CR2450",
    "valeur": "3 V",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR2450",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR2450"
   },
@@ -4522,10 +4470,10 @@
    "nom": "Piles bouton lithium CR2430",
    "valeur": "3 V 280 mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "2",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR2430",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR2430"
   },
@@ -4534,10 +4482,10 @@
    "nom": "Piles bouton lithium CR2025",
    "valeur": "3 V 150 mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "4",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR2025",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR2025"
   },
@@ -4546,10 +4494,10 @@
    "nom": "Piles bouton lithium CR2016",
    "valeur": "3 V 70 mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "4",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR2016",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR2016"
   },
@@ -4558,10 +4506,10 @@
    "nom": "Piles bouton lithium CR1632",
    "valeur": "3 V",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR1632",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR1632"
   },
@@ -4570,10 +4518,10 @@
    "nom": "Piles bouton lithium CR1620",
    "valeur": "3 V 70 mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "4",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR1620",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR1620"
   },
@@ -4582,10 +4530,10 @@
    "nom": "Piles bouton lithium CR16xx (XCell)",
    "valeur": "3 V",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "CR1616",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR1616"
   },
@@ -4594,10 +4542,10 @@
    "nom": "Piles bouton alcalines LR1130 / AG10",
    "valeur": "1,5 V",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "10",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LR1130",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LR1130"
   },
@@ -4606,19 +4554,21 @@
    "nom": "Piles bouton alcalines AG1 à AG13 (assortiment)",
    "valeur": "AG1, AG3, AG4, AG10, AG12, AG13",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "reference": "LR44",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LR44"
   },
   {
    "id": "at2-020-piles-bouton-blister-bleu-5-pi",
    "nom": "Piles bouton (blister bleu, 5 pièces)",
    "famille": "Alimentation & énergie",
-   "tiroir": "AT",
+   "tiroir": "L2",
    "emplacement": "à ranger",
    "quantite": "5",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-040-interrupteur-de-tiroir-connect",
@@ -4660,19 +4610,19 @@
    "id": "at2-044-recepteur-relais-radio-433-mhz",
    "nom": "Récepteur relais radio 433 MHz 230 V",
    "famille": "Domotique",
-   "tiroir": "AT",
+   "tiroir": "T1",
    "emplacement": "divers",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-045-mini-camera-wi-fi",
    "nom": "Mini caméra Wi-Fi",
    "famille": "Modules & capteurs",
-   "tiroir": "AT",
+   "tiroir": "L1",
    "emplacement": "divers",
    "quantite": "1",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-046-alimentation-led-etanche-24-v-",
@@ -4681,7 +4631,7 @@
    "tiroir": "AT",
    "emplacement": "divers",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-047-bandes-led-blanches-24-v-roule",
@@ -4690,7 +4640,7 @@
    "tiroir": "AT",
    "emplacement": "divers",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-048-filaments-led-cob-flexibles-sa",
@@ -4700,17 +4650,17 @@
    "tiroir": "AT",
    "emplacement": "divers",
    "quantite": "2 sachets",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at2-049-barre-led-led075-320l05v-05ww",
    "nom": "Barre LED LED075-320L05V-05WW",
    "valeur": "5 V blanc chaud",
    "famille": "Affichage & LEDs",
-   "tiroir": "AT",
+   "tiroir": "L3",
    "emplacement": "divers",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "LED075",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LED075"
   },
@@ -4721,7 +4671,7 @@
    "tiroir": "AT",
    "emplacement": "divers",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-015-accus-ni-mh-aa-1-2-v",
@@ -4731,7 +4681,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~12",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-016-accus-li-ion-18650-14500-et-pe",
@@ -4741,7 +4691,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~8",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "18650",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=18650"
   },
@@ -4753,7 +4703,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-018-piles-lithium-cr123a",
@@ -4763,7 +4713,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "3",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "CR123A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR123A"
   },
@@ -4775,7 +4725,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~20",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "LS14500",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LS14500"
   },
@@ -4787,7 +4737,9 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "reference": "LR20",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LR20"
   },
   {
    "id": "at3-021-boitiers-de-piles-aa-avec-cabl",
@@ -4797,7 +4749,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~8",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-022-supports-8-aa",
@@ -4806,7 +4758,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-023-languettes-contacts-de-batteri",
@@ -4815,7 +4767,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~50",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-024-piles-bouton-en-blisters-cr162",
@@ -4824,7 +4776,9 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~20",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place",
+   "reference": "CR1620",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=CR1620"
   },
   {
    "id": "at3-025-petits-moteurs-dc-moteurs-sync",
@@ -4833,7 +4787,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~15",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-026-moteur-brushless-electrocraft-",
@@ -4843,7 +4797,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-027-moteurs-pas-a-pas-5-v-opitec-0",
@@ -4853,7 +4807,9 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "reference": "28BYJ-48",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=28BYJ-48"
   },
   {
    "id": "at3-028-driver-moteur-double-vnh2sp30-",
@@ -4862,7 +4818,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "VNH2SP30",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=VNH2SP30"
   },
@@ -4874,7 +4830,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "reference": "MY6812",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MY6812"
   },
@@ -4886,7 +4842,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-031-ventilateur-brushless-sunon",
@@ -4895,7 +4851,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-032-condensateurs-de-demarrage-mot",
@@ -4905,7 +4861,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-033-condensateur-haute-tension-de-",
@@ -4915,7 +4871,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-034-pompe-a-eau-a-membrane-12-v",
@@ -4925,7 +4881,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-035-transmetteur-de-pression-diffe",
@@ -4934,7 +4890,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-036-thermostat-a-bulbe-capillaire",
@@ -4943,7 +4899,7 @@
    "tiroir": "L2",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-037-rubans-led-rgb-adressables-ws2",
@@ -4953,7 +4909,7 @@
    "tiroir": "L3",
    "emplacement": "bacs",
    "quantite": "~8",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "WS2812B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=WS2812B"
   },
@@ -4964,7 +4920,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-039-ruban-led-adressable-etanche-g",
@@ -4973,7 +4929,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-040-controleurs-et-telecommandes-r",
@@ -4982,7 +4938,7 @@
    "tiroir": "L3",
    "emplacement": "bacs",
    "quantite": "~4",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-041-connecteurs-de-ruban-led-3-bro",
@@ -4991,7 +4947,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-042-connecteurs-d-angle-pour-ruban",
@@ -5000,16 +4956,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "~10",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "at3-043-spots-pucks-led-blancs-sachets",
-   "nom": "Spots / pucks LED blancs (sachets)",
-   "famille": "Affichage & LEDs",
-   "tiroir": "L3",
-   "emplacement": "bac",
-   "quantite": "~6",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-044-interrupteurs-a-bascule-ronds-",
@@ -5018,7 +4965,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "~40",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-045-prise-multiple-triple-type-13-",
@@ -5027,7 +4974,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-046-petits-boitiers-etanches-trans",
@@ -5036,7 +4983,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-047-detecteur-de-mouvement-encastr",
@@ -5045,7 +4992,7 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-048-cables-d-alimentation-dc-jack-",
@@ -5054,16 +5001,298 @@
    "tiroir": "L3",
    "emplacement": "bac",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "at3-049-chargeur-usb-secteur",
    "nom": "Chargeur USB secteur",
    "famille": "Alimentation & énergie",
-   "tiroir": "L3",
+   "tiroir": "AT",
    "emplacement": "bac",
    "quantite": "1",
+   "statut": "vérifié sur place"
+  },
+  {
+   "id": "v2-l1-297",
+   "nom": "Écrans HMI série TJC3224T022 2,2\" 320×240 (en boîte)",
+   "famille": "Affichage & LEDs",
+   "tiroir": "L1",
+   "emplacement": "R1-C1",
+   "quantite": "2",
+   "statut": "compté sur photo",
+   "reference": "TJC3224T022",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TJC3224T022"
+  },
+  {
+   "id": "v2-l1-298",
+   "nom": "Modules thermomètres / afficheurs 7 segments à sonde",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R1-C2",
+   "quantite": "~3",
    "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-299",
+   "nom": "Régulateur de température XH-W3001 (boîtier)",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R1-C3",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "reference": "XH-W3001",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XH-W3001"
+  },
+  {
+   "id": "v2-l1-300",
+   "nom": "Pompes à eau brushless 12 V",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R1-C3",
+   "quantite": "2",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-301",
+   "nom": "Modules LED COB 230 V et petits drivers LED",
+   "famille": "Affichage & LEDs",
+   "tiroir": "L1",
+   "emplacement": "R1-C4",
+   "quantite": "~10",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-302",
+   "nom": "Écran LCD 20×4 avec interface I2C",
+   "famille": "Affichage & LEDs",
+   "tiroir": "L1",
+   "emplacement": "R2-C1",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "reference": "LCD2004",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LCD2004"
+  },
+  {
+   "id": "v2-l1-303",
+   "nom": "Arduino Mega 2560 (clone, en sachet) et carte en sachet",
+   "famille": "Microcontrôleurs",
+   "tiroir": "L1",
+   "emplacement": "R2-C2",
+   "quantite": "2",
+   "statut": "compté sur photo",
+   "reference": "ATmega2560",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ATmega2560"
+  },
+  {
+   "id": "v2-l1-304",
+   "nom": "Mini pompe à air et électrovanne",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R2-C4",
+   "quantite": "~2",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-305",
+   "nom": "Cartouches chauffantes 12-24 V",
+   "famille": "Alimentation & énergie",
+   "tiroir": "L1",
+   "emplacement": "R2-C5",
+   "quantite": "~4",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-306",
+   "nom": "Servomoteurs HJ S3315D avec supports aluminium",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R3-C1",
+   "quantite": "2",
+   "statut": "compté sur photo",
+   "reference": "S3315D",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=S3315D"
+  },
+  {
+   "id": "v2-l1-307",
+   "nom": "Servomoteurs Tower Pro MG996R et Feetech",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R3-C2",
+   "quantite": "~4",
+   "statut": "compté sur photo",
+   "reference": "MG996R",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MG996R"
+  },
+  {
+   "id": "v2-l1-308",
+   "nom": "Ventilateurs radiaux (blowers)",
+   "famille": "Alimentation & énergie",
+   "tiroir": "L1",
+   "emplacement": "R3-C3",
+   "quantite": "~3",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-309",
+   "nom": "Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs",
+   "famille": "Alimentation & énergie",
+   "tiroir": "L1",
+   "emplacement": "R3-C4",
+   "quantite": "~10",
+   "statut": "compté sur photo",
+   "reference": "TEC1-12710",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TEC1-12710"
+  },
+  {
+   "id": "v2-l1-310",
+   "nom": "Sondes de température étanches DS18B20 (sachet)",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R3-C5",
+   "quantite": "~5",
+   "statut": "à vérifier",
+   "reference": "DS18B20",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DS18B20"
+  },
+  {
+   "id": "v2-l1-311",
+   "nom": "Modules capteurs de gaz MQ et capteurs divers",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R3-C6",
+   "quantite": "~4",
+   "statut": "à vérifier",
+   "reference": "MQ-135",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-135"
+  },
+  {
+   "id": "v2-l1-312",
+   "nom": "Contacts / bornes à sertir en vrac",
+   "famille": "Connecteurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C1",
+   "quantite": "~50",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-313",
+   "nom": "Engrenages, poulies et roue à aubes",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C2",
+   "quantite": "~20",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-314",
+   "nom": "Courroies crantées GT2",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C3",
+   "quantite": "~10",
+   "statut": "compté sur photo",
+   "reference": "GT2",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GT2"
+  },
+  {
+   "id": "v2-l1-315",
+   "nom": "Pâte thermique HY510, colle thermique et pads thermiques",
+   "famille": "Fixation & isolation",
+   "tiroir": "L1",
+   "emplacement": "R4-C4",
+   "quantite": "~10",
+   "statut": "compté sur photo",
+   "reference": "HY510",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HY510"
+  },
+  {
+   "id": "v2-l1-316",
+   "nom": "Encodeurs rotatifs et potentiomètres à axe",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C5",
+   "quantite": "~5",
+   "statut": "compté sur photo",
+   "reference": "EC11",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=EC11"
+  },
+  {
+   "id": "v2-l1-317",
+   "nom": "Capteurs avec câbles (capteur de flexion / niveau ?)",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C6",
+   "quantite": "~2",
+   "statut": "à vérifier"
+  },
+  {
+   "id": "v2-l1-318",
+   "nom": "Modules rouges (driver moteur / amplificateur)",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R4-C7",
+   "quantite": "~2",
+   "statut": "à vérifier"
+  },
+  {
+   "id": "v2-l1-319",
+   "nom": "Micromoteurs N20 à réducteur",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C1",
+   "quantite": "~6",
+   "statut": "compté sur photo",
+   "reference": "N20",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=N20"
+  },
+  {
+   "id": "v2-l1-320",
+   "nom": "Accouplements d'arbre (Opitec 047903)",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C2",
+   "quantite": "1 sachet",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-321",
+   "nom": "Motoréducteurs DC",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C3",
+   "quantite": "2",
+   "statut": "compté sur photo"
+  },
+  {
+   "id": "v2-l1-322",
+   "nom": "Module driver pas-à-pas avec dissipateur",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C5",
+   "quantite": "1",
+   "statut": "à vérifier"
+  },
+  {
+   "id": "v2-l1-323",
+   "nom": "Shield moteur Arduino (L298P)",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C6",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "reference": "L298",
+   "fiche_technique": "https://www.st.com/resource/en/datasheet/l298.pdf"
+  },
+  {
+   "id": "v2-l1-324",
+   "nom": "Module driver moteur L298N",
+   "famille": "Modules & capteurs",
+   "tiroir": "L1",
+   "emplacement": "R5-C7",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "reference": "L298N",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=L298N"
   },
   {
    "id": "v2-t1-001",
@@ -5084,7 +5313,9 @@
    "tiroir": "T1",
    "emplacement": "R1-C1",
    "quantite": "~8",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "Finder 40/55",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=Finder+40/55"
   },
   {
    "id": "v2-t1-003",
@@ -5383,7 +5614,9 @@
    "tiroir": "T1",
    "emplacement": "R5-C4",
    "quantite": "~2",
-   "statut": "à vérifier"
+   "statut": "à vérifier",
+   "reference": "A4988",
+   "fiche_technique": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf"
   },
   {
    "id": "v2-t1-033",
@@ -5392,7 +5625,9 @@
    "tiroir": "T1",
    "emplacement": "R1-C1 (2)",
    "quantite": "~3",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "TM1637",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TM1637"
   },
   {
    "id": "v2-t1-034",
@@ -5512,7 +5747,9 @@
    "tiroir": "T2",
    "emplacement": "R1-C2",
    "quantite": "~30",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "MKS4",
+   "fiche_technique": "https://www.wima.de/wp-content/uploads/media/e_WIMA_MKS_4.pdf"
   },
   {
    "id": "v2-t2-047",
@@ -6552,7 +6789,9 @@
    "tiroir": "T3",
    "emplacement": "R1-C7",
    "quantite": "~6",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "IEC C14",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IEC+C14"
   },
   {
    "id": "v2-t3-154",
@@ -6581,7 +6820,9 @@
    "tiroir": "T3",
    "emplacement": "R2-C3",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "JST-XH",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=JST-XH"
   },
   {
    "id": "v2-t3-157",
@@ -6858,7 +7099,9 @@
    "tiroir": "T3",
    "emplacement": "R7-C2",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "RXEF060",
+   "fiche_technique": "https://www.littelfuse.com/products/polyswitch-resettable-ptcs"
   },
   {
    "id": "v2-t3-187",
@@ -7186,7 +7429,9 @@
    "tiroir": "T5",
    "emplacement": "R1-C1",
    "quantite": "~12",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "Superseal 1.5",
+   "fiche_technique": "https://www.te.com/en/products/connectors/automotive-connectors/intersection/superseal-1-5.html"
   },
   {
    "id": "v2-t5-223",
@@ -7195,7 +7440,9 @@
    "tiroir": "T5",
    "emplacement": "R1-C2",
    "quantite": "~12",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "Superseal 1.5",
+   "fiche_technique": "https://www.te.com/en/products/connectors/automotive-connectors/intersection/superseal-1-5.html"
   },
   {
    "id": "v2-t5-224",
@@ -7204,7 +7451,9 @@
    "tiroir": "T5",
    "emplacement": "R1-C3",
    "quantite": "~20",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "Superseal 1.5",
+   "fiche_technique": "https://www.te.com/en/products/connectors/automotive-connectors/intersection/superseal-1-5.html"
   },
   {
    "id": "v2-t5-225",
@@ -7213,7 +7462,9 @@
    "tiroir": "T5",
    "emplacement": "R1-C4",
    "quantite": "~150",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "Superseal 1.5",
+   "fiche_technique": "https://www.te.com/en/products/connectors/automotive-connectors/intersection/superseal-1-5.html"
   },
   {
    "id": "v2-t5-226",
@@ -7613,7 +7864,9 @@
    "tiroir": "T6",
    "emplacement": "bac transparent",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "compté sur photo",
+   "reference": "DM15",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DM15"
   },
   {
    "id": "v2-t6-270",
@@ -7658,7 +7911,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-275",
@@ -7667,7 +7920,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-276",
@@ -7676,7 +7929,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "2",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-277",
@@ -7685,7 +7938,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "~10",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-278",
@@ -7694,25 +7947,25 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "~2",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-279",
-   "nom": "Alimentation à découpage en boîte carton (non ouverte)",
+   "nom": "Variateur de fréquence pour moteur triphasé 550W (non ouverte)",
    "famille": "Alimentation & énergie",
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-280",
-   "nom": "Panneau solaire photovoltaïque",
+   "nom": "Panneau solaire photovoltaïque (petit)",
    "famille": "Alimentation & énergie",
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-281",
@@ -7721,7 +7974,9 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place",
+   "reference": "TMA",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TMA"
   },
   {
    "id": "v2-t7-282",
@@ -7730,7 +7985,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-283",
@@ -7739,7 +7994,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-284",
@@ -7748,16 +8003,16 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-285",
    "nom": "Câbles noirs et cordons secteur",
    "famille": "Câblage & fils",
-   "tiroir": "T7",
+   "tiroir": "T8",
    "emplacement": "vrac",
    "quantite": "~10",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t7-286",
@@ -7766,7 +8021,7 @@
    "tiroir": "T7",
    "emplacement": "vrac",
    "quantite": "1",
-   "statut": "à vérifier"
+   "statut": "vérifié sur place"
   },
   {
    "id": "v2-t8-287",
@@ -7857,309 +8112,6 @@
    "emplacement": "droite (alimentation)",
    "quantite": "~6",
    "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-297",
-   "nom": "Écrans HMI série TJC3224T022 2,2\" 320×240 (en boîte)",
-   "famille": "Affichage & LEDs",
-   "tiroir": "L1",
-   "emplacement": "R1-C1",
-   "quantite": "2",
-   "statut": "compté sur photo",
-   "reference": "TJC3224T022",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TJC3224T022"
-  },
-  {
-   "id": "v2-l1-298",
-   "nom": "Modules thermomètres / afficheurs 7 segments à sonde",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R1-C2",
-   "quantite": "~3",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-299",
-   "nom": "Régulateur de température XH-W3001 (boîtier)",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R1-C3",
-   "quantite": "1",
-   "statut": "compté sur photo",
-   "reference": "XH-W3001",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XH-W3001"
-  },
-  {
-   "id": "v2-l1-300",
-   "nom": "Pompes à eau brushless 12 V",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R1-C3",
-   "quantite": "2",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-301",
-   "nom": "Modules LED COB 230 V et petits drivers LED",
-   "famille": "Affichage & LEDs",
-   "tiroir": "L1",
-   "emplacement": "R1-C4",
-   "quantite": "~10",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-302",
-   "nom": "Écran LCD 20×4 avec interface I2C",
-   "famille": "Affichage & LEDs",
-   "tiroir": "L1",
-   "emplacement": "R2-C1",
-   "quantite": "1",
-   "statut": "compté sur photo",
-   "reference": "LCD2004",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LCD2004"
-  },
-  {
-   "id": "v2-l1-303",
-   "nom": "Arduino Mega 2560 (clone, en sachet) et carte en sachet",
-   "famille": "Microcontrôleurs",
-   "tiroir": "L1",
-   "emplacement": "R2-C2",
-   "quantite": "2",
-   "statut": "compté sur photo",
-   "reference": "ATmega2560",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ATmega2560"
-  },
-  {
-   "id": "v2-l1-304",
-   "nom": "Mini pompe à air et électrovanne",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R2-C4",
-   "quantite": "~2",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-305",
-   "nom": "Cartouches chauffantes 12-24 V",
-   "famille": "Alimentation & énergie",
-   "tiroir": "L1",
-   "emplacement": "R2-C5",
-   "quantite": "~4",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-306",
-   "nom": "Servomoteurs HJ S3315D avec supports aluminium",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R3-C1",
-   "quantite": "2",
-   "statut": "compté sur photo",
-   "reference": "S3315D",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=S3315D"
-  },
-  {
-   "id": "v2-l1-307",
-   "nom": "Servomoteurs Tower Pro MG996R et Feetech",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R3-C2",
-   "quantite": "~4",
-   "statut": "compté sur photo",
-   "reference": "MG996R",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MG996R"
-  },
-  {
-   "id": "v2-l1-308",
-   "nom": "Ventilateurs radiaux (blowers)",
-   "famille": "Alimentation & énergie",
-   "tiroir": "L1",
-   "emplacement": "R3-C3",
-   "quantite": "~3",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-309",
-   "nom": "Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs",
-   "famille": "Alimentation & énergie",
-   "tiroir": "L1",
-   "emplacement": "R3-C4",
-   "quantite": "~10",
-   "statut": "compté sur photo",
-   "reference": "TEC1-12710",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TEC1-12710"
-  },
-  {
-   "id": "v2-l1-310",
-   "nom": "Sondes de température étanches DS18B20 (sachet)",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R3-C5",
-   "quantite": "~5",
-   "statut": "à vérifier",
-   "reference": "DS18B20",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DS18B20"
-  },
-  {
-   "id": "v2-l1-311",
-   "nom": "Modules capteurs de gaz MQ et capteurs divers",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R3-C6",
-   "quantite": "~4",
-   "statut": "à vérifier",
-   "reference": "MQ-135",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-135"
-  },
-  {
-   "id": "v2-l1-312",
-   "nom": "Contacts / bornes à sertir en vrac",
-   "famille": "Connecteurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C1",
-   "quantite": "~50",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-313",
-   "nom": "Engrenages, poulies et roue à aubes",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C2",
-   "quantite": "~20",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-314",
-   "nom": "Courroies crantées GT2",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C3",
-   "quantite": "~10",
-   "statut": "compté sur photo",
-   "reference": "GT2",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GT2"
-  },
-  {
-   "id": "v2-l1-315",
-   "nom": "Pâte thermique HY510, colle thermique et pads thermiques",
-   "famille": "Fixation & isolation",
-   "tiroir": "L1",
-   "emplacement": "R4-C4",
-   "quantite": "~10",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-316",
-   "nom": "Encodeurs rotatifs et potentiomètres à axe",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C5",
-   "quantite": "~5",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-317",
-   "nom": "Capteurs avec câbles (capteur de flexion / niveau ?)",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C6",
-   "quantite": "~2",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "v2-l1-318",
-   "nom": "Modules rouges (driver moteur / amplificateur)",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R4-C7",
-   "quantite": "~2",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "v2-l1-319",
-   "nom": "Micromoteurs N20 à réducteur",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C1",
-   "quantite": "~6",
-   "statut": "compté sur photo",
-   "reference": "N20",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=N20"
-  },
-  {
-   "id": "v2-l1-320",
-   "nom": "Accouplements d'arbre (Opitec 047903)",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C2",
-   "quantite": "1 sachet",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-321",
-   "nom": "Motoréducteurs DC",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C3",
-   "quantite": "2",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-322",
-   "nom": "Module driver pas-à-pas avec dissipateur",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C5",
-   "quantite": "1",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "v2-l1-323",
-   "nom": "Shield moteur Arduino (L298P)",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C6",
-   "quantite": "1",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-l1-324",
-   "nom": "Module driver moteur L298N",
-   "famille": "Modules & capteurs",
-   "tiroir": "L1",
-   "emplacement": "R5-C7",
-   "quantite": "1",
-   "statut": "compté sur photo",
-   "reference": "L298N",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=L298N"
-  },
-  {
-   "id": "v2-d1-325",
-   "nom": "Organiseurs Zag de composants divers (ressorts, condensateurs, fils)",
-   "famille": "Prototypage",
-   "tiroir": "D1",
-   "emplacement": "organiseurs Zag",
-   "quantite": "2",
-   "statut": "à vérifier"
-  },
-  {
-   "id": "v2-d1-326",
-   "nom": "Colliers de serrage blancs et noirs (sachets)",
-   "famille": "Fixation & isolation",
-   "tiroir": "D1",
-   "emplacement": "vrac",
-   "quantite": "~300",
-   "statut": "compté sur photo"
-  },
-  {
-   "id": "v2-d1-327",
-   "nom": "Petit coffret de composants (buzzers, pièces métal)",
-   "famille": "Prototypage",
-   "tiroir": "D1",
-   "emplacement": "coffret",
-   "quantite": "1",
-   "statut": "à vérifier"
   }
  ]
 }
