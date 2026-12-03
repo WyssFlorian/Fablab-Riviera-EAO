@@ -70,3 +70,9 @@ test("projet sur secteur 230 V : avertissement et contrôle obligatoire", async 
   await expect(z.locator("#controles-schema")).toContainText("contrôlé par un membre expérimenté");
   await sansDebord(page);
 });
+
+test("l'exemple sur pile 9 V n'affiche aucun avertissement 230 V", async ({ page }) => {
+  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await expect(page.locator("#schema #erc")).toContainText("Aucune erreur");
+  await expect(page.locator(".danger")).toHaveCount(0);
+});
