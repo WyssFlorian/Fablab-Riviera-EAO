@@ -15,6 +15,10 @@
 
 - Vite et TypeScript, sans framework, publiée sur GitHub Pages.
 - `src/lib/projet.ts` : création, validation (schéma JSON + contrôles de cohérence), lecture et écriture du projet.
+- `src/lib/pre-etude.ts` : questions de la pré-étude, invite pour Claude, lecture de la réponse et intégration du cahier des charges.
+- `src/lib/ia.ts` : choix de la voie IA (artefact claude.ai, copier-coller, relais) et appel.
+- `src/pre-etude-ui.ts` : questionnaire (pas à pas en débutant, compact en confirmé) et dialogue avec Claude.
+- `scripts/construire-artefact.mjs` : version en un seul fichier HTML pour claude.ai.
 - `src/lib/relais.ts` : appels au relais. L'adresse est fixée à la construction (`VITE_RELAIS_URL`).
 - `src/lib/preferences.ts` : mode débutant ou confirmé et brouillon du projet, dans le stockage local du navigateur (facultatif).
 - `src/modules.ts` : les sept étapes, avec astuce (débutant) et check-list (confirmé).

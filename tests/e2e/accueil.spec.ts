@@ -15,8 +15,8 @@ test("la page s'affiche en français, sans défilement horizontal", async ({ pag
   await expect(page.getByText("CC BY-SA 4.0")).toBeVisible();
 });
 
-test("sans relais, la page le dit et reste utilisable en mode navigateur", async ({ page }) => {
-  await expect(page.locator("#etat-relais")).toHaveText("Relais IA : pas encore configuré");
+test("sans relais ni artefact, l'IA passe par le copier-coller et la page reste en mode navigateur", async ({ page }) => {
+  await expect(page.locator("#etat-ia")).toHaveText("IA : copier-coller vers claude.ai");
   await expect(page.locator("#etat-moteur")).toHaveText("Moteur : navigateur");
   await expect(page.locator("#bandeau-moteur")).toContainText("à vérifier");
 });

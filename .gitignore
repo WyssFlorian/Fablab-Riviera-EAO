@@ -6,3 +6,4 @@ playwright-report/
 .dev.vars
 *.log
 .DS_Store
+dist-artefact/
