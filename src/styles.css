@@ -151,6 +151,9 @@ details[open] summary { margin-bottom: 10px; }
 .liste { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; }
 .liste.a-verifier li::marker { content: "⚠ "; color: var(--warn); }
 .questions-ouvertes { display: grid; gap: 10px; background: var(--warn-bg); border-radius: 6px; padding: 12px; }
+.danger { background: var(--bad-bg); border-left: 4px solid var(--bad); border-radius: 6px; padding: 12px 14px; }
+.danger b { color: var(--bad); }
+.danger ul { margin: 8px 0 0; padding-left: 1.2em; display: grid; gap: 3px; }
 .a-definir { color: var(--muted); font-weight: 400; font-style: italic; }
 .verifs { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .verifs li span[aria-hidden] { color: var(--muted); display: inline-block; width: 1.2em; }

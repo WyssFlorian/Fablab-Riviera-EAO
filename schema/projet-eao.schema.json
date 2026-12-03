@@ -38,7 +38,7 @@
           "additionalProperties": false,
           "properties": {
             "alimentation": { "type": "string", "maxLength": 200 },
-            "tension_v": { "type": "number", "minimum": 0, "maximum": 60 },
+            "tension_v": { "type": "number", "minimum": 0, "maximum": 400 },
             "largeur_max_mm": { "type": "number", "exclusiveMinimum": 0 },
             "hauteur_max_mm": { "type": "number", "exclusiveMinimum": 0 },
             "faces": { "enum": [1, 2] },

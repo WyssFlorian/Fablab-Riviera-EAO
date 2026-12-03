@@ -133,3 +133,17 @@ test("dans un artefact, un refus d'accès à Claude bascule vers le copier-colle
   await expect(d.locator(".message.erreur")).toContainText("copier-coller");
   await expect(d.locator("details.secours")).toHaveAttribute("open", "");
 });
+
+test("un projet sur le secteur 230 V affiche l'avertissement et les exigences", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("radio", { name: "Confirmé" }).check();
+  await nouveauProjet(page, "Lampe");
+  await page.locator("#questionnaire").getByRole("radio", { name: "Secteur 230 V (directement)" }).check();
+  const alerte = page.locator("#cahier .danger");
+  await expect(alerte).toContainText("secteur 230 V");
+  await expect(alerte).toContainText("Fusible obligatoire");
+  await expect(alerte).toContainText("Mise à la terre");
+  await expect(alerte).toContainText("membre expérimenté avant la première mise sous tension");
+  await expect(page.locator("#dialogue-ia #invite")).toHaveValue(/230 V est autorisée/);
+  await sansDebord(page);
+});

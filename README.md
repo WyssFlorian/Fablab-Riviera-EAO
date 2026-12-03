@@ -50,6 +50,7 @@ Pour brancher la page locale sur un relais, créez un fichier `.env.local` avec 
 
 - **Jamais bloqué** : tout fonctionne dans le navigateur. Si le PC du moteur robuste répond, l'application l'utilise ; sinon elle continue en mode navigateur, avec un bandeau « à vérifier » et une check-list.
 - **IA sans clé API ni frais pour le Fablab** (voir ci-dessous).
+- **Secteur 230 V autorisé, jamais sans garde-fous** : avertissement, fusible et mise à la terre au schéma, contrôle du circuit par un membre expérimenté avant la première mise sous tension.
 - **Le G-code et le Gerber sont calculés**, jamais écrits par l'IA.
 - **Un seul fichier par projet** (`.json`), décrit par `schema/projet-eao.schema.json`. Toutes les longueurs sont en millimètres.
 - Tout est en français. Les membres sont tutoyé·es.

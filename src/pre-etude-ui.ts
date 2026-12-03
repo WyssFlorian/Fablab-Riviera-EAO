@@ -11,6 +11,9 @@ import {
   repondreQuestion,
   reponsesDepuisProjet,
   QUESTION_REFORMULATION,
+  PREFIXE_SECTEUR,
+  EXIGENCES_SECTEUR,
+  concerneSecteur,
   type QuestionPreEtude,
   type ReponsesPreEtude,
 } from "./lib/pre-etude.ts";
@@ -306,10 +309,16 @@ export class PreEtude {
     const c = b.contraintes;
     const reformulation = b.questions_reponses.find((q) => q.question === QUESTION_REFORMULATION)?.reponse;
     const ouvertes = questionsOuvertes(p);
-    const points = p.verifications.filter((v) => v.etape === "pre-etude");
+    const points = p.verifications.filter((v) => v.etape === "pre-etude" && !v.message.startsWith(PREFIXE_SECTEUR));
+    const secteur = concerneSecteur(p);
     const ligne = (t: string, v: string | number | undefined) => `<div><dt>${t}</dt><dd>${v === undefined || v === "" ? "<span class=\"a-definir\">à définir</span>" : echapper(String(v))}</dd></div>`;
     const controles = controlerPreEtude(p);
     zone.innerHTML = `
+      ${
+        secteur
+          ? `<div class="danger" role="alert"><b>Attention : ce projet touche au secteur 230 V.</b> C'est autorisé, mais une erreur peut tuer ou provoquer un incendie. Ces règles sont obligatoires :<ul>${EXIGENCES_SECTEUR.map((m) => `<li>${echapper(m)}</li>`).join("")}</ul></div>`
+          : ""
+      }
       <h3>Cahier des charges</h3>
       ${reformulation ? `<p class="reformulation">${echapper(reformulation)}</p>` : ""}
       <dl class="resume">
