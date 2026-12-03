@@ -2,7 +2,7 @@
 // 1. artefact : la page tourne comme artefact claude.ai, Claude répond sur le compte de la personne qui l'ouvre ;
 // 2. copier-coller : la personne colle l'invite dans claude.ai et recolle la réponse (toujours possible) ;
 // 3. relais : option, seulement si le relais a une clé et que la personne a un code membre.
-import { demanderIA, lireEtatRelais } from "./relais.ts";
+import { demanderIA, lireEtatRelais, type Tache } from "./relais.ts";
 
 export type VoieIA = "artefact" | "copier-coller" | "relais";
 
@@ -95,6 +95,8 @@ export interface OptionsDemande {
   onTexte?: (texteComplet: string) => void;
   signal?: AbortSignal;
   codeMembre?: string;
+  /** Tâche annoncée au relais (choix du modèle). */
+  tache?: Tache;
 }
 
 /** Envoie l'invite par la voie choisie et rend le texte complet de la réponse. */
@@ -117,7 +119,7 @@ export async function demander(voie: VoieIA, invite: string, o: OptionsDemande =
   if (voie === "relais") {
     if (!o.codeMembre) throw new ErreurIA("Saisis ton code membre.", false);
     try {
-      const r = await demanderIA("pre-etude", [{ role: "user", content: invite }], o.codeMembre);
+      const r = await demanderIA(o.tache ?? "pre-etude", [{ role: "user", content: invite }], o.codeMembre);
       o.onTexte?.(r.texte);
       return r.texte;
     } catch (e) {

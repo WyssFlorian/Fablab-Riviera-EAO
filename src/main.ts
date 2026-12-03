@@ -4,6 +4,9 @@ import { creerProjet, ecrireProjet, lireProjet, nomFichier, type Mode, type Proj
 import { lireEtatMoteur } from "./lib/relais.ts";
 import { dansArtefact } from "./lib/ia.ts";
 import { PreEtude, echapper } from "./pre-etude-ui.ts";
+import { Pieces } from "./pieces-ui.ts";
+import inventaireFablab from "../inventaire/inventaire-fablab.json";
+import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
@@ -12,6 +15,7 @@ const VERSION = "0.2.0";
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
 let preEtude: PreEtude | null = null;
+let pieces: Pieces | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -25,7 +29,7 @@ function gabarit(): string {
       <li class="etape" data-etape="${m.id}">
         <header>
           <div class="titre"><span class="num" aria-hidden="true">${m.numero}</span><h3>${echapper(m.titre)}</h3></div>
-          ${m.id === "pre-etude" ? `<a class="puce ok" href="#titre-pre-etude">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
+          ${m.id === "pre-etude" || m.id === "pieces" ? `<a class="puce ok" href="#titre-${m.id}">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
         </header>
         <p>${echapper(m.resume)}</p>
         <div class="astuce"><b>Astuce :</b> ${echapper(m.astuce)}</div>
@@ -82,6 +86,12 @@ function gabarit(): string {
       <div id="pre-etude"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-pieces">
+      <h2 id="titre-pieces">Étape 2 · Recherche de pièces</h2>
+      <p class="intro">D'abord ce qu'on a dans les tiroirs du Fablab, ensuite ce qu'il faut commander. Chaque pièce garde son tiroir pour que tu la retrouves.</p>
+      <div id="pieces"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -103,6 +113,7 @@ function appliquerMode(m: Mode): void {
   for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === m;
   if (projet) projet.meta.mode = m;
   preEtude?.rendre();
+  pieces?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -139,6 +150,7 @@ function afficherProjet(): void {
       <div><dt>Faces</dt><dd>${p.carte.faces === 1 ? "Simple face" : "Double face"}</dd></div>
     </dl>`;
   ecrireBrouillon(ecrireProjet(p));
+  pieces?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -215,6 +227,7 @@ function demarrer(): void {
     afficherMessages([], [], `Projet « ${projet.meta.titre} » créé. Réponds maintenant aux questions de la pré-étude.`);
     afficherProjet();
     preEtude?.rendre();
+    pieces?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -242,7 +255,9 @@ function demarrer(): void {
   }
 
   preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: afficherProjet });
-  void preEtude.demarrer();
+  pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  void preEtude.demarrer().then(() => pieces?.rendre());
+  pieces.rendre();
   void verifierServices();
 }
 

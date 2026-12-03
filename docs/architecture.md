@@ -17,6 +17,9 @@
 - `src/lib/projet.ts` : création, validation (schéma JSON + contrôles de cohérence), lecture et écriture du projet.
 - `src/lib/pre-etude.ts` : questions de la pré-étude, invite pour Claude, lecture de la réponse et intégration du cahier des charges.
 - `src/lib/ia.ts` : choix de la voie IA (artefact claude.ai, copier-coller, relais) et appel.
+- `src/lib/pieces.ts` : inventaire (copie réduite), recherche locale (« 4k7 » = 4,7 kΩ), invite et lecture de la liste de pièces de Claude, références R1/C1…, liens de recherche web.
+- `src/dialogue-ia.ts` : bloc « Demander à Claude » réutilisable (artefact, relais, copier-coller).
+- `src/pieces-ui.ts` : étape 2, recherche dans les tiroirs et liste de pièces.
 - `src/pre-etude-ui.ts` : questionnaire (pas à pas en débutant, compact en confirmé) et dialogue avec Claude.
 - `scripts/construire-artefact.mjs` : version en un seul fichier HTML pour claude.ai.
 - `src/lib/relais.ts` : appels au relais. L'adresse est fixée à la construction (`VITE_RELAIS_URL`).
