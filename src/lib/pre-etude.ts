@@ -411,17 +411,29 @@ export const EXIGENCES_SECTEUR = [
   "Contrôle obligatoire du circuit par un membre expérimenté avant la première mise sous tension.",
 ];
 
-const MOTS_SECTEUR = /\b(230\s?v|220\s?v|secteur|prise (électrique|murale)|ampoule 230|phase et neutre)\b/i;
+const MOTS_SECTEUR = /\b(2[23]0\s?v(ac|olts?)?|secteur|prise (électrique|murale|de courant)|ampoule 230|phase et neutre)\b/gi;
+// Une mention niée (« pas de secteur », « sans 230 V », « aucune partie sur le secteur ») ne compte pas.
+const NEGATION = /\b(pas|sans|aucun|aucune|ni|jamais|non|nul|nulle|exclu|exclue|hors|évite[rz]?|plutôt que)\b[^.;:!?\n]*$/i;
+// Un adaptateur qui sort une basse tension (bloc secteur 12 V, chargeur USB) ne met pas le 230 V sur la carte.
+const ADAPTATEUR = /\b(bloc|adaptateur|chargeur|transformateur|alimentation)( externe)? (secteur|230\s?v)\b[^.;:!?\n]{0,40}?\b\d+([.,]\d+)?\s?v\b|\b(bloc|adaptateur|chargeur) (secteur|usb)\b/gi;
 
-/** Vrai si le projet touche au secteur 230 V (ou à plus de 50 V). Détection volontairement large. */
+/** Vrai si le texte parle du secteur (hors mentions niées et adaptateurs basse tension). */
+export function texteSecteur(texte: string): boolean {
+  const t = texte.replace(ADAPTATEUR, (m) => " ".repeat(m.length));
+  for (const m of t.matchAll(MOTS_SECTEUR)) {
+    const avant = t.slice(Math.max(0, m.index! - 60), m.index);
+    if (!NEGATION.test(avant)) return true;
+  }
+  return false;
+}
+
+/** Vrai si le projet touche au secteur 230 V (ou à plus de 50 V). Détection large, mais une mention niée ne compte pas. */
 export function concerneSecteur(p: Projet): boolean {
   const b = p.besoins;
   const c = b.contraintes;
   if ((c.tension_v ?? 0) > 50) return true;
-  if (c.alimentation && /230|220/.test(c.alimentation)) return true;
-  const textes = [b.description, c.remarques ?? "", ...b.fonctions, ...b.questions_reponses.map((q) => q.reponse)];
-  // « Bloc secteur 12 V » est un adaptateur basse tension : pas de 230 V sur la carte.
-  return textes.some((t) => MOTS_SECTEUR.test(t.replace(/bloc secteur \d+([.,]\d+)? ?v/gi, "")));
+  const textes = [c.alimentation ?? "", b.description, c.remarques ?? "", ...b.fonctions, ...b.questions_reponses.map((q) => q.reponse)];
+  return textes.some(texteSecteur);
 }
 
 /** Ajoute ou retire les exigences de sécurité secteur dans les vérifications du projet. */

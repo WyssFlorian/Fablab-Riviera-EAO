@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { creerProjet, validerProjet } from "../../src/lib/projet.ts";
 import {
   appliquerReponses,
@@ -13,6 +14,7 @@ import {
   QUESTION_REFORMULATION,
   PREFIXE_SECTEUR,
   concerneSecteur,
+  texteSecteur,
 } from "../../src/lib/pre-etude.ts";
 
 const REPONSES = {
@@ -163,5 +165,35 @@ test("le secteur est aussi détecté dans la description, pas pour un bloc secte
   appliquerReponses(p, { ...REPONSES, alimentation: "bloc12", description: "Un variateur pour une lampe branchée sur la prise murale" });
   assert.equal(concerneSecteur(p), true);
   appliquerReponses(p, { ...REPONSES, alimentation: "bloc12", description: "Un ruban LED" });
+  assert.equal(concerneSecteur(p), false);
+});
+
+test("secteur : une mention niée ou un adaptateur basse tension ne déclenche pas l'avertissement", () => {
+  for (const t of [
+    "Une LED rouge alimentée par une pile 9 V, pas de secteur.",
+    "Aucune partie n'est reliée au secteur 230 V.",
+    "Fonctionne sans tension secteur, uniquement sur pile.",
+    "Pile 9 V (pas de 230 V)",
+    "Alimentation par bloc secteur 12 V.",
+    "Un adaptateur secteur 5 V USB alimente la carte.",
+    "Chargeur USB du téléphone.",
+    "Il n'y a ni secteur ni batterie lithium.",
+  ])
+    assert.equal(texteSecteur(t), false, t);
+  for (const t of [
+    "Allumer une lampe 230 V sur le secteur avec un relais.",
+    "La carte se branche sur une prise murale.",
+    "Commander une ampoule 230 V.",
+    "Pile 9 V pour la commande, mais le relais coupe le secteur.",
+    "Pas d'écran. Le moteur est branché sur le secteur.",
+  ])
+    assert.equal(texteSecteur(t), true, t);
+});
+
+test("exemple reformulé par Claude (pile 9 V, sans secteur) : pas d'avertissement 230 V", () => {
+  const p = JSON.parse(readFileSync(new URL("../../exemples/projet-exemple.json", import.meta.url), "utf8"));
+  p.besoins.description = "Une petite carte simple face qui allume une LED rouge en continu dès qu'une pile 9 V est branchée. Il n'y a pas d'interrupteur : on débranche la pile pour éteindre.";
+  p.besoins.contraintes.remarques = "Carte de test, aucune tension secteur.";
+  p.besoins.questions_reponses.push({ question: "Reformulation du besoin (IA)", reponse: "Témoin LED sur pile 9 V, sans liaison au secteur 230 V." });
   assert.equal(concerneSecteur(p), false);
 });

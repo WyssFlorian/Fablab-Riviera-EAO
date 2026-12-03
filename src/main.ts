@@ -7,6 +7,7 @@ import { PreEtude, echapper } from "./pre-etude-ui.ts";
 import { Pieces } from "./pieces-ui.ts";
 import { Schema } from "./schema-ui.ts";
 import { Carte } from "./carte-ui.ts";
+import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
@@ -181,6 +182,8 @@ function ouvrirTexte(texte: string, origine: string): void {
     return;
   }
   projet = r.projet;
+  // les exigences secteur suivent la détection actuelle (un ancien fichier peut en garder à tort)
+  appliquerSecuriteSecteur(projet);
   appliquerMode(mode);
   afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
   afficherProjet();
