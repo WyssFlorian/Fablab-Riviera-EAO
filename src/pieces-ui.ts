@@ -248,7 +248,8 @@ export class Pieces {
     if (!p || !c) return;
     const fiches = this.fiches;
     const actuelle = c.inventaire_id ? fiches.find((f) => f.id === c.inventaire_id) : undefined;
-    const tiroirs = compterPar(fiches, "tiroir");
+    const ordre = (this.inventaire.tiroirs ?? []).map((t) => t.id);
+    const tiroirs = compterPar(fiches, "tiroir", ordre);
     const photos = new Map((this.inventaire.tiroirs ?? []).filter((t) => t.photo).map((t) => [t.id, t.photo!]));
     const infos = new Map((this.inventaire.tiroirs ?? []).map((t) => [t.id, t]));
     const fen = document.createElement("dialog");
@@ -277,7 +278,7 @@ export class Pieces {
       <div class="fenetre-corps">
         <ul class="resultats" data-r="liste"></ul>
         <div class="grille-tiroirs" data-r="tiroirs" hidden>
-          ${photos.size ? "" : `<p class="note">Les photos des tiroirs ne sont pas encore dans l'inventaire public. Choisis un tiroir pour voir son contenu.</p>`}
+          <p class="note">${photos.size ? "Tiroirs du meuble, du haut vers le bas. Choisis un tiroir pour voir son contenu." : "Les photos des tiroirs ne sont pas encore dans l'inventaire public. Choisis un tiroir pour voir son contenu."}</p>
           ${tiroirs
             .map(
               (t) => `<button type="button" class="tuile-tiroir" data-tiroir="${echapper(t.valeur)}">${
@@ -300,7 +301,7 @@ export class Pieces {
       compte.hidden = v !== "liste";
     };
     const afficher = () => {
-      const res = filtrerInventaire(fiches, { texte: champ("texte").value, famille: champ("famille").value, tiroir: champ("tiroir").value });
+      const res = filtrerInventaire(fiches, { texte: champ("texte").value, famille: champ("famille").value, tiroir: champ("tiroir").value }, ordre);
       compte.textContent = res.length ? `${res.length} fiche${res.length > 1 ? "s" : ""}` : "";
       liste.innerHTML = res.length
         ? res
