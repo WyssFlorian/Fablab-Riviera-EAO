@@ -164,3 +164,15 @@ test("moteur : transmis avec code membre, en-têtes Access et jeton ; refusé si
     globalThis.fetch = vraiFetch;
   }
 });
+
+test("moteur par le tunnel privé Workers VPC : la liaison remplace l'adresse publique", async () => {
+  let vu: Request | null = null;
+  const MOTEUR = { fetch: async (r: Request) => ((vu = r), new Response('{"moteur":"eao"}', { status: 200 })) };
+  const e = env({ MOTEUR, MOTEUR_JETON: "j" } as Partial<Env>);
+  const etat = await relais.fetch(new Request("https://relais.test/moteur/etat"), e);
+  assert.deepEqual(await etat.json(), { disponible: true, detail: "moteur robuste prêt" });
+  const r = await relais.fetch(new Request("https://relais.test/moteur/fabrication", { method: "POST", headers: { origin: ORIGINE, "x-code-membre": "abc123" }, body: "{}" }), e);
+  assert.equal(r.status, 200);
+  assert.equal(new URL(vu!.url).pathname, "/fabrication");
+  assert.equal(vu!.headers.get("x-eao-jeton"), "j");
+});
