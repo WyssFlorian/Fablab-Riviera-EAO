@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { fuitesInventaire } from "../../src/lib/inventaire-public.ts";
 import { reduireInventaire } from "../../src/lib/pieces.ts";
 
@@ -38,4 +38,87 @@ test("photos de tiroirs : seulement des images publiées, https ou intégrées",
   const f = fuitesInventaire({ ...base, tiroirs: [{ id: "T3", photo: "javascript:alert(1)" }, { id: "T4", note: "x" }] });
   assert.ok(f.some((x) => x.includes("tiroir T3 : photo non autorisée")));
   assert.ok(f.some((x) => x.includes("tiroir T4 : champ non autorisé « note »")));
+});
+
+test("photos et repères : tiroirs gardés, privés sans photo, repères seulement sur une photo publiée", () => {
+  const source = {
+    composants: [
+      { id: "a", nom: "Résistance", tiroir: "T2", repere: { x: 12.345, y: 20, precision: "case", maj: "2026-12-03" } },
+      { id: "b", nom: "Transistor", tiroir: "P1", repere: { x: 10, y: 10, precision: "manuel" } },
+      { id: "c", nom: "Pince", tiroir: "T6", repere: { x: 5, y: 5 } },
+      { id: "d", nom: "Relais", tiroir: "T1", repere: { x: 140, y: 5 } },
+      { id: "ae-1", nom: "Module", tiroir: "NL", repere: null },
+    ],
+    tiroirs: [
+      { id: "T2", libelle: "Passifs", ordre: 4, photo: "tiroir-t2.jpg" },
+      { id: "T1", libelle: "Actifs", ordre: 3, photo: "tiroir-t1.jpg" },
+      { id: "P1", libelle: "Privé", ordre: 1, photo: "tiroir-p1.jpg", prive: true },
+      { id: "T6", libelle: "Outils", ordre: 8, photo: "tiroir-t6.jpg" },
+      { id: "NL", libelle: "Non localisé", ordre: 99, photo: "" },
+    ],
+  };
+  const dispo = new Set(["tiroir-t1.jpg", "tiroir-t2.jpg", "tiroir-p1.jpg"]);
+  const sansPrive = reduireInventaire(source, "2026-12-04", undefined, { tiroirsGardes: new Set(["T1", "T2"]), photosDisponibles: dispo });
+  assert.deepEqual(sansPrive.composants.map((f) => f.id), ["a", "d", "nl-1"]);
+  const sansListe = reduireInventaire(source, "2026-12-04", undefined, { photosDisponibles: dispo });
+  assert.deepEqual(sansListe.tiroirs?.find((t) => t.id === "P1"), { id: "P1", nom: "Privé" }, "privé sans liste : pas de photo");
+  const avert = "Tiroir privé : demander avant de prendre un article.";
+  const inv = reduireInventaire(source, "2026-12-04", undefined, { tiroirsGardes: new Set(["T1", "T2", "P1"]), photosDisponibles: dispo, avertissementPrive: avert });
+  assert.deepEqual(inv.composants.map((f) => f.id), ["a", "b", "d", "nl-1"]);
+  assert.deepEqual(inv.tiroirs, [
+    { id: "P1", nom: "Privé", avertissement: avert, photo: "photos/tiroir-p1.jpg" },
+    { id: "T1", nom: "Actifs", photo: "photos/tiroir-t1.jpg" },
+    { id: "T2", nom: "Passifs", photo: "photos/tiroir-t2.jpg" },
+    { id: "NL", nom: "Non localisé" },
+  ]);
+  assert.deepEqual(inv.composants[0]!.repere, { x: 12.3, y: 20, precision: "case" });
+  assert.deepEqual(inv.composants[1]!.repere, { x: 10, y: 10, precision: "manuel" }, "tiroir privé gardé : repère publié");
+  assert.equal(sansListe.composants.find((f) => f.id === "b")!.repere, undefined, "tiroir privé non listé : pas de repère");
+  assert.equal(inv.composants[2]!.repere, undefined, "repère hors de la photo ignoré");
+  assert.deepEqual(fuitesInventaire(inv), []);
+});
+
+test("photo absente du site : tiroir publié sans photo ni repère", () => {
+  const inv = reduireInventaire(
+    { composants: [{ id: "a", nom: "R", tiroir: "T2", repere: { x: 1, y: 1 } }], tiroirs: [{ id: "T2", photo: "tiroir-t2.jpg" }] },
+    "2026-12-04",
+    undefined,
+    { photosDisponibles: new Set() },
+  );
+  assert.deepEqual(inv.tiroirs, [{ id: "T2" }]);
+  assert.equal(inv.composants[0]!.repere, undefined);
+});
+
+test("le garde-fou refuse un repère mal formé", () => {
+  const base = { date: "2026-12-04", source: "test" };
+  const f = fuitesInventaire({
+    ...base,
+    composants: [
+      { id: "a", nom: "R", famille: "x", tiroir: "T2", repere: { x: 10, y: 200 } },
+      { id: "b", nom: "R", famille: "x", tiroir: "T2", repere: { x: 10, y: 10, maj: "2026-12-03" } },
+      { id: "c", nom: "R", famille: "x", tiroir: "T2", repere: { x: 10, y: 10, precision: "devinée" } },
+      { id: "d", nom: "R", famille: "x", tiroir: "T2", repere: "R1-C1" },
+    ],
+  });
+  assert.ok(f.some((x) => x.includes("a : repère hors de la photo")));
+  assert.ok(f.some((x) => x.includes("b : champ non autorisé « repere.maj »")));
+  assert.ok(f.some((x) => x.includes("c : précision de repère inconnue")));
+  assert.ok(f.some((x) => x.includes("d : repère illisible")));
+});
+
+test("copie publiée : chaque photo citée est dans public/photos, aucune photo en trop, repères sur tiroirs photographiés", () => {
+  const inv = JSON.parse(readFileSync(new URL("../../inventaire/inventaire-fablab.json", import.meta.url), "utf8"));
+  const dossier = new URL("../../public/photos/", import.meta.url);
+  const fichiers = new Set(existsSync(dossier) ? readdirSync(dossier) : []);
+  const citees = new Set<string>();
+  for (const t of inv.tiroirs ?? []) {
+    if (!t.photo) continue;
+    assert.match(t.photo, /^photos\/tiroir-[a-z0-9-]+\.(jpe?g|png|webp)$/);
+    const nom = t.photo.replace(/^photos\//, "");
+    assert.ok(fichiers.has(nom), `photo manquante : ${nom}`);
+    citees.add(nom);
+  }
+  for (const f of fichiers) assert.ok(citees.has(f), `photo publiée sans tiroir dans la copie : ${f}`);
+  const avecPhoto = new Set((inv.tiroirs ?? []).filter((t: { photo?: string }) => t.photo).map((t: { id: string }) => t.id));
+  for (const c of inv.composants) if (c.repere) assert.ok(avecPhoto.has(c.tiroir), `${c.id} : repère sans photo de tiroir`);
 });

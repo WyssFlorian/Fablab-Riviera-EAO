@@ -229,3 +229,13 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 .resultats.pieces li { flex-wrap: wrap; }
 .resultats.pieces .fiche { flex: 1 1 180px; }
 .resultats .ou .puce { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
+
+/* Photo du tiroir avec le repère de la pièce */
+.fenetre-photo { width: min(960px, calc(100vw - 32px)); }
+.photo-tiroir { position: relative; margin: 0; align-self: center; max-width: 100%; }
+.photo-tiroir img { display: block; max-width: 100%; max-height: calc(100dvh - 200px); width: auto; height: auto; border-radius: 6px; }
+.photo-tiroir .repere { position: absolute; width: 34px; height: 34px; margin: -17px 0 0 -17px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #0b5fff, 0 0 12px 4px rgb(0 0 0 / .6); pointer-events: none; animation: repere 1.4s ease-in-out infinite; }
+.photo-tiroir .repere.approx { width: 90px; height: 90px; margin: -45px 0 0 -45px; border-style: dashed; }
+@keyframes repere { 50% { transform: scale(1.15); } }
+@media (prefers-reduced-motion: reduce) { .photo-tiroir .repere { animation: none; } }
+.puce.avert-tiroir { display: flex; width: fit-content; margin-top: 4px; text-transform: none; letter-spacing: 0; white-space: normal; line-height: 1.3; }

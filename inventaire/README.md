@@ -4,13 +4,20 @@
 
 ## Mettre à jour
 
-1. Exporter l'inventaire complet en JSON (collections `composants`, et `tiroirs` si besoin) dans `inventaire/source-complete.json`. Ce nom est ignoré par git : **ne jamais committer la source complète**.
-2. `npm run inventaire -- inventaire/source-complete.json inventaire/inventaire-fablab.json AAAA-MM-JJ`
-3. `npm test` (le test `inventaire-public` bloque toute fuite).
-4. Committer seulement `inventaire/inventaire-fablab.json` et ouvrir une PR « Mise à jour inventaire ».
+1. Exporter l'inventaire complet en JSON, collections `composants` **et** `tiroirs`, sous la forme `{ "composants": [...], "tiroirs": [...] }`, dans `inventaire/source-complete.json`. Ce nom est ignoré par git : **ne jamais committer la source complète**.
+2. Récupérer les photos des tiroirs (`tiroir-t1.jpg`, …, fichiers de la page d'inventaire) dans un dossier hors du dépôt.
+3. `npm run inventaire -- inventaire/source-complete.json inventaire/inventaire-fablab.json AAAA-MM-JJ <dossier des photos>`. Le script copie les photos des tiroirs publiés dans `public/photos/` et retire celles qui ne le sont plus. Sans dossier de photos, il garde les photos déjà publiées.
+4. `npm test` (le test `inventaire-public` bloque toute fuite et vérifie que chaque photo citée est publiée, sans photo en trop).
+5. Committer `inventaire/inventaire-fablab.json` et, si elles ont changé, les photos de `public/photos/`. Ouvrir une PR « Mise à jour inventaire ».
+
+## Tiroirs publiés
+
+`tiroirs-eao.json` liste les tiroirs utilisés en électronique : seules leurs fiches (et les commandes `NL`, pas encore rangées) vont dans la copie publique, avec la photo du tiroir et le repère de chaque pièce. Un tiroir marqué privé dans la base n'est publié que s'il est dans cette liste, et porte alors l'avertissement `avertissement_prive`, affiché à côté de chaque pièce et transmis à Claude.
 
 ## Ce que contient la copie publique
 
-nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https) et prix estimatif en CHF.
+nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF et repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »).
+
+Pour chaque tiroir : identifiant, libellé, photo (`photos/tiroir-….jpg`) et avertissement éventuel.
 
 Jamais : prix exact, date d'achat, lien d'achat, notes, source, ni aucune mention du fournisseur des achats. Les fiches d'achat `ae-…` deviennent `nl-…`. Le script refuse d'écrire le fichier s'il détecte une fuite.

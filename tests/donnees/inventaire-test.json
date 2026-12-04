@@ -1,9 +1,17 @@
 { "composants": [
-  { "id": "t2-res-10k", "tiroir": "T2", "emplacement": "R1-C2", "famille": "Résistances", "nom": "Résistance 1/4 W", "valeur": "10 kΩ", "quantite": "≈ 50", "statut": "lu sur photo", "prix_unitaire": "CHF 0.10", "lien_produit": "https://exemple.invalid/x" },
+  { "id": "t2-res-10k", "tiroir": "T2", "emplacement": "R1-C2", "famille": "Résistances", "nom": "Résistance 1/4 W", "valeur": "10 kΩ", "quantite": "≈ 50", "statut": "lu sur photo", "prix_unitaire": "CHF 0.10", "lien_produit": "https://exemple.invalid/x", "repere": { "x": 12.345, "y": 20, "precision": "case", "maj": "2026-12-03" } },
   { "id": "t2-res-4k7", "tiroir": "T2", "emplacement": "R1-C3", "famille": "Résistances", "nom": "Résistance 1/4 W", "valeur": "4,7 kΩ", "quantite": "≈ 30", "statut": "à vérifier" },
   { "id": "t3-led-rouge", "tiroir": "T3", "emplacement": "R2-C1", "famille": "Affichage & LEDs", "nom": "LED rouge 5 mm", "valeur": "", "quantite": "≈ 40", "statut": "lu sur photo", "fiche_technique": "https://exemple.invalid/led.pdf" },
   { "id": "t1-ldr", "tiroir": "T1", "emplacement": "R1-C1", "famille": "Modules & capteurs", "nom": "Photorésistance LDR GL5528", "valeur": "", "quantite": "10", "statut": "lu sur photo", "fiche_technique": "http://non-securise.invalid" },
   { "id": "ae-007-relais", "tiroir": "NL", "emplacement": "à localiser", "famille": "Relais", "nom": "Module relais 5 V", "valeur": "", "quantite": "1 commandé", "statut": "commandé (non vérifié en tiroir)", "source": "Commande AliExpress du 2026-11-01", "notes": "Prix par lot, AliExpress", "date_achat": "2026-11-01", "prix_unitaire": "USD 2–3", "reference": "SRD-05VDC", "lien_produit": "https://www.aliexpress.com/item/1.html" },
-  { "id": "t9-pince", "tiroir": "T9", "emplacement": "R1-C1", "famille": "Outils", "nom": "Pince coupante", "valeur": "", "quantite": "1", "statut": "lu sur photo" },
+  { "id": "t9-pince", "tiroir": "T9", "emplacement": "R1-C1", "famille": "Outils", "nom": "Pince coupante", "valeur": "", "quantite": "1", "statut": "lu sur photo", "repere": { "x": 50, "y": 50, "precision": "zone" } },
   { "nom": "sans identifiant" }
-] }
+],
+  "tiroirs": [
+    { "id": "T2", "libelle": "Résistances, condensateurs", "ordre": 4, "photo": "tiroir-t2.jpg" },
+    { "id": "T1", "libelle": "Composants actifs", "ordre": 3, "photo": "tiroir-t1.jpg" },
+    { "id": "P1", "libelle": "Tiroir privé", "ordre": 1, "photo": "tiroir-p1.jpg", "prive": true },
+    { "id": "T9", "libelle": "Outils", "ordre": 11, "photo": "tiroir-t9.jpg" },
+    { "id": "NL", "libelle": "Non localisé", "ordre": 99, "photo": "" }
+  ]
+}
