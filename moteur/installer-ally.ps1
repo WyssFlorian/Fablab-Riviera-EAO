@@ -14,7 +14,7 @@ Push-Location $cible
 py -3.12 -m venv .venv
 .\.venv\Scripts\python -m pip install --upgrade pip
 .\.venv\Scripts\pip install -e ".[test]"
-.\.venv\Scripts\python -m pytest -q tests
+.\.venv\Scripts\python -X utf8 -m pytest -q tests
 Pop-Location
 
 # Outils facultatifs (affiches seulement, pas installes d'office)
@@ -23,7 +23,8 @@ if (-not (Test-Path "C:\Program Files\KiCad")) { Write-Host "Facultatif : winget
 
 # Lancement au demarrage de la session (tache planifiee de l'utilisateur, sans droits administrateur)
 # pythonw.exe : aucune fenêtre console à fermer par erreur ; journal dans moteur.log
-$action = New-ScheduledTaskAction -Execute (Join-Path $cible ".venv\Scripts\pythonw.exe") -Argument "-m eao_moteur" -WorkingDirectory $cible
+# -X utf8 : sinon Windows écrit les fichiers KiCad en cp1252 et refuse « Ω » (schematizer ouvre sans encodage)
+$action = New-ScheduledTaskAction -Execute (Join-Path $cible ".venv\Scripts\pythonw.exe") -Argument "-X utf8 -m eao_moteur" -WorkingDirectory $cible
 $declencheur = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
 # l'Ally tourne souvent sur batterie : démarrer quand même, ne jamais arrêter, pas de limite de durée
 $reglages = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)

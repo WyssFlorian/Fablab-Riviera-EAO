@@ -98,7 +98,10 @@ def _fermer_journaux_skidl() -> None:
         for h in list(journal.handlers):
             if isinstance(h, logging.FileHandler):
                 h.close()
-                journal.removeHandler(h)
+                # SKiDL efface alors son journal ; dans un fil du serveur il s'appelle « threading.log »
+                # et n'existe pas dans le dossier courant (WinError 2) : sans importance
+                with contextlib.suppress(OSError):
+                    journal.removeHandler(h)
 
 
 def _netlist_kicad(projet: dict[str, Any], dossier: Path) -> str:
