@@ -6,11 +6,13 @@ Chaque outil est facultatif : `outils()` dit ce qui est installé, et les routes
 
 from __future__ import annotations
 
+import contextlib
 import glob
 import os
 import shutil
 import subprocess
 import tempfile
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -59,8 +61,16 @@ def outils() -> dict[str, Any]:
     }
 
 
+_VERROU_SKIDL = threading.Lock()  # SKiDL garde un circuit global et écrit ses journaux dans le dossier courant
+
+
 def netlist_kicad(projet: dict[str, Any]) -> str:
     """Netlist KiCad (.net) construite avec SKiDL, sans bibliothèque : chaque pièce garde ses broches du projet."""
+    with _VERROU_SKIDL, tempfile.TemporaryDirectory() as d, contextlib.chdir(d):
+        return _netlist_kicad(projet, Path(d))
+
+
+def _netlist_kicad(projet: dict[str, Any], dossier: Path) -> str:
     from skidl import KICAD8, SKIDL, Net, Part, Pin, generate_netlist, reset, set_default_tool
 
     reset()
@@ -90,10 +100,9 @@ def netlist_kicad(projet: dict[str, Any]) -> str:
             p = pieces.get(x["ref"])
             if p is not None:
                 net += p[str(x["broche"])]
-    with tempfile.TemporaryDirectory() as d:
-        chemin = Path(d) / "netlist.net"
-        generate_netlist(file_=str(chemin))
-        return chemin.read_text(encoding="utf-8")
+    chemin = dossier / "netlist.net"
+    generate_netlist(file_=str(chemin))
+    return chemin.read_text(encoding="utf-8")
 
 
 def script_skidl(projet: dict[str, Any]) -> str:
