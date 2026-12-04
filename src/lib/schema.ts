@@ -36,7 +36,7 @@ export function construireInviteSchema(p: Projet): string {
     "- La masse s'appelle GND. Chaque circuit intégré reçoit un condensateur de découplage de 100 nF entre son alimentation et GND. Chaque LED a sa résistance en série.",
     "- S'il manque une pièce indispensable (découplage, résistance, diode de roue libre pour un relais ou un moteur…), ajoute-la dans « composants_ajoutes » et dis-le dans ton explication.",
     secteur
-      ? "- Ce projet touche au secteur 230 V : le schéma DOIT contenir un fusible (référence F…) en série sur la phase juste après le bornier d'entrée, un net de terre nommé PE relié au bornier de terre et aux parties métalliques, et la partie secteur séparée de la basse tension. Rappelle dans « points_a_verifier » que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension."
+      ? "- Ce projet touche au secteur 230 V : le schéma DOIT contenir un fusible (référence F…) en série sur la phase juste après le bornier d'entrée, des nets nommés L (phase, avant le fusible), L_F (phase après le fusible) et N (neutre) pour que les couleurs de fils normalisées s'appliquent, un net de terre nommé PE relié au bornier de terre et aux parties métalliques, et la partie secteur séparée de la basse tension. Rappelle dans « points_a_verifier » que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension."
       : "",
     "- N'invente pas une valeur que tu ne peux pas justifier : mets la question dans « points_a_verifier ».",
     "",
