@@ -16,6 +16,7 @@ Routes :
 from __future__ import annotations
 
 import hmac
+import inspect
 import os
 import re
 import unicodedata
@@ -60,7 +61,12 @@ def nom_base(projet: dict[str, Any]) -> str:
 def creer_app() -> FastAPI:
     app = FastAPI(title="Moteur robuste EAO Fablab-Riviera", version=VERSION)
     origines = [o for o in os.environ.get("EAO_ORIGINES", "https://eao.fablab-riviera.ch").split(",") if o]
-    app.add_middleware(CORSMiddleware, allow_origins=origines, allow_methods=["GET", "POST"], allow_headers=["content-type", "x-eao-jeton"])
+    cors: dict[str, Any] = {"allow_origins": origines, "allow_methods": ["GET", "POST"], "allow_headers": ["content-type", "x-eao-jeton"]}
+    # Page publique ouverte sur le PC de l'atelier qui appelle 127.0.0.1 : Chrome et Edge exigent
+    # la réponse « Private Network Access » au contrôle préalable (Starlette récent la gère).
+    if "allow_private_network" in inspect.signature(CORSMiddleware.__init__).parameters:
+        cors["allow_private_network"] = True
+    app.add_middleware(CORSMiddleware, **cors)
 
     @app.get("/sante")
     def sante() -> dict[str, Any]:

@@ -124,3 +124,27 @@ def test_nom_des_fichiers():
     from eao_moteur.serveur import nom_base
 
     assert nom_base({"meta": {"titre": "Témoin LED sur pile 9 V"}}) == "Fablab-Riviera-temoin-led-sur-pile-9-v"
+
+
+def test_page_publique_sur_le_pc_de_l_atelier():
+    """La page en ligne ouverte sur l'Ally peut joindre 127.0.0.1 (CORS + Private Network Access)."""
+    from fastapi.testclient import TestClient
+
+    from eao_moteur.serveur import creer_app
+
+    c = TestClient(creer_app())
+    r = c.options("/fabrication", headers={
+        "origin": "https://eao.fablab-riviera.ch",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+        "access-control-request-private-network": "true",
+    })
+    assert r.status_code == 200
+    assert r.headers["access-control-allow-origin"] == "https://eao.fablab-riviera.ch"
+    assert r.headers["access-control-allow-private-network"] == "true"
+    autre = c.options("/fabrication", headers={
+        "origin": "https://exemple.org",
+        "access-control-request-method": "POST",
+        "access-control-request-private-network": "true",
+    })
+    assert autre.status_code == 400 and "access-control-allow-origin" not in autre.headers

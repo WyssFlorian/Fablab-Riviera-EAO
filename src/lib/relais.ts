@@ -66,11 +66,10 @@ export async function lireEtatMoteur(base = adresseRelais()): Promise<EtatMoteur
 }
 
 export class ErreurRelais extends Error {
-  constructor(
-    message: string,
-    readonly statut: number,
-  ) {
+  readonly statut: number;
+  constructor(message: string, statut: number) {
     super(message);
+    this.statut = statut;
   }
 }
 

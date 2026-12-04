@@ -58,6 +58,15 @@ Variante sans Workers VPC (adresse publique) : `MOTEUR_URL` et les en-têtes Clo
 Variables d'environnement du moteur : `EAO_PORT` (8765), `EAO_JETON`, `EAO_ORIGINES`,
 `EAO_KICAD_CLI`, `EAO_JAVA`, `EAO_FREEROUTING` (chemin du `.jar`).
 
+### Accès direct sur le PC de l'atelier (sans code membre)
+
+Quand eao.fablab-riviera.ch est ouvert **sur l'Ally lui-même**, le bouton « Calculer sur le PC de
+l'atelier » essaie d'abord `http://127.0.0.1:8765` : si le moteur répond, la page l'appelle
+directement, sans relais ni code membre. Ailleurs, elle passe par le relais (code membre exigé).
+Le moteur accepte seulement l'origine `https://eao.fablab-riviera.ch` (CORS et « Private Network
+Access ») ; Chrome ou Edge peuvent demander une fois l'autorisation d'accéder aux applications de
+l'appareil.
+
 ## Tests
 
 ```bash
