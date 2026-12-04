@@ -220,3 +220,15 @@ test("l'invite de Claude contient les règles d'atelier", () => {
   assert.match(t, /inventaire_id t4-b/);
   assert.match(t, /inventaire_id t4-g/);
 });
+
+test("règle d'atelier : pâte thermique rangée avec les modules Peltier (tiroir privé)", () => {
+  const p = creerProjet("Dissipateur");
+  p.composants.push({ ref: "U1", designation: "Régulateur LM7805", quantite: 1, source: "web" });
+  const stock = [{ id: "p2-pate", nom: "Pâte thermique HY510", famille: "Fixation & isolation", tiroir: "P2", emplacement: "R4-C4" }];
+  const m = reglesAtelier(p, stock).find((x) => x.startsWith("Pâte thermique"))!;
+  assert.match(m, /U1/);
+  assert.match(m, /tiroir P2 \(R4-C4\)/);
+  assert.match(m, /demande à Florian/);
+  p.composants = [{ ref: "R1", designation: "Résistance", quantite: 1, source: "web" }];
+  assert.ok(!reglesAtelier(p, stock).some((x) => x.startsWith("Pâte thermique")));
+});

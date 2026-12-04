@@ -57,6 +57,7 @@ test("liste de pièces par copier-coller depuis claude.ai", async ({ page }) => 
   const liste = z.locator("#liste-pieces");
   await expect(liste).toContainText("Tiroir T2 · R1-C2");
   await expect(liste).toContainText("À commander");
+  await expect(liste.getByRole("link", { name: "AliExpress" })).toHaveAttribute("href", /aliexpress\.com\/w\/wholesale-/);
   await expect(liste).toContainText("Seuil de la LDR");
   await expect(d.locator("[data-r=messages]")).toContainText("dont 1 dans l'inventaire");
   await sansDebord(page);
