@@ -9,6 +9,7 @@ from __future__ import annotations
 import contextlib
 import glob
 import os
+import re
 import shutil
 import subprocess
 import tempfile
@@ -25,9 +26,15 @@ FOOTPRINTS = {
 }
 
 
+def _ordre_version(chemin: str) -> list[int]:
+    """Clé de tri « naturelle » : KiCad 10.0 passe avant 9.0, jre-25 avant jre-21."""
+    return [int(n) for n in re.findall(r"\d+", chemin)]
+
+
 def _premier(*chemins: str) -> str | None:
+    """Premier fichier trouvé, en prenant la version la plus récente pour chaque motif."""
     for c in chemins:
-        for x in glob.glob(c):
+        for x in sorted(glob.glob(c), key=_ordre_version, reverse=True):
             if os.path.isfile(x):
                 return x
     return None
@@ -36,9 +43,12 @@ def _premier(*chemins: str) -> str | None:
 def outils() -> dict[str, Any]:
     """Outils trouvés sur ce PC (chemins surchargeables par variables d'environnement)."""
     kicad = os.environ.get("EAO_KICAD_CLI") or shutil.which("kicad-cli") or _premier(
-        r"C:\Program Files\KiCad\*\bin\kicad-cli.exe", "/usr/bin/kicad-cli", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
+        r"C:\Program Files\KiCad\*\bin\kicad-cli.exe",
+        str(Path.home() / "AppData" / "Local" / "Programs" / "KiCad" / "*" / "bin" / "kicad-cli.exe"),
+        "/usr/bin/kicad-cli", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
     )
-    java = os.environ.get("EAO_JAVA") or shutil.which("java")
+    # Freerouting 2.6 exige Java 25 : on préfère le Java Temurin le plus récent au premier « java » du PATH.
+    java = os.environ.get("EAO_JAVA") or _premier(r"C:\Program Files\Eclipse Adoptium\*\bin\java.exe") or shutil.which("java")
     freerouting = os.environ.get("EAO_FREEROUTING") or _premier(str(Path.home() / "freerouting*.jar"), str(Path.home() / "eao" / "freerouting*.jar"))
     try:
         import skidl  # noqa: F401

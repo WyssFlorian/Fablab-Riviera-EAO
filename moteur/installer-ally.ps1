@@ -18,7 +18,7 @@ py -3.12 -m venv .venv
 Pop-Location
 
 # Outils facultatifs (affiches seulement, pas installes d'office)
-if (-not (Get-Command java -ErrorAction SilentlyContinue)) { Write-Host "Facultatif, pour Freerouting : winget install EclipseAdoptium.Temurin.21.JRE" }
+if (-not (Get-Command java -ErrorAction SilentlyContinue)) { Write-Host "Facultatif, pour Freerouting : winget install EclipseAdoptium.Temurin.25.JRE" }
 if (-not (Test-Path "C:\Program Files\KiCad")) { Write-Host "Facultatif : winget install KiCad.KiCad" }
 
 # Lancement au demarrage de la session (tache planifiee de l'utilisateur, sans droits administrateur)
