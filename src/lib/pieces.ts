@@ -203,6 +203,51 @@ export function rappelsTiroirsPrives(p: Projet, inv: Inventaire): number {
   return n;
 }
 
+// ---------------------------------------------------------------------------
+// Règles d'atelier du Fablab (Florian, 4.12.2026) : fournitures à prendre dans les tiroirs.
+
+export const PREFIXE_ATELIER = "Atelier : ";
+/** Modules qu'on enfiche plutôt que de les souder. */
+const MODULE_ENFICHABLE = /arduino|\bnano\b|esp-?32|esp-?01|esp8266|wemos|d1 mini|raspberry pi pico|\bpico\b|attiny.*digispark|\bmodule\b/i;
+const FILS_EXTERIEURS = /bornier|connecteur|câble|cable|fil\b|moteur|haut-parleur|capteur|interrupteur|bouton|led\b/i;
+
+function ficheT4(inv: FicheInventaire[], motif: RegExp): FicheInventaire | undefined {
+  return inv.find((f) => f.tiroir === "T4" && motif.test(`${f.nom} ${f.valeur ?? ""}`));
+}
+
+/** Barrettes femelles 2,54 mm de 20 contacts (tiroir T4), à couper à la pince. */
+export const barrettesT4 = (inv: FicheInventaire[]) => ficheT4(inv, /barrettes? femelles?.*20 contacts/i) ?? ficheT4(inv, /barrettes? de broches femelles/i);
+/** Gaines thermorétractables du tiroir T4. */
+export const gainesT4 = (inv: FicheInventaire[]) => inv.filter((f) => f.tiroir === "T4" && /gaine thermo/i.test(f.nom));
+
+/** Textes des règles d'atelier qui s'appliquent au projet (boîtier, 230 V, barrettes, gaine). */
+export function reglesAtelier(p: Projet, inv: FicheInventaire[]): string[] {
+  const res: string[] = [];
+  const texte = (c: Projet["composants"][number]) => `${c.designation} ${c.valeur ?? ""}`;
+  res.push("Boîtier : choisis entre un boîtier imprimé en 3D (étape 8) et un boîtier du commerce à commander ; compare la taille, le prix et le délai.");
+  if (concerneSecteur(p))
+    res.push("Câblage 230 V : prends du fil de récupération dans le tiroir T12 (hors inventaire de l'EAO). Vérifie avec un·e animateur·ice que la section et l'isolation conviennent au courant.");
+  const modules = p.composants.filter((c) => MODULE_ENFICHABLE.test(texte(c))).map((c) => c.ref);
+  if (modules.length) {
+    const b = barrettesT4(inv);
+    res.push(
+      `Barrettes pour enficher ${modules.join(", ")} : barrettes femelles 2,54 mm de 20 contacts du tiroir T4${b?.emplacement ? ` (${b.emplacement})` : ""}, à couper à la pince à la bonne longueur ; compte une barrette par rangée de broches.`,
+    );
+  }
+  if (concerneSecteur(p) || p.composants.some((c) => FILS_EXTERIEURS.test(texte(c))))
+    res.push("Gaine thermorétractable du tiroir T4 : un rouleau pour les petits fils (moins de 4 mm), un pour les câbles de 6 à 13 mm. Entre 4 et 6 mm, il n'y en a pas : à commander si besoin.");
+  return res;
+}
+
+/** Recalcule les points « Atelier : … » de l'étape des pièces (sans doublon). */
+export function conseilsAtelier(p: Projet, inv: FicheInventaire[]): number {
+  p.verifications = p.verifications.filter((v) => !(v.etape === "pieces" && v.statut === "a_verifier" && v.message.startsWith(PREFIXE_ATELIER)));
+  if (!p.composants.length) return 0;
+  const regles = reglesAtelier(p, inv);
+  for (const m of regles) p.verifications.push({ etape: "pieces", statut: "a_verifier", message: PREFIXE_ATELIER + m });
+  return regles.length;
+}
+
 /** Photo du tiroir de la fiche et repère, si la copie publique a les deux. */
 export function photoRepere(inv: Inventaire, f: FicheInventaire): { photo: string; repere: Repere } | undefined {
   const photo = f.repere && inv.tiroirs?.find((t) => t.id === f.tiroir)?.photo;
@@ -442,6 +487,11 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
       : "",
     "- Si une information manque pour choisir, ne l'invente pas : mets la question dans « points_a_verifier ».",
     ...avertis.map((t) => `- Tiroir ${t.id} : ${t.avertissement} Si tu proposes une pièce de ce tiroir, ajoute ce rappel dans « points_a_verifier ».`),
+    "- Règles d'atelier du Fablab :",
+    "  · Boîtier : propose les deux options, imprimer un boîtier en 3D (étape 8 du logiciel) ou acheter un boîtier du commerce (donne alors « recherche_web »).",
+    "  · Câblage 230 V : du fil de récupération est disponible dans le tiroir T12 (pas dans la liste ci-dessous) ; propose-le plutôt que d'acheter du fil.",
+    `  · Dès qu'un module s'enfiche (Arduino Nano, ESP32, module…) : barrettes femelles 2,54 mm de 20 contacts du tiroir T4, à couper à la pince${barrettesT4(inv) ? ` (inventaire_id ${barrettesT4(inv)!.id})` : ""}.`,
+    `  · Gaine thermorétractable du tiroir T4${gainesT4(inv).length ? ` (inventaire_id ${gainesT4(inv).map((f) => f.id).join(", ")})` : ""} : un rouleau pour les petits fils de moins de 4 mm et un pour les câbles de 6 à 13 mm. Entre 4 et 6 mm, il n'y en a pas : à commander.`,
     "",
     "Cahier des charges (JSON) :",
     JSON.stringify({ titre: p.meta.titre, description: b.description, fonctions: b.fonctions, contraintes: b.contraintes, questions_reponses: b.questions_reponses }, null, 2),

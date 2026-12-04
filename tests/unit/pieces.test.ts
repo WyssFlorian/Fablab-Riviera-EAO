@@ -11,6 +11,8 @@ import {
   filtrerInventaire,
   remplacerParInventaire,
   rappelsTiroirsPrives,
+  conseilsAtelier,
+  reglesAtelier,
   controlerPieces,
   integrerPieces,
   liensRecherche,
@@ -187,4 +189,34 @@ test("tiroirs dans l'ordre du meuble (liste « tiroirs » de l'inventaire), NL e
   assert.deepEqual(filtrerInventaire(inv, {}, ["T3", "T2"]).map((f) => f.tiroir).slice(0, 3), ["T3", "T2", "T2"]);
   // sans ordre connu : P avant T, T2 avant T11
   assert.deepEqual(compterPar([{ id: "a", nom: "a", famille: "x", tiroir: "T11" }, { id: "b", nom: "b", famille: "x", tiroir: "P1" }, { id: "c", nom: "c", famille: "x", tiroir: "T2" }], "tiroir").map((x) => x.valeur), ["P1", "T2", "T11"]);
+});
+
+test("règles d'atelier : boîtier, fil T12 en 230 V, barrettes T4 pour les modules, gaine T4", () => {
+  const p = creerProjet("Atelier");
+  const vide: typeof inv = [];
+  assert.equal(conseilsAtelier(p, vide), 0); // pas de pièce : pas de conseil
+  p.composants.push({ ref: "R1", designation: "Résistance", valeur: "1 kΩ", quantite: 1, source: "web" });
+  assert.deepEqual(reglesAtelier(p, vide).map((m) => m.split(" :")[0]), ["Boîtier"]);
+  p.composants.push({ ref: "U1", designation: "Arduino Nano", quantite: 1, source: "web" }, { ref: "J1", designation: "Bornier 2 points", quantite: 1, source: "web" });
+  const t4 = [{ id: "t4-b", nom: "Barrettes femelles pour CI, 20 contacts", famille: "Prototypage", tiroir: "T4", emplacement: "R5-C3" }];
+  const r = reglesAtelier(p, t4);
+  assert.ok(r.some((m) => m.startsWith("Barrettes pour enficher U1") && m.includes("R5-C3")));
+  assert.ok(r.some((m) => m.startsWith("Gaine thermorétractable") && m.includes("Entre 4 et 6 mm")));
+  assert.ok(!r.some((m) => m.includes("T12")));
+  p.besoins.contraintes.tension_v = 230;
+  assert.ok(reglesAtelier(p, t4).some((m) => m.startsWith("Câblage 230 V") && m.includes("T12")));
+  // idempotent
+  const n = conseilsAtelier(p, t4);
+  assert.equal(conseilsAtelier(p, t4), n);
+  assert.equal(p.verifications.filter((v) => v.message.startsWith("Atelier : ")).length, n);
+});
+
+test("l'invite de Claude contient les règles d'atelier", () => {
+  const p = creerProjet("Invite");
+  p.besoins.description = "Une carte";
+  const t = construireInvitePieces(p, [{ id: "t4-b", nom: "Barrettes femelles pour CI, 20 contacts", famille: "Prototypage", tiroir: "T4" }, { id: "t4-g", nom: "Gaine thermorétractable noire", famille: "Fixation", tiroir: "T4" }]);
+  assert.match(t, /boîtier du commerce/);
+  assert.match(t, /tiroir T12/);
+  assert.match(t, /inventaire_id t4-b/);
+  assert.match(t, /inventaire_id t4-g/);
 });
