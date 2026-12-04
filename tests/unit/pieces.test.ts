@@ -10,6 +10,7 @@ import {
   construireInvitePieces,
   filtrerInventaire,
   remplacerParInventaire,
+  rappelsTiroirsPrives,
   controlerPieces,
   integrerPieces,
   liensRecherche,
@@ -162,4 +163,21 @@ test("remplacer une pièce garde sa référence et ses liaisons, et demande de v
   remplacerParInventaire(p, "R1", inv.find((f) => f.id === "t3-led-rouge")!);
   assert.equal(p.composants[0]!.valeur, undefined);
   assert.deepEqual(validerProjet(p).erreurs, []);
+});
+
+test("tiroirs privés : un rappel « demander avant de prendre » par pièce, recalculé à chaque changement", () => {
+  const copie = structuredClone(brut);
+  copie.composants.find((x: { id?: string }) => x.id === "t1-ldr").tiroir = "P1";
+  const complet = reduireInventaire(copie, "2026-12-04", "test", { tiroirsGardes: new Set(["P1", "T1", "T2"]), avertissementPrive: "Tiroir privé : demander à Florian avant de prendre un article." });
+  const prive = complet.composants.find((f) => f.tiroir === "P1");
+  assert.ok(prive, "la fixture doit avoir une fiche dans P1");
+  const p = creerProjet("Privé");
+  const c = ajouterDepuisInventaire(p, prive!);
+  ajouterDepuisInventaire(p, complet.composants.find((f) => f.tiroir === "T2")!);
+  assert.equal(rappelsTiroirsPrives(p, complet), 1);
+  assert.equal(rappelsTiroirsPrives(p, complet), 1); // pas de doublon
+  assert.deepEqual(p.verifications.filter((v) => v.message.includes("demander à Florian")).map((v) => v.message), [`${c.ref} (tiroir P1) : Tiroir privé : demander à Florian avant de prendre un article.`]);
+  p.composants = p.composants.filter((x) => x.ref !== c.ref);
+  assert.equal(rappelsTiroirsPrives(p, complet), 0);
+  assert.equal(p.verifications.filter((v) => v.message.includes("demander à Florian")).length, 0);
 });

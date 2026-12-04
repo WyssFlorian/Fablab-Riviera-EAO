@@ -182,6 +182,27 @@ export function avertissementTiroir(inv: Inventaire, f: FicheInventaire): string
   return inv.tiroirs?.find((t) => t.id === f.tiroir)?.avertissement;
 }
 
+/**
+ * Rappels des tiroirs privés (P1, P2…) : chaque pièce de la liste qui vient d'un tiroir avec avertissement
+ * reçoit un point « à vérifier » (demander avant de prendre l'article). Recalculé à chaque changement de liste.
+ */
+export function rappelsTiroirsPrives(p: Projet, inv: Inventaire): number {
+  const avertissements = new Set((inv.tiroirs ?? []).map((t) => t.avertissement).filter((a): a is string => !!a));
+  if (!avertissements.size) return 0;
+  const estRappel = (m: string) => [...avertissements].some((a) => m.endsWith(`: ${a}`));
+  p.verifications = p.verifications.filter((v) => !(v.etape === "pieces" && v.statut === "a_verifier" && estRappel(v.message)));
+  const parId = new Map(inv.composants.map((f) => [f.id, f]));
+  let n = 0;
+  for (const c of p.composants) {
+    const f = c.source === "inventaire" && c.inventaire_id ? parId.get(c.inventaire_id) : undefined;
+    const a = f && avertissementTiroir(inv, f);
+    if (!a) continue;
+    p.verifications.push({ etape: "pieces", statut: "a_verifier", message: `${c.ref} (tiroir ${f.tiroir}) : ${a}` });
+    n++;
+  }
+  return n;
+}
+
 /** Photo du tiroir de la fiche et repère, si la copie publique a les deux. */
 export function photoRepere(inv: Inventaire, f: FicheInventaire): { photo: string; repere: Repere } | undefined {
   const photo = f.repere && inv.tiroirs?.find((t) => t.id === f.tiroir)?.photo;
