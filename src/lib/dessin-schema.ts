@@ -108,6 +108,8 @@ interface Element {
   hauteur: number;
   pattes: Patte[];
   dessin: (x: number, y: number) => string;
+  /** Dipôle : échange ses bornes du haut et du bas (pour raccourcir les fils). */
+  retourner?: () => void;
 }
 
 const DIPOLES = ["R", "RV", "C", "L", "D", "F", "SW", "BT", "Y", "BZ", "M"];
@@ -161,24 +163,32 @@ function dipole(c: Composant, bornes: Borne[], net: (b: Borne) => Net | undefine
   } else if (poidsNet(net(a), secteur) > poidsNet(net(b), secteur)) [a, b] = [b, a];
   const px = 22;
   const h = 84;
-  return {
+  let inverse = false;
+  const el: Element = {
     c,
     largeur: 108,
     hauteur: h,
     pattes: [{ b: a, net: net(a), cote: "haut", dx: px }, { b, net: net(b), cote: "bas", dx: px }],
+    // un dipôle polarisé peut aussi être retourné : le symbole tourne avec lui (anode ou + en bas)
+    retourner: () => {
+      [a, b] = [b, a];
+      inverse = !inverse;
+      el.pattes = [{ b: a, net: net(a), cote: "haut", dx: px }, { b, net: net(b), cote: "bas", dx: px }];
+    },
     dessin: (x, y) => {
       const X = x + px;
       const ym = y + h / 2;
       const t = COULEURS.trait;
       return `<g class="composant" data-ref="${esc(c.ref)}">` +
         `<path d="M${X} ${y}V${ym - 24}M${X} ${ym + 24}V${y + h}" stroke="${t}" stroke-width="2"/>` +
-        `<g transform="rotate(90 ${X} ${ym})">${glyphe(fam, c, X - 24, ym, 48, true)}</g>` +
+        `<g transform="rotate(${inverse ? -90 : 90} ${X} ${ym})">${glyphe(fam, c, X - 24, ym, 48, true)}</g>` +
         (fam === "M" ? `<text x="${X}" y="${ym + 4.5}" font-size="12" font-weight="700" text-anchor="middle" fill="${t}">M</text>` : "") +
         numero(X + 4, y + 11, a) + numero(X + 4, y + h - 4, b) +
         finPatte(X, y, -1, a, net(a)) + finPatte(X, y + h, 1, b, net(b)) +
         textes(c, x + 46, ym - 10, 11) + `</g>`;
     },
   };
+  return el;
 }
 
 /** Transistor : base (grille) et collecteur (drain) en haut, émetteur (source) en bas ; PNP : émetteur en haut. */
@@ -442,6 +452,33 @@ export function dessinerSchema(p: Projet, maintenant = new Date(p.meta.modifie_l
     }
   }
   if (!rangees.length) rangees.push([]);
+
+  // 1 bis. retourner les dipôles quand cela évite à un fil de changer de canal
+  //        (sinon il faut une liaison verticale entre deux éléments, ce qui fait des détours)
+  const cout = () => {
+    const plages = new Map<string, number[]>();
+    rangees.forEach((r, i) => r.forEach((e) => e.pattes.forEach((pt) => {
+      if (!pt.net) return;
+      const k = i + (pt.cote === "bas" ? 1 : 0);
+      plages.set(pt.net.nom, [...(plages.get(pt.net.nom) ?? []), k]);
+    })));
+    let total = 0;
+    for (const ks of plages.values()) total += Math.max(...ks) - Math.min(...ks);
+    // préférence douce : alimentation en haut, 0 V en bas
+    rangees.forEach((r) => r.forEach((e) => e.pattes.forEach((pt) => (total += 0.1 * poidsNet(pt.net, secteur) * (pt.cote === "haut" ? 1 : -1)))));
+    return total;
+  };
+  for (let passe = 0; passe < 3; passe++) {
+    let mieux = false;
+    for (const e of rangees.flat()) {
+      if (!e.retourner) continue;
+      const avant = cout();
+      e.retourner();
+      if (cout() < avant - 1e-9) mieux = true;
+      else e.retourner();
+    }
+    if (!mieux) break;
+  }
 
   // 2. canaux : le canal r passe au-dessus de la rangée r. Une borne du haut se raccorde au canal r,
   //    une borne du bas au canal r + 1. Un net présent dans plusieurs canaux les relie par un fil
