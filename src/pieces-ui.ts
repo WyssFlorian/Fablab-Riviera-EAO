@@ -9,6 +9,7 @@ import {
   nomTiroir,
   photoRepere,
   avertissementTiroir,
+  rappelsTiroirsPrives,
   remplacerParInventaire,
   construireInvitePieces,
   controlerPieces,
@@ -123,6 +124,7 @@ export class Pieces {
       const f = b && this.fiches.find((x) => x.id === b.dataset.ajouter);
       if (!f) return;
       const c = ajouterDepuisInventaire(p, f);
+      rappelsTiroirsPrives(p, this.inventaire);
       this.lien.modifie();
       this.rendreListe();
       b.textContent = `Ajouté (${c.ref})`;
@@ -152,6 +154,7 @@ export class Pieces {
         const r = lireReponsePieces(texte, this.fiches);
         if (!r.ok || !r.liste) throw new Error(r.erreurs.join(" "));
         integrerPieces(p, r.liste, this.fiches);
+        rappelsTiroirsPrives(p, this.inventaire);
         this.lien.modifie();
         this.rendreListe();
         const enStock = r.liste.pieces.filter((x) => x.inventaire_id).length;
@@ -231,6 +234,7 @@ export class Pieces {
         const relie = p.netlist.nets.some((n) => n.connexions.some((c) => c.ref === ref));
         if (relie) return;
         p.composants = p.composants.filter((c) => c.ref !== ref);
+        rappelsTiroirsPrives(p, this.inventaire);
         this.lien.modifie();
         this.rendreListe();
       }),
@@ -246,6 +250,7 @@ export class Pieces {
     const actuelle = c.inventaire_id ? fiches.find((f) => f.id === c.inventaire_id) : undefined;
     const tiroirs = compterPar(fiches, "tiroir");
     const photos = new Map((this.inventaire.tiroirs ?? []).filter((t) => t.photo).map((t) => [t.id, t.photo!]));
+    const infos = new Map((this.inventaire.tiroirs ?? []).map((t) => [t.id, t]));
     const fen = document.createElement("dialog");
     fen.className = "fenetre-inventaire";
     fen.setAttribute("aria-labelledby", "titre-remplacer");
@@ -277,7 +282,7 @@ export class Pieces {
             .map(
               (t) => `<button type="button" class="tuile-tiroir" data-tiroir="${echapper(t.valeur)}">${
                 photos.has(t.valeur) ? `<img src="${echapper(photos.get(t.valeur)!)}" alt="Photo du ${echapper(nomTiroir(t.valeur).toLowerCase())}" loading="lazy" />` : `<span class="sans-photo" aria-hidden="true">${echapper(t.valeur)}</span>`
-              }<span>${echapper(nomTiroir(t.valeur))} · ${t.n}</span></button>`,
+              }<span>${echapper(nomTiroir(t.valeur))} · ${t.n}</span>${infos.get(t.valeur)?.nom ? `<span class="note">${echapper(infos.get(t.valeur)!.nom!)}</span>` : ""}${infos.get(t.valeur)?.avertissement ? `<span class="puce warn">Privé</span>` : ""}</button>`,
             )
             .join("")}
         </div>
@@ -329,6 +334,7 @@ export class Pieces {
       const choix = t.closest<HTMLButtonElement>("[data-choisir]");
       const f = choix && fiches.find((x) => x.id === choix.dataset.choisir);
       if (f && remplacerParInventaire(p, ref, f)) {
+        rappelsTiroirsPrives(p, this.inventaire);
         fen.close();
         this.lien.modifie();
         this.rendreListe();

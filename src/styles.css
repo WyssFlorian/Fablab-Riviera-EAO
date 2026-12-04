@@ -239,3 +239,5 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 @keyframes repere { 50% { transform: scale(1.15); } }
 @media (prefers-reduced-motion: reduce) { .photo-tiroir .repere { animation: none; } }
 .puce.avert-tiroir { display: flex; width: fit-content; margin-top: 4px; text-transform: none; letter-spacing: 0; white-space: normal; line-height: 1.3; }
+.tuile-tiroir .note { font-weight: 400; font-size: .78rem; line-height: 1.25; }
+.tuile-tiroir .puce { justify-self: start; }
