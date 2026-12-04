@@ -5013,6 +5013,16 @@
    "statut": "vérifié sur place"
   },
   {
+   "id": "t4-barrettes-femelles-ci-20-contacts-20261203",
+   "nom": "Barrettes femelles pour CI, 20 contacts",
+   "valeur": "3 A, 150 V",
+   "famille": "Prototypage",
+   "tiroir": "T4",
+   "emplacement": "R5-C3 (à côté des supports de CI)",
+   "quantite": ">20",
+   "statut": "vérifié sur place"
+  },
+  {
    "id": "v2-l1-297",
    "nom": "Écrans HMI série TJC3224T022 2,2\" 320×240 (en boîte)",
    "famille": "Affichage & LEDs",
