@@ -10,7 +10,7 @@ import { Carte } from "./carte-ui.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
-import { ecrireBrouillon, ecrireMode, lireBrouillon, lireMode } from "./lib/preferences.ts";
+import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
 import exemple from "../exemples/projet-exemple.json?raw";
 
 const VERSION = __VERSION_EAO__;
@@ -79,6 +79,7 @@ function gabarit(): string {
           <label class="champ"><span>Nom de la carte</span><input type="text" id="titre" name="titre" maxlength="120" placeholder="Par exemple : veilleuse qui s'allume la nuit" autocomplete="off" /></label>
           <button class="btn" type="submit">Nouveau projet</button>
         </form>
+        <label class="case"><input type="checkbox" id="pc-atelier" /> <span>Calculer sur le PC de l'atelier quand il répond (mode robuste : contrôle exact, G-code Wegstr). Sinon, tout se fait dans cette page.</span></label>
         <div class="ligne">
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un fichier</span><input type="file" id="ouvrir" accept="application/json,.json" aria-label="Ouvrir un fichier de projet" /></span>
           <button class="btn discret" type="button" id="exemple">Charger l'exemple</button>
@@ -163,6 +164,7 @@ function afficherProjet(): void {
     return;
   }
   const p = projet;
+  ($("#pc-atelier") as HTMLInputElement).checked = Boolean(p.meta.pc_atelier);
   const date = new Date(p.meta.modifie_le).toLocaleDateString("fr-CH", { day: "numeric", month: "long", year: "numeric" });
   zone.innerHTML = `
     <dl class="resume" id="resume-projet">
@@ -170,6 +172,7 @@ function afficherProjet(): void {
       <div><dt>Modifié le</dt><dd>${echapper(date)}</dd></div>
       <div><dt>Composants</dt><dd>${p.composants.length}</dd></div>
       <div><dt>Connexions</dt><dd>${p.netlist.nets.length}</dd></div>
+      <div><dt>Calcul</dt><dd>${p.meta.pc_atelier ? "PC de l'atelier quand il répond" : "dans la page"}</dd></div>
       <div><dt>Faces</dt><dd>${p.carte.faces === 1 ? "Simple face" : "Double face"}</dd></div>
     </dl>`;
   ecrireBrouillon(ecrireProjet(p));
@@ -229,6 +232,7 @@ function demarrer(): void {
     ev.preventDefault();
     const champ = $("#titre") as HTMLInputElement;
     projet = creerProjet(champ.value, mode);
+    if (($("#pc-atelier") as HTMLInputElement).checked) projet.meta.pc_atelier = true;
     champ.value = "";
     afficherMessages([], [], `Projet « ${projet.meta.titre} » créé. Réponds maintenant aux questions de la pré-étude.`);
     afficherProjet();
@@ -248,6 +252,17 @@ function demarrer(): void {
       ouvrirTexte(await fichier.text(), fichier.name);
     }
     input.value = "";
+  });
+
+  const casePc = $("#pc-atelier") as HTMLInputElement;
+  casePc.checked = lirePcAtelier();
+  casePc.addEventListener("change", () => {
+    ecrirePcAtelier(casePc.checked);
+    if (!projet) return;
+    if (casePc.checked) projet.meta.pc_atelier = true;
+    else delete projet.meta.pc_atelier;
+    afficherProjet();
+    carte?.rendre();
   });
 
   $("#exemple").addEventListener("click", () => ouvrirTexte(exemple, "Exemple"));

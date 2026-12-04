@@ -4,6 +4,8 @@ import type { Mode } from "./projet.ts";
 
 const CLE_MODE = "eao.mode";
 const CLE_PROJET = "eao.projet-en-cours";
+const CLE_PC = "eao.pc-atelier";
+const CLE_CODE = "eao.code-membre";
 
 function lire(cle: string): string | null {
   try {
@@ -36,4 +38,31 @@ export function lireBrouillon(): string | null {
 
 export function ecrireBrouillon(json: string | null): void {
   ecrire(CLE_PROJET, json);
+}
+
+/** Dernier choix de la case « PC de l'atelier », repris pour le projet suivant. */
+export function lirePcAtelier(): boolean {
+  return lire(CLE_PC) === "oui";
+}
+
+export function ecrirePcAtelier(oui: boolean): void {
+  ecrire(CLE_PC, oui ? "oui" : null);
+}
+
+/** Code membre gardé le temps de l'onglet seulement (jamais dans le fichier du projet). */
+export function lireCodeMembre(): string {
+  try {
+    return globalThis.sessionStorage?.getItem(CLE_CODE) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+export function ecrireCodeMembre(code: string): void {
+  try {
+    if (code) globalThis.sessionStorage?.setItem(CLE_CODE, code);
+    else globalThis.sessionStorage?.removeItem(CLE_CODE);
+  } catch {
+    /* stockage indisponible */
+  }
 }

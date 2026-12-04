@@ -18,7 +18,7 @@ const REFERENCE = /^[A-Z]{1,4}[0-9]{1,4}$/;
 export function construireInviteSchema(p: Projet): string {
   const b = p.besoins;
   const secteur = concerneSecteur(p);
-  const composants = p.composants.map((c) => ({
+  const composants = composantsSchema(p, true).map((c) => ({
     ref: c.ref,
     designation: c.designation,
     valeur: c.valeur,
@@ -32,6 +32,8 @@ export function construireInviteSchema(p: Projet): string {
     "",
     "Règles :",
     "- Pars des composants ci-dessous et garde leurs références (R1, D1…). Une pièce en quantité 2 ou plus est un seul composant dans la liste : si le schéma en utilise plusieurs, ajoute les suivants dans « composants_ajoutes » avec une nouvelle référence.",
+    "- N'ajoute jamais un composant qui existe déjà dans la liste : réutilise sa référence. Les pièces mécaniques (boîtier, vis, entretoises, fil) ne sont pas dans le schéma.",
+    "- Un raccord est UN seul connecteur dans le schéma, même s'il est fait de deux pièces qui s'emboîtent (bornier de la carte et clip de la pile, embase et fiche) : garde la pièce montée sur la carte, l'autre n'apparaît dans aucun net. La source (pile, alimentation) est reliée à la carte à travers ce connecteur.",
     "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
       TYPES_BROCHE.join(", ") +
       ".",
@@ -265,7 +267,7 @@ export function controlerERC(p: Projet): PointERC[] {
   }
 
   let sansBroches = 0;
-  for (const c of p.composants) {
+  for (const c of composantsSchema(p)) {
     if (!c.broches?.length) {
       sansBroches++;
       continue;
@@ -342,7 +344,7 @@ export function controlerSchema(p: Projet, erc = controlerERC(p)): ControleSchem
   const avert = erc.filter((x) => x.niveau === "avertissement").length;
   const coche = (m: string) => p.verifications.some((v) => v.etape === "schema" && v.statut === "ok" && v.message === m);
   const res: ControleSchema[] = [
-    { libelle: "Toutes les broches déclarées, GND compris", ok: p.composants.length > 0 && p.composants.every((c) => c.broches?.length) },
+    { libelle: "Toutes les broches déclarées, GND compris", ok: composantsSchema(p).length > 0 && composantsSchema(p).every((c) => c.broches?.length) },
     { libelle: erreurs ? `Erreurs du contrôle électrique (${erreurs})` : "Aucune erreur du contrôle électrique", ok: n > 0 && erreurs === 0 },
     { libelle: avert ? `Avertissements à lire (${avert})` : "Aucun avertissement", ok: n > 0 && avert === 0 },
     { libelle: RELECTURE, ok: coche(RELECTURE), manuel: RELECTURE },
@@ -358,6 +360,28 @@ export function cocher(p: Projet, message: string, ok: boolean, etape: Etape = "
 
 export function estCoche(p: Projet, message: string, etape: Etape): boolean {
   return p.verifications.some((v) => v.etape === etape && v.statut === "ok" && v.message === message);
+}
+
+/**
+ * Pièce mécanique ou consommable (boîtier, vis, entretoise, fil, gaine…) : dans la liste de pièces,
+ * jamais dans le schéma électrique ni sur la carte. Un composant à qui le schéma a donné des broches
+ * reste électrique (un boîtier de piles, par exemple).
+ */
+const MECANIQUE = /\b(bo[iî]tiers?|vis|visserie|[ée]crous?|entretoises?|rondelles?|pieds?|couvercles?|fa[çc]ade|plaques?|colle|aimants?|charni[èe]res?|serre-c[âa]bles?|colliers?|gaines?|thermor[ée]tractable|fils?|c[âa]bles?|[ée]tain|soudure|filament)\b/i;
+const ELECTRIQUE = /\b(piles?|batterie|accu|connecteur|bornier|interrupteur|fusible|led|r[ée]sistance|condensateur)\b/i;
+export function estMecanique(c: Composant): boolean {
+  return !c.broches?.length && MECANIQUE.test(c.designation) && !ELECTRIQUE.test(c.designation);
+}
+
+/**
+ * Composants qui ont leur place dans le schéma électrique : pièces mécaniques exclues et, une fois le
+ * schéma fait, la seconde moitié d'un raccord (clip de pile face au bornier de la carte), qui n'est
+ * dans aucun net et n'a pas de broches. L'invite à Claude, elle, garde les deux moitiés pour qu'il choisisse.
+ */
+export function composantsSchema(p: Projet, pourInvite = false): Composant[] {
+  const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((x) => x.ref)));
+  const moitieRaccord = (c: Composant) => !pourInvite && relies.size > 0 && /^(J|X|P|CN)\d/.test(c.ref) && !relies.has(c.ref) && !c.broches?.length;
+  return p.composants.filter((c) => !estMecanique(c) && !moitieRaccord(c));
 }
 
 /** Préfixe de référence d'un composant (utile pour le dessin). */

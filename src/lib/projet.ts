@@ -52,6 +52,8 @@ export interface Projet {
     modifie_le: string;
     mode: Mode;
     moteur: Moteur;
+    /** Choisi au début du projet : calculer sur le PC de l'atelier (mode robuste) dès qu'il répond. */
+    pc_atelier?: boolean;
   };
   besoins: {
     description: string;

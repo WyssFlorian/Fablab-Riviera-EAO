@@ -593,17 +593,51 @@ export function lireReponsePieces(texte: string, inv: FicheInventaire[]): Lectur
   return { ok: true, liste: { pieces, points_a_verifier: [...avertissements, ...points] }, explication: r.explication, erreurs: [] };
 }
 
-/** Remplace la liste de composants par celle proposée. Les composants déjà reliés au schéma (netlist) sont gardés. */
+/** Valeur comparable : « 680 Ω », « 680R » et « 680 ohms » donnent « 680 ». */
+export function valeurComparable(v?: string): string {
+  return (v ?? "")
+    .toLowerCase()
+    .replace(/,/g, ".")
+    .replace(/\s+|ω|Ω|ohms?|\b(?=\d)|(?<=\d)r\b/gi, "")
+    .trim();
+}
+
+/**
+ * Remplace la liste de composants par celle proposée. Les composants déjà reliés au schéma (netlist) sont
+ * gardés et la pièce proposée qui leur correspond (même lettre de référence, même valeur) les met à jour
+ * au lieu d'être ajoutée une seconde fois.
+ */
 export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[], maintenant = new Date()): void {
   const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((c) => c.ref)));
   p.composants = p.composants.filter((c) => relies.has(c.ref));
+  const gardes = [...p.composants];
   const parId = new Map(inv.map((f) => [f.id, f]));
   for (const x of l.pieces) {
     const f = x.inventaire_id ? parId.get(x.inventaire_id) : undefined;
+    const prefixe = prefixeReference(x.designation, f?.famille);
+    // quantité 2 ou plus : la pièce couvre autant de composants déjà reliés (R1 et R2 en 680 Ω, par exemple)
+    let reste = x.quantite;
+    for (let i = 0; reste > 0 && i < gardes.length; ) {
+      const k = gardes[i]!;
+      const memeValeur = !x.valeur || !k.valeur || valeurComparable(x.valeur) === valeurComparable(k.valeur);
+      if (k.ref.replace(/\d+$/, "") === prefixe && memeValeur) {
+        k.designation = x.designation;
+        if (x.valeur) k.valeur = x.valeur;
+        k.quantite = 1;
+        k.source = f ? "inventaire" : x.recherche_web ? "web" : "a_definir";
+        if (f) {
+          k.inventaire_id = f.id;
+          if (f.fiche_technique) k.fiche_technique = f.fiche_technique;
+        }
+        gardes.splice(i, 1);
+        reste--;
+      } else i++;
+    }
+    if (reste <= 0) continue;
     const c: Composant = {
-      ref: prochaineReference(p, prefixeReference(x.designation, f?.famille)),
+      ref: prochaineReference(p, prefixe),
       designation: x.designation,
-      quantite: x.quantite,
+      quantite: reste,
       source: f ? "inventaire" : x.recherche_web ? "web" : "a_definir",
     };
     if (x.valeur) c.valeur = x.valeur;
