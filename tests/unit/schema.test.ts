@@ -175,3 +175,40 @@ test("dessin SVG : symboles, étiquettes de nets et texte échappé", () => {
   assert.ok(svg.includes("Veilleuse &lt;test&gt;") && !svg.includes("<test>"));
   assert.match(netlistTexte(p), /^GND \(masse\) : D1\.K, J1\.2$/m);
 });
+
+test("bornes complétées : brochages connus, dipôles sans numéro, broches citées par la netlist", async () => {
+  const { bornesCompletes } = await import("../../src/lib/bornes.ts");
+  const c = (ref: string, designation: string, broches?: { numero: string; nom: string }[]) => ({ ref, designation, quantite: 1, source: "web" as const, ...(broches ? { broches } : {}) });
+  const ne = bornesCompletes(c("U1", "Minuterie NE555"));
+  assert.deepEqual(ne.map((b) => b.nom), ["GND", "TRIG", "OUT", "RESET", "CTRL", "THR", "DIS", "VCC"]);
+  assert.ok(ne.every((b) => b.ajoutee && b.afficherNumero));
+  // broches données en partie : le boîtier est complété, les broches ajoutées sont non reliées
+  const partiel = bornesCompletes(c("U1", "NE555", [{ numero: "3", nom: "OUT" }, { numero: "8", nom: "VCC" }]));
+  assert.equal(partiel.length, 8);
+  assert.equal(partiel.find((b) => b.numero === "2")!.type, "non_connectee");
+  // dipôles : deux bornes sans numéro ; polarisés : + / − et A / K
+  assert.deepEqual(bornesCompletes(c("R1", "Résistance")).map((b) => [b.numero, b.afficherNumero]), [["1", false], ["2", false]]);
+  assert.deepEqual(bornesCompletes(c("F1", "Fusible", [{ numero: "1", nom: "1" }, { numero: "2", nom: "2" }])).map((b) => b.afficherNumero), [false, false]);
+  assert.deepEqual(bornesCompletes(c("C1", "Condensateur électrolytique")).map((b) => b.numero), ["+", "-"]);
+  assert.deepEqual(bornesCompletes(c("D1", "LED rouge")).map((b) => b.numero), ["A", "K"]);
+  // une broche citée dans la netlist mais absente est ajoutée
+  const p = exemple();
+  p.netlist.nets.push({ nom: "X", connexions: [{ ref: "J1", broche: "3" }] });
+  assert.ok(bornesCompletes(p.composants.find((x) => x.ref === "J1")!, p).some((b) => b.numero === "3" && b.ajoutee));
+});
+
+test("dessin SVG : cadre, cartouche et couleurs des fils EN 60204-1", async () => {
+  const { genreFil } = await import("../../src/lib/dessin-schema.ts");
+  const p = exemple();
+  const svg = dessinerSchema(p);
+  assert.ok(svg.includes('class="cadre"') && svg.includes('class="cartouche"') && svg.includes('class="legende"'));
+  assert.ok(svg.includes("IEC 60617") && svg.includes("Fablab-Riviera") && svg.includes("CC BY-SA 4.0"));
+  assert.match(svg, /data-net="GND" data-fil="zero"/);
+  assert.ok(svg.includes('class="borne"'));
+  const secteur = new Set(["L"]);
+  assert.equal(genreFil({ nom: "PE", connexions: [] }, secteur), "terre");
+  assert.equal(genreFil({ nom: "N", connexions: [] }, secteur), "neutre");
+  assert.equal(genreFil({ nom: "L", connexions: [] }, secteur), "puissance");
+  assert.equal(genreFil({ nom: "GND", classe: "masse", connexions: [] }, secteur), "zero");
+  assert.equal(genreFil({ nom: "VCC", classe: "alimentation", connexions: [] }, secteur), "dc");
+});
