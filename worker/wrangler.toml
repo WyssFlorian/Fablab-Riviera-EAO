@@ -10,9 +10,16 @@ compatibility_flags = ["nodejs_compat"]
 [vars]
 ORIGINES_AUTORISEES = "https://eao.fablab-riviera.ch,https://wyssflorian.github.io"
 QUOTA_JOUR = "40"
-# MOTEUR_URL = "https://moteur-eao.exemple.ch"   # phase 4 (à confirmer)
+# Phase 4 : le moteur robuste (PC de l'atelier) est joint par un tunnel privé Workers VPC, sans adresse
+# publique. Décommenter le bloc [[vpc_services]] plus bas avec l'id du service quand il existe.
 
 # Espace KV « eao-quotas » créé le 2026-12-03 (l'id n'est pas un secret).
 [[kv_namespaces]]
 binding = "QUOTAS"
 id = "4b18c581a6c34152bf6779e38ab5acea"
+
+# Tunnel privé vers le moteur robuste (Workers VPC, bêta gratuite) : service HTTP vers 127.0.0.1:8765
+# sur le PC de l'atelier. L'id n'est pas un secret.
+# [[vpc_services]]
+# binding = "MOTEUR"
+# service_id = "<id du service VPC>"

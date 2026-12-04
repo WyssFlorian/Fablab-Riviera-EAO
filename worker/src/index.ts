@@ -21,6 +21,11 @@ export interface Env {
   QUOTA_JOUR?: string;
   /** Adresse publique du moteur robuste (tunnel), par exemple https://moteur-eao.example.ch */
   MOTEUR_URL?: string;
+  /**
+   * Service Workers VPC vers le tunnel privé du PC de l'atelier (choix de Florian, 4.12.2026) :
+   * pas d'adresse publique ni de DNS. S'il est présent, il remplace MOTEUR_URL.
+   */
+  MOTEUR?: { fetch: (requete: Request) => Promise<Response> };
   /** Jeton de service Cloudflare Access du tunnel (facultatif). */
   MOTEUR_ACCESS_ID?: string;
   MOTEUR_ACCESS_SECRET?: string;
@@ -180,11 +185,23 @@ function entetesMoteur(env: Env): Record<string, string> {
   return h;
 }
 
+/** Hôte donné au moteur par le tunnel privé : seul le service Workers VPC décide de la destination. */
+const HOTE_PRIVE = "http://moteur.eao";
+
+function moteurConfigure(env: Env): boolean {
+  return Boolean(env.MOTEUR || env.MOTEUR_URL);
+}
+
+function appelerMoteur(env: Env, chemin: string, init: RequestInit): Promise<Response> {
+  if (env.MOTEUR) return env.MOTEUR.fetch(new Request(`${HOTE_PRIVE}${chemin}`, init));
+  return fetch(`${env.MOTEUR_URL!.replace(/\/+$/, "")}${chemin}`, init);
+}
+
 async function transmettreMoteur(env: Env, route: string, corps: string): Promise<{ statut: number; texte: string }> {
   const ctrl = new AbortController();
   const minuterie = setTimeout(() => ctrl.abort(), 110_000);
   try {
-    const r = await fetch(`${env.MOTEUR_URL!.replace(/\/+$/, "")}/${route}`, {
+    const r = await appelerMoteur(env, `/${route}`, {
       method: "POST",
       headers: { "content-type": "application/json", ...entetesMoteur(env) },
       body: corps,
@@ -199,11 +216,11 @@ async function transmettreMoteur(env: Env, route: string, corps: string): Promis
 }
 
 async function etatMoteur(env: Env): Promise<{ disponible: boolean; detail: string }> {
-  if (!env.MOTEUR_URL) return { disponible: false, detail: "moteur robuste non configuré" };
+  if (!moteurConfigure(env)) return { disponible: false, detail: "moteur robuste non configuré" };
   const ctrl = new AbortController();
   const minuterie = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const r = await fetch(`${env.MOTEUR_URL.replace(/\/+$/, "")}/sante`, { headers: entetesMoteur(env), signal: ctrl.signal });
+    const r = await appelerMoteur(env, "/sante", { headers: entetesMoteur(env), signal: ctrl.signal });
     return r.ok ? { disponible: true, detail: "moteur robuste prêt" } : { disponible: false, detail: `réponse ${r.status}` };
   } catch {
     return { disponible: false, detail: "moteur injoignable (PC éteint ?)" };
@@ -234,7 +251,7 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         if (origine && !liste(env.ORIGINES_AUTORISEES).includes(origine)) return json({ erreur: "Origine non autorisée." }, 403, cors);
         const code = (requete.headers.get("x-code-membre") ?? "").trim();
         if (!code || !liste(env.CODES_MEMBRES).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
-        if (!env.MOTEUR_URL) return json({ erreur: "Le moteur robuste n'est pas encore installé : la page garde son calcul." }, 503, cors);
+        if (!moteurConfigure(env)) return json({ erreur: "Le moteur robuste n'est pas encore installé : la page garde son calcul." }, 503, cors);
         const texte = await requete.text();
         if (texte.length > TAILLE_MAX_MOTEUR) return json({ erreur: "Demande trop longue." }, 413, cors);
         const r = await transmettreMoteur(env, routeMoteur, texte);

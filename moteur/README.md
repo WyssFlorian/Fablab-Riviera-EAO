@@ -38,10 +38,22 @@ py -3.12 -m venv .venv
 .venv\Scripts\python -m eao_moteur      # écoute 127.0.0.1:8765
 ```
 
-Puis Cloudflare Tunnel (`cloudflared`) vers `http://127.0.0.1:8765`, protégé par Cloudflare Access
-(jeton de service). Le relais reçoit l'adresse (`MOTEUR_URL`) et le jeton (`MOTEUR_ACCESS_ID`,
-`MOTEUR_ACCESS_SECRET`, et facultativement `MOTEUR_JETON`, identique à `EAO_JETON` sur le PC).
-**Le choix du nom (zone DNS) du tunnel reste à faire avec Florian.**
+### Raccordement : tunnel privé Workers VPC (choix de Florian, 4.12.2026)
+
+Pas d'adresse publique ni de DNS : seul le relais voit le moteur.
+
+1. Tableau de bord Cloudflare → Workers VPC → Tunnels → Create, nom `eao-ally`. Le tableau de bord
+   affiche la commande d'installation de `cloudflared` avec le jeton du tunnel : **Florian la lance
+   lui-même** sur l'Ally (PowerShell administrateur). `cloudflared` 2025.7.0 ou plus récent, UDP 7844
+   sortant autorisé (QUIC).
+2. Workers VPC → VPC Services → Create : nom `eao-moteur`, tunnel `eao-ally`, hôte `127.0.0.1`,
+   port HTTP `8765`. Noter le Service ID.
+3. Dans `worker/wrangler.toml`, décommenter `[[vpc_services]]` avec ce Service ID (PR) : le relais
+   appelle alors le moteur par la liaison `MOTEUR`, sans `MOTEUR_URL`.
+4. Secret du relais `CODES_MEMBRES` : codes des membres autorisés à lancer un calcul sur le PC.
+
+Variante sans Workers VPC (adresse publique) : `MOTEUR_URL` et les en-têtes Cloudflare Access
+(`MOTEUR_ACCESS_ID`, `MOTEUR_ACCESS_SECRET`, facultativement `MOTEUR_JETON` = `EAO_JETON`).
 
 Variables d'environnement du moteur : `EAO_PORT` (8765), `EAO_JETON`, `EAO_ORIGINES`,
 `EAO_KICAD_CLI`, `EAO_JAVA`, `EAO_FREEROUTING` (chemin du `.jar`).
