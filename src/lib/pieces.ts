@@ -324,11 +324,15 @@ export function emplacement(f: FicheInventaire): string {
 // Références (R1, C1…) et ajout au projet
 
 const PREFIXES: [RegExp, string][] = [
+  [/r[ée]gulateur|\b(LM|L|MC|UA)?78(0[5-9]|1[25])\b|\bLM317\b|\bAMS1117\b/i, "U"],
+  [/[ée]cran|afficheur|\boled\b|\blcd\b|display/i, "U"],
+  [/transfo/i, "T"],
   [/r[ée]sistance|r[ée]sistor|^r\b/i, "R"],
   [/potentiom|trimmer/i, "RV"],
   [/condensateur|capacit/i, "C"],
-  [/led|diode|zener|schottky/i, "D"],
+  [/\bled\b|diode|zener|schottky/i, "D"],
   [/transistor|mosfet|bc5|2n2|irf/i, "Q"],
+  [/\bembase\b/i, "J"], // embase secteur avec porte-fusible : un connecteur
   [/fusible|polyfuse/i, "F"],
   [/relais/i, "K"],
   [/inductance|bobine|self/i, "L"],

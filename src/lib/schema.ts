@@ -33,13 +33,15 @@ export function construireInviteSchema(p: Projet): string {
     "Règles :",
     "- Pars des composants ci-dessous et garde leurs références (R1, D1…). Une pièce en quantité 2 ou plus est un seul composant dans la liste : si le schéma en utilise plusieurs, ajoute les suivants dans « composants_ajoutes » avec une nouvelle référence.",
     "- N'ajoute jamais un composant qui existe déjà dans la liste : réutilise sa référence. Les pièces mécaniques (boîtier, vis, entretoises, fil) ne sont pas dans le schéma.",
+    "- Un porte-fusible ou un support de circuit intégré n'est pas un composant à relier : ne le mets dans aucun net, il sera dessiné en cadre autour du fusible ou du circuit qu'il tient.",
+    "- Découplage : un seul condensateur de 100 nF par circuit intégré nu, au plus près de lui. Un module tout fait (Arduino, ESP, carte relais) a déjà le sien : n'en ajoute pas, et ne mets jamais plusieurs condensateurs identiques en parallèle sans raison.",
     "- Un raccord est UN seul connecteur dans le schéma, même s'il est fait de deux pièces qui s'emboîtent (bornier de la carte et clip de la pile, embase et fiche) : garde la pièce montée sur la carte, l'autre n'apparaît dans aucun net. La source (pile, alimentation) est reliée à la carte à travers ce connecteur.",
     "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
       TYPES_BROCHE.join(", ") +
       ".",
     "- Brochage : suis la fiche technique du boîtier traversant (DIP, TO-92, TO-220…). Si tu n'es pas sûr·e d'un brochage, dis-le dans « points_a_verifier ».",
     "- Chaque liaison est un net : nom court en majuscules (GND, VCC, +5V, LED_A…), classe « masse », « alimentation » ou « signal », et la liste des broches reliées. Une broche n'apparaît que dans un seul net.",
-    "- La masse s'appelle GND. Chaque circuit intégré reçoit un condensateur de découplage de 100 nF entre son alimentation et GND. Chaque LED a sa résistance en série.",
+    "- La masse s'appelle GND. Chaque LED a sa résistance en série.",
     "- S'il manque une pièce indispensable (découplage, résistance, diode de roue libre pour un relais ou un moteur…), ajoute-la dans « composants_ajoutes » et dis-le dans ton explication.",
     secteur
       ? "- Ce projet touche au secteur 230 V : le schéma DOIT contenir un fusible (référence F…) en série sur la phase juste après le bornier d'entrée, des nets nommés L (phase, avant le fusible), L_F (phase après le fusible) et N (neutre) pour que les couleurs de fils normalisées s'appliquent, un net de terre nommé PE relié au bornier de terre et aux parties métalliques, et la partie secteur séparée de la basse tension. Rappelle dans « points_a_verifier » que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension."
@@ -226,7 +228,9 @@ export interface PointERC {
 
 const SOURCES: TypeBroche[] = ["sortie", "bidirectionnelle", "alimentation", "passive"];
 const estLED = (c: Composant) => /\bled\b/i.test(c.designation);
-const estCI = (c: Composant) => /^U\d/.test(c.ref) && (c.broches?.length ?? 0) > 3;
+/** Module tout fait (Arduino, ESP, carte relais…) : il a déjà son propre découplage. */
+const MODULE = /arduino|\besp\s?(32|8266|-?\d)|\bnano\b|\buno\b|\bpico\b|wemos|\bmodule\b|\bcarte\b|\bshield\b/i;
+const estCI = (c: Composant) => /^U\d/.test(c.ref) && (c.broches?.length ?? 0) > 3 && !MODULE.test(c.designation);
 
 /** Nom de la classe effective d'un net : la classe déclarée, sinon déduite du nom. */
 function classe(n: Net): NonNullable<Net["classe"]> {
@@ -307,6 +311,21 @@ export function controlerERC(p: Projet): PointERC[] {
     if (!decouple) avert(`${c.ref} : pas de condensateur de découplage (100 nF) entre son alimentation et GND.`, c.ref);
   }
 
+  // Condensateurs identiques en parallèle : souvent un découplage répété sans raison.
+  const paralleles = new Map<string, string[]>();
+  for (const c of p.composants.filter((x) => /^C\d/.test(x.ref) && x.broches?.length === 2)) {
+    const nets = c.broches!.map((b) => netDe.get(`${c.ref}:${b.numero}`)?.nom);
+    if (nets.some((n) => !n)) continue;
+    const cle = `${[...nets].sort().join("|")}|${(c.valeur ?? "").replace(/\s+/g, "").toLowerCase()}`;
+    paralleles.set(cle, [...(paralleles.get(cle) ?? []), c.ref]);
+  }
+  for (const [cle, refs] of paralleles) {
+    if (refs.length < 2) continue;
+    const [a, b] = cle.split("|");
+    const valeur = p.composants.find((c) => c.ref === refs[0])!.valeur;
+    avert(`${refs.join(", ")}${valeur ? ` (${valeur})` : ""} sont en parallèle entre ${a} et ${b} : en général un seul suffit (un découplage par circuit intégré nu, aucun pour un module comme l'Arduino, qui a le sien).`, ...refs);
+  }
+
   if (concerneSecteur(p)) res.push(...controlerSecteur(p, netDe));
   return res;
 }
@@ -373,6 +392,36 @@ export function estMecanique(c: Composant): boolean {
   return !c.broches?.length && MECANIQUE.test(c.designation) && !ELECTRIQUE.test(c.designation);
 }
 
+/** Porte-fusible, support de circuit intégré : dessiné en cadre trait-point-trait autour de la pièce qu'il tient. */
+const SUPPORT = /porte[- ]?fusible|\bsupport\b.*\b(ci|circuit|dip|ic|tulipe)\b|\bsupport (dip|tulipe)|\bsocket\b/i;
+export function estSupport(c: Composant): boolean {
+  return SUPPORT.test(c.designation) && !/\bembase\b/i.test(c.designation);
+}
+
+/**
+ * Supports et pièce tenue : le porte-fusible tient un fusible, le support un circuit intégré.
+ * Choix de la pièce qui partage le plus de nets avec le support, sinon la première libre.
+ */
+export function supportsTenus(p: Projet): Map<string, Composant> {
+  const nets = new Map<string, Set<string>>();
+  for (const n of p.netlist.nets) for (const x of n.connexions) nets.set(x.ref, (nets.get(x.ref) ?? new Set()).add(n.nom));
+  const res = new Map<string, Composant>();
+  const pris = new Set<string>();
+  for (const s of p.composants.filter(estSupport)) {
+    const fusible = /fusible/i.test(s.designation);
+    const candidats = p.composants.filter(
+      (c) => c !== s && !estSupport(c) && !pris.has(c.ref) && (fusible ? /^F\d/.test(c.ref) || /\bfusible\b/i.test(c.designation) : /^(U|IC)\d/.test(c.ref)),
+    );
+    const commun = (c: Composant) => [...(nets.get(c.ref) ?? [])].filter((n) => nets.get(s.ref)?.has(n)).length;
+    const tenu = candidats.sort((a, b) => commun(b) - commun(a))[0];
+    if (tenu) {
+      res.set(s.ref, tenu);
+      pris.add(tenu.ref);
+    }
+  }
+  return res;
+}
+
 /**
  * Composants qui ont leur place dans le schéma électrique : pièces mécaniques exclues et, une fois le
  * schéma fait, la seconde moitié d'un raccord (clip de pile face au bornier de la carte), qui n'est
@@ -381,7 +430,8 @@ export function estMecanique(c: Composant): boolean {
 export function composantsSchema(p: Projet, pourInvite = false): Composant[] {
   const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((x) => x.ref)));
   const moitieRaccord = (c: Composant) => !pourInvite && relies.size > 0 && /^(J|X|P|CN)\d/.test(c.ref) && !relies.has(c.ref) && !c.broches?.length;
-  return p.composants.filter((c) => !estMecanique(c) && !moitieRaccord(c));
+  const supports = pourInvite ? new Map<string, Composant>() : supportsTenus(p);
+  return p.composants.filter((c) => !estMecanique(c) && !moitieRaccord(c) && !supports.has(c.ref));
 }
 
 /** Préfixe de référence d'un composant (utile pour le dessin). */
