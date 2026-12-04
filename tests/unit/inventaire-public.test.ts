@@ -31,3 +31,11 @@ test("une source complète réduite ne fuit pas", () => {
   const source = JSON.parse(readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url), "utf8"));
   assert.deepEqual(fuitesInventaire(reduireInventaire(source, "2026-12-03")), []);
 });
+
+test("photos de tiroirs : seulement des images publiées, https ou intégrées", () => {
+  const base = { date: "2026-12-03", source: "test", composants: [] };
+  assert.deepEqual(fuitesInventaire({ ...base, tiroirs: [{ id: "T1", photo: "photos/T1.jpg" }, { id: "T2", nom: "Résistances", photo: "https://exemple.ch/t2.webp" }] }), []);
+  const f = fuitesInventaire({ ...base, tiroirs: [{ id: "T3", photo: "javascript:alert(1)" }, { id: "T4", note: "x" }] });
+  assert.ok(f.some((x) => x.includes("tiroir T3 : photo non autorisée")));
+  assert.ok(f.some((x) => x.includes("tiroir T4 : champ non autorisé « note »")));
+});

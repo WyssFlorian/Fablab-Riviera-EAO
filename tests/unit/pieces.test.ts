@@ -6,7 +6,10 @@ import { appliquerReponses } from "../../src/lib/pre-etude.ts";
 import {
   ajouterDepuisInventaire,
   chercher,
+  compterPar,
   construireInvitePieces,
+  filtrerInventaire,
+  remplacerParInventaire,
   controlerPieces,
   integrerPieces,
   liensRecherche,
@@ -129,4 +132,34 @@ test("prix estimatif lu depuis CHF, USD ou une fourchette", () => {
   assert.equal(prixEstimatif("USD 10"), 9);
   assert.equal(prixEstimatif(""), undefined);
   assert.equal(prixEstimatif(undefined), undefined);
+});
+
+test("recherche manuelle : filtres par mot-clé, catégorie et tiroir ; sans mot-clé, tri par tiroir puis case", () => {
+  assert.deepEqual(filtrerInventaire(inv, { tiroir: "T2" }).map((f) => f.id), ["t2-res-10k", "t2-res-4k7"]);
+  assert.deepEqual(filtrerInventaire(inv, { famille: "Résistances", texte: "4k7" }).map((f) => f.id), ["t2-res-4k7"]);
+  assert.deepEqual(filtrerInventaire(inv, { famille: "Relais", tiroir: "T2" }), []);
+  const tout = filtrerInventaire(inv, {});
+  assert.equal(tout.length, inv.length);
+  assert.equal(tout.at(-1)!.tiroir, "NL"); // les pièces commandées pas encore rangées en dernier
+  assert.deepEqual(compterPar(inv, "tiroir").map((x) => x.valeur), ["T1", "T2", "T3", "T9", "NL"]);
+  assert.equal(compterPar(inv, "famille").find((x) => x.valeur === "Résistances")!.n, 2);
+});
+
+test("remplacer une pièce garde sa référence et ses liaisons, et demande de vérifier les broches", () => {
+  const p = creerProjet("Remplacement");
+  const r = ajouterDepuisInventaire(p, inv.find((f) => f.id === "t2-res-10k")!);
+  p.netlist.nets.push({ nom: "N1", connexions: [{ ref: r.ref, broche: "1" }] });
+  const c = remplacerParInventaire(p, r.ref, inv.find((f) => f.id === "t2-res-4k7")!, new Date("2026-12-03T12:00:00Z"))!;
+  assert.equal(c.ref, "R1");
+  assert.equal(c.valeur, "4,7 kΩ");
+  assert.equal(c.inventaire_id, "t2-res-4k7");
+  assert.equal(p.composants.length, 1);
+  assert.equal(p.netlist.nets[0]!.connexions[0]!.ref, "R1");
+  assert.ok(p.verifications.some((v) => v.etape === "schema" && v.message.startsWith("R1 remplacé")));
+  assert.match(p.historique.at(-1)!.action, /R1 remplacé par Résistance/);
+  assert.equal(remplacerParInventaire(p, "X9", inv[0]!), undefined);
+  // une pièce sans valeur efface l'ancienne valeur
+  remplacerParInventaire(p, "R1", inv.find((f) => f.id === "t3-led-rouge")!);
+  assert.equal(p.composants[0]!.valeur, undefined);
+  assert.deepEqual(validerProjet(p).erreurs, []);
 });

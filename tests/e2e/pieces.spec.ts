@@ -61,3 +61,36 @@ test("liste de pièces par copier-coller depuis claude.ai", async ({ page }) => 
   await expect(d.locator("[data-r=messages]")).toContainText("dont 1 dans l'inventaire");
   await sansDebord(page);
 });
+
+test("remplacer une pièce par une recherche manuelle dans l'inventaire", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
+  await z.getByLabel("Nom, valeur ou référence").fill("10k");
+  await z.locator("#resultats-inventaire li").first().getByRole("button", { name: "Ajouter" }).click();
+  await z.locator("#liste-pieces").getByRole("button", { name: "Remplacer R1" }).click();
+
+  const fen = page.getByRole("dialog", { name: "Remplacer R1" });
+  await expect(fen).toBeVisible();
+  // catégorie de la pièce actuelle présélectionnée, pièce actuelle marquée
+  await expect(fen.getByLabel("Catégorie")).toHaveValue("Résistances");
+  await expect(fen.locator("li.actuelle")).toContainText("10 kΩ");
+  // en faisant défiler toute la liste
+  await fen.getByLabel("Catégorie").selectOption("");
+  await expect(fen.locator("[data-r=compte]")).toHaveText("6 fiches");
+  // par tiroir, depuis les tuiles (sans photo dans l'inventaire de test)
+  await fen.getByRole("tab", { name: "Tiroirs en photo" }).click();
+  await expect(fen).toContainText("Les photos des tiroirs ne sont pas encore");
+  await fen.getByRole("button", { name: /Tiroir T3/ }).click();
+  await expect(fen.getByLabel("Tiroir")).toHaveValue("T3");
+  await expect(fen.locator("[data-r=liste] li")).toHaveCount(1);
+  await sansDebord(page);
+  // par mot-clé
+  await fen.getByLabel("Tiroir").selectOption("");
+  await fen.getByLabel("Mot-clé").fill("4k7");
+  await fen.locator("[data-r=liste] li").first().getByRole("button", { name: "Choisir" }).click();
+  await expect(fen).toBeHidden();
+  const liste = z.locator("#liste-pieces");
+  await expect(liste).toContainText("4,7 kΩ");
+  await expect(liste).toContainText("Tiroir T2 · R1-C3");
+  await expect(liste.locator(".ref")).toHaveText(["R1"]);
+});
