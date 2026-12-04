@@ -40,13 +40,18 @@ def _premier(*chemins: str) -> str | None:
     return None
 
 
-def outils() -> dict[str, Any]:
-    """Outils trouvés sur ce PC (chemins surchargeables par variables d'environnement)."""
-    kicad = os.environ.get("EAO_KICAD_CLI") or shutil.which("kicad-cli") or _premier(
+def chemin_kicad_cli() -> str | None:
+    """kicad-cli de ce PC (sans importer SKiDL, qui écrit ses journaux dans le dossier courant)."""
+    return os.environ.get("EAO_KICAD_CLI") or shutil.which("kicad-cli") or _premier(
         r"C:\Program Files\KiCad\*\bin\kicad-cli.exe",
         str(Path.home() / "AppData" / "Local" / "Programs" / "KiCad" / "*" / "bin" / "kicad-cli.exe"),
         "/usr/bin/kicad-cli", "/Applications/KiCad/KiCad.app/Contents/MacOS/kicad-cli"
     )
+
+
+def outils() -> dict[str, Any]:
+    """Outils trouvés sur ce PC (chemins surchargeables par variables d'environnement)."""
+    kicad = chemin_kicad_cli()
     # Freerouting 2.6 exige Java 25 : on préfère le Java Temurin le plus récent au premier « java » du PATH.
     java = os.environ.get("EAO_JAVA") or _premier(r"C:\Program Files\Eclipse Adoptium\*\bin\java.exe") or shutil.which("java")
     freerouting = os.environ.get("EAO_FREEROUTING") or _premier(str(Path.home() / "freerouting*.jar"), str(Path.home() / "eao" / "freerouting*.jar"))

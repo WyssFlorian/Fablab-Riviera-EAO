@@ -12,6 +12,7 @@ répond pas, elle garde son calcul « fonctionnel mais à vérifier » dans le n
 | `POST /drc` | Shapely | écarts entre cuivres, bord, et **continuité contre la netlist du schéma** |
 | `POST /fabrication` | Shapely | Gerber, Excellon et G-code pour la CNC Wegstr |
 | `POST /netlist` | SKiDL | netlist KiCad (`.net`) et script SKiDL du projet |
+| `POST /schema` | SKiDL + KiCad | schéma KiCad (`.kicad_sch`, symboles officiels de KiCad 10) et contrôle électrique de KiCad ; le dessin de la page reste la référence |
 | `POST /routage` | Freerouting | route un fichier Specctra `.dsn` et rend la session `.ses` (options à confirmer) |
 
 La méthode de fabrication vient de la carte du canon à fausses flammes (décembre 2026), gravée avec

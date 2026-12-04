@@ -53,3 +53,15 @@ test("relais : route /moteur/ et code membre", async () => {
     f.retablir();
   }
 });
+
+test("schéma KiCad : appel direct du moteur local sur /schema", async () => {
+  const { schemaRobuste } = await import("../../src/lib/moteur.ts");
+  const f = simulerFetch(() => new Response(JSON.stringify({ moteur: "robuste", fichiers: [], erc: [], avertissements: [] })));
+  try {
+    const r = await schemaRobuste(creerProjet("Test"), null);
+    assert.equal(f.appels[0]!.url, `${ADRESSE_LOCALE}/schema`);
+    assert.deepEqual(r.erc, []);
+  } finally {
+    f.retablir();
+  }
+});

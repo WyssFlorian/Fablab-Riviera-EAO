@@ -148,3 +148,28 @@ def test_page_publique_sur_le_pc_de_l_atelier():
         "access-control-request-private-network": "true",
     })
     assert autre.status_code == 400 and "access-control-allow-origin" not in autre.headers
+
+
+def test_symboles_kicad():
+    from eao_moteur.schema_kicad import symbole
+
+    assert symbole({"ref": "R1", "designation": "Résistance 1/4 W"}) == ("Device", "R")
+    assert symbole({"ref": "D1", "designation": "LED rouge 5 mm"}) == ("Device", "LED")
+    assert symbole({"ref": "D2", "designation": "Diode 1N4007"}) == ("Device", "D")
+    assert symbole({"ref": "C1", "designation": "Condensateur", "valeur": "100 nF"}) == ("Device", "C")
+    assert symbole({"ref": "C2", "designation": "Condensateur", "valeur": "10 µF"}) == ("Device", "C_Polarized")
+    assert symbole({"ref": "U1", "designation": "Minuterie NE555"}) == ("Timer", "NE555P")
+    assert symbole({"ref": "J1", "designation": "Bornier", "broches": [{}, {}]}) == ("Connector_Generic", "Conn_01x02")
+    assert symbole({"ref": "BT1", "designation": "Pile 9 V"}) == ("Device", "Battery")
+    assert symbole({"ref": "U2", "designation": "Module inconnu"}) is None
+
+
+@pytest.mark.skipif(not __import__("eao_moteur.schema_kicad", fromlist=["x"]).dossier_symboles(), reason="bibliothèques KiCad absentes (PC de l'atelier seulement)")
+def test_schema_kicad_exemple():
+    from eao_moteur.schema_kicad import schema_kicad
+
+    r = schema_kicad(exemple()[0], "Fablab-Riviera-temoin")
+    sch = r["fichiers"][0]["contenu"]
+    assert sch.startswith("(kicad_sch")
+    for lib_id in ("Device:R", "Device:LED", "Connector_Generic:Conn_01x02"):
+        assert f'"{lib_id}"' in sch
