@@ -220,7 +220,12 @@ export const barrettesT4 = (inv: FicheInventaire[]) => ficheT4(inv, /barrettes? 
 /** Gaines thermorétractables du tiroir T4. */
 export const gainesT4 = (inv: FicheInventaire[]) => inv.filter((f) => f.tiroir === "T4" && /gaine thermo/i.test(f.nom));
 
-/** Textes des règles d'atelier qui s'appliquent au projet (boîtier, 230 V, barrettes, gaine). */
+/** Pâte thermique : rangée avec les modules Peltier (lu dans l'inventaire, hors commandes NL). */
+export const pateThermique = (inv: FicheInventaire[]) => inv.find((f) => f.tiroir !== "NL" && /p[âa]te thermique|graisse thermique/i.test(f.nom));
+/** Pièces qui chauffent et se montent sur un dissipateur. */
+const DISSIPATION = /dissipateur|radiateur|peltier|TO-?220|TO-?3\b|\b78\d\d|LM3[13]7|LM350|IRF\w*|TIP\d+|mosfet|triac|BT13\d|r[ée]gulateur/i;
+
+/** Textes des règles d'atelier qui s'appliquent au projet (boîtier, 230 V, barrettes, gaine, pâte thermique). */
 export function reglesAtelier(p: Projet, inv: FicheInventaire[]): string[] {
   const res: string[] = [];
   const texte = (c: Projet["composants"][number]) => `${c.designation} ${c.valeur ?? ""}`;
@@ -232,6 +237,13 @@ export function reglesAtelier(p: Projet, inv: FicheInventaire[]): string[] {
     const b = barrettesT4(inv);
     res.push(
       `Barrettes pour enficher ${modules.join(", ")} : barrettes femelles 2,54 mm de 20 contacts du tiroir T4${b?.emplacement ? ` (${b.emplacement})` : ""}, à couper à la pince à la bonne longueur ; compte une barrette par rangée de broches.`,
+    );
+  }
+  const chauds = p.composants.filter((c) => DISSIPATION.test(texte(c))).map((c) => c.ref);
+  if (chauds.length) {
+    const g = pateThermique(inv);
+    res.push(
+      `Pâte thermique pour ${chauds.join(", ")} s'il y a un dissipateur : elle est rangée avec les modules Peltier${g ? `, tiroir ${g.tiroir}${g.emplacement ? ` (${g.emplacement})` : ""}` : ""}.${g && g.tiroir.startsWith("P") ? " Tiroir privé : demande à Florian avant de te servir." : ""}`,
     );
   }
   if (concerneSecteur(p) || p.composants.some((c) => FILS_EXTERIEURS.test(texte(c))))
@@ -491,6 +503,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     "  · Boîtier : propose les deux options, imprimer un boîtier en 3D (étape 8 du logiciel) ou acheter un boîtier du commerce (donne alors « recherche_web »).",
     "  · Câblage 230 V : du fil de récupération est disponible dans le tiroir T12 (pas dans la liste ci-dessous) ; propose-le plutôt que d'acheter du fil.",
     `  · Dès qu'un module s'enfiche (Arduino Nano, ESP32, module…) : barrettes femelles 2,54 mm de 20 contacts du tiroir T4, à couper à la pince${barrettesT4(inv) ? ` (inventaire_id ${barrettesT4(inv)!.id})` : ""}.`,
+    `  · Pâte thermique (montage sur dissipateur) : rangée avec les modules Peltier${pateThermique(inv) ? `, tiroir ${pateThermique(inv)!.tiroir} (inventaire_id ${pateThermique(inv)!.id})` : ""}.`,
     `  · Gaine thermorétractable du tiroir T4${gainesT4(inv).length ? ` (inventaire_id ${gainesT4(inv).map((f) => f.id).join(", ")})` : ""} : un rouleau pour les petits fils de moins de 4 mm et un pour les câbles de 6 à 13 mm. Entre 4 et 6 mm, il n'y en a pas : à commander.`,
     "",
     "Cahier des charges (JSON) :",
