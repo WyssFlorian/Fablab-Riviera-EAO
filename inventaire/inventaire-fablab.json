@@ -2539,13 +2539,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC238B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC238B",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 25.4,
+    "precision": "manuel"
    }
   },
   {
@@ -2556,13 +2556,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC237A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC237A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 26.2,
+    "precision": "manuel"
    }
   },
   {
@@ -2573,13 +2573,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC182",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC182",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 26.2,
+    "precision": "manuel"
    }
   },
   {
@@ -2590,13 +2590,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC177",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC177",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.4,
+    "precision": "manuel"
    }
   },
   {
@@ -2607,13 +2607,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC140-16",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC140-16",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -2624,13 +2624,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC108B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC108B",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 24.9,
+    "precision": "manuel"
    }
   },
   {
@@ -2641,13 +2641,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC107B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC107B",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 24.9,
+    "precision": "manuel"
    }
   },
   {
@@ -2658,13 +2658,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC550C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC550C",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2675,13 +2675,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC548B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC548B",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -2692,13 +2692,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC547",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC547",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.1,
+    "y": 25.1,
+    "precision": "manuel"
    }
   },
   {
@@ -2709,13 +2709,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC546B",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC546B",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.4,
+    "precision": "manuel"
    }
   },
   {
@@ -2760,13 +2760,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BC316",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC316",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2777,13 +2777,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC308",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC308",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2811,13 +2811,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BD651",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD651",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -2828,13 +2828,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BD241C",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD241C",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 26.2,
+    "precision": "manuel"
    }
   },
   {
@@ -2879,13 +2879,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BD140",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD140",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2896,13 +2896,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BSR52",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSR52",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -2913,13 +2913,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BC556",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC556",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 40.9,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -2930,13 +2930,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N2219A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2219A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -2947,13 +2947,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N2102",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2102",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2964,13 +2964,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N1711",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N1711",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2981,13 +2981,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BUX84A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUX84A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.9,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -2998,13 +2998,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BD680A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BD680A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3049,13 +3049,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N4871",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4871",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 26.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3066,13 +3066,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N4093",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4093",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 27.4,
+    "y": 35.3,
+    "precision": "manuel"
    }
   },
   {
@@ -3083,13 +3083,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N4033",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N4033",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3100,13 +3100,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "≥ 1 (vus sur la photo du vrac)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "2N3440",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N3440",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3117,13 +3117,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N2907A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2907A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 40.7,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -3134,13 +3134,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N2904A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2904A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 24.9,
+    "precision": "manuel"
    }
   },
   {
@@ -3151,13 +3151,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "2N2646",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N2646",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 25.2,
+    "precision": "manuel"
    }
   },
   {
@@ -3168,13 +3168,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "MPSA14",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MPSA14",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 25.1,
+    "precision": "manuel"
    }
   },
   {
@@ -3202,13 +3202,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BF423",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BF423",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3219,13 +3219,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BF597",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BF597",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 26.2,
+    "precision": "manuel"
    }
   },
   {
@@ -3236,13 +3236,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BFS60",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BFS60",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3253,13 +3253,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BU407A",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BU407A",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.6,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -3270,13 +3270,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BSX63-10",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSX63-10",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 26.4,
+    "precision": "manuel"
    }
   },
   {
@@ -3287,13 +3287,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BSW43",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BSW43",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 40.9,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3304,13 +3304,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "BUZ71",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUZ71",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 26.7,
+    "y": 35.3,
+    "precision": "manuel"
    }
   },
   {
@@ -3321,13 +3321,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "SG2501",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SG2501",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3338,13 +3338,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "ZTX651",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ZTX651",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3355,13 +3355,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "ZTX451",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ZTX451",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -3389,13 +3389,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "LM335AH",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM335AH",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -3406,13 +3406,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "≥ 2 (vus sur la photo du vrac)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "T319BU",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T319BU",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3423,13 +3423,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "≥ 1 (vus sur la photo du vrac)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "BUZ330",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUZ330",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 26.6,
+    "y": 35.1,
+    "precision": "manuel"
    }
   },
   {
@@ -3557,13 +3557,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "IRG4BC20KD",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IRG4BC20KD",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 26.8,
+    "y": 34.9,
+    "precision": "manuel"
    }
   },
   {
@@ -3574,13 +3574,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "≥ 2 (vus sur la photo du vrac)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "Q4006",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=Q4006",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.2,
+    "precision": "manuel"
    }
   },
   {
@@ -3608,13 +3608,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "LM395T",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM395T",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -3625,13 +3625,13 @@
    "tiroir": "P1",
    "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "2N3771",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N3771",
    "repere": {
-    "x": 35,
-    "y": 22,
-    "precision": "zone"
+    "x": 40.7,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -3642,13 +3642,13 @@
    "tiroir": "P1",
    "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "2N3055",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=2N3055",
    "repere": {
-    "x": 35,
-    "y": 22,
-    "precision": "zone"
+    "x": 41.5,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -3659,13 +3659,13 @@
    "tiroir": "P1",
    "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BUX80",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUX80",
    "repere": {
-    "x": 35,
-    "y": 22,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 25.8,
+    "precision": "manuel"
    }
   },
   {
@@ -3676,13 +3676,13 @@
    "tiroir": "P1",
    "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BUX41",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BUX41",
    "repere": {
-    "x": 35,
-    "y": 22,
-    "precision": "zone"
+    "x": 41.1,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -3693,13 +3693,13 @@
    "tiroir": "P1",
    "emplacement": "Lot des transistors TO-3 (photo atelier a10), tiroir bas du meuble Lista",
    "quantite": "inconnue",
-   "statut": "liste manuscrite",
+   "statut": "vérifié sur place",
    "reference": "BU126",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BU126",
    "repere": {
-    "x": 35,
-    "y": 22,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -4235,13 +4235,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "ECG5687",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=ECG5687",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 27.1,
+    "y": 35.1,
+    "precision": "manuel"
    }
   },
   {
@@ -4252,13 +4252,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "T4700D",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T4700D",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.8,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -4269,13 +4269,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "MAC92-6",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MAC92-6",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.1,
+    "y": 26,
+    "precision": "manuel"
    }
   },
   {
@@ -4303,13 +4303,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "T2800D",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T2800D",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.2,
+    "y": 26.2,
+    "precision": "manuel"
    }
   },
   {
@@ -4337,13 +4337,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "T6000M",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=T6000M",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -4354,13 +4354,13 @@
    "tiroir": "P1",
    "emplacement": "Bac du vrac de transistors (~300 pièces), tiroir bas du meuble Lista",
    "quantite": "inconnue (dans le vrac de ~300)",
-   "statut": "liste manuscrite, en vrac",
+   "statut": "vérifié sur place",
    "reference": "SC142M",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SC142M",
    "repere": {
-    "x": 27,
-    "y": 35,
-    "precision": "zone"
+    "x": 41.4,
+    "y": 25.6,
+    "precision": "manuel"
    }
   },
   {
@@ -5120,8 +5120,8 @@
   },
   {
    "id": "at2-001-modules-capteur-de-gaz-mq-a-ca",
-   "nom": "Modules capteur de gaz MQ à capuchon orange (Flying-Fish)",
-   "valeur": "Probablement MQ-3 (alcool) ou MQ-7",
+   "nom": "Modules capteur d'alcool ou d'éthanol MQ-3 à capuchon orange (Flying-Fish)",
+   "valeur": "MQ-3 (alcool)",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "à ranger",
@@ -5130,19 +5130,19 @@
    "reference": "MQ-3",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-3",
    "repere": {
-    "x": 81.4,
-    "y": 48,
+    "x": 81.7,
+    "y": 47.9,
     "precision": "manuel"
    }
   },
   {
    "id": "at2-002-module-capteur-de-gaz-mq-a-gri",
-   "nom": "Module capteur de gaz MQ à grille métal (Flying-Fish)",
-   "valeur": "Probablement MQ-2 ou MQ-135",
+   "nom": "Module capteur de gaz MQ-135 à grille métal (Flying-Fish)",
+   "valeur": "MQ-135",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "à ranger",
-   "quantite": "1",
+   "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "MQ-2",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-2",
@@ -5522,7 +5522,8 @@
   },
   {
    "id": "at2-045-mini-camera-wi-fi",
-   "nom": "Mini caméra Wi-Fi",
+   "nom": "Mini caméra transmission vidéo 5.8G 48CH pour drone",
+   "valeur": "12",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "divers",
@@ -6118,6 +6119,20 @@
    }
   },
   {
+   "id": "p2-capteurdetemperatureir3-5viicgy906bc-mx92yb56",
+   "nom": "Capteur de température IR 3-5V IIC GY906 BCC",
+   "valeur": "GY906 BCC",
+   "famille": "Modules & capteurs",
+   "tiroir": "P2",
+   "quantite": "1",
+   "statut": "vérifié sur place",
+   "repere": {
+    "x": 81.9,
+    "y": 48,
+    "precision": "manuel"
+   }
+  },
+  {
    "id": "t4-barrettes-femelles-ci-20-contacts-20261203",
    "nom": "Barrettes femelles pour CI, 20 contacts",
    "valeur": "3 A, 150 V",
@@ -6347,32 +6362,16 @@
    "id": "v2-l1-310",
    "nom": "Sondes de température étanches DS18B20 (sachet)",
    "famille": "Modules & capteurs",
-   "tiroir": "P2",
+   "tiroir": "T1",
    "emplacement": "R3-C5",
    "quantite": "~5",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "DS18B20",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DS18B20",
    "repere": {
-    "x": 68,
-    "y": 48,
-    "precision": "case"
-   }
-  },
-  {
-   "id": "v2-l1-311",
-   "nom": "Modules capteurs de gaz MQ et capteurs divers",
-   "famille": "Modules & capteurs",
-   "tiroir": "P2",
-   "emplacement": "R3-C6",
-   "quantite": "~4",
-   "statut": "à vérifier",
-   "reference": "MQ-135",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MQ-135",
-   "repere": {
-    "x": 82,
-    "y": 48,
-    "precision": "case"
+    "x": 75.7,
+    "y": 29,
+    "precision": "manuel"
    }
   },
   {
@@ -6453,30 +6452,31 @@
   },
   {
    "id": "v2-l1-317",
-   "nom": "Capteurs avec câbles (capteur de flexion / niveau ?)",
+   "nom": "Capteur de déplacement linéaire - résistance variable - divers courses",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R4-C6",
-   "quantite": "~2",
-   "statut": "à vérifier",
+   "quantite": "3",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 75,
-    "y": 65,
-    "precision": "case"
+    "x": 75.4,
+    "y": 66.5,
+    "precision": "manuel"
    }
   },
   {
    "id": "v2-l1-318",
-   "nom": "Modules rouges (driver moteur / amplificateur)",
+   "nom": "Driver moteur pas à pas A3967 EasyDriver V44",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R4-C7",
-   "quantite": "~2",
-   "statut": "à vérifier",
+   "quantite": "4",
+   "statut": "vérifié sur place",
+   "reference": "A3967",
    "repere": {
-    "x": 85,
-    "y": 65,
-    "precision": "case"
+    "x": 85.1,
+    "y": 66.5,
+    "precision": "manuel"
    }
   },
   {
@@ -6525,16 +6525,18 @@
   },
   {
    "id": "v2-l1-322",
-   "nom": "Module driver pas-à-pas avec dissipateur",
+   "nom": "Carte d'extension de pilote de moteur pas-à-pas avec driver TMC2208",
+   "valeur": "1",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R5-C5",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
+   "reference": "TMC2208",
    "repere": {
-    "x": 64,
-    "y": 81,
-    "precision": "case"
+    "x": 64.4,
+    "y": 81.7,
+    "precision": "manuel"
    }
   },
   {
@@ -6695,16 +6697,16 @@
   },
   {
    "id": "v2-t1-009",
-   "nom": "Modules en sachets antistatiques (non identifiés)",
+   "nom": "Capteur d'humidité du sol",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R1-C6",
    "quantite": "~5",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 77,
-    "y": 12,
-    "precision": "case"
+    "x": 77.1,
+    "y": 12.1,
+    "precision": "manuel"
    }
   },
   {
@@ -6743,28 +6745,29 @@
    "famille": "Alimentation & énergie",
    "tiroir": "T1",
    "emplacement": "R2-C3",
-   "quantite": "~6",
-   "statut": "à vérifier",
+   "quantite": "6",
+   "statut": "vérifié sur place",
    "reference": "TP4056",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TP4056",
    "repere": {
-    "x": 37,
-    "y": 27,
-    "precision": "case"
+    "x": 36.8,
+    "y": 34.8,
+    "precision": "manuel"
    }
   },
   {
    "id": "v2-t1-013",
-   "nom": "Petits modules capteurs à LED (optique)",
+   "nom": "Mini voltmètres numérique DC 0-30V écran OLED 0,5 pouces",
+   "valeur": "3",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R2-C3",
-   "quantite": "~3",
-   "statut": "à vérifier",
+   "quantite": "3",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 37,
-    "y": 27,
-    "precision": "case"
+    "x": 38,
+    "y": 26.5,
+    "precision": "manuel"
    }
   },
   {
@@ -6799,16 +6802,16 @@
   },
   {
    "id": "v2-t1-016",
-   "nom": "Modules relais temporisés / à capteur",
+   "nom": "Modules relais (à contrôler)",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R2-C6",
    "quantite": "~3",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 62,
-    "y": 27,
-    "precision": "case"
+    "x": 62.3,
+    "y": 27.6,
+    "precision": "manuel"
    }
   },
   {
@@ -6818,13 +6821,13 @@
    "tiroir": "T1",
    "emplacement": "R2-C7",
    "quantite": "~4",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "DS18B20",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DS18B20",
    "repere": {
-    "x": 76,
-    "y": 27,
-    "precision": "case"
+    "x": 76.7,
+    "y": 27.3,
+    "precision": "manuel"
    }
   },
   {
@@ -6892,11 +6895,11 @@
    "tiroir": "T1",
    "emplacement": "R3-C5",
    "quantite": "~4",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 87,
-    "y": 44,
-    "precision": "case"
+    "x": 83,
+    "y": 43.3,
+    "precision": "manuel"
    }
   },
   {
@@ -6947,16 +6950,18 @@
   },
   {
    "id": "v2-t1-026",
-   "nom": "Modules drivers de moteur rouges (petits ponts en H)",
+   "nom": "Modules drivers de moteur MX1508 (petits ponts en H) PWM 1,5 A, 2 voies",
+   "valeur": "1",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R4-C4",
-   "quantite": "~4",
-   "statut": "à vérifier",
+   "quantite": "4",
+   "statut": "vérifié sur place",
+   "reference": "MX1508",
    "repere": {
-    "x": 86,
-    "y": 55,
-    "precision": "case"
+    "x": 85.8,
+    "y": 54.9,
+    "precision": "manuel"
    }
   },
   {
@@ -7044,13 +7049,13 @@
    "tiroir": "T1",
    "emplacement": "R5-C4",
    "quantite": "~2",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "reference": "A4988",
    "fiche_technique": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
    "repere": {
-    "x": 88,
-    "y": 72,
-    "precision": "case"
+    "x": 89.1,
+    "y": 73.7,
+    "precision": "manuel"
    }
   },
   {
@@ -7129,12 +7134,12 @@
   },
   {
    "id": "v2-t1-038",
-   "nom": "Modules capteurs avec nappes (DHT, RFID…)",
+   "nom": "Divers modules capteurs pour arduino (projets DIY)",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R2-C3 (2)",
-   "quantite": "~5",
-   "statut": "à vérifier",
+   "quantite": "~10",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 35,
     "y": 57,
@@ -7143,16 +7148,16 @@
   },
   {
    "id": "v2-t1-039",
-   "nom": "Modules divers en sachet",
+   "nom": "Modules de communication sans fil (à contrôler)",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R2-C4 (2)",
    "quantite": "~3",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 45,
-    "y": 57,
-    "precision": "case"
+    "x": 45.1,
+    "y": 56.8,
+    "precision": "manuel"
    }
   },
   {
@@ -7190,11 +7195,11 @@
    "tiroir": "T1",
    "emplacement": "R4-C1 (2)",
    "quantite": "~6",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 10,
-    "y": 83,
-    "precision": "case"
+    "x": 11.3,
+    "y": 83.2,
+    "precision": "manuel"
    }
   },
   {
@@ -7414,16 +7419,16 @@
   },
   {
    "id": "v2-t2-058",
-   "nom": "Sachet de composants (thermistances / diodes ?)",
+   "nom": "Sachet de composants (thermistances, à vérifier)",
    "famille": "Semi-conducteurs",
    "tiroir": "T2",
    "emplacement": "R3-C3",
    "quantite": "~20",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 40,
-    "y": 37,
-    "precision": "case"
+    "x": 40.1,
+    "y": 31.5,
+    "precision": "manuel"
    }
   },
   {
@@ -7442,16 +7447,16 @@
   },
   {
    "id": "v2-t2-060",
-   "nom": "Diodes en sachet",
+   "nom": "Diodes divers (à vérifier)",
    "famille": "Semi-conducteurs",
    "tiroir": "T2",
    "emplacement": "R4-C1",
    "quantite": "~30",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 16,
-    "y": 52,
-    "precision": "case"
+    "x": 19.4,
+    "y": 49,
+    "precision": "manuel"
    }
   },
   {
@@ -7582,12 +7587,17 @@
   },
   {
    "id": "v2-t2-070",
-   "nom": "Condensateurs électrolytiques CMS (bande)",
+   "nom": "Condensateurs électrolytiques CMS (valeur à vérifier)",
    "famille": "Condensateurs",
    "tiroir": "T2",
    "emplacement": "bande",
    "quantite": "~17",
-   "statut": "compté sur photo"
+   "statut": "vérifié sur place",
+   "repere": {
+    "x": 49.5,
+    "y": 62.5,
+    "precision": "manuel"
+   }
   },
   {
    "id": "v2-t2-071",
@@ -9004,16 +9014,17 @@
   },
   {
    "id": "v2-t3-166",
-   "nom": "Diodes en sachets",
+   "nom": "Fusibles thermiques TF RY 10A 15A 250V, température 65°C, 73°C, 75°C, 85°C, 100°C, 110°C, 120°C, 130°C, 152°C, 172°C, 185°C, 192°C, 200°C, 216°C, 240°C, 280°C, 300°C",
    "famille": "Semi-conducteurs",
    "tiroir": "T3",
    "emplacement": "R4-C2",
    "quantite": "~30",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
+   "reference": "TF RY 10A 15A 250V",
    "repere": {
-    "x": 32,
-    "y": 45,
-    "precision": "case"
+    "x": 32.8,
+    "y": 46.4,
+    "precision": "manuel"
    }
   },
   {
@@ -9865,16 +9876,16 @@
   },
   {
    "id": "v2-t5-226",
-   "nom": "Accessoires transparents (sachets)",
+   "nom": "Cosses de dérivation à enficher sur câble.",
    "famille": "Connecteurs",
    "tiroir": "T5",
    "emplacement": "R1-C4",
    "quantite": "~20",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 48,
-    "y": 12,
-    "precision": "case"
+    "x": 47.7,
+    "y": 11.9,
+    "precision": "manuel"
    }
   },
   {
@@ -10406,11 +10417,11 @@
    "tiroir": "T6",
    "emplacement": "R4-C1",
    "quantite": "~3",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 21,
-    "y": 80,
-    "precision": "case"
+    "x": 21.7,
+    "y": 80.8,
+    "precision": "manuel"
    }
   },
   {
@@ -10435,11 +10446,11 @@
    "tiroir": "T6",
    "emplacement": "bac transparent",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 57,
-    "y": 18,
-    "precision": "zone"
+    "x": 57.1,
+    "y": 17.1,
+    "precision": "manuel"
    }
   },
   {
@@ -10463,11 +10474,11 @@
    "tiroir": "T6",
    "emplacement": "bac transparent",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 57,
-    "y": 58,
-    "precision": "zone"
+    "x": 57.9,
+    "y": 59.9,
+    "precision": "manuel"
    }
   },
   {
@@ -10488,16 +10499,17 @@
   },
   {
    "id": "v2-t6-270",
-   "nom": "Testeur de servo / générateur de signal à afficheur",
+   "nom": "Générateur de signal de tension ou de courant (à tester)",
+   "valeur": "16",
    "famille": "Outils",
    "tiroir": "T6",
    "emplacement": "bac transparent",
    "quantite": "1",
-   "statut": "à vérifier",
+   "statut": "vérifié sur place",
    "repere": {
-    "x": 68,
-    "y": 58,
-    "precision": "zone"
+    "x": 68.4,
+    "y": 54.8,
+    "precision": "manuel"
    }
   },
   {
