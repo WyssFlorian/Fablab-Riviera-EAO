@@ -322,10 +322,19 @@ export interface FiltreInventaire {
 
 /** Ordre des meubles : tiroirs connus par nom (T2 avant T10), puis tiroir inconnu, puis commandé pas rangé. */
 const rangTiroir = (t: string) => (t === "NL" ? 2 : t === "?" ? 1 : 0);
-const comparerTiroirs = (a: string, b: string) => rangTiroir(a) - rangTiroir(b) || a.localeCompare(b, "fr", { numeric: true });
+/**
+ * Ordre des tiroirs : celui du meuble (liste « tiroirs » de l'inventaire, du haut vers le bas) quand on l'a,
+ * sinon par nom (P avant T, T2 avant T10), puis tiroir inconnu, puis commandé pas rangé.
+ */
+function comparateurTiroirs(ordre: string[] = []): (a: string, b: string) => number {
+  const pos = new Map(ordre.filter((t) => t !== "NL").map((t, i) => [t, i]));
+  const rang = (t: string) => pos.get(t) ?? (rangTiroir(t) ? 1e6 + rangTiroir(t) : 1e5);
+  return (a, b) => rang(a) - rang(b) || a.localeCompare(b, "fr", { numeric: true });
+}
 
 /** Toutes les fiches qui passent les filtres. Sans texte : triées par tiroir, case puis nom (pour faire défiler). */
-export function filtrerInventaire(inv: FicheInventaire[], filtre: FiltreInventaire): FicheInventaire[] {
+export function filtrerInventaire(inv: FicheInventaire[], filtre: FiltreInventaire, ordreTiroirs: string[] = []): FicheInventaire[] {
+  const comparerTiroirs = comparateurTiroirs(ordreTiroirs);
   const garde = (f: FicheInventaire) => (!filtre.famille || f.famille === filtre.famille) && (!filtre.tiroir || f.tiroir === filtre.tiroir);
   if (filtre.texte?.trim()) return chercher(inv, filtre.texte, inv.length).filter(garde);
   return inv
@@ -339,7 +348,8 @@ export function filtrerInventaire(inv: FicheInventaire[], filtre: FiltreInventai
 }
 
 /** Valeurs distinctes d'un champ avec leur nombre de fiches (familles par nom, tiroirs dans l'ordre des meubles). */
-export function compterPar(inv: FicheInventaire[], champ: "famille" | "tiroir"): { valeur: string; n: number }[] {
+export function compterPar(inv: FicheInventaire[], champ: "famille" | "tiroir", ordreTiroirs: string[] = []): { valeur: string; n: number }[] {
+  const comparerTiroirs = comparateurTiroirs(ordreTiroirs);
   const m = new Map<string, number>();
   for (const f of inv) m.set(f[champ], (m.get(f[champ]) ?? 0) + 1);
   const comparer = champ === "tiroir" ? comparerTiroirs : (a: string, b: string) => a.localeCompare(b, "fr", { numeric: true });

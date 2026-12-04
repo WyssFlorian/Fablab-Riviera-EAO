@@ -181,3 +181,10 @@ test("tiroirs privés : un rappel « demander avant de prendre » par pièce, re
   assert.equal(rappelsTiroirsPrives(p, complet), 0);
   assert.equal(p.verifications.filter((v) => v.message.includes("demander à Florian")).length, 0);
 });
+
+test("tiroirs dans l'ordre du meuble (liste « tiroirs » de l'inventaire), NL en dernier", () => {
+  assert.deepEqual(compterPar(inv, "tiroir", ["T9", "T3", "T1", "T2"]).map((x) => x.valeur), ["T9", "T3", "T1", "T2", "NL"]);
+  assert.deepEqual(filtrerInventaire(inv, {}, ["T3", "T2"]).map((f) => f.tiroir).slice(0, 3), ["T3", "T2", "T2"]);
+  // sans ordre connu : P avant T, T2 avant T11
+  assert.deepEqual(compterPar([{ id: "a", nom: "a", famille: "x", tiroir: "T11" }, { id: "b", nom: "b", famille: "x", tiroir: "P1" }, { id: "c", nom: "c", famille: "x", tiroir: "T2" }], "tiroir").map((x) => x.valeur), ["P1", "T2", "T11"]);
+});
