@@ -5,7 +5,8 @@
 //  - n'accepter que les membres (code membre) et l'origine de l'application ;
 //  - appliquer un quota par membre et par jour (KV QUOTAS) ;
 //  - choisir le modèle selon la tâche, pour que la page ne puisse pas choisir un modèle coûteux ;
-//  - dire si le moteur robuste (PC connecté par Cloudflare Tunnel) répond.
+//  - dire si le moteur robuste (PC connecté par Cloudflare Tunnel) répond, et lui transmettre les
+//    demandes des membres (DRC, fabrication, netlist, routage) avec les en-têtes Cloudflare Access.
 import Anthropic from "@anthropic-ai/sdk";
 
 export const VERSION = "0.1.0";
@@ -23,6 +24,8 @@ export interface Env {
   /** Jeton de service Cloudflare Access du tunnel (facultatif). */
   MOTEUR_ACCESS_ID?: string;
   MOTEUR_ACCESS_SECRET?: string;
+  /** Jeton partagé avec le moteur (en-tête x-eao-jeton), en plus de Cloudflare Access (secret, facultatif). */
+  MOTEUR_JETON?: string;
   QUOTAS?: KVNamespace;
 }
 
@@ -163,17 +166,44 @@ async function verifierQuota(env: Env, code: string): Promise<boolean> {
   return true;
 }
 
+/** Routes du moteur robuste que la page peut appeler par le relais. */
+export const ROUTES_MOTEUR = ["drc", "fabrication", "netlist", "routage"] as const;
+const TAILLE_MAX_MOTEUR = 2_000_000;
+
+function entetesMoteur(env: Env): Record<string, string> {
+  const h: Record<string, string> = {};
+  if (env.MOTEUR_ACCESS_ID && env.MOTEUR_ACCESS_SECRET) {
+    h["CF-Access-Client-Id"] = env.MOTEUR_ACCESS_ID;
+    h["CF-Access-Client-Secret"] = env.MOTEUR_ACCESS_SECRET;
+  }
+  if (env.MOTEUR_JETON) h["x-eao-jeton"] = env.MOTEUR_JETON;
+  return h;
+}
+
+async function transmettreMoteur(env: Env, route: string, corps: string): Promise<{ statut: number; texte: string }> {
+  const ctrl = new AbortController();
+  const minuterie = setTimeout(() => ctrl.abort(), 110_000);
+  try {
+    const r = await fetch(`${env.MOTEUR_URL!.replace(/\/+$/, "")}/${route}`, {
+      method: "POST",
+      headers: { "content-type": "application/json", ...entetesMoteur(env) },
+      body: corps,
+      signal: ctrl.signal,
+    });
+    return { statut: r.status, texte: await r.text() };
+  } catch {
+    return { statut: 504, texte: JSON.stringify({ erreur: "Le moteur robuste ne répond pas (PC de l'atelier éteint ?)." }) };
+  } finally {
+    clearTimeout(minuterie);
+  }
+}
+
 async function etatMoteur(env: Env): Promise<{ disponible: boolean; detail: string }> {
   if (!env.MOTEUR_URL) return { disponible: false, detail: "moteur robuste non configuré" };
   const ctrl = new AbortController();
   const minuterie = setTimeout(() => ctrl.abort(), 4000);
   try {
-    const entetes: Record<string, string> = {};
-    if (env.MOTEUR_ACCESS_ID && env.MOTEUR_ACCESS_SECRET) {
-      entetes["CF-Access-Client-Id"] = env.MOTEUR_ACCESS_ID;
-      entetes["CF-Access-Client-Secret"] = env.MOTEUR_ACCESS_SECRET;
-    }
-    const r = await fetch(`${env.MOTEUR_URL.replace(/\/+$/, "")}/sante`, { headers: entetes, signal: ctrl.signal });
+    const r = await fetch(`${env.MOTEUR_URL.replace(/\/+$/, "")}/sante`, { headers: entetesMoteur(env), signal: ctrl.signal });
     return r.ok ? { disponible: true, detail: "moteur robuste prêt" } : { disponible: false, detail: `réponse ${r.status}` };
   } catch {
     return { disponible: false, detail: "moteur injoignable (PC éteint ?)" };
@@ -197,6 +227,18 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
 
       if (requete.method === "GET" && url.pathname === "/moteur/etat") {
         return json(await etatMoteur(env), 200, cors);
+      }
+
+      const routeMoteur = /^\/moteur\/([a-z]+)$/.exec(url.pathname)?.[1];
+      if (requete.method === "POST" && routeMoteur && (ROUTES_MOTEUR as readonly string[]).includes(routeMoteur)) {
+        if (origine && !liste(env.ORIGINES_AUTORISEES).includes(origine)) return json({ erreur: "Origine non autorisée." }, 403, cors);
+        const code = (requete.headers.get("x-code-membre") ?? "").trim();
+        if (!code || !liste(env.CODES_MEMBRES).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
+        if (!env.MOTEUR_URL) return json({ erreur: "Le moteur robuste n'est pas encore installé : la page garde son calcul." }, 503, cors);
+        const texte = await requete.text();
+        if (texte.length > TAILLE_MAX_MOTEUR) return json({ erreur: "Demande trop longue." }, 413, cors);
+        const r = await transmettreMoteur(env, routeMoteur, texte);
+        return new Response(r.texte, { status: r.statut, headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
       }
 
       if (requete.method === "POST" && url.pathname === "/ia") {

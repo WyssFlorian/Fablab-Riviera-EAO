@@ -6,6 +6,8 @@ import { composantsCarte, regles, type Regles } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
 import { dessinerCarte, dessinerCarteEchelle1 } from "./lib/dessin-carte.ts";
 import { fichiersFabrication } from "./lib/gerber.ts";
+import { fabricationRobuste, type ReponseFabrication } from "./lib/moteur.ts";
+import { adresseRelais } from "./lib/relais.ts";
 import { appliquerPropositionCarte, controlerCarte, placerEtRouter, routerANouveau, type Bilan } from "./lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
 import { cocher } from "./lib/schema.ts";
@@ -163,7 +165,18 @@ export class Carte {
           ${fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-fichier="${i}">${echapper(f.nom)}</button> <span class="note">${echapper(f.description)}</span></li>`).join("")}
           <li><button class="btn discret" type="button" data-r="echelle1">${echapper(base)}-echelle-1.svg</button> <span class="note">Aperçu à l'échelle 1, à imprimer sans mise à l'échelle</span></li>
         </ul>
-        <div class="messages" data-r="msg-fichiers" aria-live="polite"></div>`;
+        <div class="messages" data-r="msg-fichiers" aria-live="polite"></div>
+        ${
+          adresseRelais()
+            ? `<details class="robuste" data-r="robuste">
+          <summary>Mode robuste : G-code Wegstr calculé sur le PC de l'atelier</summary>
+          <p class="note">Le PC de l'atelier refait le contrôle avec Shapely (netlist du schéma comparée au cuivre) et produit le G-code pour la CNC Wegstr : isolation, un fichier par foret, détourage avec attaches. S'il est éteint, les fichiers ci-dessus restent valables.</p>
+          <div class="ligne"><label>Code membre <input type="password" data-r="code-robuste" autocomplete="off" size="10"></label>
+          <button class="btn" type="button" data-r="lancer-robuste">Calculer sur le PC de l'atelier</button></div>
+          <div data-r="resultat-robuste" aria-live="polite"></div>
+        </details>`
+            : ""
+        }`;
       const msg = (m: string | null) => {
         const z = zApercu.querySelector('[data-r="msg-fichiers"]');
         if (z) z.innerHTML = m ? `<div class="message erreur">${echapper(m)}</div>` : "";
@@ -180,6 +193,38 @@ export class Carte {
           msg(await enregistrerFichier(f.nom, f.contenu, f.type === "gerber" ? "application/vnd.gerber" : "text/plain"));
         }),
       );
+      const zRobuste = zApercu.querySelector<HTMLElement>('[data-r="resultat-robuste"]');
+      const afficherRobuste = (r: ReponseFabrication) => {
+        if (!zRobuste) return;
+        const pbWegstr = Object.entries(r.controle_wegstr).filter(([, l]) => l.length);
+        zRobuste.innerHTML =
+          (r.erreurs_drc.length
+            ? `<div class="message erreur">Le contrôle du PC trouve ${r.erreurs_drc.length} erreur${r.erreurs_drc.length > 1 ? "s" : ""} :<ul>${r.erreurs_drc.map((x) => `<li>${echapper(x.message)}</li>`).join("")}</ul>Corrige-les avant de graver.</div>`
+            : `<p class="message succes">Contrôle du PC : aucune erreur (netlist du schéma et cuivre concordent).</p>`) +
+          (pbWegstr.length ? `<div class="message erreur">G-code refusé par le logiciel Wegstr : ${echapper(pbWegstr.map(([n, l]) => `${n} : ${l.join(", ")}`).join(" ; "))}</div>` : "") +
+          `<ul class="fichiers">${r.fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-robuste="${i}">${echapper(f.nom)}</button>${f.outil ? ` <span class="note">${echapper(f.outil)}</span>` : ""}</li>`).join("")}</ul>` +
+          `<p class="note">Origine X0 Y0 : coin bas gauche de la carte posée cuivre en haut ; Z0 : surface du cuivre (palpeur). Ordre : isolation, perçages du plus petit au plus grand, détourage. Réglages éprouvés sur la Wegstr de l'atelier.</p>`;
+        zRobuste.querySelectorAll<HTMLButtonElement>("[data-robuste]").forEach((b) =>
+          b.addEventListener("click", async () => {
+            const f = r.fichiers[Number(b.dataset.robuste)]!;
+            msg(await enregistrerFichier(f.nom, f.contenu, "text/plain"));
+          }),
+        );
+      };
+      zApercu.querySelector('[data-r="lancer-robuste"]')?.addEventListener("click", async () => {
+        const code = zApercu.querySelector<HTMLInputElement>('[data-r="code-robuste"]')?.value.trim() ?? "";
+        if (!zRobuste) return;
+        if (!code) {
+          zRobuste.innerHTML = `<div class="message erreur">Saisis ton code membre.</div>`;
+          return;
+        }
+        zRobuste.innerHTML = `<p class="note">Calcul en cours sur le PC de l'atelier…</p>`;
+        try {
+          afficherRobuste(await fabricationRobuste(p, code));
+        } catch (e) {
+          zRobuste.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))} Les fichiers calculés par la page restent valables.</div>`;
+        }
+      });
       zApercu.querySelector('[data-r="echelle1"]')?.addEventListener("click", async () => msg(await enregistrerFichier(`${base}-echelle-1.svg`, dessinerCarteEchelle1(p), "image/svg+xml")));
     }
 

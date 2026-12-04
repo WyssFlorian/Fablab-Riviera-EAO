@@ -47,3 +47,18 @@ jobs:
         run: npm test
       - name: Paquet du Worker (sans déploiement)
         run: npx wrangler deploy --dry-run --outdir dist
+
+  moteur:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: moteur
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Installation du moteur robuste
+        run: pip install -e ".[test]"
+      - name: Tests du moteur (DRC Shapely, G-code Wegstr, SKiDL, serveur)
+        run: python -m pytest -q tests

@@ -209,7 +209,7 @@ async function verifierServices(): Promise<void> {
     puceMoteur.textContent = "Moteur robuste : disponible";
     bandeau.className = "bandeau robuste";
     bandeau.innerHTML =
-      "<div><b>Mode robuste.</b> Le PC du moteur KiCad est connecté : schéma, routage et contrôles passent par KiCad et Freerouting.</div>";
+      "<div><b>Mode robuste.</b> Le PC de l'atelier est connecté : contrôle exact de la carte, G-code Wegstr et netlist KiCad (SKiDL) y sont calculés.</div>";
   } else {
     puceMoteur.className = "puce info";
     puceMoteur.textContent = "Moteur : navigateur";
