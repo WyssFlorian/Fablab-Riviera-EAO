@@ -4,7 +4,7 @@
 // Les fils sont tracés d'un composant à l'autre (placement et routage automatiques, à angle droit) ;
 // les connecteurs et borniers ne sont pas des boîtes : leurs bornes sont dessinées sur les fils.
 import type { Composant, Net, Projet } from "./projet.ts";
-import { composantsSchema, familleSymbole } from "./schema.ts";
+import { composantsSchema, familleSymbole, supportsTenus } from "./schema.ts";
 import { netsSecteur } from "./carte.ts";
 import { bornesCompletes, brochageConnu, estPolarise, type Borne } from "./bornes.ts";
 
@@ -332,7 +332,39 @@ function connecteur(c: Composant, bornes: Borne[], net: (b: Borne) => Net | unde
   };
 }
 
-function element(c: Composant, p: Projet, netDe: Map<string, Net>, secteur: Set<string>): Element {
+/**
+ * Support (porte-fusible, support de circuit intégré) : rectangle trait-point-trait autour de la pièce
+ * tenue, avec une borne (IEC 60617 S00016, petit cercle) là où chaque conducteur traverse le cadre.
+ */
+function encadrer(el: Element, support: Composant): Element {
+  const marge = 7;
+  const dessin = el.dessin;
+  // modifié sur place : un dipôle retourné change ses pattes, le cadre doit suivre
+  el.dessin = (x, y) => {
+      const yH = y + marge;
+      const yB = y + el.hauteur - marge;
+      // étiquette courte, pour ne pas croiser le conducteur ; la désignation complète est dans l'infobulle
+      const genre = /fusible/i.test(support.designation) ? "porte-fusible" : "support";
+      const etiquette = tronque(`${support.ref} ${genre}`, Math.max(8, Math.floor((el.largeur - 10) / 4.8)));
+      let r = dessin(x, y) +
+        `<g class="support" data-ref="${esc(support.ref)}"><rect x="${x + 1}" y="${yH}" width="${el.largeur - 2}" height="${yB - yH}" fill="none" stroke="${COULEURS.discret}" stroke-width="1.2" stroke-dasharray="8 3 2 3"/>`;
+      for (const pt of el.pattes) {
+        const X = x + pt.dx;
+        const Y = pt.cote === "haut" ? yH : yB;
+        r += `<circle cx="${X}" cy="${Y}" r="3.5" fill="${COULEURS.fond}" stroke="${COULEURS.trait}" stroke-width="1.5"/>`;
+      }
+      r += `<text x="${x + el.largeur - 5}" y="${yB - 4}" font-size="8.5" text-anchor="end" fill="${COULEURS.discret}">${esc(etiquette)}</text>`;
+      return r + `<title>${esc(`${support.ref} · ${support.designation} (tient ${el.c.ref})`)}</title></g>`;
+  };
+  return el;
+}
+
+function element(c: Composant, p: Projet, netDe: Map<string, Net>, secteur: Set<string>, support?: Composant): Element {
+  const el = elementNu(c, p, netDe, secteur);
+  return support ? encadrer(el, support) : el;
+}
+
+function elementNu(c: Composant, p: Projet, netDe: Map<string, Net>, secteur: Set<string>): Element {
   const fam = familleSymbole(c);
   const bornes = bornesCompletes(c, p);
   const net = (b: Borne) => netDe.get(`${c.ref}:${b.numero}`);
@@ -435,7 +467,8 @@ export function dessinerSchema(p: Projet, maintenant = new Date(p.meta.modifie_l
   const netDe = new Map<string, Net>();
   for (const n of p.netlist.nets) for (const x of n.connexions) netDe.set(`${x.ref}:${x.broche}`, n);
   const secteur = netsSecteur(p);
-  const blocs = ordonner(composantsSchema(p).map((c) => element(c, p, netDe, secteur)), secteur);
+  const supportDe = new Map([...supportsTenus(p)].map(([ref, tenu]) => [tenu.ref, p.composants.find((c) => c.ref === ref)!]));
+  const blocs = ordonner(composantsSchema(p).map((c) => element(c, p, netDe, secteur, supportDe.get(c.ref))), secteur);
 
   // 1. rangées d'éléments ; la partie secteur a ses propres rangées, au-dessus
   const rangees: Element[][] = [];

@@ -2,7 +2,7 @@
 // Coordonnées en mm, vues de dessus, origine en bas à gauche de la carte (y vers le haut), comme le format de projet.
 import type { Composant, Net, Projet } from "./projet.ts";
 import { brochesVersPastilles, choisirEmpreinte, type Empreinte } from "./empreintes.ts";
-import { familleSymbole } from "./schema.ts";
+import { familleSymbole, supportsTenus } from "./schema.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 
 export interface Regles {
@@ -99,9 +99,15 @@ export function indexNets(p: Projet): Map<string, Net> {
   return m;
 }
 
-/** Composants du schéma (avec broches) qui vont sur la carte. */
+/**
+ * Composants du schéma (avec broches) qui vont sur la carte. Un fusible tenu par un porte-fusible
+ * n'a pas d'empreinte à lui (c'est le porte-fusible qui est soudé) ; un support de circuit intégré
+ * prend la place du circuit, qui ne compte qu'une fois.
+ */
 export function composantsCarte(p: Projet): Composant[] {
-  return p.composants.filter((c) => c.broches?.length);
+  const ecartes = new Set<string>();
+  for (const [support, tenu] of supportsTenus(p)) ecartes.add(/fusible/i.test(tenu.designation) || /^F\d/.test(tenu.ref) ? tenu.ref : support);
+  return p.composants.filter((c) => c.broches?.length && !ecartes.has(c.ref));
 }
 
 /** Composants placés d'après p.carte.placements (ceux sans placement sont ignorés). */

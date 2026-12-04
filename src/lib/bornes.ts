@@ -50,7 +50,11 @@ export const BROCHAGES: Brochage[] = [
   { motif: /\b(IRF[ZL]?\w*\d+N?|IRL[ZB]?\d+\w*|BUZ11|2N7000|BS170)\b/i, broches: B(["G", "entree"], ["D", "passive"], ["S", "passive"]), aConfirmer: true },
 ];
 
+/** Familles de composants simples : leur désignation peut citer un circuit (« découplage de l'Arduino ») sans en être un. */
+const SANS_BROCHAGE = new Set(["R", "RV", "C", "L", "D", "F", "SW", "BT", "Y", "BZ", "M", "J", "P", "X"]);
+
 export function brochageConnu(c: Composant): Brochage | undefined {
+  if (SANS_BROCHAGE.has(familleSymbole(c))) return undefined;
   const t = `${c.designation} ${c.valeur ?? ""}`;
   return BROCHAGES.find((b) => b.motif.test(t));
 }
