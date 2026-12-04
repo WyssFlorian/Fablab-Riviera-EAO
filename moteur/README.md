@@ -27,7 +27,7 @@ de la Nano oubliée, que le contrôle du canon n'avait pas vu).
 
 ## Installation sur le PC de l'atelier (Windows)
 
-Prérequis : Python 3.12, et si besoin KiCad 9 et Java 21 (pour Freerouting). Voir
+Prérequis : Python 3.12, et si besoin KiCad 9 ou 10 et Java 25 (Freerouting 2.6 ne démarre pas avec Java 21). Voir
 `installer-ally.ps1`, qui installe le moteur dans `%USERPROFILE%\eao\moteur` et le lance au
 démarrage de la session. Aucun mot de passe n'est demandé par le script.
 
