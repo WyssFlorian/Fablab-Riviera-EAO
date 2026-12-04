@@ -212,3 +212,50 @@ test("dessin SVG : cadre, cartouche et couleurs des fils EN 60204-1", async () =
   assert.equal(genreFil({ nom: "GND", classe: "masse", connexions: [] }, secteur), "zero");
   assert.equal(genreFil({ nom: "VCC", classe: "alimentation", connexions: [] }, secteur), "dc");
 });
+
+test("contrôle : la 2e masse d'un Arduino Nano oubliée dans la netlist est une erreur (piège du canon)", () => {
+  const p = exemple();
+  p.composants.push({ ref: "U1", designation: "Arduino Nano", quantite: 1, source: "web", broches: [{ numero: "4", nom: "GND", type: "masse" }, { numero: "30", nom: "VIN", type: "alimentation" }] });
+  const gnd = p.netlist.nets.find((n) => n.nom === "GND")!;
+  gnd.connexions.push({ ref: "U1", broche: "4" });
+  p.netlist.nets.find((n) => n.classe === "alimentation")?.connexions.push({ ref: "U1", broche: "30" });
+  const msgs = controlerERC(p).filter((x) => x.niveau === "erreur").map((x) => x.message).join("\n");
+  assert.match(msgs, /U1 : la broche 29 \(GND\) n'est reliée à rien/);
+  gnd.connexions.push({ ref: "U1", broche: "29" });
+  p.composants.at(-1)!.broches!.push({ numero: "29", nom: "GND", type: "masse" });
+  assert.doesNotMatch(controlerERC(p).map((x) => x.message).join("\n"), /broche 29/);
+});
+
+test("dessin SVG : fils continus, jonctions, connecteurs dessinés comme bornes, partie secteur à part", async () => {
+  const { estConnecteur } = await import("../../src/lib/dessin-schema.ts");
+  const { netsSecteur } = await import("../../src/lib/carte.ts");
+  const p = exemple();
+  const svg = dessinerSchema(p);
+  // un seul tracé par net, sans étiquette de renvoi en boîte
+  assert.equal((svg.match(/data-net="GND"/g) ?? []).length, 1);
+  assert.match(svg, /<g class="connecteur" data-ref="J1">/);
+  assert.ok(!svg.includes('class="composant" data-ref="J1"'));
+  assert.ok(estConnecteur(p.composants.find((c) => c.ref === "J1")!));
+  // jamais deux fils de nets différents superposés sur un même segment vertical
+  const verticaux = new Map<string, string>();
+  for (const m of svg.matchAll(/data-net="([^"]+)"[^>]*><path d="([^"]+)"/g))
+    for (const s of m[2]!.matchAll(/M([\d.]+) ([\d.]+)V([\d.]+)/g)) {
+      const cle = s[1]!;
+      const [a, b] = [+s[2]!, +s[3]!].sort((x, y) => x - y);
+      for (const [k, net] of verticaux) {
+        const [x, y0, y1] = k.split("|").map(Number);
+        if (String(x) === cle && net !== m[1] && Math.max(a, y0!) < Math.min(b, y1!)) assert.fail(`${net} et ${m[1]} superposés en x=${cle}`);
+      }
+      verticaux.set(`${cle}|${a}|${b}`, m[1]!);
+    }
+  // relais : ses contacts et le bornier de la charge sont du secteur
+  p.besoins.contraintes.tension_v = 230;
+  p.composants.push(
+    { ref: "K1", designation: "Relais 5 V", quantite: 1, source: "web", broches: [{ numero: "1", nom: "A1" }, { numero: "2", nom: "A2" }, { numero: "3", nom: "COM" }, { numero: "4", nom: "NO" }] },
+    { ref: "J3", designation: "Bornier à vis 2 pôles", quantite: 1, source: "web" },
+  );
+  p.netlist.nets.push({ nom: "L", connexions: [{ ref: "K1", broche: "3" }] }, { nom: "L_CH", connexions: [{ ref: "K1", broche: "4" }, { ref: "J3", broche: "1" }] }, { nom: "RETOUR", connexions: [{ ref: "J3", broche: "2" }] });
+  const s = netsSecteur(p);
+  assert.ok(s.has("L_CH") && s.has("RETOUR"));
+  assert.match(dessinerSchema(p), /data-net="L_CH" data-fil="puissance"/);
+});

@@ -35,7 +35,8 @@ test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }
   const svg = z.locator(".schema-svg svg");
   await expect(svg).toBeVisible();
   await expect(svg.locator('[data-ref="D1"]')).toHaveCount(1);
-  await expect(svg.locator('[data-net="GND"]')).toHaveCount(2);
+  await expect(svg.locator('[data-net="GND"]')).toHaveCount(1);
+  await expect(svg.locator('.connecteur[data-ref="J1"] .borne')).toHaveCount(2);
   const relecture = z.getByLabel("Schéma relu avec un·e animateur·ice");
   await relecture.check();
   await expect(z.getByLabel("Schéma relu avec un·e animateur·ice")).toBeChecked();

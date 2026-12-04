@@ -37,6 +37,13 @@ export const BROCHAGES: Brochage[] = [
   { motif: /\bLM317\b/i, broches: B(["ADJ", "entree"], ["OUT", "sortie"], ["IN", "alimentation"]) },
   { motif: /\bATtiny(25|45|85)\b/i, broches: B(["PB5", "bidirectionnelle"], ["PB3", "bidirectionnelle"], ["PB4", "bidirectionnelle"], ["GND", "masse"], ["PB0", "bidirectionnelle"], ["PB1", "bidirectionnelle"], ["PB2", "bidirectionnelle"], ["VCC", "alimentation"]) },
   { motif: /\b(PC817|EL817|4N2[5-8]|4N35)\b/i, broches: B(["A", "entree"], ["K", "entree"], ["E", "sortie"], ["C", "sortie"]) },
+  {
+    // Arduino Nano : numérotation des 30 broches des deux barrettes (vue de dessus, USB en haut)
+    motif: /\bArduino Nano\b|\bNano (V3|ATmega328)/i,
+    broches: B(["D1/TX", "bidirectionnelle"], ["D0/RX", "bidirectionnelle"], ["RESET", "entree"], ["GND", "masse"], ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n): [string, Broche["type"]] => [`D${n}`, "bidirectionnelle"]),
+      ["D13", "bidirectionnelle"], ["3V3", "sortie"], ["AREF", "entree"], ...[0, 1, 2, 3, 4, 5, 6, 7].map((n): [string, Broche["type"]] => [`A${n}`, "bidirectionnelle"]), ["5V", "alimentation"], ["RESET", "entree"], ["GND", "masse"], ["VIN", "alimentation"]),
+    aConfirmer: true,
+  },
   { motif: /\b(BC5[45][6-9]|BC3[23][78])\w?\b/i, broches: B(["C", "passive"], ["B", "entree"], ["E", "passive"]), aConfirmer: true },
   { motif: /\b(2N2222A?|2N3904|2N3906|PN2222A?|S8050|S8550)\b/i, broches: B(["E", "passive"], ["B", "entree"], ["C", "passive"]), aConfirmer: true },
   { motif: /\b(TIP1[2-4][0-7]|TIP3[12]C?|BD13[5-9]|BD14[0-2])\b/i, broches: B(["B", "entree"], ["C", "passive"], ["E", "passive"]), aConfirmer: true },

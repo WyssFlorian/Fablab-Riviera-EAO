@@ -124,6 +124,23 @@ export function netsSecteur(p: Projet): Set<string> {
   for (const n of p.netlist.nets) {
     if (/^(L|N|PE|PHASE|NEUTRE|TERRE|LIGNE|AC\w*|VAC\w*|230\w*|SECTEUR\w*|MAINS\w*)(_\d+)?$/i.test(n.nom) || n.connexions.some((x) => fusibles.has(x.ref))) res.add(n.nom);
   }
+  // Le secteur passe aussi par les contacts d'un relais (COM, NO, NC) et par les autres bornes d'un bornier secteur.
+  const contact = (ref: string, broche: string) => {
+    const c = p.composants.find((x) => x.ref === ref);
+    if (!c) return false;
+    if (/^(J|X|P|XT|TB|CN)\d/.test(ref)) return true;
+    const nom = c.broches?.find((b) => b.numero === broche)?.nom ?? broche;
+    return /^K\d/.test(ref) && /^(COM|NO|NC|C|11|12|14)$/i.test(nom);
+  };
+  for (let change = true; change; ) {
+    change = false;
+    const refs = new Set(p.netlist.nets.filter((n) => res.has(n.nom)).flatMap((n) => n.connexions.filter((x) => contact(x.ref, x.broche)).map((x) => x.ref)));
+    for (const n of p.netlist.nets)
+      if (!res.has(n.nom) && n.connexions.some((x) => refs.has(x.ref) && contact(x.ref, x.broche))) {
+        res.add(n.nom);
+        change = true;
+      }
+  }
   return res;
 }
 
