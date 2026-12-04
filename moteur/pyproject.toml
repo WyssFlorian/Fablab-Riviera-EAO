@@ -5,7 +5,7 @@ description = "Moteur robuste du logiciel EAO Fablab-Riviera : DRC Shapely, Gerb
 requires-python = ">=3.11"
 license = { text = "MIT" }
 # opentelemetry-api 1.46 casse la télémétrie de FastAPI 0.165 (get_logger, 4.12.2026) : à relever quand FastAPI suit
-dependencies = ["shapely>=2.0", "fastapi>=0.110", "uvicorn>=0.29", "skidl>=2.0", "opentelemetry-api<1.46"]
+dependencies = ["shapely>=2.0", "fastapi>=0.110", "uvicorn>=0.29", "skidl>=3.0", "opentelemetry-api<1.46"]
 
 [project.optional-dependencies]
 test = ["pytest>=8", "httpx>=0.27"]

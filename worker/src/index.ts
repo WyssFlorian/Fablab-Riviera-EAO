@@ -172,7 +172,7 @@ async function verifierQuota(env: Env, code: string): Promise<boolean> {
 }
 
 /** Routes du moteur robuste que la page peut appeler par le relais. */
-export const ROUTES_MOTEUR = ["drc", "fabrication", "netlist", "routage"] as const;
+export const ROUTES_MOTEUR = ["drc", "fabrication", "netlist", "routage", "schema"] as const;
 const TAILLE_MAX_MOTEUR = 2_000_000;
 
 function entetesMoteur(env: Env): Record<string, string> {

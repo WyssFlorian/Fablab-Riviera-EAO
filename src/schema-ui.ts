@@ -5,6 +5,9 @@ import { concerneSecteur } from "./lib/pre-etude.ts";
 import { cocher, construireInviteSchema, controlerERC, controlerSchema, integrerSchema, lireReponseSchema } from "./lib/schema.ts";
 import { dessinerSchema, netlistTexte } from "./lib/dessin-schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
+import { accesMoteur, schemaRobuste, type ReponseSchemaKiCad } from "./lib/moteur.ts";
+import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
+import { adresseRelais } from "./lib/relais.ts";
 import { nomFichier } from "./lib/projet.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 
@@ -17,6 +20,8 @@ export interface LienSchema {
 export class Schema {
   private dialogue: DialogueIA | null = null;
   private secteur = false;
+  /** Dernier résultat de KiCad, pour ne pas le recalculer à chaque affichage du même schéma. */
+  private kicad: { cle: string; r: ReponseSchemaKiCad } | null = null;
 
   constructor(
     private readonly racine: HTMLElement,
@@ -100,7 +105,18 @@ export class Schema {
            <button class="btn discret" type="button" data-r="svg">Enregistrer le dessin (SVG)</button>
            <button class="btn discret" type="button" data-r="netlist">Enregistrer la netlist (texte)</button>
          </div>
-         <div class="messages" data-r="msg-dessin" aria-live="polite"></div>`;
+         <div class="messages" data-r="msg-dessin" aria-live="polite"></div>
+         ${
+           adresseRelais()
+             ? `<details class="robuste" data-r="kicad"${p.meta.pc_atelier ? " open" : ""}>
+           <summary>KiCad sur le PC de l'atelier : fichier .kicad_sch et contrôle de KiCad</summary>
+           <p class="note">Le PC de l'atelier refait le schéma avec les symboles officiels de KiCad et lance son contrôle électrique. Le dessin ci-dessus reste la référence ; le fichier sert à reprendre le projet dans KiCad. Sur le PC de l'atelier lui-même, aucun code n'est demandé.</p>
+           <div class="ligne"><label>Code membre <input type="password" data-r="code-kicad" autocomplete="off" size="10" value="${echapper(lireCodeMembre())}"></label>
+           <button class="btn" type="button" data-r="lancer-kicad">Préparer le fichier KiCad</button></div>
+           <div data-r="resultat-kicad" aria-live="polite"></div>
+         </details>`
+             : ""
+         }`;
     const base = nomFichier(p).replace(/\.json$/, "");
     const afficher = (m: string | null) => {
       const z = zoneDessin.querySelector('[data-r="msg-dessin"]');
@@ -108,6 +124,52 @@ export class Schema {
     };
     zoneDessin.querySelector('[data-r="svg"]')?.addEventListener("click", async () => afficher(await enregistrerFichier(`${base}-schema.svg`, dessinerSchema(p), "image/svg+xml")));
     zoneDessin.querySelector('[data-r="netlist"]')?.addEventListener("click", async () => afficher(await enregistrerFichier(`${base}-netlist.txt`, netlistTexte(p), "text/plain")));
+
+    const zKicad = zoneDessin.querySelector<HTMLElement>('[data-r="resultat-kicad"]');
+    const afficherKicad = (r: ReponseSchemaKiCad) => {
+      if (!zKicad) return;
+      const erreurs = (r.erc ?? []).filter((x) => x.niveau === "erreur");
+      zKicad.innerHTML =
+        (r.erc === null
+          ? `<p class="note">KiCad n'est pas installé sur le PC : pas de contrôle KiCad.</p>`
+          : r.erc.length
+            ? `<div class="message ${erreurs.length ? "erreur" : ""}">Contrôle de KiCad : ${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""}, ${r.erc.length - erreurs.length} avertissement${r.erc.length - erreurs.length > 1 ? "s" : ""} (en anglais, à lire avec un·e animateur·ice) :<ul>${r.erc.map((x) => `<li>${echapper(x.message)}</li>`).join("")}</ul></div>`
+            : `<p class="message succes">Contrôle de KiCad : aucune erreur.</p>`) +
+        (r.avertissements.length ? `<ul class="liste a-verifier">${r.avertissements.map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>` : "") +
+        `<ul class="fichiers">${r.fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-kicad="${i}">${echapper(f.nom)}</button></li>`).join("")}</ul>` +
+        `<p class="note">Placement automatique de KiCad : juste électriquement, mais à réarranger dans KiCad avant de l'imprimer.</p>`;
+      zKicad.querySelectorAll<HTMLButtonElement>("[data-kicad]").forEach((b) =>
+        b.addEventListener("click", async () => {
+          const f = r.fichiers[Number(b.dataset.kicad)]!;
+          afficher(await enregistrerFichier(f.nom, f.contenu, "application/x-kicad-schematic"));
+        }),
+      );
+    };
+    const lancerKicad = async (auto: boolean) => {
+      if (!zKicad) return;
+      const code = zoneDessin.querySelector<HTMLInputElement>('[data-r="code-kicad"]')?.value.trim() ?? "";
+      const cle = JSON.stringify(p.composants) + JSON.stringify(p.netlist);
+      if (auto && this.kicad?.cle === cle) return afficherKicad(this.kicad.r);
+      zKicad.innerHTML = `<p class="note">Recherche du moteur…</p>`;
+      const acces = await accesMoteur(code);
+      if (!acces) {
+        zKicad.innerHTML = auto
+          ? `<p class="note">Le PC de l'atelier n'est pas joignable directement : saisis ton code membre puis clique « Préparer le fichier KiCad ».</p>`
+          : `<div class="message erreur">Saisis ton code membre.</div>`;
+        return;
+      }
+      zKicad.innerHTML = `<p class="note">KiCad prépare le schéma (quelques secondes)…</p>`;
+      try {
+        const r = await schemaRobuste(p, acces.code);
+        if (acces.code) ecrireCodeMembre(acces.code);
+        this.kicad = { cle, r };
+        afficherKicad(r);
+      } catch (e) {
+        zKicad.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))} Le dessin de la page reste valable.</div>`;
+      }
+    };
+    zoneDessin.querySelector('[data-r="lancer-kicad"]')?.addEventListener("click", () => void lancerKicad(false));
+    if (!vide && p.meta.pc_atelier) void lancerKicad(true);
 
     const points = p.verifications.filter((v) => v.etape === "schema" && v.statut === "a_verifier");
     zoneControles.innerHTML = `

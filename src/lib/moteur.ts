@@ -92,3 +92,30 @@ export function fabricationRobuste(p: Projet, codeMembre: string | null, reglage
 export function netlistRobuste(p: Projet, codeMembre: string | null, base?: string): Promise<{ moteur: "robuste"; fichiers: FichierMoteur[] }> {
   return appeler("netlist", { projet: p }, codeMembre, base);
 }
+
+/**
+ * Quel chemin vers le moteur : le moteur local (page ouverte sur le PC de l'atelier, sans code),
+ * sinon le relais avec le code membre. null : ni l'un ni l'autre (code manquant).
+ */
+export async function accesMoteur(code: string): Promise<{ local: boolean; code: string | null } | null> {
+  if (await moteurLocalDisponible()) return { local: true, code: null };
+  return code ? { local: false, code } : null;
+}
+
+export interface PointKiCad {
+  niveau: "erreur" | "avertissement";
+  message: string;
+}
+
+export interface ReponseSchemaKiCad {
+  moteur: "robuste";
+  fichiers: FichierMoteur[];
+  /** Contrôle électrique de KiCad ; null si kicad-cli manque sur le PC. */
+  erc: PointKiCad[] | null;
+  avertissements: string[];
+}
+
+/** Schéma KiCad (.kicad_sch, symboles officiels) et contrôle électrique de KiCad. */
+export function schemaRobuste(p: Projet, codeMembre: string | null, base?: string): Promise<ReponseSchemaKiCad> {
+  return appeler("schema", { projet: p }, codeMembre, base);
+}

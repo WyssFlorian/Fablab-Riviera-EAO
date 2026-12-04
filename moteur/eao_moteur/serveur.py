@@ -10,6 +10,7 @@ Routes :
   POST /drc                   { projet, geometrie } → points du contrôle (Shapely, netlist attendue)
   POST /fabrication           { projet, geometrie, reglages? } → Gerber, Excellon, G-code Wegstr
   POST /netlist               { projet } → netlist KiCad (SKiDL) et script SKiDL
+  POST /schema                { projet } → schéma KiCad (.kicad_sch) et ERC de KiCad
   POST /routage               { dsn } → session Freerouting (.ses)
 """
 
@@ -26,7 +27,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
-from . import VERSION, drc, fabrication, kicad
+from . import VERSION, drc, fabrication, kicad, schema_kicad
 from .geometrie import lire_carte
 
 TAILLE_MAX = 2_000_000  # octets de JSON par demande
@@ -97,6 +98,13 @@ def creer_app() -> FastAPI:
                 {"nom": f"{base}-skidl.py", "type": "autre", "contenu": kicad.script_skidl(d.projet)},
             ],
         }
+
+    @app.post("/schema", dependencies=[Depends(verifier_jeton)])
+    def route_schema(d: DemandeProjet) -> dict[str, Any]:
+        try:
+            return schema_kicad.schema_kicad(d.projet, nom_base(d.projet))
+        except RuntimeError as e:
+            raise HTTPException(status_code=503, detail=str(e)) from e
 
     @app.post("/routage", dependencies=[Depends(verifier_jeton)])
     def route_routage(d: DemandeRoutage) -> dict[str, Any]:
