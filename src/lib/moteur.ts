@@ -34,14 +34,36 @@ export interface ReponseFabrication {
   reglages: Record<string, number>;
 }
 
-async function appeler<T>(route: string, corps: unknown, codeMembre: string, base = adresseRelais(), delaiMs = 120_000): Promise<T> {
+/** Adresse du moteur quand la page est ouverte sur le PC de l'atelier lui-même : pas de relais, pas de code. */
+export const ADRESSE_LOCALE = "http://127.0.0.1:8765";
+
+/**
+ * Le moteur tourne-t-il sur ce PC ? Appelé seulement après un clic (le navigateur peut demander
+ * l'autorisation d'accéder aux applications de l'appareil) ; réponse en 1,5 s au plus.
+ */
+export async function moteurLocalDisponible(adresse = ADRESSE_LOCALE, delaiMs = 1500): Promise<boolean> {
+  const ctrl = new AbortController();
+  const minuterie = setTimeout(() => ctrl.abort(), delaiMs);
+  try {
+    const r = await fetch(`${adresse}/sante`, { signal: ctrl.signal });
+    const j = (await r.json().catch(() => ({}))) as { moteur?: string };
+    return r.ok && j.moteur === "eao";
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(minuterie);
+  }
+}
+
+/** codeMembre null : appel direct du moteur local (route sans /moteur, sans code membre). */
+async function appeler<T>(route: string, corps: unknown, codeMembre: string | null, base = codeMembre === null ? ADRESSE_LOCALE : adresseRelais(), delaiMs = 120_000): Promise<T> {
   if (!base) throw new ErreurRelais("Le relais n'est pas configuré : le moteur robuste est inaccessible.", 0);
   const ctrl = new AbortController();
   const minuterie = setTimeout(() => ctrl.abort(), delaiMs);
   try {
-    const r = await fetch(`${base}/moteur/${route}`, {
+    const r = await fetch(codeMembre === null ? `${base}/${route}` : `${base}/moteur/${route}`, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-code-membre": codeMembre },
+      headers: codeMembre === null ? { "content-type": "application/json" } : { "content-type": "application/json", "x-code-membre": codeMembre },
       body: JSON.stringify(corps),
       signal: ctrl.signal,
     });
@@ -56,17 +78,17 @@ async function appeler<T>(route: string, corps: unknown, codeMembre: string, bas
   }
 }
 
-/** Contrôle exact (Shapely) avec la netlist attendue du schéma. */
-export function drcRobuste(p: Projet, codeMembre: string, base?: string): Promise<{ moteur: "robuste"; points: PointDRC[] }> {
+/** Contrôle exact (codeMembre null = moteur local du PC de l'atelier) (Shapely) avec la netlist attendue du schéma. */
+export function drcRobuste(p: Projet, codeMembre: string | null, base?: string): Promise<{ moteur: "robuste"; points: PointDRC[] }> {
   return appeler("drc", { projet: p, geometrie: geometrieCarte(p) }, codeMembre, base);
 }
 
 /** Gerber, Excellon et G-code Wegstr (isolation, un fichier par foret, détourage avec attaches). */
-export function fabricationRobuste(p: Projet, codeMembre: string, reglages?: Record<string, number>, base?: string): Promise<ReponseFabrication> {
+export function fabricationRobuste(p: Projet, codeMembre: string | null, reglages?: Record<string, number>, base?: string): Promise<ReponseFabrication> {
   return appeler("fabrication", { projet: p, geometrie: geometrieCarte(p), reglages }, codeMembre, base);
 }
 
 /** Netlist KiCad (SKiDL) et script SKiDL du projet. */
-export function netlistRobuste(p: Projet, codeMembre: string, base?: string): Promise<{ moteur: "robuste"; fichiers: FichierMoteur[] }> {
+export function netlistRobuste(p: Projet, codeMembre: string | null, base?: string): Promise<{ moteur: "robuste"; fichiers: FichierMoteur[] }> {
   return appeler("netlist", { projet: p }, codeMembre, base);
 }
