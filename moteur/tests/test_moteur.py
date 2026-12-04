@@ -1,0 +1,126 @@
+"""Tests du moteur robuste : DRC (dont le piège de la masse oubliée), G-code Wegstr, SKiDL, serveur."""
+
+import copy
+import json
+import re
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from eao_moteur import drc, fabrication, kicad
+from eao_moteur.geometrie import lire_carte
+from eao_moteur.serveur import creer_app
+
+DONNEES = json.loads((Path(__file__).parent / "donnees" / "exemple.json").read_text(encoding="utf-8"))
+
+
+def exemple():
+    d = copy.deepcopy(DONNEES)
+    return d["projet"], d["geometrie"]
+
+
+def erreurs(projet, geometrie):
+    return [p.message for p in drc.controler(projet, lire_carte(projet, geometrie)) if p.niveau == "erreur"]
+
+
+def test_exemple_sans_erreur():
+    assert erreurs(*exemple()) == []
+
+
+def test_piste_coupee_detectee():
+    projet, geo = exemple()
+    projet["carte"]["pistes"] = [t for t in projet["carte"]["pistes"] if t["net"] != "GND"]
+    assert any(m.startswith("NET COUPÉ GND") for m in erreurs(projet, geo))
+
+
+def test_piege_masse_oubliee():
+    """Canon rév. 3 : la pastille de masse n'a pas de net ; la netlist attendue la retrouve quand même."""
+    projet, geo = exemple()
+    for q in geo["pastilles"]:
+        if q["ref"] == "D1" and q["broche"] == "K":
+            q.pop("net")
+    projet["carte"]["pistes"] = [t for t in projet["carte"]["pistes"] if t["net"] != "GND"]
+    msgs = erreurs(projet, geo)
+    assert any("NET COUPÉ GND" in m and ("D1.K" in m or "J1.2" in m) for m in msgs), msgs
+
+
+def test_broche_sans_pastille():
+    projet, geo = exemple()
+    geo["pastilles"] = [q for q in geo["pastilles"] if not (q["ref"] == "J1" and q["broche"] == "2")]
+    assert any("J1.2 (net GND) n'a pas de pastille" in m for m in erreurs(projet, geo))
+
+
+def test_court_circuit():
+    projet, geo = exemple()
+    vbat = next(q for q in geo["pastilles"] if q["net"] == "VBAT")
+    gnd = next(q for q in geo["pastilles"] if q["net"] == "GND")
+    projet["carte"]["pistes"].append({"net": "VBAT", "largeur_mm": 0.8, "points": [[vbat["x"], vbat["y"]], [gnd["x"], gnd["y"]]]})
+    assert any("court-circuit" in m for m in erreurs(projet, geo))
+
+
+def test_gcode_wegstr():
+    projet, geo = exemple()
+    carte = lire_carte(projet, geo)
+    fichiers = fabrication.fichiers(carte, "Fablab-Riviera-test")
+    noms = [f["nom"] for f in fichiers]
+    assert noms[0].endswith("-B_Cu.gbr") and noms[-1].endswith("-3-detourage.nc")
+    assert any(re.search(r"-2-percage-\d\.\dmm\.nc$", n) for n in noms)
+    for f in fichiers:
+        if f["type"] == "gcode":
+            assert fabrication.verifier_wegstr(f["contenu"]) == [], f["nom"]
+            assert "G21" not in f["contenu"] and "G90" not in f["contenu"] and "(" not in f["contenu"]
+
+
+def test_miroir_et_bornes_machine():
+    projet, geo = exemple()
+    carte = lire_carte(projet, geo)
+    q = carte.pastilles[0]
+    perc = fabrication.percages(carte, fabrication.Reglages())
+    tout = "\n".join(perc.values())
+    assert f"X{fabrication.n3(carte.largeur - q.x)} Y{fabrication.n3(q.y)}" in tout
+    # le détourage descend par passes de 0,35 mm et remonte sur les attaches
+    det = fabrication.detourage(carte, fabrication.Reglages())
+    zs = {float(z) for z in re.findall(r"Z(-?\d+(?:\.\d+)?)", det)}
+    assert -1.7 in zs and -1.2 in zs and -0.35 in zs
+
+
+def test_verifier_wegstr_refuse_g21_et_commentaires():
+    mauvais = "G0 Z2.00\nM3\nG21\n(commentaire)\nG0 Z2.00\nM5\nG0 X0 Y0\nM30\n"
+    pb = fabrication.verifier_wegstr(mauvais)
+    assert any("G21" in x for x in pb) and any("commentaire" in x for x in pb)
+
+
+def test_netlist_skidl():
+    projet, _ = exemple()
+    net = kicad.netlist_kicad(projet)
+    assert "(export" in net and "LED_A" in net and '(ref "R1")' in net
+    script = kicad.script_skidl(projet)
+    assert 'Net("GND").connect(' in script
+
+
+def test_serveur():
+    client = TestClient(creer_app())
+    s = client.get("/sante").json()
+    assert s["moteur"] == "eao" and s["outils"]["shapely"]
+    projet, geo = exemple()
+    r = client.post("/fabrication", json={"projet": projet, "geometrie": geo, "reglages": {"iso_passes": 3}})
+    assert r.status_code == 200
+    j = r.json()
+    assert j["reglages"]["iso_passes"] == 3 and j["erreurs_drc"] == [] and all(v == [] for v in j["controle_wegstr"].values())
+    assert client.post("/drc", json={"projet": projet, "geometrie": geo}).json()["points"] == []
+
+
+def test_jeton(monkeypatch):
+    monkeypatch.setenv("EAO_JETON", "secret-de-test")
+    client = TestClient(creer_app())
+    projet, geo = exemple()
+    assert client.post("/drc", json={"projet": projet, "geometrie": geo}).status_code == 401
+    assert client.post("/drc", json={"projet": projet, "geometrie": geo}, headers={"x-eao-jeton": "secret-de-test"}).status_code == 200
+    assert client.get("/sante").status_code == 200
+
+
+def test_nom_des_fichiers():
+    from eao_moteur.serveur import nom_base
+
+    assert nom_base({"meta": {"titre": "Témoin LED sur pile 9 V"}}) == "Fablab-Riviera-temoin-led-sur-pile-9-v"

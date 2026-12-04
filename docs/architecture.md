@@ -6,7 +6,7 @@
  │ Application (GitHub Pages)│ ───────▶ │ Worker « eao-relais »       │ ───────▶ │ Moteur robuste Python │
  │  - format de projet       │          │  /sante                     │          │  KiCad, SKiDL,        │
  │  - moteur navigateur      │          │  /ia  → API Claude          │          │  Freerouting, DRC     │
- │    (JS + Pyodide, ph. 3)  │          │  /moteur/etat               │          └───────────────────────┘
+ │    (JS + Pyodide, ph. 3)  │          │  /moteur/etat, /moteur/*    │          └───────────────────────┘
  └──────────────────────────┘          │  KV : quotas, inventaire    │
                                         └────────────────────────────┘
 ```
@@ -58,3 +58,12 @@ Choix du modèle par tâche (la page ne peut pas l'imposer) :
 | pieces, montage, test | Claude Haiku 5.5 | 200 à 4000 tokens |
 
 Protections : code membre (secret `CODES_MEMBRES`), origines autorisées, quota par membre et par jour (KV `QUOTAS`, 40 par défaut), taille de demande limitée, cache automatique des invites, repli serveur en cas de refus à tort (Opus et Sonnet).
+
+## Moteur robuste (`moteur/`, phase 4)
+
+Serveur Python (FastAPI) sur le PC de l'atelier, joint uniquement par le relais (`POST /moteur/drc`,
+`/moteur/fabrication`, `/moteur/netlist`, `/moteur/routage`, avec code membre ; le relais ajoute les
+en-têtes Cloudflare Access). La page lui envoie le projet et les pastilles qu'elle a placées
+(`src/lib/moteur.ts`, `geometrieCarte`). Il rend un contrôle exact (Shapely, continuité contre la
+netlist du schéma), le Gerber, l'Excellon et le G-code Wegstr (méthode de la carte du canon), et la
+netlist KiCad par SKiDL. Détails et installation : `moteur/README.md`.

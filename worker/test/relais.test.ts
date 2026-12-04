@@ -137,3 +137,30 @@ test("préflight CORS", async () => {
   assert.equal(r.status, 204);
   assert.match(r.headers.get("access-control-allow-headers") ?? "", /x-code-membre/);
 });
+
+test("moteur : transmis avec code membre, en-têtes Access et jeton ; refusé sinon", async () => {
+  const vraiFetch = globalThis.fetch;
+  let vu: { url: string; entetes: Headers; corps: string } | null = null;
+  globalThis.fetch = (async (url: string, init: RequestInit) => {
+    vu = { url, entetes: new Headers(init.headers), corps: String(init.body) };
+    return new Response(JSON.stringify({ moteur: "robuste", points: [] }), { status: 200 });
+  }) as typeof fetch;
+  try {
+    const e = env({ MOTEUR_URL: "https://moteur.test/", MOTEUR_ACCESS_ID: "id", MOTEUR_ACCESS_SECRET: "sec", MOTEUR_JETON: "jeton" });
+    const req = (code: string, chemin = "/moteur/drc") =>
+      new Request(`https://relais.test${chemin}`, { method: "POST", headers: { "content-type": "application/json", origin: ORIGINE, "x-code-membre": code }, body: '{"projet":{}}' });
+    assert.equal((await relais.fetch(req("faux"), e)).status, 401);
+    assert.equal((await relais.fetch(req("abc123", "/moteur/inconnu"), e)).status, 404);
+    const r = await relais.fetch(req("abc123"), e);
+    assert.equal(r.status, 200);
+    assert.deepEqual(await r.json(), { moteur: "robuste", points: [] });
+    assert.equal(vu!.url, "https://moteur.test/drc");
+    assert.equal(vu!.entetes.get("CF-Access-Client-Id"), "id");
+    assert.equal(vu!.entetes.get("x-eao-jeton"), "jeton");
+    assert.equal(vu!.corps, '{"projet":{}}');
+    // moteur pas installé : réponse claire, la page garde son calcul
+    assert.equal((await relais.fetch(req("abc123"), env())).status, 503);
+  } finally {
+    globalThis.fetch = vraiFetch;
+  }
+});
