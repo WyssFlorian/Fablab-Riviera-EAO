@@ -7,6 +7,8 @@ import {
   compterPar,
   filtrerInventaire,
   nomTiroir,
+  photoRepere,
+  avertissementTiroir,
   remplacerParInventaire,
   construireInvitePieces,
   controlerPieces,
@@ -39,6 +41,55 @@ export class Pieces {
     return this.inventaire.composants;
   }
 
+  /** Avertissement du tiroir (tiroir privé), en puce. */
+  private avert(f: FicheInventaire | undefined): string {
+    const a = f && avertissementTiroir(this.inventaire, f);
+    return a ? `<span class="puce warn avert-tiroir">${echapper(a)}</span>` : "";
+  }
+
+  /** Bouton « Voir dans le tiroir » si la fiche a un repère sur une photo publiée. */
+  private boutonPhoto(f: FicheInventaire | undefined): string {
+    return f && photoRepere(this.inventaire, f)
+      ? `<button class="btn discret" type="button" data-photo="${echapper(f.id)}" aria-label="Voir ${echapper(f.nom)} sur la photo du tiroir">Voir</button>`
+      : "";
+  }
+
+  /** Ouvre la photo du tiroir avec un repère sur la pièce. */
+  private montrerDansTiroir(id: string | undefined): void {
+    const f = id ? this.fiches.find((x) => x.id === id) : undefined;
+    const pr = f && photoRepere(this.inventaire, f);
+    if (!f || !pr) return;
+    const approx = pr.repere.precision === "zone";
+    const fen = document.createElement("dialog");
+    fen.className = "fenetre-inventaire fenetre-photo";
+    fen.setAttribute("aria-labelledby", "titre-photo");
+    fen.innerHTML = `
+      <div class="fenetre-tete">
+        <h3 id="titre-photo">${echapper(f.nom)}${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}</h3>
+        <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
+      </div>
+      <p class="note">${echapper(emplacement(f))}${approx ? " · repère approximatif : cherche autour du cercle" : ""}. La photo peut dater d'avant un rangement.</p>
+      ${this.avert(f)}
+      <figure class="photo-tiroir">
+        <img src="${echapper(pr.photo)}" alt="Photo du ${echapper(nomTiroir(f.tiroir).toLowerCase())}" />
+        <span class="repere${approx ? " approx" : ""}" style="left:${pr.repere.x}%;top:${pr.repere.y}%" aria-hidden="true"></span>
+        <figcaption class="note" hidden>Photo non disponible dans cette version de la page.</figcaption>
+      </figure>`;
+    const img = fen.querySelector("img")!;
+    img.addEventListener("error", () => {
+      img.hidden = true;
+      fen.querySelector<HTMLElement>(".repere")!.hidden = true;
+      fen.querySelector<HTMLElement>("figcaption")!.hidden = false;
+    });
+    fen.addEventListener("click", (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t === fen || t.closest("[data-fermer]")) fen.close();
+    });
+    fen.addEventListener("close", () => fen.remove());
+    document.body.append(fen);
+    fen.showModal();
+  }
+
   rendre(): void {
     const p = this.lien.projet();
     if (!p) {
@@ -66,6 +117,8 @@ export class Pieces {
     const champ = this.racine.querySelector<HTMLInputElement>("#recherche-inventaire")!;
     champ.addEventListener("input", () => this.rendreResultats(champ.value));
     this.racine.querySelector("#resultats-inventaire")!.addEventListener("click", (ev) => {
+      const vue = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-photo]");
+      if (vue) return this.montrerDansTiroir(vue.dataset.photo);
       const b = (ev.target as HTMLElement).closest<HTMLButtonElement>("[data-ajouter]");
       const f = b && this.fiches.find((x) => x.id === b.dataset.ajouter);
       if (!f) return;
@@ -93,7 +146,7 @@ export class Pieces {
       tache: "pieces",
       titre: "Demander la liste de pièces à Claude",
       intro: "Claude lit ton cahier des charges et l'inventaire du Fablab, puis propose les pièces : d'abord celles qu'on a en tiroir, sinon des références à commander.",
-      invite: () => construireInvitePieces(this.lien.projet()!, this.fiches),
+      invite: () => construireInvitePieces(this.lien.projet()!, this.fiches, this.inventaire.tiroirs),
       avant: () => (this.lien.projet()?.besoins.description.trim() ? null : "Remplis d'abord la pré-étude (au moins la description de ta carte)."),
       traiter: (texte) => {
         const r = lireReponsePieces(texte, this.fiches);
@@ -132,8 +185,8 @@ export class Pieces {
       ? res
           .map(
             (f) => `<li><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
-              <span class="ou">${echapper(emplacement(f))}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.prix_estimatif_chf ? ` · ≈ ${f.prix_estimatif_chf.toFixed(2)} CHF` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span></div>
-              <button class="btn discret" type="button" data-ajouter="${echapper(f.id)}">Ajouter</button></li>`,
+              <span class="ou">${echapper(emplacement(f))}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.prix_estimatif_chf ? ` · ≈ ${f.prix_estimatif_chf.toFixed(2)} CHF` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
+              <span class="actions-piece">${this.boutonPhoto(f)}<button class="btn discret" type="button" data-ajouter="${echapper(f.id)}">Ajouter</button></span></li>`,
           )
           .join("")
       : `<li class="vide-liste">Rien dans l'inventaire pour « ${echapper(q)} ».</li>`;
@@ -160,8 +213,8 @@ export class Pieces {
                 .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
                 .join(" · ")}`
             : `<span class="puce none">À définir</span>`;
-      return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${ou}</span></div>
-        <span class="actions-piece"><button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
+      return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${ou}</span>${c.source === "inventaire" ? this.avert(f) : ""}</div>
+        <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
     });
     zone.innerHTML = `
       <h3>Pièces de ta carte</h3>
@@ -170,6 +223,7 @@ export class Pieces {
       <div><h4>Contrôles avant de passer au schéma</h4><ul class="verifs">${controlerPieces(p)
         .map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "☐"}</span> ${echapper(x.libelle)}<span class="sr">${x.ok ? " : fait" : " : à faire"}</span></li>`)
         .join("")}</ul></div>`;
+    zone.querySelectorAll<HTMLButtonElement>("[data-photo]").forEach((b) => b.addEventListener("click", () => this.montrerDansTiroir(b.dataset.photo)));
     zone.querySelectorAll<HTMLButtonElement>("[data-remplacer]").forEach((b) => b.addEventListener("click", () => this.ouvrirRemplacement(b.dataset.remplacer!)));
     zone.querySelectorAll<HTMLButtonElement>("[data-retirer]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -247,8 +301,8 @@ export class Pieces {
         ? res
             .map(
               (f) => `<li${f.id === actuelle?.id ? ' class="actuelle"' : ""}><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
-              <span class="ou">${echapper(emplacement(f))} · ${echapper(f.famille)}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span></div>
-              ${f.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(f.id)}">Choisir</button>`}</li>`,
+              <span class="ou">${echapper(emplacement(f))} · ${echapper(f.famille)}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
+              <span class="actions-piece">${this.boutonPhoto(f)}${f.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(f.id)}">Choisir</button>`}</span></li>`,
             )
             .join("")
         : `<li class="vide-liste">Aucune fiche avec ces filtres. Enlève un filtre ou essaie un autre mot.</li>`;
@@ -262,6 +316,8 @@ export class Pieces {
     fen.addEventListener("click", (ev) => {
       const t = ev.target as HTMLElement;
       if (t === fen || t.closest("[data-fermer]")) return fen.close();
+      const vuePhoto = t.closest<HTMLButtonElement>("[data-photo]");
+      if (vuePhoto) return this.montrerDansTiroir(vuePhoto.dataset.photo);
       const onglet = t.closest<HTMLButtonElement>("[data-vue]");
       if (onglet) return vue(onglet.dataset.vue as "liste" | "tiroirs");
       const tuile = t.closest<HTMLButtonElement>("[data-tiroir]");

@@ -1,11 +1,13 @@
 // Garde-fou de la copie publique de l'inventaire : rien sur les achats (fournisseur, prix exact, date, lien).
-import type { Inventaire } from "./pieces.ts";
+// Photos de tiroirs et repères autorisés, dans un format strict.
+import { PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
 
 export const CLES_PUBLIQUES = new Set([
-  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf",
+  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere",
 ]);
+const CLES_REPERE = new Set(["x", "y", "precision"]);
 const CLES_RACINE = new Set(["date", "source", "composants", "tiroirs"]);
-const CLES_TIROIR = new Set(["id", "nom", "photo"]);
+const CLES_TIROIR = new Set(["id", "nom", "photo", "avertissement"]);
 /** Photo de tiroir : fichier publié avec le site (photos/…), adresse https ou image intégrée. */
 const PHOTO = /^(photos\/[\w.-]+\.(jpe?g|png|webp)|https:\/\/\S+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/;
 const MOTS_INTERDITS = /ali\s?-?express|prix_unitaire|date_achat|lien_produit|\bUSD\b/gi;
@@ -21,6 +23,7 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
   for (const t of (Array.isArray(tiroirs) ? tiroirs : []) as Record<string, unknown>[]) {
     for (const k of Object.keys(t)) if (!CLES_TIROIR.has(k)) f.push(`tiroir ${String(t.id)} : champ non autorisé « ${k} »`);
     if (t.photo !== undefined && !PHOTO.test(String(t.photo))) f.push(`tiroir ${String(t.id)} : photo non autorisée`);
+    for (const k of ["nom", "avertissement"]) if (typeof t[k] === "string" && /https?:\/\//.test(t[k] as string)) f.push(`tiroir ${String(t.id)} : lien dans « ${k} »`);
   }
   const liste = (inv as { composants?: unknown }).composants;
   if (!Array.isArray(liste)) return [...f, "pas de liste « composants »"];
@@ -30,6 +33,16 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
     if (id.startsWith("ae-")) f.push(`${id} : identifiant d'achat`);
     if (x.prix_estimatif_chf !== undefined && typeof x.prix_estimatif_chf !== "number") f.push(`${id} : prix estimatif non numérique`);
     if (x.fiche_technique !== undefined && !/^https:\/\//.test(String(x.fiche_technique))) f.push(`${id} : fiche technique non https`);
+    if (x.repere !== undefined) {
+      const r = x.repere as Record<string, unknown> | null;
+      const dans = (v: unknown) => typeof v === "number" && v >= 0 && v <= 100;
+      if (!r || typeof r !== "object" || Array.isArray(r)) f.push(`${id} : repère illisible`);
+      else {
+        for (const k of Object.keys(r)) if (!CLES_REPERE.has(k)) f.push(`${id} : champ non autorisé « repere.${k} »`);
+        if (!dans(r.x) || !dans(r.y)) f.push(`${id} : repère hors de la photo`);
+        if (r.precision !== undefined && !(PRECISIONS_REPERE as readonly unknown[]).includes(r.precision)) f.push(`${id} : précision de repère inconnue`);
+      }
+    }
     for (const [k, v] of Object.entries(x)) if (typeof v === "string" && /https?:\/\//.test(v) && k !== "fiche_technique") f.push(`${id} : lien dans « ${k} »`);
   }
   return f;

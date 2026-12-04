@@ -77,9 +77,10 @@ test("remplacer une pièce par une recherche manuelle dans l'inventaire", async 
   // en faisant défiler toute la liste
   await fen.getByLabel("Catégorie").selectOption("");
   await expect(fen.locator("[data-r=compte]")).toHaveText("6 fiches");
-  // par tiroir, depuis les tuiles (sans photo dans l'inventaire de test)
+  // par tiroir, depuis les tuiles (photo pour T1 et T2 dans l'inventaire de test, pas pour T3)
   await fen.getByRole("tab", { name: "Tiroirs en photo" }).click();
-  await expect(fen).toContainText("Les photos des tiroirs ne sont pas encore");
+  await expect(fen.getByRole("button", { name: /Tiroir T2/ }).locator("img")).toHaveAttribute("src", "photos/tiroir-t2.jpg");
+  await expect(fen.getByRole("button", { name: /Tiroir T3/ }).locator("img")).toHaveCount(0);
   await fen.getByRole("button", { name: /Tiroir T3/ }).click();
   await expect(fen.getByLabel("Tiroir")).toHaveValue("T3");
   await expect(fen.locator("[data-r=liste] li")).toHaveCount(1);
@@ -93,4 +94,22 @@ test("remplacer une pièce par une recherche manuelle dans l'inventaire", async 
   await expect(liste).toContainText("4,7 kΩ");
   await expect(liste).toContainText("Tiroir T2 · R1-C3");
   await expect(liste.locator(".ref")).toHaveText(["R1"]);
+});
+
+test("voir une pièce sur la photo de son tiroir, avertissement des tiroirs privés", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.getByLabel("Nom, valeur ou référence").fill("BC547");
+  const res = z.locator("#resultats-inventaire li").filter({ hasText: "Tiroir P1" }).first();
+  await expect(res).toContainText("Tiroir privé : demander à Florian avant de prendre un article.");
+  await res.getByRole("button", { name: /^Voir / }).click();
+  const fen = page.locator("dialog.fenetre-photo");
+  await expect(fen).toBeVisible();
+  await expect(fen).toContainText("Tiroir privé");
+  const img = fen.locator("img");
+  await expect(img).toHaveAttribute("src", "photos/tiroir-p1.jpg");
+  await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
+  await expect(fen.locator(".repere")).toBeVisible();
+  await sansDebord(page);
+  await fen.getByRole("button", { name: "Fermer" }).click();
+  await expect(fen).toHaveCount(0);
 });
