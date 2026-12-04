@@ -19,10 +19,19 @@ export interface FicheInventaire {
   prix_estimatif_chf?: number;
 }
 
+/** Un tiroir de l'inventaire, avec sa photo si la copie publique en a une. */
+export interface TiroirInventaire {
+  id: string;
+  nom?: string;
+  /** Photo du tiroir : chemin relatif (photos/T1.jpg), adresse https ou image intégrée (data:image/…). */
+  photo?: string;
+}
+
 export interface Inventaire {
   date: string;
   source: string;
   composants: FicheInventaire[];
+  tiroirs?: TiroirInventaire[];
 }
 
 const CHAMPS: (keyof FicheInventaire)[] = ["id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique"];
@@ -177,6 +186,66 @@ export function ajouterDepuisInventaire(p: Projet, f: FicheInventaire, quantite 
   if (f.valeur) c.valeur = f.valeur.slice(0, 60);
   if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
   p.composants.push(c);
+  return c;
+}
+
+// ---------------------------------------------------------------------------
+// Recherche manuelle et remplacement d'une pièce
+
+export interface FiltreInventaire {
+  texte?: string;
+  famille?: string;
+  tiroir?: string;
+}
+
+/** Ordre des meubles : tiroirs connus par nom (T2 avant T10), puis tiroir inconnu, puis commandé pas rangé. */
+const rangTiroir = (t: string) => (t === "NL" ? 2 : t === "?" ? 1 : 0);
+const comparerTiroirs = (a: string, b: string) => rangTiroir(a) - rangTiroir(b) || a.localeCompare(b, "fr", { numeric: true });
+
+/** Toutes les fiches qui passent les filtres. Sans texte : triées par tiroir, case puis nom (pour faire défiler). */
+export function filtrerInventaire(inv: FicheInventaire[], filtre: FiltreInventaire): FicheInventaire[] {
+  const garde = (f: FicheInventaire) => (!filtre.famille || f.famille === filtre.famille) && (!filtre.tiroir || f.tiroir === filtre.tiroir);
+  if (filtre.texte?.trim()) return chercher(inv, filtre.texte, inv.length).filter(garde);
+  return inv
+    .filter(garde)
+    .sort(
+      (a, b) =>
+        comparerTiroirs(a.tiroir, b.tiroir) ||
+        (a.emplacement ?? "").localeCompare(b.emplacement ?? "", "fr", { numeric: true }) ||
+        a.nom.localeCompare(b.nom, "fr", { numeric: true }),
+    );
+}
+
+/** Valeurs distinctes d'un champ avec leur nombre de fiches (familles par nom, tiroirs dans l'ordre des meubles). */
+export function compterPar(inv: FicheInventaire[], champ: "famille" | "tiroir"): { valeur: string; n: number }[] {
+  const m = new Map<string, number>();
+  for (const f of inv) m.set(f[champ], (m.get(f[champ]) ?? 0) + 1);
+  const comparer = champ === "tiroir" ? comparerTiroirs : (a: string, b: string) => a.localeCompare(b, "fr", { numeric: true });
+  return [...m].map(([valeur, n]) => ({ valeur, n })).sort((a, b) => comparer(a.valeur, b.valeur));
+}
+
+export function nomTiroir(t: string): string {
+  return t === "NL" ? "Commandé, pas encore rangé" : t === "?" ? "Tiroir inconnu" : `Tiroir ${t}`;
+}
+
+/**
+ * Remplace une pièce de la liste par une fiche de l'inventaire. La référence (R1, U2…) et les liaisons
+ * du schéma restent : si la pièce était déjà reliée, on demande de vérifier les broches.
+ */
+export function remplacerParInventaire(p: Projet, ref: string, f: FicheInventaire, maintenant = new Date()): Composant | undefined {
+  const c = p.composants.find((x) => x.ref === ref);
+  if (!c) return undefined;
+  const avant = [c.designation, c.valeur].filter(Boolean).join(" ");
+  c.designation = f.nom.slice(0, 200);
+  c.source = "inventaire";
+  c.inventaire_id = f.id;
+  if (f.valeur) c.valeur = f.valeur.slice(0, 60);
+  else delete c.valeur;
+  if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
+  else delete c.fiche_technique;
+  if (p.netlist.nets.some((n) => n.connexions.some((x) => x.ref === ref)))
+    p.verifications.push({ etape: "schema", statut: "a_verifier", message: `${ref} remplacé (${avant} → ${c.designation}) : vérifie que ses broches dans le schéma correspondent à la nouvelle pièce.` });
+  p.historique.push({ date: maintenant.toISOString(), etape: "pieces", action: `${ref} remplacé par ${c.designation} (inventaire)`, par: "membre" });
   return c;
 }
 

@@ -4,6 +4,10 @@ import type { EtatIA } from "./lib/ia.ts";
 import {
   ajouterDepuisInventaire,
   chercher,
+  compterPar,
+  filtrerInventaire,
+  nomTiroir,
+  remplacerParInventaire,
   construireInvitePieces,
   controlerPieces,
   emplacement,
@@ -157,7 +161,7 @@ export class Pieces {
                 .join(" · ")}`
             : `<span class="puce none">À définir</span>`;
       return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${ou}</span></div>
-        <button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></li>`;
+        <span class="actions-piece"><button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
     });
     zone.innerHTML = `
       <h3>Pièces de ta carte</h3>
@@ -166,6 +170,7 @@ export class Pieces {
       <div><h4>Contrôles avant de passer au schéma</h4><ul class="verifs">${controlerPieces(p)
         .map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "☐"}</span> ${echapper(x.libelle)}<span class="sr">${x.ok ? " : fait" : " : à faire"}</span></li>`)
         .join("")}</ul></div>`;
+    zone.querySelectorAll<HTMLButtonElement>("[data-remplacer]").forEach((b) => b.addEventListener("click", () => this.ouvrirRemplacement(b.dataset.remplacer!)));
     zone.querySelectorAll<HTMLButtonElement>("[data-retirer]").forEach((b) =>
       b.addEventListener("click", () => {
         const ref = b.dataset.retirer;
@@ -176,5 +181,106 @@ export class Pieces {
         this.rendreListe();
       }),
     );
+  }
+
+  /** Fenêtre de recherche manuelle dans l'inventaire : mot-clé, catégorie, tiroir, photos des tiroirs. */
+  private ouvrirRemplacement(ref: string): void {
+    const p = this.lien.projet();
+    const c = p?.composants.find((x) => x.ref === ref);
+    if (!p || !c) return;
+    const fiches = this.fiches;
+    const actuelle = c.inventaire_id ? fiches.find((f) => f.id === c.inventaire_id) : undefined;
+    const tiroirs = compterPar(fiches, "tiroir");
+    const photos = new Map((this.inventaire.tiroirs ?? []).filter((t) => t.photo).map((t) => [t.id, t.photo!]));
+    const fen = document.createElement("dialog");
+    fen.className = "fenetre-inventaire";
+    fen.setAttribute("aria-labelledby", "titre-remplacer");
+    fen.innerHTML = `
+      <div class="fenetre-tete">
+        <h3 id="titre-remplacer">Remplacer ${echapper(ref)}</h3>
+        <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
+      </div>
+      <p class="note">Actuellement : <b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>. Choisis la pièce du Fablab qui la remplace. La référence ${echapper(ref)} et ses liaisons restent.</p>
+      <div class="filtres">
+        <label class="champ"><span>Mot-clé</span><input type="search" data-f="texte" placeholder="Par exemple : 10k, BC547, bornier" autocomplete="off" /></label>
+        <label class="champ"><span>Catégorie</span><select data-f="famille"><option value="">Toutes</option>${compterPar(fiches, "famille")
+          .map((x) => `<option value="${echapper(x.valeur)}">${echapper(x.valeur)} (${x.n})</option>`)
+          .join("")}</select></label>
+        <label class="champ"><span>Tiroir</span><select data-f="tiroir"><option value="">Tous</option>${tiroirs
+          .map((x) => `<option value="${echapper(x.valeur)}">${echapper(nomTiroir(x.valeur))} (${x.n})</option>`)
+          .join("")}</select></label>
+      </div>
+      <div class="onglets" role="tablist" aria-label="Affichage">
+        <button type="button" role="tab" data-vue="liste" aria-selected="true">Liste</button>
+        <button type="button" role="tab" data-vue="tiroirs" aria-selected="false">Tiroirs en photo</button>
+      </div>
+      <p class="note" data-r="compte" aria-live="polite"></p>
+      <div class="fenetre-corps">
+        <ul class="resultats" data-r="liste"></ul>
+        <div class="grille-tiroirs" data-r="tiroirs" hidden>
+          ${photos.size ? "" : `<p class="note">Les photos des tiroirs ne sont pas encore dans l'inventaire public. Choisis un tiroir pour voir son contenu.</p>`}
+          ${tiroirs
+            .map(
+              (t) => `<button type="button" class="tuile-tiroir" data-tiroir="${echapper(t.valeur)}">${
+                photos.has(t.valeur) ? `<img src="${echapper(photos.get(t.valeur)!)}" alt="Photo du ${echapper(nomTiroir(t.valeur).toLowerCase())}" loading="lazy" />` : `<span class="sans-photo" aria-hidden="true">${echapper(t.valeur)}</span>`
+              }<span>${echapper(nomTiroir(t.valeur))} · ${t.n}</span></button>`,
+            )
+            .join("")}
+        </div>
+      </div>`;
+    document.body.append(fen);
+    const champ = (n: string) => fen.querySelector<HTMLInputElement & HTMLSelectElement>(`[data-f="${n}"]`)!;
+    if (actuelle) champ("famille").value = actuelle.famille;
+    const liste = fen.querySelector<HTMLElement>('[data-r="liste"]')!;
+    const grille = fen.querySelector<HTMLElement>('[data-r="tiroirs"]')!;
+    const compte = fen.querySelector<HTMLElement>('[data-r="compte"]')!;
+    const vue = (v: "liste" | "tiroirs") => {
+      liste.hidden = v !== "liste";
+      grille.hidden = v !== "tiroirs";
+      fen.querySelectorAll<HTMLButtonElement>("[data-vue]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.vue === v)));
+      compte.hidden = v !== "liste";
+    };
+    const afficher = () => {
+      const res = filtrerInventaire(fiches, { texte: champ("texte").value, famille: champ("famille").value, tiroir: champ("tiroir").value });
+      compte.textContent = res.length ? `${res.length} fiche${res.length > 1 ? "s" : ""}` : "";
+      liste.innerHTML = res.length
+        ? res
+            .map(
+              (f) => `<li${f.id === actuelle?.id ? ' class="actuelle"' : ""}><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
+              <span class="ou">${echapper(emplacement(f))} · ${echapper(f.famille)}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span></div>
+              ${f.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(f.id)}">Choisir</button>`}</li>`,
+            )
+            .join("")
+        : `<li class="vide-liste">Aucune fiche avec ces filtres. Enlève un filtre ou essaie un autre mot.</li>`;
+    };
+    fen.addEventListener("input", (ev) => {
+      if ((ev.target as HTMLElement).matches("[data-f]")) {
+        vue("liste");
+        afficher();
+      }
+    });
+    fen.addEventListener("click", (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t === fen || t.closest("[data-fermer]")) return fen.close();
+      const onglet = t.closest<HTMLButtonElement>("[data-vue]");
+      if (onglet) return vue(onglet.dataset.vue as "liste" | "tiroirs");
+      const tuile = t.closest<HTMLButtonElement>("[data-tiroir]");
+      if (tuile) {
+        champ("tiroir").value = tuile.dataset.tiroir!;
+        vue("liste");
+        return afficher();
+      }
+      const choix = t.closest<HTMLButtonElement>("[data-choisir]");
+      const f = choix && fiches.find((x) => x.id === choix.dataset.choisir);
+      if (f && remplacerParInventaire(p, ref, f)) {
+        fen.close();
+        this.lien.modifie();
+        this.rendreListe();
+      }
+    });
+    fen.addEventListener("close", () => fen.remove());
+    afficher();
+    fen.showModal();
+    champ("texte").focus();
   }
 }
