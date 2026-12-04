@@ -6,7 +6,8 @@ import { composantsCarte, regles, type Regles } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
 import { dessinerCarte, dessinerCarteEchelle1 } from "./lib/dessin-carte.ts";
 import { fichiersFabrication } from "./lib/gerber.ts";
-import { fabricationRobuste, type ReponseFabrication, moteurLocalDisponible } from "./lib/moteur.ts";
+import { fabricationRobuste, geometrieCarte, type ReponseFabrication, moteurLocalDisponible } from "./lib/moteur.ts";
+import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
 import { adresseRelais } from "./lib/relais.ts";
 import { appliquerPropositionCarte, controlerCarte, placerEtRouter, routerANouveau, type Bilan } from "./lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
@@ -33,6 +34,8 @@ export class Carte {
   private dialogue: DialogueIA | null = null;
   private vue: "dessus" | "dessous" = "dessus";
   private cle = "";
+  /** Dernier résultat du PC de l'atelier, pour ne pas recalculer la même carte à chaque affichage. */
+  private robuste: { cle: string; r: ReponseFabrication } | null = null;
 
   constructor(
     private readonly racine: HTMLElement,
@@ -168,11 +171,11 @@ export class Carte {
         <div class="messages" data-r="msg-fichiers" aria-live="polite"></div>
         ${
           adresseRelais()
-            ? `<details class="robuste" data-r="robuste">
+            ? `<details class="robuste" data-r="robuste"${p.meta.pc_atelier ? " open" : ""}>
           <summary>Mode robuste : G-code Wegstr calculé sur le PC de l'atelier</summary>
           <p class="note">Le PC de l'atelier refait le contrôle avec Shapely (netlist du schéma comparée au cuivre) et produit le G-code pour la CNC Wegstr : isolation, un fichier par foret, détourage avec attaches. S'il est éteint, les fichiers ci-dessus restent valables.</p>
           <p class="note">Sur le PC de l'atelier lui-même, aucun code n'est demandé : la page parle directement au moteur (le navigateur peut te demander l'autorisation d'accéder aux applications de l'appareil).</p>
-          <div class="ligne"><label>Code membre <input type="password" data-r="code-robuste" autocomplete="off" size="10"></label>
+          <div class="ligne"><label>Code membre <input type="password" data-r="code-robuste" autocomplete="off" size="10" value="${echapper(lireCodeMembre())}"></label>
           <button class="btn" type="button" data-r="lancer-robuste">Calculer sur le PC de l'atelier</button></div>
           <div data-r="resultat-robuste" aria-live="polite"></div>
         </details>`
@@ -212,22 +215,35 @@ export class Carte {
           }),
         );
       };
-      zApercu.querySelector('[data-r="lancer-robuste"]')?.addEventListener("click", async () => {
+      // auto : lancé tout seul quand le projet demande le PC de l'atelier (case cochée au début du projet)
+      const lancerRobuste = async (auto: boolean) => {
         const code = zApercu.querySelector<HTMLInputElement>('[data-r="code-robuste"]')?.value.trim() ?? "";
         if (!zRobuste) return;
+        const cle = JSON.stringify(geometrieCarte(p)) + JSON.stringify(p.netlist);
+        if (auto && this.robuste?.cle === cle) {
+          afficherRobuste(this.robuste.r);
+          return;
+        }
         zRobuste.innerHTML = `<p class="note">Recherche du moteur…</p>`;
         const local = await moteurLocalDisponible();
         if (!local && !code) {
-          zRobuste.innerHTML = `<div class="message erreur">Saisis ton code membre.</div>`;
+          zRobuste.innerHTML = auto
+            ? `<p class="note">Le PC de l'atelier n'est pas joignable directement : saisis ton code membre puis clique « Calculer sur le PC de l'atelier ». Les fichiers ci-dessus restent valables.</p>`
+            : `<div class="message erreur">Saisis ton code membre.</div>`;
           return;
         }
         zRobuste.innerHTML = `<p class="note">${local ? "Calcul en cours sur ce PC (moteur local)…" : "Calcul en cours sur le PC de l'atelier…"}</p>`;
         try {
-          afficherRobuste(await fabricationRobuste(p, local ? null : code));
+          const r = await fabricationRobuste(p, local ? null : code);
+          if (!local) ecrireCodeMembre(code);
+          this.robuste = { cle, r };
+          afficherRobuste(r);
         } catch (e) {
           zRobuste.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))} Les fichiers calculés par la page restent valables.</div>`;
         }
-      });
+      };
+      zApercu.querySelector('[data-r="lancer-robuste"]')?.addEventListener("click", () => void lancerRobuste(false));
+      if (p.meta.pc_atelier) void lancerRobuste(true);
       zApercu.querySelector('[data-r="echelle1"]')?.addEventListener("click", async () => msg(await enregistrerFichier(`${base}-echelle-1.svg`, dessinerCarteEchelle1(p), "image/svg+xml")));
     }
 

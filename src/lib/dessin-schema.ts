@@ -4,7 +4,7 @@
 // Les fils sont tracés d'un composant à l'autre (placement et routage automatiques, à angle droit) ;
 // les connecteurs et borniers ne sont pas des boîtes : leurs bornes sont dessinées sur les fils.
 import type { Composant, Net, Projet } from "./projet.ts";
-import { familleSymbole } from "./schema.ts";
+import { composantsSchema, familleSymbole } from "./schema.ts";
 import { netsSecteur } from "./carte.ts";
 import { bornesCompletes, brochageConnu, estPolarise, type Borne } from "./bornes.ts";
 
@@ -435,7 +435,7 @@ export function dessinerSchema(p: Projet, maintenant = new Date(p.meta.modifie_l
   const netDe = new Map<string, Net>();
   for (const n of p.netlist.nets) for (const x of n.connexions) netDe.set(`${x.ref}:${x.broche}`, n);
   const secteur = netsSecteur(p);
-  const blocs = ordonner(p.composants.map((c) => element(c, p, netDe, secteur)), secteur);
+  const blocs = ordonner(composantsSchema(p).map((c) => element(c, p, netDe, secteur)), secteur);
 
   // 1. rangées d'éléments ; la partie secteur a ses propres rangées, au-dessus
   const rangees: Element[][] = [];

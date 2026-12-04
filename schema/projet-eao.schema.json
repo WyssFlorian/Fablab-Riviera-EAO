@@ -23,6 +23,10 @@
         "moteur": {
           "description": "Moteur qui a produit la dernière étape : navigateur (fonctionnel mais à vérifier) ou robuste (KiCad sur le PC connecté).",
           "enum": ["navigateur", "robuste"]
+        },
+        "pc_atelier": {
+          "description": "Choisi au début du projet : calculer sur le PC de l'atelier (mode robuste) dès qu'il répond.",
+          "type": "boolean"
         }
       }
     },
