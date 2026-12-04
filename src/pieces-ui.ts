@@ -215,7 +215,6 @@ export class Pieces {
           ? `<span class="puce ok">${echapper(f ? emplacement(f) : "Inventaire")}</span>`
           : c.source === "web"
             ? `<span class="puce warn">À commander</span> ${liensRecherche(`${c.designation} ${c.valeur ?? ""}`)
-                .slice(0, 2)
                 .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
                 .join(" · ")}`
             : `<span class="puce none">À définir</span>`;
@@ -315,7 +314,13 @@ export class Pieces {
               <span class="actions-piece">${this.boutonPhoto(f)}${f.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(f.id)}">Choisir</button>`}</span></li>`,
             )
             .join("")
-        : `<li class="vide-liste">Aucune fiche avec ces filtres. Enlève un filtre ou essaie un autre mot.</li>`;
+        : `<li class="vide-liste">Aucune fiche avec ces filtres. Enlève un filtre ou essaie un autre mot.${
+            champ("texte").value.trim()
+              ? ` Pas au Fablab ? Chercher « ${echapper(champ("texte").value.trim())} » chez : ${liensRecherche(champ("texte").value)
+                  .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
+                  .join(" · ")}`
+              : ""
+          }</li>`;
     };
     fen.addEventListener("input", (ev) => {
       if ((ev.target as HTMLElement).matches("[data-f]")) {
