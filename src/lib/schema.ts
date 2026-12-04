@@ -3,6 +3,10 @@
 import type { Broche, Composant, Etape, Net, Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { extraireJSON, prefixeReference } from "./pieces.ts";
+import { bornesCompletes } from "./bornes.ts";
+
+/** Noms de broches de masse, même quand leur type n'est pas indiqué (une masse de module oubliée ne se voit pas). */
+const BROCHE_MASSE = /^(GND\d?|VSS|0V)$/i;
 
 const TYPES_BROCHE = ["entree", "sortie", "bidirectionnelle", "alimentation", "masse", "passive", "non_connectee"] as const;
 type TypeBroche = (typeof TYPES_BROCHE)[number];
@@ -266,9 +270,11 @@ export function controlerERC(p: Projet): PointERC[] {
       sansBroches++;
       continue;
     }
-    for (const b of c.broches) {
+    // broches données par Claude, plus celles du boîtier connu qu'il aurait oubliées (ex. 2e GND d'un Arduino Nano)
+    const oubliees = bornesCompletes(c).filter((b) => b.ajoutee && b.type === "masse" && !c.broches!.some((x) => x.numero === b.numero));
+    for (const b of [...c.broches, ...oubliees]) {
       if (netDe.has(`${c.ref}:${b.numero}`) || b.type === "non_connectee") continue;
-      if (b.type === "masse" || b.type === "alimentation") erreur(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Une alimentation ou une masse oubliée empêche la carte de marcher.`, c.ref);
+      if (b.type === "masse" || b.type === "alimentation" || BROCHE_MASSE.test(b.nom)) erreur(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Une alimentation ou une masse oubliée empêche la carte de marcher.`, c.ref);
       else avert(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Si c'est voulu, marque-la « non connectée ».`, c.ref);
     }
   }
