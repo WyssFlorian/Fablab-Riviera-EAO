@@ -81,8 +81,8 @@ export const MODULES: ModuleEAO[] = [
   {
     id: "boitier",
     numero: 8,
-    titre: "Boîtier imprimé en 3D",
-    resume: "Claude propose un boîtier adapté à ta carte ou à ton appareil (taille, ouvertures pour les prises et boutons, fixation) ; la page en calcule le fichier 3MF pour l'imprimante 3D.",
+    titre: "Boîtier imprimé ou du commerce",
+    resume: "Tu choisis : un boîtier imprimé en 3D, que Claude adapte à ta carte (taille, ouvertures pour les prises et boutons, fixation) et dont la page calcule le fichier 3MF, ou un boîtier du commerce à commander.",
     astuce: "Mesure tes prises et boutons au pied à coulisse et ajoute un peu de jeu : une ouverture trop juste ne laisse pas passer le câble.",
     controles: [
       "Dimensions intérieures = carte + composants les plus hauts + jeu",

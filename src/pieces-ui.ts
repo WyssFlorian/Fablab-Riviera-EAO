@@ -10,6 +10,7 @@ import {
   photoRepere,
   avertissementTiroir,
   rappelsTiroirsPrives,
+  conseilsAtelier,
   remplacerParInventaire,
   construireInvitePieces,
   controlerPieces,
@@ -125,6 +126,7 @@ export class Pieces {
       if (!f) return;
       const c = ajouterDepuisInventaire(p, f);
       rappelsTiroirsPrives(p, this.inventaire);
+        conseilsAtelier(p, this.fiches);
       this.lien.modifie();
       this.rendreListe();
       b.textContent = `Ajouté (${c.ref})`;
@@ -155,6 +157,7 @@ export class Pieces {
         if (!r.ok || !r.liste) throw new Error(r.erreurs.join(" "));
         integrerPieces(p, r.liste, this.fiches);
         rappelsTiroirsPrives(p, this.inventaire);
+        conseilsAtelier(p, this.fiches);
         this.lien.modifie();
         this.rendreListe();
         const enStock = r.liste.pieces.filter((x) => x.inventaire_id).length;
@@ -235,6 +238,7 @@ export class Pieces {
         if (relie) return;
         p.composants = p.composants.filter((c) => c.ref !== ref);
         rappelsTiroirsPrives(p, this.inventaire);
+        conseilsAtelier(p, this.fiches);
         this.lien.modifie();
         this.rendreListe();
       }),
@@ -336,6 +340,7 @@ export class Pieces {
       const f = choix && fiches.find((x) => x.id === choix.dataset.choisir);
       if (f && remplacerParInventaire(p, ref, f)) {
         rappelsTiroirsPrives(p, this.inventaire);
+        conseilsAtelier(p, this.fiches);
         fen.close();
         this.lien.modifie();
         this.rendreListe();
