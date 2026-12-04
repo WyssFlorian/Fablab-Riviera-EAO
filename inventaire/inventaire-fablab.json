@@ -6133,6 +6133,21 @@
    }
   },
   {
+   "id": "t4-gaine-thermo-moins-4mm-20261204",
+   "nom": "Gaine thermorétractable pour petits fils, Ø < 4 mm (rouleau)",
+   "valeur": "Ø < 4 mm",
+   "famille": "Fixation & isolation",
+   "tiroir": "T4",
+   "emplacement": "bac transparent",
+   "quantite": "1 rouleau",
+   "statut": "vérifié sur place",
+   "repere": {
+    "x": 62,
+    "y": 18,
+    "precision": "zone"
+   }
+  },
+  {
    "id": "v2-l1-297",
    "nom": "Écrans HMI série TJC3224T022 2,2\" 320×240 (en boîte)",
    "famille": "Affichage & LEDs",
@@ -9495,7 +9510,7 @@
    "tiroir": "T4",
    "emplacement": "bac transparent",
    "quantite": "2 boîtes",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 68,
     "y": 12,
@@ -9509,7 +9524,7 @@
    "tiroir": "T4",
    "emplacement": "bac transparent",
    "quantite": "~3",
-   "statut": "compté sur photo",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 82,
     "y": 15,
@@ -9658,12 +9673,13 @@
   },
   {
    "id": "v2-t4-213",
-   "nom": "Barrettes de broches femelles",
+   "nom": "Barrettes sécables 2,54 mm femelles",
+   "valeur": "2,54 mm, 30 broches",
    "famille": "Prototypage",
    "tiroir": "T4",
    "emplacement": "R7-C3",
-   "quantite": "~30",
-   "statut": "compté sur photo",
+   "quantite": "30 barrettes de 30 broches",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 39,
     "y": 76,
@@ -9672,12 +9688,13 @@
   },
   {
    "id": "v2-t4-214",
-   "nom": "Barrettes de broches mâles",
+   "nom": "Barrettes sécables 2,54 mm mâles",
+   "valeur": "2,54 mm, 30 broches",
    "famille": "Prototypage",
    "tiroir": "T4",
    "emplacement": "R7-C4",
-   "quantite": "~30",
-   "statut": "compté sur photo",
+   "quantite": "30 barrettes de 30 broches",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 48,
     "y": 76,
@@ -10299,6 +10316,233 @@
    }
   },
   {
+   "id": "v2-t6-258",
+   "nom": "Pointes de test et grippe-fils",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "R1-C1",
+   "quantite": "~6",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 25,
+    "y": 11,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-259",
+   "nom": "Fil fin rouge",
+   "famille": "Câblage & fils",
+   "tiroir": "T6",
+   "emplacement": "R1-C2",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 43,
+    "y": 11,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-260",
+   "nom": "Cordon noir",
+   "famille": "Câblage & fils",
+   "tiroir": "T6",
+   "emplacement": "R2-C1",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 25,
+    "y": 31,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-261",
+   "nom": "Tresse / fil à dessouder (boîte)",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "R2-C2",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 43,
+    "y": 31,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-262",
+   "nom": "Tournevis de précision et pointes",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "R3-C1",
+   "quantite": "~25",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 24,
+    "y": 52,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-263",
+   "nom": "Cordons de mesure rouges et noirs",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "R3-C2",
+   "quantite": "~6",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 42,
+    "y": 52,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-264",
+   "nom": "Kits électroniques Opitec à monter (sirène 4008, 4019…)",
+   "famille": "Prototypage",
+   "tiroir": "T6",
+   "emplacement": "R4-C1",
+   "quantite": "~3",
+   "statut": "à vérifier",
+   "repere": {
+    "x": 21,
+    "y": 80,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-265",
+   "nom": "Presse-étoupes plastique noirs, toutes tailles",
+   "valeur": "toutes tailles",
+   "famille": "Connecteurs",
+   "tiroir": "T6",
+   "emplacement": "R4-C2",
+   "quantite": "~40",
+   "statut": "vérifié sur place",
+   "repere": {
+    "x": 42,
+    "y": 80,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "v2-t6-266",
+   "nom": "Multimètre analogique / numérique ancien (Metex)",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "1",
+   "statut": "à vérifier",
+   "repere": {
+    "x": 57,
+    "y": 18,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-267",
+   "nom": "Fils de prototypage (jumpers Dupont) et fils divers",
+   "famille": "Câblage & fils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "~150",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 73,
+    "y": 18,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-268",
+   "nom": "Multimètre ancien kaki",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "1",
+   "statut": "à vérifier",
+   "repere": {
+    "x": 57,
+    "y": 58,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-269",
+   "nom": "Multimètre Checkmate DM15",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "reference": "DM15",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DM15",
+   "repere": {
+    "x": 60,
+    "y": 85,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-270",
+   "nom": "Testeur de servo / générateur de signal à afficheur",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "1",
+   "statut": "à vérifier",
+   "repere": {
+    "x": 68,
+    "y": 58,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-271",
+   "nom": "Pinces coupantes et pinces plates (Knipex…)",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "~4",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 80,
+    "y": 62,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-272",
+   "nom": "Multimètre numérique auto-range avec cordons",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "1",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 82,
+    "y": 85,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "v2-t6-273",
+   "nom": "Détecteur de tension sans contact et tournevis testeur",
+   "famille": "Outils",
+   "tiroir": "T6",
+   "emplacement": "bac transparent",
+   "quantite": "~2",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 86,
+    "y": 50,
+    "precision": "zone"
+   }
+  },
+  {
    "id": "v2-t7-274",
    "nom": "Fil de câblage Soflex 0,60 mm² (bobines 100 m, bleu et rouge)",
    "famille": "Câblage & fils",
@@ -10506,6 +10750,11 @@
    "id": "T5",
    "nom": "Connecteurs étanches, cosses, Wago, fiches banane, pinces à sertir",
    "photo": "photos/tiroir-t5.jpg"
+  },
+  {
+   "id": "T6",
+   "nom": "Outils : multimètres, tournevis de précision, cordons, fils de prototypage",
+   "photo": "photos/tiroir-t6.jpg"
   },
   {
    "id": "T7",
