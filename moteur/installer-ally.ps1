@@ -24,5 +24,7 @@ if (-not (Test-Path "C:\Program Files\KiCad")) { Write-Host "Facultatif : winget
 # Lancement au demarrage de la session (tache planifiee de l'utilisateur, sans droits administrateur)
 $action = New-ScheduledTaskAction -Execute (Join-Path $cible ".venv\Scripts\python.exe") -Argument "-m eao_moteur" -WorkingDirectory $cible
 $declencheur = New-ScheduledTaskTrigger -AtLogOn -User $env:USERNAME
-Register-ScheduledTask -TaskName "EAO moteur robuste" -Action $action -Trigger $declencheur -Description "Moteur robuste EAO Fablab-Riviera (127.0.0.1:8765)" -Force | Out-Null
+# l'Ally tourne souvent sur batterie : démarrer quand même, ne jamais arrêter, pas de limite de durée
+$reglages = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1)
+Register-ScheduledTask -TaskName "EAO moteur robuste" -Action $action -Trigger $declencheur -Settings $reglages -Description "Moteur robuste EAO Fablab-Riviera (127.0.0.1:8765)" -Force | Out-Null
 Write-Host "Moteur installe dans $cible. Test : http://127.0.0.1:8765/sante"

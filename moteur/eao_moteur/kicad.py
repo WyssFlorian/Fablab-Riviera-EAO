@@ -66,8 +66,24 @@ _VERROU_SKIDL = threading.Lock()  # SKiDL garde un circuit global et écrit ses 
 
 def netlist_kicad(projet: dict[str, Any]) -> str:
     """Netlist KiCad (.net) construite avec SKiDL, sans bibliothèque : chaque pièce garde ses broches du projet."""
-    with _VERROU_SKIDL, tempfile.TemporaryDirectory() as d, contextlib.chdir(d):
-        return _netlist_kicad(projet, Path(d))
+    # Windows : SKiDL garde ses journaux (.erc) ouverts, le dossier temporaire ne peut pas toujours être effacé
+    with _VERROU_SKIDL, tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d, contextlib.chdir(d):
+        try:
+            return _netlist_kicad(projet, Path(d))
+        finally:
+            _fermer_journaux_skidl()
+
+
+def _fermer_journaux_skidl() -> None:
+    """Ferme les fichiers de journal que SKiDL laisse ouverts (sinon Windows refuse de les effacer)."""
+    import logging
+
+    for nom in list(logging.root.manager.loggerDict) + [""]:
+        journal = logging.getLogger(nom)
+        for h in list(journal.handlers):
+            if isinstance(h, logging.FileHandler):
+                h.close()
+                journal.removeHandler(h)
 
 
 def _netlist_kicad(projet: dict[str, Any], dossier: Path) -> str:
