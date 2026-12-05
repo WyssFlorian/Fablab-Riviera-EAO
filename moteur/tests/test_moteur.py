@@ -162,6 +162,14 @@ def test_symboles_kicad():
     assert symbole({"ref": "J1", "designation": "Bornier", "broches": [{}, {}]}) == ("Connector_Generic", "Conn_01x02")
     assert symbole({"ref": "BT1", "designation": "Pile 9 V"}) == ("Device", "Battery")
     assert symbole({"ref": "U2", "designation": "Module inconnu"}) is None
+    assert symbole({"ref": "U3", "designation": "Double ampli-op LM358 (DIP-8)"}) == ("Amplifier_Operational", "LM358")
+    assert symbole({"ref": "Q1", "designation": "Transistor BC337 NPN"}) == ("Transistor_BJT", "BC337")
+    assert symbole({"ref": "TH1", "designation": "Thermistance NTC 10 kΩ"}) == ("Device", "Thermistor_NTC")
+    assert symbole({"ref": "RV1", "designation": "Potentiomètre rotatif"}) == ("Device", "R_Potentiometer")
+    # un pilote de LED ou une barre de 10 LED n'est pas une LED à 2 broches
+    assert symbole({"ref": "U1", "designation": "Pilote de barre de LED LM3914 (DIP-18)"}) != ("Device", "LED")
+    barre = {"ref": "D2", "designation": "Barre de 10 LED (bargraph)", "broches": [{}] * 20}
+    assert symbole(barre) != ("Device", "LED")
 
 
 @pytest.mark.skipif(not __import__("eao_moteur.schema_kicad", fromlist=["x"]).dossier_symboles(), reason="bibliothèques KiCad absentes (PC de l'atelier seulement)")
@@ -198,9 +206,13 @@ def test_drapeau_alimentation(tmp_path):
 def test_exemples_sans_erreur_erc_d_alimentation(fichier):
     from eao_moteur.schema_kicad import schema_kicad
 
-    projet = json.loads((Path(__file__).parents[2] / "exemples" / fichier).read_text(encoding="utf-8"))
+    chemin = Path(__file__).parents[2] / "exemples" / fichier
+    if not chemin.is_file():
+        pytest.skip("dossier exemples absent (copie installée du moteur) : lancer depuis le dépôt")
+    projet = json.loads(chemin.read_text(encoding="utf-8"))
     r = schema_kicad(projet, "Fablab-Riviera-essai")
     if r["erc"] is None:
         pytest.skip("kicad-cli absent")
-    erreurs = [p["message"] for p in r["erc"] if p["niveau"] == "erreur"]
-    assert not [m for m in erreurs if "not driven" in m or "Pin not connected" in m], erreurs
+    messages = [p["message"] for p in r["erc"]]
+    # « Label connected to only one pin » : une liaison du projet a été perdue en route
+    assert not [m for m in messages if "not driven" in m or "Pin not connected" in m or "only one pin" in m], messages
