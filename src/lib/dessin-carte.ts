@@ -7,7 +7,7 @@ function esc(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
-const C = { fr4: "#e6dcc0", cuivre: "#c46a1f", trou: "#ffffff", serigraphie: "#1d1d1b", pont: "#b3261e", drc: "#b3261e", bord: "#1d1d1b" };
+const C = { fr4: "#e6dcc0", cuivre: "#c46a1f", cuivreDessus: "#2f6f9f", trou: "#ffffff", serigraphie: "#1d1d1b", pont: "#b3261e", drc: "#b3261e", bord: "#1d1d1b" };
 const n = (v: number) => Number(v.toFixed(3));
 
 export interface OptionsDessinCarte {
@@ -28,10 +28,15 @@ export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${n(W)}" height="${n(H)}" fill="${C.fr4}" stroke="${C.bord}" stroke-width="0.25"/>`);
 
-  const opacite = dessous ? 1 : 0.55;
-  for (const t of p.carte.pistes) {
+  // la face regardée est opaque, l'autre transparente ; côté composants, pistes du dessus en cuivre plus clair
+  const vueFace = dessous ? "dessous" : "dessus";
+  const pistes = [...p.carte.pistes].sort((a, b) => Number((a.face ?? "dessous") === vueFace) - Number((b.face ?? "dessous") === vueFace));
+  for (const t of pistes) {
+    const face = t.face ?? "dessous";
+    const opacite = face === vueFace ? 1 : p.carte.faces === 2 ? 0.3 : 0.55;
+    const couleur = face === "dessus" ? C.cuivreDessus : C.cuivre;
     const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");
-    parts.push(`<path class="piste" data-net="${esc(t.net)}" d="${d}" fill="none" stroke="${C.cuivre}" stroke-opacity="${opacite}" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(t.net)}</title></path>`);
+    parts.push(`<path class="piste" data-net="${esc(t.net)}" data-face="${face}" d="${d}" fill="none" stroke="${couleur}" stroke-opacity="${opacite}" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(t.net)}${face === "dessus" ? " (dessus)" : ""}</title></path>`);
   }
   for (const q of places)
     for (const pad of q.pastilles)

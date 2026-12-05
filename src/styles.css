@@ -262,3 +262,10 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 .vignettes:empty { display: none; }
 .vignettes figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
 .vignettes img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
+
+.etapes-cnc { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
+.etapes-cnc .note { margin: 4px 0 0; }
+.etapes-cnc .btn { overflow-wrap: anywhere; text-align: left; }
+#cnc h3 { overflow-wrap: anywhere; }
+#cnc .btn { white-space: normal; max-width: 100%; }
+#cnc .carte-svg svg { width: 100%; height: auto; }

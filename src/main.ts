@@ -7,6 +7,7 @@ import { PreEtude, echapper } from "./pre-etude-ui.ts";
 import { Pieces } from "./pieces-ui.ts";
 import { Schema } from "./schema-ui.ts";
 import { Carte } from "./carte-ui.ts";
+import { CNC } from "./cnc-ui.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
@@ -15,7 +16,7 @@ import exemple1 from "../exemples/exemple-1-temoin-led.json?raw";
 import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 
 const VERSION = __VERSION_EAO__;
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte"]);
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
@@ -23,6 +24,7 @@ let preEtude: PreEtude | null = null;
 let pieces: Pieces | null = null;
 let schema: Schema | null = null;
 let carte: Carte | null = null;
+let cnc: CNC | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -112,8 +114,14 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-carte">
       <h2 id="titre-carte">Étape 4 · Carte et Gerber</h2>
-      <p class="intro">La page place les composants, trace les pistes côté cuivre (simple face) et prépare les fichiers pour la fraiseuse. Imprime la carte à l'échelle 1 avant de graver.</p>
+      <p class="intro">La page place les composants, trace les pistes côté cuivre (en double face si besoin) et prépare les fichiers Gerber. Imprime la carte à l'échelle 1 avant de graver.</p>
       <div id="carte"></div>
+    </section>
+
+    <section class="bloc" aria-labelledby="titre-cnc">
+      <h2 id="titre-cnc">Étape 5 · G-code pour la Wegstr</h2>
+      <p class="intro">La page calcule le G-code de la fraiseuse avec les réglages déjà éprouvés à l'atelier : isolation, perçages (un fichier par foret), détourage. L'IA n'écrit jamais le G-code. Tu es guidé·e fichier par fichier.</p>
+      <div id="cnc"></div>
     </section>
 
     <section class="bloc" aria-labelledby="titre-etapes">
@@ -140,6 +148,7 @@ function appliquerMode(m: Mode): void {
   pieces?.rendre();
   schema?.rendre();
   carte?.rendre();
+  cnc?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -181,6 +190,7 @@ function afficherProjet(): void {
   pieces?.rafraichir();
   schema?.rafraichir();
   carte?.rafraichir();
+  cnc?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -242,6 +252,7 @@ function demarrer(): void {
     pieces?.rendre();
     schema?.rendre();
     carte?.rendre();
+    cnc?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -265,6 +276,7 @@ function demarrer(): void {
     else delete projet.meta.pc_atelier;
     afficherProjet();
     carte?.rendre();
+    cnc?.rendre();
   });
 
   $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
@@ -284,14 +296,17 @@ function demarrer(): void {
   pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();
     carte?.rendre();
+    cnc?.rendre();
   });
   pieces.rendre();
   schema.rendre();
   carte.rendre();
+  cnc.rendre();
   void verifierServices();
 }
 

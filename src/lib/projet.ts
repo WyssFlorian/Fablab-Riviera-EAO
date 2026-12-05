@@ -126,6 +126,8 @@ export interface Projet {
   };
   fabrication: {
     fichiers: { nom: string; type: "gerber" | "excellon" | "gcode" | "3mf" | "pdf" | "autre"; outil?: string; contenu?: string }[];
+    /** Réglages d'usinage Wegstr modifiés par le membre ; les absents reprennent les valeurs éprouvées. */
+    reglages_cnc?: Partial<Record<"v_largeur" | "iso_z" | "iso_passes" | "avance_xy" | "avance_z" | "z_securite" | "percage_z" | "fraise_detourage" | "detourage_z" | "detourage_passe" | "attache_largeur" | "attache_z" | "repere_marge" | "repere_diametre" | "repere_z", number>>;
   };
   /** Boîtier imprimé en 3D (facultatif). */
   boitier?: {

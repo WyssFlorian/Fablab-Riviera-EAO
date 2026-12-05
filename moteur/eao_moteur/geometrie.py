@@ -1,7 +1,8 @@
-"""Géométrie d'une carte simple face, telle que la page l'envoie.
+"""Géométrie d'une carte simple ou double face, telle que la page l'envoie.
 
 Repère du projet EAO : millimètres, vue de dessus côté composants, x vers la droite, y vers le haut,
-origine au coin bas gauche de la carte. Le cuivre est dessous (simple face).
+origine au coin bas gauche de la carte. Le cuivre est dessous ; en double face, des pistes passent
+aussi dessus (côté composants), reliées au dessous seulement par les pastilles traversantes.
 """
 
 from __future__ import annotations
@@ -31,6 +32,7 @@ class Piste:
     net: str
     largeur: float
     points: list[tuple[float, float]]
+    face: str = "dessous"
 
 
 @dataclass
@@ -61,6 +63,10 @@ class Carte:
     regles: Regles = field(default_factory=Regles)
     nets_secteur: set[str] = field(default_factory=set)
     titre: str = "carte"
+    faces: int = 1
+
+    def pistes_face(self, face: str) -> list[Piste]:
+        return [t for t in self.pistes if t.face == face]
 
 
 def lire_carte(projet: dict[str, Any], geometrie: dict[str, Any]) -> Carte:
@@ -75,10 +81,14 @@ def lire_carte(projet: dict[str, Any], geometrie: dict[str, Any]) -> Carte:
         )
         for q in geometrie.get("pastilles", [])
     ]
-    pistes = [Piste(str(t["net"]), float(t["largeur_mm"]), [(float(x), float(y)) for x, y in t["points"]]) for t in c.get("pistes", [])]
+    pistes = [
+        Piste(str(t["net"]), float(t["largeur_mm"]), [(float(x), float(y)) for x, y in t["points"]], "dessus" if t.get("face") == "dessus" else "dessous")
+        for t in c.get("pistes", [])
+    ]
     ponts = [Pont(str(b["net"]), tuple(b["de"]), tuple(b["a"])) for b in c.get("ponts", []) or []]
     return Carte(
         largeur=float(c.get("largeur_mm") or 0), hauteur=float(c.get("hauteur_mm") or 0),
         pastilles=pastilles, pistes=pistes, ponts=ponts, regles=r,
         nets_secteur=set(geometrie.get("nets_secteur", [])), titre=projet.get("meta", {}).get("titre", "carte"),
+        faces=2 if c.get("faces") == 2 else 1,
     )
