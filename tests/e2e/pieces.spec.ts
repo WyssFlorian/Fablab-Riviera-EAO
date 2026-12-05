@@ -114,3 +114,31 @@ test("voir une pièce sur la photo de son tiroir, avertissement des tiroirs priv
   await fen.getByRole("button", { name: "Fermer" }).click();
   await expect(fen).toHaveCount(0);
 });
+
+test("pièce commandée : lien lu par Claude, statut, compléments pour le stock", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
+  const d = z.locator("#dialogue-pieces");
+  await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
+  await d.getByRole("button", { name: "Lire la réponse" }).click();
+  const liste = z.locator("#liste-pieces");
+  await liste.getByRole("button", { name: /^Pièce commandée/ }).click();
+  const fen = page.locator("dialog.fenetre-complement");
+  await expect(fen).toBeVisible();
+  await fen.getByLabel("Lien (page de la commande ou fiche technique)").fill("https://exemple.org/bc547-lot-10");
+  await fen.getByText("Voir l'invite").click();
+  await expect(fen.locator("[data-r=invite]")).toHaveValue(/bc547-lot-10/);
+  await fen.getByLabel("Colle ici toute la réponse de Claude").fill(
+    'Lot de 10.\n```json\n{"reference": "BC547B", "quantite_lot": 10, "dimensions": {"longueur_mm": 4.6, "largeur_mm": 3.6, "hauteur_mm": 4.6, "pas_mm": 1.27}, "points_a_verifier": []}\n```',
+  );
+  await fen.getByRole("button", { name: "Lire la réponse" }).click();
+  await expect(fen.locator("[data-dim=pas_mm]")).toHaveValue("1.27");
+  await expect(fen.getByLabel("Quantité commandée")).toHaveValue("10");
+  await sansDebord(page);
+  await fen.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fen).toHaveCount(0);
+  await expect(liste).toContainText("commande en cours, emplacement à confirmer");
+  await expect(liste).toContainText("4.6 × 3.6 × 4.6 mm");
+  await expect(liste.locator(".complements-stock")).toContainText("Compléments pour le stock du Fablab");
+  await expect(liste).toContainText("à contrôler au pied à coulisse");
+});

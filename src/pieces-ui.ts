@@ -23,6 +23,43 @@ import {
   type Inventaire,
 } from "./lib/pieces.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
+import {
+  CLES_DIMENSIONS,
+  LIBELLES_DIMENSIONS,
+  LIBELLES_MANQUES,
+  STATUT_COMMANDE,
+  appliquerComplements,
+  appliquerLecture,
+  complementsStock,
+  construireInviteLien,
+  informationsManquantes,
+  lireDimensions,
+  lireReponseLien,
+  type ComplementStock,
+} from "./lib/complements.ts";
+import { deposerComplements } from "./lib/relais.ts";
+import { enregistrerFichier } from "./lib/telechargement.ts";
+
+const CLE_COMPLEMENTS = "eao.complements-stock";
+
+/** Compléments déjà envoyés depuis ce navigateur : appliqués à l'inventaire en attendant sa mise à jour. */
+function complementsEnvoyes(): ComplementStock[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLE_COMPLEMENTS) ?? "[]");
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+function retenirComplements(cs: ComplementStock[]): void {
+  try {
+    const garde = complementsEnvoyes().filter((x) => !cs.some((y) => y.inventaire_id && y.inventaire_id === x.inventaire_id));
+    localStorage.setItem(CLE_COMPLEMENTS, JSON.stringify([...garde, ...cs].slice(-300)));
+  } catch {
+    /* stockage indisponible : la file du relais garde tout */
+  }
+}
 
 export interface LienPieces {
   projet(): Projet | null;
@@ -37,7 +74,9 @@ export class Pieces {
     private readonly racine: HTMLElement,
     private inventaire: Inventaire,
     private readonly lien: LienPieces,
-  ) {}
+  ) {
+    appliquerComplements(this.inventaire.composants, complementsEnvoyes());
+  }
 
   private get fiches(): FicheInventaire[] {
     return this.inventaire.composants;
@@ -218,17 +257,55 @@ export class Pieces {
                 .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
                 .join(" · ")}`
             : `<span class="puce none">À définir</span>`;
-      return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${ou}</span>${c.source === "inventaire" ? this.avert(f) : ""}</div>
-        <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
+      const manques = informationsManquantes(c, f);
+      const commande = c.commande
+        ? `<span class="puce warn">${echapper(c.commande.statut)}</span> <span class="note">${c.commande.quantite_commandee} commandée${c.commande.quantite_commandee > 1 ? "s" : ""}</span>`
+        : "";
+      const aCompleter = manques.length
+        ? `<span class="a-completer">À compléter : ${manques.map((m) => echapper(LIBELLES_MANQUES[m])).join(", ")}.</span>`
+        : "";
+      const dims = c.dimensions ?? f?.dimensions;
+      const cotes = dims?.longueur_mm && dims.largeur_mm ? `<span class="note">${dims.longueur_mm} × ${dims.largeur_mm}${dims.hauteur_mm ? ` × ${dims.hauteur_mm}` : ""} mm</span>` : "";
+      const boutonCompleter =
+        c.source === "inventaire" || c.commande
+          ? manques.length || c.commande
+            ? `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(c.ref)}">Compléter</button>`
+            : ""
+          : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Pièce commandée ${echapper(c.ref)}">Pièce commandée</button>`;
+      return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${c.commande ? commande : ou}</span>${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
+        <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
     });
+    const complements = complementsStock(p, this.fiches);
     zone.innerHTML = `
       <h3>Pièces de ta carte</h3>
       ${lignes.length ? `<ul class="resultats pieces">${lignes.join("")}</ul>` : `<p class="note">Aucune pièce pour l'instant : cherche dans l'inventaire ou demande à Claude.</p>`}
       ${points.length ? `<div><h4>À vérifier avec un·e animateur·ice</h4><ul class="liste a-verifier">${points.map((v) => `<li>${echapper(v.message)}</li>`).join("")}</ul></div>` : ""}
+      ${complements.length ? `<div class="complements-stock"><h4>Compléments pour le stock du Fablab (${complements.length})</h4>
+        <p class="note">Ce que tu as complété ou commandé est envoyé dans une file privée. Un·e animateur·ice le reprend dans l'inventaire : la prochaine personne n'aura pas à le saisir. Les liens de commande restent privés.</p>
+        <div class="ligne"><button class="btn" type="button" data-r="envoyer-complements">Envoyer au stock</button><button class="btn discret" type="button" data-r="telecharger-complements">Télécharger le fichier</button></div>
+        <p class="note" data-r="etat-complements" aria-live="polite"></p></div>` : ""}
       <div><h4>Contrôles avant de passer au schéma</h4><ul class="verifs">${controlerPieces(p)
         .map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "☐"}</span> ${echapper(x.libelle)}<span class="sr">${x.ok ? " : fait" : " : à faire"}</span></li>`)
         .join("")}</ul></div>`;
     zone.querySelectorAll<HTMLButtonElement>("[data-photo]").forEach((b) => b.addEventListener("click", () => this.montrerDansTiroir(b.dataset.photo)));
+    zone.querySelectorAll<HTMLButtonElement>("[data-completer]").forEach((b) => b.addEventListener("click", () => this.ouvrirComplement(b.dataset.completer!)));
+    const etatC = zone.querySelector<HTMLElement>('[data-r="etat-complements"]');
+    zone.querySelector('[data-r="envoyer-complements"]')?.addEventListener("click", async () => {
+      etatC!.textContent = "Envoi…";
+      const err = await deposerComplements(complements);
+      if (err) {
+        etatC!.textContent = err;
+        return;
+      }
+      retenirComplements(complements);
+      appliquerComplements(this.fiches, complements);
+      etatC!.textContent = `Envoyé : ${complements.length} complément${complements.length > 1 ? "s" : ""}. Merci !`;
+    });
+    zone.querySelector('[data-r="telecharger-complements"]')?.addEventListener("click", async () => {
+      const err = await enregistrerFichier(`Fablab-Riviera-complements-stock-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ complements }, null, 2), "application/json");
+      if (err) etatC!.textContent = err;
+      else retenirComplements(complements);
+    });
     zone.querySelectorAll<HTMLButtonElement>("[data-remplacer]").forEach((b) => b.addEventListener("click", () => this.ouvrirRemplacement(b.dataset.remplacer!)));
     zone.querySelectorAll<HTMLButtonElement>("[data-retirer]").forEach((b) =>
       b.addEventListener("click", () => {
@@ -242,6 +319,127 @@ export class Pieces {
         this.rendreListe();
       }),
     );
+  }
+
+  /**
+   * Fenêtre « Compléter » : lien de la pièce commandée ou de la fiche technique, lu par Claude
+   * (dimensions, référence, quantité du lot), puis saisie à la main de ce qui manque encore.
+   */
+  private ouvrirComplement(ref: string): void {
+    const p = this.lien.projet();
+    const c = p?.composants.find((x) => x.ref === ref);
+    if (!p || !c) return;
+    const f = c.inventaire_id ? this.fiches.find((x) => x.id === c.inventaire_id) : undefined;
+    const enStock = c.source === "inventaire";
+    const dims = c.dimensions ?? f?.dimensions ?? {};
+    const fen = document.createElement("dialog");
+    fen.className = "fenetre-inventaire fenetre-complement";
+    fen.setAttribute("aria-labelledby", "titre-complement");
+    const manques = informationsManquantes(c, f);
+    fen.innerHTML = `
+      <div class="fenetre-tete">
+        <h3 id="titre-complement">${enStock ? "Compléter" : "Pièce commandée :"} ${echapper(ref)}</h3>
+        <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
+      </div>
+      <p class="note"><b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>${manques.length ? ` · à compléter : ${manques.map((m) => echapper(LIBELLES_MANQUES[m])).join(", ")}` : ""}</p>
+      <div class="fenetre-corps">
+        <fieldset><legend>1. Lien de la pièce</legend>
+          <div class="ligne">
+            <label class="choix"><input type="radio" name="genre-lien" value="commande" ${enStock ? "" : "checked"} /> Pièce commandée</label>
+            <label class="choix"><input type="radio" name="genre-lien" value="fiche" ${enStock ? "checked" : ""} /> Fiche technique</label>
+          </div>
+          <label class="champ large"><span>Lien (page de la commande ou fiche technique)</span><input type="url" data-c="lien" placeholder="https://…" value="${echapper(c.commande?.lien ?? "")}" /></label>
+          <label class="champ court" data-quantite><span>Quantité commandée</span><input type="number" min="1" step="1" data-c="quantite_commandee" value="${c.commande?.quantite_commandee ?? ""}" /></label>
+          <details><summary>Claude ne peut pas ouvrir le lien ?</summary>
+            <label class="champ large"><span>Colle ici le texte de la page ou les cotes de la fiche technique</span><textarea data-c="texte" rows="4"></textarea></label></details>
+          <div data-r="dialogue-lien"></div>
+        </fieldset>
+        <fieldset><legend>2. Ce qui manque encore</legend>
+          <label class="champ large"><span>Lien vers la fiche technique</span><input type="url" data-c="fiche_technique" placeholder="https://…" value="${echapper(c.fiche_technique ?? f?.fiche_technique ?? "")}" /></label>
+          <label class="champ"><span>Numéro exact de l'article</span><input type="text" data-c="reference" maxlength="80" value="${echapper(c.reference ?? f?.reference ?? "")}" /></label>
+          <div class="grille-cotes">${CLES_DIMENSIONS.map(
+            (k) => `<label class="champ court"><span>${LIBELLES_DIMENSIONS[k]}</span><input type="number" min="0" step="0.01" data-dim="${k}" value="${dims[k] ?? ""}" /></label>`,
+          ).join("")}</div>
+          ${enStock ? `<div class="ligne">
+            <label class="champ court"><span>Quantité en stock</span><input type="text" data-c="stock_quantite" maxlength="60" value="${echapper(c.stock?.quantite ?? "")}" placeholder="${echapper(f?.quantite ?? "")}" /></label>
+            <label class="champ court"><span>Emplacement (tiroir-case)</span><input type="text" data-c="stock_emplacement" maxlength="60" value="${echapper(c.stock?.emplacement ?? "")}" placeholder="${echapper(f?.emplacement ?? "")}" /></label></div>` : `<p class="note">Statut à la commande : « ${STATUT_COMMANDE} ». Quantité et tiroir se complètent à la réception.</p>`}
+        </fieldset>
+        <div class="ligne"><button class="btn" type="button" data-r="enregistrer">Enregistrer</button></div>
+        <div class="messages" data-r="msg" aria-live="polite"></div>
+      </div>`;
+    document.body.append(fen);
+    const val = (k: string) => fen.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-c="${k}"]`)?.value.trim() ?? "";
+    const genre = () => fen.querySelector<HTMLInputElement>('input[name="genre-lien"]:checked')?.value ?? "fiche";
+    const majGenre = () => (fen.querySelector<HTMLElement>("[data-quantite]")!.hidden = genre() !== "commande");
+    majGenre();
+    fen.querySelectorAll('input[name="genre-lien"]').forEach((r) => r.addEventListener("change", majGenre));
+    const remplirChamps = () => {
+      const x = p.composants.find((y) => y.ref === ref)!;
+      for (const k of CLES_DIMENSIONS) {
+        const v = x.dimensions?.[k];
+        if (v !== undefined) fen.querySelector<HTMLInputElement>(`[data-dim="${k}"]`)!.value = String(v);
+      }
+      if (x.reference) fen.querySelector<HTMLInputElement>('[data-c="reference"]')!.value = x.reference;
+      if (x.fiche_technique) fen.querySelector<HTMLInputElement>('[data-c="fiche_technique"]')!.value = x.fiche_technique;
+      if (x.commande) fen.querySelector<HTMLInputElement>('[data-c="quantite_commandee"]')!.value = String(x.commande.quantite_commandee);
+    };
+    const dialogue = new DialogueIA(fen.querySelector<HTMLElement>('[data-r="dialogue-lien"]')!, this.lien.etatIA, {
+      tache: "pieces",
+      titre: "Lire le lien avec Claude",
+      intro: "Claude lit la page ou la fiche technique et donne les dimensions, la référence exacte et la quantité du lot. Contrôle toujours les cotes sur la pièce.",
+      invite: () => construireInviteLien(c, val("lien") || "(pas de lien)", val("texte")),
+      avant: () => (/^https?:\/\//.test(val("lien")) ? null : "Colle d'abord le lien de la pièce (il commence par https://)."),
+      traiter: (texte) => {
+        const r = lireReponseLien(texte);
+        if (!r.ok || !r.lecture) throw new Error(r.erreurs.join(" "));
+        const qte = Number(val("quantite_commandee")) || undefined;
+        appliquerLecture(p, ref, val("lien"), r.lecture, genre() === "commande", qte);
+        remplirChamps();
+        this.lien.modifie();
+        this.rendreListe();
+        const d = r.lecture.dimensions;
+        return {
+          explication: r.explication,
+          message: `Lu : ${[r.lecture.reference, d?.longueur_mm && d.largeur_mm ? `${d.longueur_mm} × ${d.largeur_mm}${d.hauteur_mm ? ` × ${d.hauteur_mm}` : ""} mm` : "", r.lecture.quantite_lot ? `lot de ${r.lecture.quantite_lot}` : ""].filter(Boolean).join(" · ") || "rien d'utile"}. Complète ce qui manque puis enregistre.`,
+        };
+      },
+    });
+    dialogue.rendre();
+    fen.querySelector<HTMLInputElement>('[data-c="lien"]')!.addEventListener("input", () => dialogue.majInvite());
+    fen.querySelector<HTMLTextAreaElement>('[data-c="texte"]')!.addEventListener("input", () => dialogue.majInvite());
+    fen.addEventListener("click", (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t === fen || t.closest("[data-fermer]")) return fen.close();
+      if (!t.closest('[data-r="enregistrer"]')) return;
+      const x = p.composants.find((y) => y.ref === ref)!;
+      const msg = fen.querySelector<HTMLElement>('[data-r="msg"]')!;
+      const lien = val("lien");
+      const ft = val("fiche_technique");
+      if ((lien && !/^https?:\/\//.test(lien)) || (ft && !/^https?:\/\//.test(ft))) {
+        msg.innerHTML = `<div class="message erreur">Un lien doit commencer par https://</div>`;
+        return;
+      }
+      const brut: Record<string, string> = {};
+      fen.querySelectorAll<HTMLInputElement>("[data-dim]").forEach((i) => i.value && (brut[i.dataset.dim!] = i.value));
+      const d = lireDimensions(brut);
+      if (d) x.dimensions = d;
+      else delete x.dimensions;
+      if (val("reference")) x.reference = val("reference");
+      if (ft) x.fiche_technique = ft;
+      if (genre() === "commande" && lien) {
+        x.commande = { lien, quantite_commandee: Math.max(1, Math.round(Number(val("quantite_commandee")) || x.quantite)), statut: STATUT_COMMANDE };
+        x.source = "web";
+      } else if (genre() === "fiche" && lien && !ft) x.fiche_technique = lien;
+      if (enStock) {
+        const stock = { quantite: val("stock_quantite") || undefined, emplacement: val("stock_emplacement") || undefined };
+        if (stock.quantite || stock.emplacement) x.stock = JSON.parse(JSON.stringify(stock));
+      }
+      this.lien.modifie();
+      this.rendreListe();
+      fen.close();
+    });
+    fen.addEventListener("close", () => fen.remove());
+    fen.showModal();
   }
 
   /** Fenêtre de recherche manuelle dans l'inventaire : mot-clé, catégorie, tiroir, photos des tiroirs. */

@@ -113,7 +113,7 @@ function entetesCors(origine: string | null, env: Env): Record<string, string> {
   const ok = origine && autorisees.includes(origine);
   return {
     ...(ok ? { "access-control-allow-origin": origine } : {}),
-    "access-control-allow-methods": "GET, POST, OPTIONS",
+    "access-control-allow-methods": "GET, POST, DELETE, OPTIONS",
     "access-control-allow-headers": "content-type, x-code-membre",
     "access-control-max-age": "86400",
     vary: "Origin",
@@ -169,6 +169,95 @@ async function verifierQuota(env: Env, code: string): Promise<boolean> {
   if (deja >= max) return false;
   await env.QUOTAS.put(cle, String(deja + 1), { expirationTtl: 60 * 60 * 48 });
   return true;
+}
+
+// File privée des compléments de stock (décision de Florian, 5.12.2026) : la page y dépose les compléments
+// d'inventaire et les pièces commandées ; le projet Inventaire les relit avec un code membre, puis les retire.
+// Les liens de commande ne quittent jamais cette file pour la copie publique.
+const PREFIXE_COMPLEMENT = "complement:";
+const COMPLEMENTS_MAX = 50;
+const DEPOTS_JOUR = 30;
+const CLES_DIM = ["longueur_mm", "largeur_mm", "hauteur_mm", "pas_mm", "entraxe_rangees_mm", "diametre_percage_mm"];
+const CHAMPS_TEXTE: Record<string, number> = {
+  inventaire_id: 60, nom: 200, valeur: 60, reference: 80, quantite: 60, emplacement: 60, statut: 80, projet: 120, saisi_le: 10,
+};
+
+/** Garde seulement les champs connus d'un complément ; rend un message d'erreur sinon. */
+export function lireComplement(brut: unknown): Record<string, unknown> | string {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return "Complément invalide.";
+  const o = brut as Record<string, unknown>;
+  const x: Record<string, unknown> = {};
+  for (const [k, max] of Object.entries(CHAMPS_TEXTE)) {
+    if (o[k] === undefined) continue;
+    if (typeof o[k] !== "string" || (o[k] as string).length > max) return `Champ « ${k} » invalide.`;
+    if ((o[k] as string).trim()) x[k] = (o[k] as string).trim();
+  }
+  if (typeof x.nom !== "string") return "Chaque complément a besoin d'un nom.";
+  for (const k of ["fiche_technique", "lien_commande"]) {
+    if (o[k] === undefined) continue;
+    if (typeof o[k] !== "string" || !/^https?:\/\/\S+$/.test(o[k] as string) || (o[k] as string).length > 500) return `Lien « ${k} » invalide.`;
+    x[k] = o[k];
+  }
+  if (o.reste_en_stock !== undefined) {
+    if (!Number.isInteger(o.reste_en_stock) || (o.reste_en_stock as number) < 0 || (o.reste_en_stock as number) > 10000) return "Quantité restante invalide.";
+    x.reste_en_stock = o.reste_en_stock;
+  }
+  if (o.dimensions !== undefined) {
+    const d = o.dimensions as Record<string, unknown>;
+    if (!d || typeof d !== "object" || Array.isArray(d)) return "Dimensions invalides.";
+    const propres: Record<string, number> = {};
+    for (const [k, v] of Object.entries(d)) {
+      if (!CLES_DIM.includes(k) || typeof v !== "number" || !(v > 0 && v < 500)) return "Dimensions invalides.";
+      propres[k] = v;
+    }
+    x.dimensions = propres;
+  }
+  return x;
+}
+
+async function deposerComplements(env: Env, requete: Request, cors: Record<string, string>): Promise<Response> {
+  if (!env.QUOTAS) return json({ erreur: "La file des compléments n'est pas installée sur le relais." }, 503, cors);
+  const texte = await requete.text();
+  if (texte.length > 100_000) return json({ erreur: "Demande trop longue." }, 413, cors);
+  let brut: unknown;
+  try {
+    brut = JSON.parse(texte);
+  } catch {
+    return json({ erreur: "Corps de demande invalide." }, 400, cors);
+  }
+  const liste = (brut as { complements?: unknown })?.complements;
+  if (!Array.isArray(liste) || !liste.length || liste.length > COMPLEMENTS_MAX) return json({ erreur: "Liste de compléments vide ou trop longue." }, 400, cors);
+  const propres: Record<string, unknown>[] = [];
+  for (const c of liste) {
+    const x = lireComplement(c);
+    if (typeof x === "string") return json({ erreur: x }, 400, cors);
+    propres.push(x);
+  }
+  // quota par adresse (empreinte, jamais l'adresse elle-même)
+  const jour = new Date().toISOString().slice(0, 10);
+  const cleQuota = `depot:${await empreinte(requete.headers.get("cf-connecting-ip") ?? "inconnu")}:${jour}`;
+  const deja = Number.parseInt((await env.QUOTAS.get(cleQuota)) ?? "0", 10) || 0;
+  if (deja >= DEPOTS_JOUR) return json({ erreur: "Trop d'envois aujourd'hui : réessaie demain." }, 429, cors);
+  await env.QUOTAS.put(cleQuota, String(deja + 1), { expirationTtl: 60 * 60 * 48 });
+  const id = `${new Date().toISOString().replace(/[:.]/g, "-")}-${crypto.randomUUID().slice(0, 8)}`;
+  const recu_le = new Date().toISOString();
+  await env.QUOTAS.put(PREFIXE_COMPLEMENT + id, JSON.stringify({ id, recu_le, complements: propres }), { expirationTtl: 60 * 60 * 24 * 365 });
+  return json({ ok: true, id, nombre: propres.length }, 200, cors);
+}
+
+async function listerComplements(env: Env, cors: Record<string, string>): Promise<Response> {
+  if (!env.QUOTAS) return json({ depots: [] }, 200, cors);
+  const depots: unknown[] = [];
+  let curseur: string | undefined;
+  do {
+    const page = await env.QUOTAS.list({ prefix: PREFIXE_COMPLEMENT, cursor: curseur });
+    for (const k of page.keys) {
+      const v = await env.QUOTAS.get(k.name);
+      if (v) depots.push(JSON.parse(v));
+    }
+    curseur = page.list_complete ? undefined : page.cursor;
+  } while (curseur);
+  return json({ depots }, 200, cors);
 }
 
 /** Routes du moteur robuste que la page peut appeler par le relais. */
@@ -256,6 +345,21 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         if (texte.length > TAILLE_MAX_MOTEUR) return json({ erreur: "Demande trop longue." }, 413, cors);
         const r = await transmettreMoteur(env, routeMoteur, texte);
         return new Response(r.texte, { status: r.statut, headers: { ...cors, "content-type": "application/json; charset=utf-8" } });
+      }
+
+      if (url.pathname === "/complements" || url.pathname.startsWith("/complements/")) {
+        if (origine && !liste(env.ORIGINES_AUTORISEES).includes(origine)) return json({ erreur: "Origine non autorisée." }, 403, cors);
+        if (requete.method === "POST" && url.pathname === "/complements") return deposerComplements(env, requete, cors);
+        // relire ou retirer : code membre obligatoire (la file contient les liens de commande)
+        const code = (requete.headers.get("x-code-membre") ?? "").trim();
+        if (!code || !liste(env.CODES_MEMBRES).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
+        if (requete.method === "GET" && url.pathname === "/complements") return listerComplements(env, cors);
+        const id = /^\/complements\/([\w-]{10,80})$/.exec(url.pathname)?.[1];
+        if (requete.method === "DELETE" && id && env.QUOTAS) {
+          await env.QUOTAS.delete(PREFIXE_COMPLEMENT + id);
+          return json({ ok: true }, 200, cors);
+        }
+        return json({ erreur: "Adresse inconnue." }, 404, cors);
       }
 
       if (requete.method === "POST" && url.pathname === "/ia") {

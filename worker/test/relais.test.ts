@@ -176,3 +176,49 @@ test("moteur par le tunnel privé Workers VPC : la liaison remplace l'adresse pu
   assert.equal(new URL(vu!.url).pathname, "/fabrication");
   assert.equal(vu!.headers.get("x-eao-jeton"), "j");
 });
+
+// File privée des compléments de stock (5.12.2026)
+class FauxKVListe extends FauxKV {
+  async delete(cle: string) { this.donnees.delete(cle); }
+  async list({ prefix }: { prefix: string }) {
+    return { keys: [...this.donnees.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name })), list_complete: true, cursor: "" };
+  }
+}
+
+function compl(methode: string, chemin: string, corps?: unknown, entetes: Record<string, string> = {}) {
+  return new Request(`https://relais.test${chemin}`, {
+    method: methode,
+    headers: { "content-type": "application/json", origin: ORIGINE, ...entetes },
+    body: corps === undefined ? undefined : JSON.stringify(corps),
+  });
+}
+
+test("compléments : dépôt sans code, relecture et retrait avec code seulement", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace });
+  const c = { nom: "Écran LCD 16×2 I2C", reference: "1602A", dimensions: { longueur_mm: 80, largeur_mm: 36 }, lien_commande: "https://exemple.org/p/1", statut: "commande en cours, emplacement à confirmer", reste_en_stock: 1 };
+  const r = await relais.fetch(compl("POST", "/complements", { complements: [c] }), e);
+  assert.equal(r.status, 200);
+  const { id } = (await r.json()) as { id: string };
+  assert.equal((await relais.fetch(compl("GET", "/complements"), e)).status, 401);
+  const l = await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e);
+  const j = (await l.json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  assert.equal(j.depots.length, 1);
+  assert.equal(j.depots[0]!.complements[0]!.lien_commande, "https://exemple.org/p/1");
+  assert.equal((await relais.fetch(compl("DELETE", `/complements/${id}`), e)).status, 401);
+  assert.equal((await relais.fetch(compl("DELETE", `/complements/${id}`, undefined, { "x-code-membre": "abc123" }), e)).status, 200);
+  const vide = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: unknown[] };
+  assert.equal(vide.depots.length, 0);
+});
+
+test("compléments : champs inconnus ignorés, dimensions et liens contrôlés, origine vérifiée", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace });
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", dimensions: { longueur_mm: -1 } }] }), e)).status, 400);
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", lien_commande: "javascript:alert(1)" }] }), e)).status, 400);
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [] }), e)).status, 400);
+  const autre = new Request("https://relais.test/complements", { method: "POST", headers: { origin: "https://exemple.org" }, body: "{}" });
+  assert.equal((await relais.fetch(autre, e)).status, 403);
+  const ok = await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", prix: 3, vendeur: "y" }] }), e);
+  assert.equal(ok.status, 200);
+  const j = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  assert.deepEqual(Object.keys(j.depots[0]!.complements[0]!), ["nom"]);
+});

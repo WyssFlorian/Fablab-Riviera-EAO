@@ -1,0 +1,102 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { validerProjet, type Composant, type Projet } from "../../src/lib/projet.ts";
+import type { FicheInventaire } from "../../src/lib/pieces.ts";
+import { reduireInventaire } from "../../src/lib/pieces.ts";
+import { fuitesInventaire } from "../../src/lib/inventaire-public.ts";
+import { choisirEmpreinte } from "../../src/lib/empreintes.ts";
+import {
+  STATUT_COMMANDE,
+  appliquerComplements,
+  appliquerLecture,
+  complementsStock,
+  construireInviteLien,
+  informationsManquantes,
+  lireReponseLien,
+} from "../../src/lib/complements.ts";
+
+const exemple = (): Projet => JSON.parse(readFileSync(new URL("../../exemples/projet-exemple.json", import.meta.url), "utf8")) as Projet;
+const broches = (n: number) => Array.from({ length: n }, (_, i) => ({ numero: String(i + 1), nom: `P${i + 1}` }));
+
+function avecEcran(): Projet {
+  const p = exemple();
+  const ecran: Composant = { ref: "U9", designation: "Écran LCD 16×2 I2C", quantite: 1, source: "web", broches: broches(4) };
+  p.composants.push(ecran);
+  return p;
+}
+
+const REPONSE = `L'article est un lot de 2 écrans.
+\`\`\`json
+{"designation": "Écran LCD 1602 avec module I2C", "reference": "LCD1602-I2C", "quantite_lot": 2,
+ "dimensions": {"longueur_mm": 80, "largeur_mm": 36, "hauteur_mm": 20, "pas_mm": 2.54, "diametre_percage_mm": 1},
+ "points_a_verifier": ["adresse I2C 0x27 ou 0x3F"]}
+\`\`\``;
+
+test("lien de commande lu : dimensions, référence, statut « commande en cours », reste en stock", () => {
+  const p = avecEcran();
+  const r = lireReponseLien(REPONSE);
+  assert.ok(r.ok, r.erreurs.join());
+  appliquerLecture(p, "U9", "https://exemple.org/article/1", r.lecture!, true);
+  const c = p.composants.find((x) => x.ref === "U9")!;
+  assert.equal(c.reference, "LCD1602-I2C");
+  assert.deepEqual(c.commande, { lien: "https://exemple.org/article/1", quantite_commandee: 2, statut: STATUT_COMMANDE });
+  assert.equal(c.dimensions?.longueur_mm, 80);
+  assert.deepEqual(validerProjet(p).erreurs, []);
+  assert.ok(p.verifications.some((v) => /0x27/.test(v.message)));
+  const cs = complementsStock(p, []);
+  const x = cs.find((y) => y.nom === "Écran LCD 16×2 I2C")!;
+  assert.equal(x.statut, STATUT_COMMANDE);
+  assert.equal(x.reste_en_stock, 1, "lot de 2, une seule utilisée");
+  assert.equal(x.lien_commande, "https://exemple.org/article/1");
+});
+
+test("les dimensions lues règlent l'empreinte (pas, perçage, corps)", () => {
+  const p = avecEcran();
+  appliquerLecture(p, "U9", "https://exemple.org/a", lireReponseLien(REPONSE).lecture!, true);
+  const e = choisirEmpreinte(p.composants.find((x) => x.ref === "U9")!);
+  assert.equal(e.approx, false);
+  assert.equal(e.pastilles[1]!.x - e.pastilles[0]!.x, 2.54);
+  assert.equal(e.pastilles[0]!.percage, 1);
+  assert.equal(Math.round(e.corps.x1 - e.corps.x0), 80);
+  assert.equal(Math.round(e.corps.y1 - e.corps.y0), 36);
+});
+
+test("pièce du stock : liste des informations à compléter, puis plus rien une fois saisies", () => {
+  const f: FicheInventaire = { id: "t3-encodeur", nom: "Encodeur rotatif KY-040", famille: "Capteurs", tiroir: "NL", emplacement: "à localiser", quantite: "?", statut: "à vérifier" };
+  const c: Composant = { ref: "SW1", designation: "Encodeur rotatif KY-040", quantite: 1, source: "inventaire", inventaire_id: f.id, broches: broches(5) };
+  assert.deepEqual(informationsManquantes(c, f), ["fiche_technique", "dimensions", "reference", "quantite", "emplacement"]);
+  c.fiche_technique = "https://exemple.org/ky040.pdf";
+  c.reference = "KY-040";
+  c.dimensions = { longueur_mm: 32, largeur_mm: 19, hauteur_mm: 30, pas_mm: 2.54 };
+  c.stock = { quantite: "3", emplacement: "T4-2" };
+  assert.deepEqual(informationsManquantes(c, f), []);
+  // envoyé au stock : la fiche de cette page est complétée, la prochaine personne n'a rien à saisir
+  const p = exemple();
+  p.composants.push(c);
+  const inv = [f];
+  appliquerComplements(inv, complementsStock(p, inv));
+  const c2: Composant = { ref: "SW2", designation: f.nom, quantite: 1, source: "inventaire", inventaire_id: f.id, broches: broches(5) };
+  assert.deepEqual(informationsManquantes(c2, inv[0]), []);
+});
+
+test("une résistance du stock n'a pas besoin de numéro d'article", () => {
+  const f: FicheInventaire = { id: "r", nom: "Résistance 1/4 W", valeur: "1k", famille: "Résistances", tiroir: "T1", emplacement: "T1-3", quantite: "50", statut: "vérifié sur place", fiche_technique: "https://x.org/r.pdf" };
+  const c: Composant = { ref: "R1", designation: "Résistance 1/4 W", valeur: "1k", quantite: 1, source: "inventaire", inventaire_id: "r", broches: broches(2) };
+  assert.deepEqual(informationsManquantes(c, f), []);
+});
+
+test("réponse sans rien d'utile refusée ; l'invite interdit prix et vendeur", () => {
+  assert.equal(lireReponseLien('```json\n{"points_a_verifier": []}\n```').ok, false);
+  const inv = construireInviteLien(avecEcran().composants.at(-1)!, "https://exemple.org/a");
+  assert.match(inv, /N'invente rien/);
+  assert.match(inv, /jamais le prix/);
+});
+
+test("copie publique : les dimensions passent, les liens de commande jamais", () => {
+  const inv = reduireInventaire({ composants: [{ id: "a", nom: "Écran", famille: "Affichage", tiroir: "T4", dimensions: { longueur_mm: 80, largeur_mm: 36 }, lien_commande: "https://aliexpress.com/x" }] });
+  assert.deepEqual(inv.composants[0]!.dimensions, { longueur_mm: 80, largeur_mm: 36 });
+  assert.ok(!JSON.stringify(inv).includes("lien_commande"));
+  assert.deepEqual(fuitesInventaire(inv), []);
+  assert.ok(fuitesInventaire({ ...inv, composants: [{ ...inv.composants[0]!, dimensions: { longueur_mm: "80" } }] } as never).length > 0);
+});

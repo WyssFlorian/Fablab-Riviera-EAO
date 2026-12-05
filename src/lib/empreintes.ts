@@ -1,7 +1,7 @@
 // Empreintes traversantes pour une carte simple face gravée à la CNC du Fablab.
 // Toutes les pastilles sont rondes (plus simples à isoler à la fraise) ; la broche 1 est repérée par la sérigraphie.
 // Les cotes viennent des boîtiers standard ; celles marquées « approx » sont à confirmer avec la pièce en main.
-import type { Composant } from "./projet.ts";
+import type { Composant, Dimensions } from "./projet.ts";
 import { familleSymbole } from "./schema.ts";
 
 export interface Pastille {
@@ -76,8 +76,51 @@ function to220(): Empreinte {
   return { ...e, corps: { x0: -2.5, y0: -3.2, x1: 7.6, y1: 1.6 } };
 }
 
-/** Choisit l'empreinte d'un composant d'après son champ « empreinte », sinon d'après sa famille et ses broches. */
+/**
+ * Choisit l'empreinte d'un composant d'après son champ « empreinte », sinon d'après sa famille et ses broches,
+ * puis l'ajuste aux dimensions lues sur la fiche technique ou la page de commande quand on les a.
+ */
 export function choisirEmpreinte(c: Composant): Empreinte {
+  const e = empreinteStandard(c);
+  return c.dimensions ? ajusterAuxDimensions(e, c.dimensions) : e;
+}
+
+/** Empreinte recalculée avec les cotes de la pièce : pas, écart entre rangées, perçage, corps. */
+export function ajusterAuxDimensions(base: Empreinte, d: Dimensions): Empreinte {
+  const n = base.pastilles.length;
+  const percage = d.diametre_percage_mm ?? base.pastilles[0]?.percage ?? 0.8;
+  let pastilles = base.pastilles.map((q) => pad(q.n, q.x, q.y, percage));
+  const pas = d.pas_mm;
+  if (d.entraxe_rangees_mm && n >= 4 && n % 2 === 0) {
+    const m = n / 2;
+    const pp = pas ?? PAS;
+    pastilles = [];
+    for (let i = 0; i < m; i++) pastilles.push(pad(i + 1, 0, i * pp, percage));
+    for (let i = 0; i < m; i++) pastilles.push(pad(m + i + 1, d.entraxe_rangees_mm, (m - 1 - i) * pp, percage));
+  } else if (pas && n >= 2) {
+    // pas connu sans écart entre rangées : une seule rangée de broches
+    pastilles = pastilles.map((q, i) => pad(q.n, i * pas, 0, percage));
+  }
+  let corps = encadrer(pastilles, 1.2);
+  if (d.longueur_mm && d.largeur_mm) {
+    const cx = (corps.x0 + corps.x1) / 2;
+    const cy = (corps.y0 + corps.y1) / 2;
+    const largeX = corps.x1 - corps.x0 >= corps.y1 - corps.y0;
+    const [lx, ly] = largeX ? [d.longueur_mm, d.largeur_mm] : [d.largeur_mm, d.longueur_mm];
+    corps = { x0: cx - lx / 2, y0: cy - ly / 2, x1: cx + lx / 2, y1: cy + ly / 2 };
+  } else if (!pas && !d.entraxe_rangees_mm) {
+    corps = base.corps;
+  }
+  const brochesSures = !!pas || !!d.entraxe_rangees_mm || !base.approx || n <= 2;
+  return {
+    nom: `${base.nom} (cotes de la fiche)`,
+    pastilles,
+    corps,
+    approx: !(d.longueur_mm && d.largeur_mm && brochesSures),
+  };
+}
+
+function empreinteStandard(c: Composant): Empreinte {
   const n = Math.max(1, c.broches?.length ?? 2);
   const t = `${c.designation} ${c.valeur ?? ""} ${c.empreinte ?? ""}`;
   const e = (c.empreinte ?? "").toUpperCase();
