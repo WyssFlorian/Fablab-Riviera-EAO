@@ -49,6 +49,15 @@ export function ecrirePcAtelier(oui: boolean): void {
   ecrire(CLE_PC, oui ? "oui" : null);
 }
 
+/** Mode « combiner des composants » (résistances, selfs, condensateurs en série ou en parallèle) : désactivé par défaut. */
+export function lireCombiner(): boolean {
+  return lire("eao.combiner") === "oui";
+}
+
+export function ecrireCombiner(oui: boolean): void {
+  ecrire("eao.combiner", oui ? "oui" : null);
+}
+
 /** Code membre gardé le temps de l'onglet seulement (jamais dans le fichier du projet). */
 export function lireCodeMembre(): string {
   try {

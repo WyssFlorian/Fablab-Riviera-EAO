@@ -302,3 +302,5 @@ details.aide ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-
   .guide-pied { flex-wrap: wrap; }
   .guide-points { order: -1; width: 100%; }
 }
+.suggestions-valeur h4 { margin: 12px 0 6px; }
+.suggestions-valeur .case { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; }
