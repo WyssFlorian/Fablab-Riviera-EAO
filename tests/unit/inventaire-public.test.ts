@@ -122,3 +122,22 @@ test("copie publiée : chaque photo citée est dans public/photos, aucune photo 
   const avecPhoto = new Set((inv.tiroirs ?? []).filter((t: { photo?: string }) => t.photo).map((t: { id: string }) => t.id));
   for (const c of inv.composants) if (c.repere) assert.ok(avecPhoto.has(c.tiroir), `${c.id} : repère sans photo de tiroir`);
 });
+
+test("vignettes : seul un SVG de 72 × 32 sans script ni lien est publié, rien d'autre n'est recopié", () => {
+  const svg = '<svg viewBox="0 0 72 32" aria-hidden="true"><rect x="1" y="1" width="2" height="2" fill="#111"/><text x="5" y="9" font-size="5">LM358N</text></svg>';
+  const fiche = { id: "a", nom: "R", famille: "x", tiroir: "T2" };
+  const inv = reduireInventaire({
+    composants: [
+      { ...fiche, vignette: { svg, texte: "Boîtier DIP-8", code: "104", note: "privé" } },
+      { ...fiche, id: "b", vignette: { svg: svg.replace("<rect", "<script>x</script><rect"), texte: "t" } },
+      { ...fiche, id: "c", vignette: { svg: svg.replace('fill="#111"', 'href="https://x.ch"'), texte: "t" } },
+      { ...fiche, id: "d", vignette: { svg: svg.replace('viewBox="0 0 72 32"', 'viewBox="0 0 10 10"'), texte: "t" } },
+      { ...fiche, id: "e", vignette: { svg: svg.replace("<rect", '<rect onclick="x()"'), texte: "t" } },
+    ],
+  }, "2026-12-05");
+  assert.deepEqual(inv.composants[0]!.vignette, { svg, texte: "Boîtier DIP-8", code: "104" });
+  for (const f of inv.composants.slice(1)) assert.equal(f.vignette, undefined, f.id);
+  assert.deepEqual(fuitesInventaire(inv), []);
+  const mauvais = fuitesInventaire({ date: "x", source: "x", composants: [{ ...fiche, vignette: { svg, texte: "t", note: "privé" } }, { ...fiche, id: "z", vignette: { svg: "<svg/>", texte: "t" } }] });
+  assert.equal(mauvais.filter((x) => x.includes("vignette illisible")).length, 2);
+});

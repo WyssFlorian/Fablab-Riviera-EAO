@@ -23,6 +23,34 @@ export interface FicheInventaire {
   dimensions?: Dimensions;
   /** Points de montage électriques (broches, connecteurs) et trous de fixation, en mm (repris par le projet Inventaire). */
   montage?: Montage;
+  /** Petite image de repère (bagues, code, boîtier), dessinée par `npm run vignettes` : la fiche technique fait foi. */
+  vignette?: VignettePublique;
+}
+
+export interface VignettePublique {
+  svg: string;
+  texte: string;
+  code?: string;
+}
+
+const BALISES_VIGNETTE = new Set(["svg", "rect", "circle", "ellipse", "line", "path", "text"]);
+
+/**
+ * Vignette d'une fiche : image SVG de 72 × 32 sans script ni lien, avec sa description. Rend undefined si la forme
+ * n'est pas reconnue (rien d'autre n'est recopié).
+ */
+export function lireVignette(brut: unknown): VignettePublique | undefined {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return undefined;
+  const o = brut as Record<string, unknown>;
+  const { svg, texte, code } = o;
+  if (typeof svg !== "string" || typeof texte !== "string" || !texte.trim() || texte.length > 300) return undefined;
+  if (code !== undefined && (typeof code !== "string" || !code.trim() || code.length > 60)) return undefined;
+  if (svg.length > 4000 || !/^<svg viewBox="0 0 72 32"[^<>]*>/.test(svg) || !svg.endsWith("</svg>")) return undefined;
+  if (/https?:|javascript:|data:|\bon\w+\s*=|href|style|<!|<\?|&(?!(amp|lt|gt|quot);)/i.test(svg)) return undefined;
+  for (const m of svg.matchAll(/<\/?([a-zA-Z][\w-]*)/g)) if (!BALISES_VIGNETTE.has(m[1]!)) return undefined;
+  const v: VignettePublique = { svg, texte: texte.trim() };
+  if (code !== undefined) v.code = code.trim();
+  return v;
 }
 
 /** Repère sur la photo du tiroir : x et y en % de la largeur et de la hauteur (0 = coin haut gauche). */
@@ -233,6 +261,8 @@ export function reduireInventaire(
     // Points de montage encore incertains (montage_a_verifier dans la source) : pas publiés.
     const montage = o.montage_a_verifier === true ? undefined : lireMontage(o.montage);
     if (montage) fiche.montage = montage;
+    const vignette = lireVignette(o.vignette);
+    if (vignette) fiche.vignette = vignette;
     composants.push(fiche);
   }
   const inv: Inventaire = { date, source, composants };
