@@ -132,14 +132,25 @@ test("pièce commandée : lien lu par Claude, statut, compléments pour le stock
   await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
   await d.getByRole("button", { name: "Lire la réponse" }).click();
   const liste = z.locator("#liste-pieces");
-  await liste.getByRole("button", { name: /^Pièce commandée/ }).click();
+  // compléter seulement : la pièce ne passe pas en « commande en cours »
+  const aCommander = liste.locator("li", { hasText: "À commander" }).first();
+  await aCommander.getByRole("button", { name: /^Compléter/ }).click();
   const fen = page.locator("dialog.fenetre-complement");
   await expect(fen).toBeVisible();
+  await expect(fen.getByLabel(/Compléter seulement/)).toBeChecked();
+  await expect(fen.getByLabel("Quantité commandée")).toBeHidden();
+  await fen.getByLabel("Numéro exact de l'article").fill("BC547B");
+  await fen.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fen).toHaveCount(0);
+  await expect(liste).not.toContainText("commande en cours");
+  await aCommander.getByRole("button", { name: /^Compléter/ }).click();
+  await expect(fen).toBeVisible();
+  await fen.getByLabel(/Pièce commandée \(statut/).check();
   // bouton « Coller le lien » : lit le presse-papiers et garde seulement l'adresse d'un texte de partage
   await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.evaluate(() => navigator.clipboard.writeText("Regarde cet article ! https://exemple.org/partage-42, merci"));
   await fen.getByRole("button", { name: "Coller le lien" }).click();
-  const champLien = fen.getByLabel("Lien (page de la commande ou fiche technique)");
+  const champLien = fen.getByLabel("Lien (fiche technique, page de l'article ou de la commande)");
   await expect(champLien).toHaveValue("https://exemple.org/partage-42");
   await champLien.fill("Super prix https://exemple.org/bc547-lot-10");
   await expect(champLien).toHaveValue("https://exemple.org/bc547-lot-10");

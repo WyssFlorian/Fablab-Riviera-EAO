@@ -318,12 +318,11 @@ export class Pieces {
       const auto = dimensionsAuto(c, f);
       const dims = auto?.dimensions;
       const cotes = dims?.longueur_mm && dims.largeur_mm ? `<span class="note">${dims.longueur_mm} × ${dims.largeur_mm}${dims.hauteur_mm ? ` × ${dims.hauteur_mm}` : ""} mm${auto?.standard ? ` (${echapper(auto.boitier ?? "")} standard)` : ""}</span>` : "";
+      // « Compléter » : saisir ce qui manque sans changer le statut ; la commande se coche dans la fenêtre
       const boutonCompleter =
-        c.source === "inventaire" || c.commande
-          ? manques.length || c.commande
-            ? `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(c.ref)}">Compléter</button>`
-            : ""
-          : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Pièce commandée ${echapper(c.ref)}">Pièce commandée</button>`;
+        c.source === "inventaire" && !manques.length && !c.commande
+          ? ""
+          : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(c.ref)}">Compléter</button>`;
       return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${c.commande ? commande : ou}</span>${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
         <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
     });
@@ -391,19 +390,20 @@ export class Pieces {
     const manques = informationsManquantes(c, f);
     fen.innerHTML = `
       <div class="fenetre-tete">
-        <h3 id="titre-complement">${enStock ? "Compléter" : "Pièce commandée :"} ${echapper(ref)}</h3>
+        <h3 id="titre-complement">Compléter ${echapper(ref)}</h3>
         <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
       </div>
       <p class="note"><b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>${manques.length ? ` · à compléter : ${manques.map((m) => echapper(LIBELLES_MANQUES[m])).join(", ")}` : ""}</p>
       <div class="fenetre-corps">
         <fieldset><legend>1. Lien de la pièce</legend>
           <div class="ligne">
-            <label class="choix"><input type="radio" name="genre-lien" value="commande" ${enStock ? "" : "checked"} /> Pièce commandée</label>
-            <label class="choix"><input type="radio" name="genre-lien" value="fiche" ${enStock ? "checked" : ""} /> Fiche technique</label>
+            <label class="choix"><input type="radio" name="genre-lien" value="fiche" ${c.commande ? "" : "checked"} /> Compléter seulement (fiche technique ou page de l'article, sans commande)</label>
+            <label class="choix"><input type="radio" name="genre-lien" value="commande" ${c.commande ? "checked" : ""} /> Pièce commandée (statut « ${STATUT_COMMANDE} »)</label>
           </div>
-          <label class="champ large"><span>Lien (page de la commande ou fiche technique)</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-c="lien" placeholder="https://…" value="${echapper(c.commande?.lien ?? "")}" /></label>
+          <label class="champ large"><span>Lien (fiche technique, page de l'article ou de la commande)</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-c="lien" placeholder="https://…" value="${echapper(c.commande?.lien ?? "")}" /></label>
           <div class="ligne"><button class="btn discret" type="button" data-r="coller">Coller le lien</button></div>
-          <label class="champ court" data-quantite><span>Quantité commandée</span><input type="number" min="1" step="1" data-c="quantite_commandee" value="${c.commande?.quantite_commandee ?? ""}" /></label>
+          <div data-quantite><label class="champ court"><span>Quantité commandée</span><input type="number" min="1" step="1" data-c="quantite_commandee" value="${c.commande?.quantite_commandee ?? ""}" /></label>
+          <p class="note">Statut : « ${STATUT_COMMANDE} ». Quantité et tiroir se complètent à la réception.</p></div>
           <details><summary>Claude ne peut pas ouvrir le lien ?</summary>
             <label class="champ large"><span>Colle ici le texte de la page ou les cotes de la fiche technique</span><textarea data-c="texte" rows="4"></textarea></label></details>
           <div data-r="dialogue-lien"></div>
@@ -417,7 +417,7 @@ export class Pieces {
           ).join("")}</div>
           ${enStock ? `<div class="ligne">
             <label class="champ court"><span>Quantité en stock</span><input type="text" data-c="stock_quantite" maxlength="60" value="${echapper(c.stock?.quantite ?? "")}" placeholder="${echapper(f?.quantite ?? "")}" /></label>
-            <label class="champ court"><span>Emplacement (tiroir-case)</span><input type="text" data-c="stock_emplacement" maxlength="60" value="${echapper(c.stock?.emplacement ?? "")}" placeholder="${echapper(f?.emplacement ?? "")}" /></label></div>` : `<p class="note">Statut à la commande : « ${STATUT_COMMANDE} ». Quantité et tiroir se complètent à la réception.</p>`}
+            <label class="champ court"><span>Emplacement (tiroir-case)</span><input type="text" data-c="stock_emplacement" maxlength="60" value="${echapper(c.stock?.emplacement ?? "")}" placeholder="${echapper(f?.emplacement ?? "")}" /></label></div>` : ""}
         </fieldset>
         <div class="ligne"><button class="btn" type="button" data-r="enregistrer">Enregistrer</button></div>
         <div class="messages" data-r="msg" aria-live="polite"></div>
@@ -509,7 +509,11 @@ export class Pieces {
       if (genre() === "commande" && lien) {
         x.commande = { lien, quantite_commandee: Math.max(1, Math.round(Number(val("quantite_commandee")) || x.quantite)), statut: STATUT_COMMANDE };
         x.source = "web";
-      } else if (genre() === "fiche" && lien && !ft) x.fiche_technique = lien;
+      } else if (genre() === "fiche") {
+        // compléter seulement : la pièce ne passe pas (ou plus) en « commande en cours »
+        delete x.commande;
+        if (lien && !ft) x.fiche_technique = lien;
+      }
       if (enStock) {
         const stock = { quantite: val("stock_quantite") || undefined, emplacement: val("stock_emplacement") || undefined };
         if (stock.quantite || stock.emplacement) x.stock = JSON.parse(JSON.stringify(stock));
