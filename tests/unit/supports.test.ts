@@ -85,3 +85,28 @@ test("préfixes : écran, régulateur, transformateur, embase", () => {
   assert.equal(prefixeReference("Transformateur 230 V / 9 V"), "T");
   assert.equal(prefixeReference("Embase IEC C14 avec porte-fusible"), "J");
 });
+
+test("pas de condensateurs combinés pour une valeur : parallèle autour de circuits lents, série, exemple thermostat", () => {
+  const p = projetFlorian();
+  const lent = (ref: string): Composant => ({ ...comp(ref, "Double ampli-op LM358 (DIP-8)", []), broches: [
+    { numero: "4", nom: "GND", type: "masse" }, { numero: "8", nom: "V+", type: "alimentation" }, { numero: "1", nom: "OUT", type: "sortie" }, { numero: "2", nom: "IN", type: "entree" },
+  ] });
+  p.composants = [lent("U1"), lent("U2"), comp("C1", "Condensateur céramique", b(["1", "1"], ["2", "2"]), "100 nF"), comp("C2", "Condensateur céramique", b(["1", "1"], ["2", "2"]), "100 nF"),
+    comp("C3", "Condensateur céramique", b(["1", "1"], ["2", "2"]), "47 nF"), comp("C4", "Condensateur céramique", b(["1", "1"], ["2", "2"]), "47 nF")];
+  const n = (nom: string, classe: "signal" | "alimentation" | "masse", ...x: string[]) => ({ nom, classe, connexions: x.map((s) => ({ ref: s.split(".")[0]!, broche: s.split(".")[1]! })) });
+  p.netlist.nets = [
+    n("+5V", "alimentation", "U1.8", "U2.8", "C1.1", "C2.1"),
+    n("GND", "masse", "U1.4", "U2.4", "C1.2", "C2.2", "C4.2"),
+    n("MILIEU", "signal", "C3.2", "C4.1"),
+    n("ENTREE", "signal", "C3.1", "U1.2"),
+  ];
+  const msgs = controlerERC(p).map((e) => e.message);
+  assert.ok(msgs.some((m) => /C1, C2.*en parallèle.*un seul suffit/.test(m)), msgs.join("\n"));
+  assert.ok(msgs.some((m) => /C3 et C4 sont en série/.test(m)), msgs.join("\n"));
+  const inv = construireInviteSchema(p);
+  assert.match(inv, /Ne combine jamais plusieurs condensateurs/);
+  const thermostat = JSON.parse(readFileSync(new URL("../../exemples/exemple-2-thermostat-ventilateur.json", import.meta.url), "utf8")) as Projet;
+  const cs = thermostat.composants.filter((c) => /^C\d/.test(c.ref));
+  assert.deepEqual(cs.map((c) => c.valeur), ["470 µF", "100 nF"]);
+  assert.ok(!controlerERC(thermostat).some((e) => /en parallèle|en série/.test(e.message)));
+});

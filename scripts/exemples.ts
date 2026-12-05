@@ -43,9 +43,7 @@ function thermostat(): Projet {
     stock("J1", "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé", "v2-t3-157", [b("1", "+5V", "alimentation"), b("2", "GND", "masse"), b("3", "SW", "non_connectee")]),
     stock("SW1", "Interrupteur à levier miniature ON-OFF", "v2-t3-168", [b("1", "1"), b("2", "2"), b("3", "3", "non_connectee")]),
     stock("C1", "Condensateur électrolytique 470 µF 16 V", "v2-t2-048", [b("1", "+"), b("2", "-")], "470 µF"),
-    stock("C2", "Condensateur céramique", "v2-t2-145", deux(), "100 nF", 3),
-    { ...stock("C3", "Condensateur céramique", "v2-t2-145", deux(), "100 nF") },
-    { ...stock("C4", "Condensateur céramique", "v2-t2-145", deux(), "100 nF") },
+    stock("C2", "Condensateur céramique", "v2-t2-145", deux(), "100 nF"),
     stock("TH1", "Thermistance NTC 10 kΩ (B 3950)", "v2-t2-058", deux(), "10 kΩ"),
     stock("R1", "Résistance 1/4 W", "v2-t2-094", deux(), "2,2 kΩ"),
     stock("R2", "Résistance 1/4 W", "v2-t2-090", deux(), "1 kΩ"),
@@ -70,15 +68,14 @@ function thermostat(): Projet {
     { ref: "U4", designation: "Boîtier imprimé en 3D", quantite: 1, source: "a_definir" },
   ];
   for (const c of composants) if (c.broches === undefined) delete c.broches;
-  composants.find((c) => c.ref === "C2")!.quantite = 1;
   const n = (nom: string, classe: Net["classe"], ...x: string[]): Net => ({
     nom, classe, connexions: x.map((s) => { const [ref, broche] = s.split("."); return { ref: ref!, broche: broche! }; }),
   });
   const nets: Net[] = [
     n("VIN", "alimentation", "J1.1", "SW1.1"),
-    n("+5V", "alimentation", "SW1.2", "C1.1", "C2.1", "C3.1", "C4.1", "TH1.1", "U1.3", "U1.9", "U2.3", "U3.8", "J2.2", "D1.K",
+    n("+5V", "alimentation", "SW1.2", "C1.1", "C2.1", "TH1.1", "U1.3", "U1.9", "U2.3", "U3.8", "J2.2", "D1.K",
       ...Array.from({ length: 10 }, (_, i) => `D2.${i + 1}`), ...Array.from({ length: 10 }, (_, i) => `D3.${i + 1}`)),
-    n("GND", "masse", "J1.2", "C1.2", "C2.2", "C3.2", "C4.2", "R1.2", "R3.2", "R4.2", "RV1.3", "U1.2", "U1.4", "U2.2", "U2.4", "U3.4", "U3.5", "Q1.E"),
+    n("GND", "masse", "J1.2", "C1.2", "C2.2", "R1.2", "R3.2", "R4.2", "RV1.3", "U1.2", "U1.4", "U2.2", "U2.4", "U3.4", "U3.5", "Q1.E"),
     n("VTEMP", "signal", "TH1.2", "R1.1", "U1.5", "U3.3", "R5.1"),
     n("VREF", "signal", "U1.7", "U1.6", "R2.1", "RV1.1", "U2.6"),
     n("REFADJ1", "signal", "U1.8", "R2.2", "R3.1"),

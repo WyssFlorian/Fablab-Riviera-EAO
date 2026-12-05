@@ -74,7 +74,7 @@ test("remplacer une pièce par une recherche manuelle dans l'inventaire", async 
   await expect(fen).toBeVisible();
   // catégorie de la pièce actuelle présélectionnée, pièce actuelle marquée
   await expect(fen.getByLabel("Catégorie")).toHaveValue("Résistances");
-  await expect(fen.locator("li.actuelle")).toContainText("10 kΩ");
+  await expect(fen.locator("[data-r=liste] li.actuelle")).toContainText("10 kΩ");
   // en faisant défiler toute la liste
   await fen.getByLabel("Catégorie").selectOption("");
   await expect(fen.locator("[data-r=compte]")).toHaveText("6 fiches");
@@ -83,11 +83,11 @@ test("remplacer une pièce par une recherche manuelle dans l'inventaire", async 
   await expect(fen.getByRole("button", { name: /Tiroir T2/ }).locator("img")).toHaveAttribute("src", "photos/tiroir-t2.jpg");
   await expect(fen.getByRole("button", { name: /Tiroir T3/ }).locator("img")).toHaveCount(0);
   await fen.getByRole("button", { name: /Tiroir T3/ }).click();
-  await expect(fen.getByLabel("Tiroir")).toHaveValue("T3");
+  await expect(fen.locator('[data-f="tiroir"]')).toHaveValue("T3");
   await expect(fen.locator("[data-r=liste] li")).toHaveCount(1);
   await sansDebord(page);
   // par mot-clé
-  await fen.getByLabel("Tiroir").selectOption("");
+  await fen.locator('[data-f="tiroir"]').selectOption("");
   await fen.getByLabel("Mot-clé").fill("4k7");
   await fen.locator("[data-r=liste] li").first().getByRole("button", { name: "Choisir" }).click();
   await expect(fen).toBeHidden();
@@ -231,4 +231,19 @@ test("pièces identiques groupées sur une ligne (thermostat : U1, U2)", async (
   await fen.getByRole("button", { name: "Enregistrer" }).click();
   await expect(fen).toHaveCount(0);
   await sansDebord(page);
+});
+
+test("remplacer une résistance : valeurs proches du stock, à commander, mode combiner", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await page.getByRole("button", { name: "Remplacer R5" }).click();
+  const d = page.locator("dialog");
+  await expect(d.locator(".suggestions-valeur")).toContainText("Valeurs les plus proches dans le stock (1 MΩ voulu)");
+  await expect(d.locator(".suggestions-valeur")).toContainText("valeur exacte");
+  await expect(d.locator('[data-r="combis"]')).toBeHidden();
+  await d.getByLabel(/combiner des composants/).check();
+  await expect(d.locator('[data-r="combis"]')).toBeVisible();
+  await d.getByRole("button", { name: "À acheter" }).first().click();
+  await expect(page.locator("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remplacer R5" }).click();
+  await expect(page.locator('dialog [data-r="combis"]')).toBeVisible();
 });

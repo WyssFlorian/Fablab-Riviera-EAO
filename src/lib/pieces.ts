@@ -570,6 +570,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     "- Utilise en priorité les pièces de l'inventaire du Fablab (liste ci-dessous) : indique alors leur identifiant exact dans « inventaire_id ».",
     "- Pour une pièce absente de l'inventaire, laisse « inventaire_id » vide et donne dans « recherche_web » les mots à chercher chez un fournisseur (référence précise si possible).",
     "- Préfère les composants traversants, faciles à souder. N'oublie pas les pièces discrètes (résistances, condensateurs de découplage, connecteurs d'alimentation).",
+    "- Ne combine jamais plusieurs condensateurs (en parallèle ou en série) pour obtenir une valeur : choisis une seule pièce de la bonne valeur. Si l'inventaire ne l'a pas, propose l'achat (« recherche_web ») ou une recherche manuelle dans les tiroirs (« points_a_verifier »).",
     secteur
       ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
       : "",

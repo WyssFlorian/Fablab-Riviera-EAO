@@ -34,7 +34,8 @@ export function construireInviteSchema(p: Projet): string {
     "- Pars des composants ci-dessous et garde leurs références (R1, D1…). Une pièce en quantité 2 ou plus est un seul composant dans la liste : si le schéma en utilise plusieurs, ajoute les suivants dans « composants_ajoutes » avec une nouvelle référence.",
     "- N'ajoute jamais un composant qui existe déjà dans la liste : réutilise sa référence. Les pièces mécaniques (boîtier, vis, entretoises, fil) ne sont pas dans le schéma.",
     "- Un porte-fusible ou un support de circuit intégré n'est pas un composant à relier : ne le mets dans aucun net, il sera dessiné en cadre autour du fusible ou du circuit qu'il tient.",
-    "- Découplage : un seul condensateur de 100 nF par circuit intégré nu, au plus près de lui. Un module tout fait (Arduino, ESP, carte relais) a déjà le sien : n'en ajoute pas, et ne mets jamais plusieurs condensateurs identiques en parallèle sans raison.",
+    "- Découplage : un seul condensateur de 100 nF entre l'alimentation et la masse, au plus près du circuit intégré qui consomme le plus. Un par circuit seulement pour un microcontrôleur ou un circuit logique rapide (74xx, CD40xx). Un module tout fait (Arduino, ESP, carte relais) a déjà le sien : n'en ajoute pas.",
+    "- Ne combine jamais plusieurs condensateurs (en parallèle ou en série) pour obtenir une valeur : utilise une seule pièce de la bonne valeur. Si elle n'est pas dans la liste, ajoute-la dans « composants_ajoutes » (elle sera achetée ou cherchée à la main dans les tiroirs) et dis-le dans ton explication.",
     "- Un raccord est UN seul connecteur dans le schéma, même s'il est fait de deux pièces qui s'emboîtent (bornier de la carte et clip de la pile, embase et fiche) : garde la pièce montée sur la carte, l'autre n'apparaît dans aucun net. La source (pile, alimentation) est reliée à la carte à travers ce connecteur.",
     "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
       TYPES_BROCHE.join(", ") +
@@ -314,20 +315,29 @@ export function controlerERC(p: Projet): PointERC[] {
 
   // Condensateurs identiques en parallèle : souvent un découplage répété sans raison.
   const paralleles = new Map<string, string[]>();
-  for (const c of p.composants.filter((x) => /^C\d/.test(x.ref) && x.broches?.length === 2)) {
+  const voulue = (ref: string) => /combinaison voulue/.test(p.composants.find((c) => c.ref === ref)?.designation ?? "");
+  for (const c of p.composants.filter((x) => /^C\d/.test(x.ref) && x.broches?.length === 2 && !voulue(x.ref))) {
     const nets = c.broches!.map((b) => netDe.get(`${c.ref}:${b.numero}`)?.nom);
     if (nets.some((n) => !n)) continue;
     const cle = `${[...nets].sort().join("|")}|${(c.valeur ?? "").replace(/\s+/g, "").toLowerCase()}`;
     paralleles.set(cle, [...(paralleles.get(cle) ?? []), c.ref]);
   }
-  // un 100 nF par circuit intégré nu alimenté sur ce net reste normal
-  const ciSur = (net: string) =>
-    p.composants.filter((c) => estCI(c) && c.broches!.some((x) => x.type === "alimentation" && netDe.get(`${c.ref}:${x.numero}`)?.nom === net)).length;
+  // un 100 nF par microcontrôleur ou circuit logique rapide reste normal ; pour les autres circuits, un seul suffit
+  const RAPIDE = /\b(74[A-Z]*\d{2,}|CD ?40\d\d|HEF40\d\d|ATmega|ATtiny|PIC\d|STM32|ESP|RP2040|microcontr[ôo]leur)/i;
+  const ciRapideSur = (net: string) =>
+    p.composants.filter((c) => estCI(c) && RAPIDE.test(`${c.designation} ${c.valeur ?? ""}`) && c.broches!.some((x) => x.type === "alimentation" && netDe.get(`${c.ref}:${x.numero}`)?.nom === net)).length;
   for (const [cle, refs] of paralleles) {
     const [a, b] = cle.split("|");
-    if (refs.length <= Math.max(1, ciSur(a!) + ciSur(b!))) continue;
+    if (refs.length <= Math.max(1, ciRapideSur(a!) + ciRapideSur(b!))) continue;
     const valeur = p.composants.find((c) => c.ref === refs[0])!.valeur;
-    avert(`${refs.join(", ")}${valeur ? ` (${valeur})` : ""} sont en parallèle entre ${a} et ${b} : en général un seul suffit (un découplage par circuit intégré nu, aucun pour un module comme l'Arduino, qui a le sien).`, ...refs);
+    avert(`${refs.join(", ")}${valeur ? ` (${valeur})` : ""} sont en parallèle entre ${a} et ${b} : un seul suffit. Ne combine pas des condensateurs pour obtenir une valeur : prends une seule pièce de la bonne valeur (achat ou recherche manuelle dans les tiroirs).`, ...refs);
+  }
+
+  // Condensateurs en série (un net qui ne relie que deux condensateurs) : une valeur obtenue par combinaison.
+  for (const n of p.netlist.nets) {
+    if (n.connexions.length !== 2 || !n.connexions.every((x) => /^C\d/.test(x.ref) && !voulue(x.ref)) || n.connexions[0]!.ref === n.connexions[1]!.ref) continue;
+    const refs = n.connexions.map((x) => x.ref);
+    avert(`${refs.join(" et ")} sont en série (net ${n.nom}) : ne combine pas des condensateurs pour obtenir une valeur, prends une seule pièce de la bonne valeur (achat ou recherche manuelle dans les tiroirs).`, ...refs);
   }
 
   if (concerneSecteur(p)) res.push(...controlerSecteur(p, netDe));
