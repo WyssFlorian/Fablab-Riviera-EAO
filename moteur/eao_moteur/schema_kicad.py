@@ -37,6 +37,8 @@ PAR_PREFIXE: dict[str, tuple[str, str]] = {
     "F": ("Device", "Fuse"),
     "SW": ("Switch", "SW_Push"),
 }
+# au-delà, le placement et routage automatiques échouent souvent et prennent plusieurs minutes
+PIECES_MAX_ROUTAGE = 12
 IGNORES_ERC = {"lib_symbol_mismatch", "lib_symbol_issues", "footprint_link_issues"}
 
 
@@ -103,7 +105,7 @@ def schema_kicad(projet: dict[str, Any], base: str) -> dict[str, Any]:
 
 def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str], Path]:
     os.environ.setdefault("KICAD10_SYMBOL_DIR", str(sym))
-    from skidl import KICAD10, Net, Part, generate_schematic, lib_search_paths, reset, set_default_tool
+    from skidl import KICAD10, Net, Part, Pin, generate_schematic, lib_search_paths, reset, set_default_tool
     from skidl.errors import PlacementFailure, RoutingFailure
 
     reset()
@@ -146,19 +148,31 @@ def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str
             p = pieces.get(x["ref"])
             if p and p[1].get(str(x["broche"])) is not None:
                 net += p[1][str(x["broche"])]
-        # alimentation et masse fournies par un connecteur ou une pile : drapeau pour l'ERC de KiCad
-        if n.get("classe") in ("alimentation", "masse") and len(net.pins):
+        # drapeau d'alimentation seulement si une broche « entrée d'alimentation » attend d'être pilotée
+        # (sinon KiCad signale le drapeau lui-même comme non relié)
+        if n.get("classe") in ("alimentation", "masse") and any(getattr(x, "func", None) == Pin.types.PWRIN for x in net.pins):
             net += Part("power", "PWR_FLAG")[1]
 
     titre = re.sub(r"[^\w .,'-]", "", projet.get("meta", {}).get("titre", "Projet"))[:60]
-    # le placement automatique échoue parfois au hasard : on retente
-    for essai in range(4):
+    sortie = str(dossier / "sortie")
+    # Petit schéma : placé et routé (fils). Gros schéma, ou échec : mode « étiquettes » de schematizer,
+    # chaque broche porte le nom de son net (liaisons exactes, pas de fils) : rapide et toujours possible.
+    # Essai du 5.12.2026 : 27 composants = 4 échecs de placement en 6 à 8 minutes.
+    dessine = False
+    if len(pieces) <= PIECES_MAX_ROUTAGE:
+        for _essai in range(2):
+            try:
+                generate_schematic(filepath=sortie, top_name="schema", title=titre, auto_stub=True)
+                dessine = True
+                break
+            except (PlacementFailure, RoutingFailure):
+                continue
+    if not dessine:
         try:
-            generate_schematic(filepath=str(dossier / "sortie"), top_name="schema", title=titre)
-            break
+            generate_schematic(filepath=sortie, top_name="schema", title=titre, mode="labels")
         except (PlacementFailure, RoutingFailure):
-            if essai == 3:
-                raise RuntimeError("KiCad n'arrive pas à placer ce schéma : le dessin de la page reste la référence.") from None
+            raise RuntimeError("KiCad n'arrive pas à placer ce schéma : le dessin de la page reste la référence.") from None
+        avert.append("Schéma KiCad en mode « étiquettes » : chaque broche porte le nom de son net, sans fils. Les liaisons sont exactes ; à réarranger dans KiCad si tu veux l'imprimer.")
     fichiers = sorted((dossier / "sortie").glob("*.kicad_sch"))
     if not fichiers:
         raise RuntimeError("KiCad n'a produit aucun schéma.")
