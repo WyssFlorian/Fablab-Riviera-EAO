@@ -33,6 +33,7 @@ import {
   complementsStock,
   signalement,
   construireInviteLien,
+  extraireLien,
   informationsManquantes,
   lireDimensions,
   lireReponseLien,
@@ -393,14 +394,15 @@ export class Pieces {
             <label class="choix"><input type="radio" name="genre-lien" value="commande" ${enStock ? "" : "checked"} /> Pièce commandée</label>
             <label class="choix"><input type="radio" name="genre-lien" value="fiche" ${enStock ? "checked" : ""} /> Fiche technique</label>
           </div>
-          <label class="champ large"><span>Lien (page de la commande ou fiche technique)</span><input type="url" data-c="lien" placeholder="https://…" value="${echapper(c.commande?.lien ?? "")}" /></label>
+          <label class="champ large"><span>Lien (page de la commande ou fiche technique)</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-c="lien" placeholder="https://…" value="${echapper(c.commande?.lien ?? "")}" /></label>
+          <div class="ligne"><button class="btn discret" type="button" data-r="coller">Coller le lien</button></div>
           <label class="champ court" data-quantite><span>Quantité commandée</span><input type="number" min="1" step="1" data-c="quantite_commandee" value="${c.commande?.quantite_commandee ?? ""}" /></label>
           <details><summary>Claude ne peut pas ouvrir le lien ?</summary>
             <label class="champ large"><span>Colle ici le texte de la page ou les cotes de la fiche technique</span><textarea data-c="texte" rows="4"></textarea></label></details>
           <div data-r="dialogue-lien"></div>
         </fieldset>
         <fieldset><legend>2. Ce qui manque encore</legend>
-          <label class="champ large"><span>Lien vers la fiche technique</span><input type="url" data-c="fiche_technique" placeholder="https://…" value="${echapper(c.fiche_technique ?? f?.fiche_technique ?? "")}" /></label>
+          <label class="champ large"><span>Lien vers la fiche technique</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-c="fiche_technique" placeholder="https://…" value="${echapper(c.fiche_technique ?? f?.fiche_technique ?? "")}" /></label>
           <label class="champ"><span>Numéro exact de l'article</span><input type="text" data-c="reference" maxlength="80" value="${echapper(c.reference ?? f?.reference ?? "")}" /></label>
           <div class="grille-cotes">${CLES_DIMENSIONS.map(
             (k) => `<label class="champ court"><span>${LIBELLES_DIMENSIONS[k]}</span><input type="number" min="0" step="0.01" data-dim="${k}" value="${dims[k] ?? ""}" /></label>`,
@@ -450,16 +452,41 @@ export class Pieces {
       },
     });
     dialogue.rendre();
-    fen.querySelector<HTMLInputElement>('[data-c="lien"]')!.addEventListener("input", () => dialogue.majInvite());
-    fen.querySelector<HTMLTextAreaElement>('[data-c="texte"]')!.addEventListener("input", () => dialogue.majInvite());
+    const champLien = fen.querySelector<HTMLInputElement>('[data-c="lien"]')!;
+    // Texte de partage d'une boutique (« Regarde… https://… ») : on ne garde que l'adresse.
+    const nettoyerLien = () => {
+      const propre = extraireLien(champLien.value);
+      if (propre !== champLien.value) champLien.value = propre;
+      dialogue.majInvite();
+    };
+    champLien.addEventListener("input", nettoyerLien);
+    champLien.addEventListener("change", nettoyerLien);
+    // Bouton « Coller » : sur téléphone, le menu « Coller » n'apparaît pas toujours dans une fenêtre.
+    fen.querySelector<HTMLButtonElement>('[data-r="coller"]')!.addEventListener("click", async () => {
+      const msg = fen.querySelector<HTMLElement>('[data-r="msg"]')!;
+      try {
+        const texte = await navigator.clipboard.readText();
+        if (!texte.trim()) throw new Error("vide");
+        champLien.value = extraireLien(texte);
+        nettoyerLien();
+        msg.innerHTML = "";
+      } catch {
+        msg.innerHTML = `<div class="message avertissement">Le navigateur ne laisse pas lire le presse-papiers. Appuie longuement dans le champ puis « Coller », ou colle le lien dans la zone « Claude ne peut pas ouvrir le lien ? ».</div>`;
+      }
+    });
+    fen.querySelector<HTMLTextAreaElement>('[data-c="texte"]')!.addEventListener("input", (ev) => {
+      const t = (ev.target as HTMLTextAreaElement).value;
+      if (!champLien.value.trim() && /https?:\/\//i.test(t)) champLien.value = extraireLien(t);
+      dialogue.majInvite();
+    });
     fen.addEventListener("click", (ev) => {
       const t = ev.target as HTMLElement;
       if (t === fen || t.closest("[data-fermer]")) return fen.close();
       if (!t.closest('[data-r="enregistrer"]')) return;
       const x = p.composants.find((y) => y.ref === ref)!;
       const msg = fen.querySelector<HTMLElement>('[data-r="msg"]')!;
-      const lien = val("lien");
-      const ft = val("fiche_technique");
+      const lien = extraireLien(val("lien"));
+      const ft = extraireLien(val("fiche_technique"));
       if ((lien && !/^https?:\/\//.test(lien)) || (ft && !/^https?:\/\//.test(ft))) {
         msg.innerHTML = `<div class="message erreur">Un lien doit commencer par https://</div>`;
         return;

@@ -135,7 +135,14 @@ test("pièce commandée : lien lu par Claude, statut, compléments pour le stock
   await liste.getByRole("button", { name: /^Pièce commandée/ }).click();
   const fen = page.locator("dialog.fenetre-complement");
   await expect(fen).toBeVisible();
-  await fen.getByLabel("Lien (page de la commande ou fiche technique)").fill("https://exemple.org/bc547-lot-10");
+  // bouton « Coller le lien » : lit le presse-papiers et garde seulement l'adresse d'un texte de partage
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.evaluate(() => navigator.clipboard.writeText("Regarde cet article ! https://exemple.org/partage-42, merci"));
+  await fen.getByRole("button", { name: "Coller le lien" }).click();
+  const champLien = fen.getByLabel("Lien (page de la commande ou fiche technique)");
+  await expect(champLien).toHaveValue("https://exemple.org/partage-42");
+  await champLien.fill("Super prix https://exemple.org/bc547-lot-10");
+  await expect(champLien).toHaveValue("https://exemple.org/bc547-lot-10");
   await fen.getByText("Voir l'invite").click();
   await expect(fen.locator("[data-r=invite]")).toHaveValue(/bc547-lot-10/);
   await fen.getByLabel("Colle ici toute la réponse de Claude").fill(

@@ -22,6 +22,15 @@ export const LIBELLES_DIMENSIONS: Record<CleDimension, string> = {
 };
 
 /** Lit des dimensions plausibles (nombres positifs < 500 mm) ; rend undefined si rien d'utile. */
+/**
+ * Lien http(s) trouvé dans un texte collé : les applications de boutique partagent souvent
+ * « Regarde cet article ! https://… » ; on garde seulement l'adresse (sans ponctuation finale).
+ */
+export function extraireLien(texte: string): string {
+  const m = /https?:\/\/[^\s<>"'«»]+/i.exec(texte ?? "");
+  return m ? m[0].replace(/[.,;:!?)\]]+$/, "") : (texte ?? "").trim();
+}
+
 export function lireDimensions(brut: unknown): Dimensions | undefined {
   if (!brut || typeof brut !== "object") return undefined;
   const o = brut as Record<string, unknown>;

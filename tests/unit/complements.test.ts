@@ -12,6 +12,7 @@ import {
   appliquerLecture,
   complementsStock,
   construireInviteLien,
+  extraireLien,
   informationsManquantes,
   lireReponseLien,
 } from "../../src/lib/complements.ts";
@@ -112,4 +113,11 @@ test("signalements depuis la photo : pièce introuvable, repère corrigé", asyn
   appliquerComplements(inv, [a, b]);
   assert.deepEqual(inv[0]!.repere, { x: 42.3, y: 100, precision: "manuel" });
   assert.match(inv[0]!.statut!, /introuvable/);
+});
+
+test("lien extrait d'un texte de partage de boutique", () => {
+  assert.equal(extraireLien("https://exemple.ch/article/123"), "https://exemple.ch/article/123");
+  assert.equal(extraireLien("Regarde cet article ! 12,50 CHF https://a.exemple.com/_mK2x9Q, à bientôt."), "https://a.exemple.com/_mK2x9Q");
+  assert.equal(extraireLien("  pas de lien  "), "pas de lien");
+  assert.equal(extraireLien(""), "");
 });
