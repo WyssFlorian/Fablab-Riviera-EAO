@@ -8,6 +8,8 @@ import { Pieces } from "./pieces-ui.ts";
 import { Schema } from "./schema-ui.ts";
 import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
+import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
+import { mascotte, POSES } from "./mascotte.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
@@ -32,6 +34,17 @@ function $(selecteur: string): HTMLElement {
   return el;
 }
 
+/** Encadré « Comment ça marche ? » d'une étape, replié par défaut. */
+function aide(id: string): string {
+  const m = MODULES.find((x) => x.id === id);
+  if (!m) return "";
+  return `
+    <details class="aide" data-aide="${m.id}">
+      <summary>Comment ça marche ?</summary>
+      <ol>${m.aide.map((a) => `<li>${echapper(a)}</li>`).join("")}</ol>
+    </details>`;
+}
+
 function gabarit(): string {
   const etapes = MODULES.map(
     (m) => `
@@ -45,6 +58,7 @@ function gabarit(): string {
         <ul class="controles" aria-label="Contrôles avant de passer à la suite">
           ${m.controles.map((c) => `<li>${echapper(c)}</li>`).join("")}
         </ul>
+        ${DISPONIBLES.has(m.id) ? "" : aide(m.id)}
       </li>`,
   ).join("");
 
@@ -56,7 +70,10 @@ function gabarit(): string {
         <span class="version" title="Version du logiciel (numéro de la dernière mise à jour)">${VERSION}</span>
       </div>
       <h1>Créer une carte électronique</h1>
-      <p class="lead">Décris ce que ta carte doit faire avec tes mots. Le logiciel t'accompagne jusqu'au schéma, à la gravure sur la CNC du Fablab, à la soudure et au programme.</p>
+      <div class="hero-guide">
+        <p class="lead">Décris ce que ta carte doit faire avec tes mots. Le logiciel t'accompagne jusqu'au schéma, à la gravure sur la CNC du Fablab, à la soudure et au programme.</p>
+        <button class="btn discret revoir-guide" type="button" id="revoir-guide">${mascotte(POSES.salut)}<span>Revoir le guide</span></button>
+      </div>
     </header>
 
     <div class="barre">
@@ -97,30 +114,35 @@ function gabarit(): string {
     <section class="bloc" aria-labelledby="titre-pre-etude">
       <h2 id="titre-pre-etude">Étape 1 · Pré-étude</h2>
       <p class="intro">Réponds aux questions avec tes mots. Tes réponses forment déjà le cahier des charges ; Claude peut ensuite le relire, te poser les questions qui manquent et le compléter.</p>
+      ${aide("pre-etude")}
       <div id="pre-etude"></div>
     </section>
 
     <section class="bloc" aria-labelledby="titre-pieces">
       <h2 id="titre-pieces">Étape 2 · Recherche de pièces</h2>
       <p class="intro">D'abord ce qu'on a dans les tiroirs du Fablab, ensuite ce qu'il faut commander. Chaque pièce garde son tiroir pour que tu la retrouves.</p>
+      ${aide("pieces")}
       <div id="pieces"></div>
     </section>
 
     <section class="bloc" aria-labelledby="titre-schema">
       <h2 id="titre-schema">Étape 3 · Schéma électronique</h2>
       <p class="intro">Claude relie les pièces entre elles ; la page contrôle les liaisons et dessine le schéma. Rien n'est gravé tant que le schéma n'a pas été relu.</p>
+      ${aide("schema")}
       <div id="schema"></div>
     </section>
 
     <section class="bloc" aria-labelledby="titre-carte">
       <h2 id="titre-carte">Étape 4 · Carte et Gerber</h2>
       <p class="intro">La page place les composants, trace les pistes côté cuivre (en double face si besoin) et prépare les fichiers Gerber. Imprime la carte à l'échelle 1 avant de graver.</p>
+      ${aide("carte")}
       <div id="carte"></div>
     </section>
 
     <section class="bloc" aria-labelledby="titre-cnc">
       <h2 id="titre-cnc">Étape 5 · G-code pour la Wegstr</h2>
       <p class="intro">La page calcule le G-code de la fraiseuse avec les réglages déjà éprouvés à l'atelier : isolation, perçages (un fichier par foret), détourage. L'IA n'écrit jamais le G-code. Tu es guidé·e fichier par fichier.</p>
+      ${aide("cnc")}
       <div id="cnc"></div>
     </section>
 
@@ -308,6 +330,8 @@ function demarrer(): void {
   carte.rendre();
   cnc.rendre();
   void verifierServices();
+  $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
+  guidePremiereVisite();
 }
 
 demarrer();

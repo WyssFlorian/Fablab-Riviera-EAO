@@ -66,3 +66,16 @@ export function ecrireCodeMembre(code: string): void {
     /* stockage indisponible */
   }
 }
+
+const CLE_GUIDE = "eao.guide-vu";
+let guideVuIci = false;
+
+/** Le guide d'accueil a-t-il déjà été vu dans ce navigateur ? */
+export function lireGuideVu(): boolean {
+  return guideVuIci || lire(CLE_GUIDE) === "oui";
+}
+
+export function ecrireGuideVu(): void {
+  guideVuIci = true;
+  ecrire(CLE_GUIDE, "oui");
+}
