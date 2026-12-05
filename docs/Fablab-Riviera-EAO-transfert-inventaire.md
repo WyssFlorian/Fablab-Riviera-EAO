@@ -31,7 +31,7 @@ Ce projet « Inventaire » est la **source de vérité**. Après chaque mise à 
 
 Dans l'EAO, les membres complètent les pièces du stock (fiche technique, dimensions, numéro d'article, quantité, emplacement) et déclarent les pièces commandées (statut « commande en cours, emplacement à confirmer », lien de commande, quantité restante). Ces compléments arrivent dans une **file privée sur le relais** (décision de Florian).
 
-1. Florian pose son code membre dans l'environnement (jamais dans un fichier) : `EAO_CODE_MEMBRE=…`.
+1. Code de lecture réservé au projet Inventaire : secret `CODE_INVENTAIRE` du relais, posé par Florian ; il ne permet que de lire et vider la file (ni IA ni moteur). Dans l'environnement de la tâche (jamais dans un fichier) : `EAO_CODE_INVENTAIRE=…`.
 2. Dans le dépôt EAO : `npm run complements -- complements-stock-AAAA-MM-JJ.json` (fichier privé, ignoré par git).
 3. Reporter chaque complément dans l'inventaire source, **après validation de Florian** : `inventaire_id` présent = fiche existante à compléter ; absent = nouvelle pièce commandée (`reste_en_stock` = pièces en plus après le projet).
 4. Les `dimensions` (mm) passent dans la copie publique ; le `lien_commande` **jamais** (il reste dans la source privée).
