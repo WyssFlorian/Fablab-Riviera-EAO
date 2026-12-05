@@ -51,6 +51,7 @@ import { deposerComplements } from "./lib/relais.ts";
 import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur, nomGenre, plusProches, texteCommande, valeursACommander, type Combinaison } from "./lib/valeurs.ts";
 import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
+import { vignette } from "./lib/vignettes.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
 
@@ -352,7 +353,10 @@ export class Pieces {
         c.source === "inventaire" && !manques.length && !c.commande
           ? ""
           : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(nomRefs)}">Compléter</button>`;
-      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
+      const vig = vignette(c, f);
+      const image = vig ? `<span class="vignette" role="img" aria-label="${echapper(vig.texte)}" title="${echapper(vig.texte)}">${vig.svg}</span>` : "";
+      const legende = vig ? `<span class="note code-piece">${echapper(vig.texte)}</span>` : "";
+      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
         <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(nomRefs)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(refs.join(","))}" aria-label="Retirer ${echapper(nomRefs)}">Retirer</button></span></li>`;
     });
     const complements = complementsStock(p, this.fiches);
