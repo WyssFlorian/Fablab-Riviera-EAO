@@ -136,7 +136,6 @@ function json(corps: unknown, statut: number, cors: Record<string, string>): Res
   });
 }
 
-/** Comparaison en temps constant, pour ne pas révéler les codes par la durée de réponse. */
 /** Code présenté pour relire la file : `x-code-membre`, ou `Authorization: Bearer …` (secret réseau du
  *  projet Inventaire). Un préfixe « Bearer » est retiré ; la valeur reste comparée en entier aux codes. */
 export function codePresente(requete: Request): string {
@@ -144,6 +143,7 @@ export function codePresente(requete: Request): string {
   return sans(requete.headers.get("x-code-membre")) || sans(requete.headers.get("authorization"));
 }
 
+/** Comparaison en temps constant, pour ne pas révéler les codes par la durée de réponse. */
 function egal(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -196,7 +196,7 @@ const DEPOTS_JOUR = 30;
 const CLES_DIM = ["longueur_mm", "largeur_mm", "hauteur_mm", "pas_mm", "entraxe_rangees_mm", "diametre_percage_mm"];
 const CHAMPS_TEXTE: Record<string, number> = {
   inventaire_id: 60, nom: 200, valeur: 60, reference: 80, quantite: 60, emplacement: 60, statut: 80, projet: 120, saisi_le: 10,
-  famille: 60, boitier: 40, remarque: 300,
+  famille: 60, boitier: 40, remarque: 300, tiroir: 20,
 };
 
 /** Garde seulement les champs connus d'un complément ; rend un message d'erreur sinon. */

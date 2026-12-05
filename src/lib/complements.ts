@@ -228,6 +228,8 @@ export interface ComplementStock {
   dimensions?: Dimensions;
   quantite?: string;
   emplacement?: string;
+  /** Tiroir de la fiche (T3, P1…), envoyé avec les signalements. */
+  tiroir?: string;
   statut?: string;
   /** Lien de la commande : privé, jamais dans la copie publique. */
   lien_commande?: string;
@@ -298,6 +300,10 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
 /** Signalement depuis la photo du tiroir : pièce introuvable, ou repère déplacé (x, y en %). */
 export function signalement(f: FicheInventaire, projet: string, quoi: { introuvable: true } | { repere: { x: number; y: number } }, maintenant = new Date()): ComplementStock {
   const x: ComplementStock = { inventaire_id: f.id, nom: f.nom, projet, saisi_le: maintenant.toISOString().slice(0, 10) };
+  // où la pièce est censée être (format attendu par le projet Inventaire : tiroir séparé + « T3 R2-C4 »)
+  if (f.tiroir) x.tiroir = f.tiroir;
+  const ou = [f.tiroir, f.emplacement].filter(Boolean).join(" ");
+  if (ou) x.emplacement = ou;
   if ("introuvable" in quoi) x.introuvable = true;
   else {
     const borne = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
@@ -321,7 +327,7 @@ export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock
     }
     if (x.repere) f.repere = { ...x.repere };
     if (x.introuvable) f.statut = "introuvable à cet emplacement (signalé)";
-    if (x.emplacement) {
+    if (x.emplacement && !x.introuvable && !x.repere) {
       f.emplacement = x.emplacement;
       const tiroir = /^([A-Z]+\d*)\b/.exec(x.emplacement)?.[1];
       if (tiroir && f.tiroir === "NL") f.tiroir = tiroir;

@@ -112,11 +112,14 @@ test("signalements depuis la photo : pièce introuvable, repère corrigé", asyn
   const a = signalement(f, "Test", { introuvable: true });
   const b = signalement(f, "Test", { repere: { x: 42.345, y: 120 } });
   assert.equal(a.introuvable, true);
+  assert.equal(a.tiroir, "T1");
+  assert.equal(a.emplacement, "T1 T1-2");
   assert.deepEqual(b.repere, { x: 42.3, y: 100, precision: "manuel" });
   const inv = [f];
   appliquerComplements(inv, [a, b]);
   assert.deepEqual(inv[0]!.repere, { x: 42.3, y: 100, precision: "manuel" });
   assert.match(inv[0]!.statut!, /introuvable/);
+  assert.equal(inv[0]!.emplacement, "T1-2"); // un signalement ne réécrit pas l'emplacement
 });
 
 test("lien extrait d'un texte de partage de boutique", () => {
