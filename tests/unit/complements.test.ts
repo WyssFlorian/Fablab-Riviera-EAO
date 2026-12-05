@@ -186,6 +186,41 @@ test("lecture d'une photo ou d'une capture d'écran, sans lien", () => {
   const lu = appliquerLecture(p, "U9", "", { reference: "1602A", dimensions: { longueur_mm: 80, largeur_mm: 36 }, points_a_verifier: [] }, true);
   assert.equal(lu?.reference, "1602A");
   assert.equal(lu?.dimensions?.longueur_mm, 80);
-  assert.equal(lu?.commande, undefined); // pas de lien : pas de commande déclarée
+  // commande déclarée même sans lien (le lien est facultatif)
+  assert.deepEqual(lu?.commande, { quantite_commandee: 1, statut: STATUT_COMMANDE });
+  const cs = complementsStock(p, []);
+  assert.equal(cs.find((x) => x.nom.includes("LCD"))?.lien_commande, undefined);
   assert.equal(lu?.fiche_technique, undefined);
+});
+
+test("pièces identiques regroupées, complément recopié au groupe", async () => {
+  const { grouperPieces, harmoniserIdentiques, representant } = await import("../../src/lib/complements.ts");
+  const p = exemple();
+  const lm = (ref: string): Composant => ({ ref, designation: "Pilote de barre de LED LM3914 (DIP-18)", valeur: "LM3914N", quantite: 1, source: "web", broches: broches(18) });
+  p.composants.push(lm("U7"), lm("U8"));
+  const g = grouperPieces(p.composants).find((x) => x[0]!.ref === "U7")!;
+  assert.deepEqual(g.map((x) => x.ref), ["U7", "U8"]);
+  const u8 = p.composants.find((x) => x.ref === "U8")!;
+  u8.dimensions = { longueur_mm: 22.86, largeur_mm: 6.35 };
+  u8.commande = { quantite_commandee: 2, statut: STATUT_COMMANDE };
+  assert.equal(representant(g).ref, "U8");
+  assert.deepEqual(harmoniserIdentiques(p, "U8"), ["U7"]);
+  const u7 = p.composants.find((x) => x.ref === "U7")!;
+  assert.deepEqual(u7.dimensions, { longueur_mm: 22.86, largeur_mm: 6.35 });
+  assert.equal(u7.commande?.statut, STATUT_COMMANDE);
+  u7.dimensions!.longueur_mm = 1; // copie, pas une référence partagée
+  assert.equal(u8.dimensions.longueur_mm, 22.86);
+  delete u8.commande;
+  harmoniserIdentiques(p, "U8");
+  assert.equal(u7.commande, undefined);
+});
+
+test("fiche générique : le boîtier de la pièce l'emporte sur les cotes de la fiche", () => {
+  const f: FicheInventaire = { id: "t4-sup", nom: "Support de circuit intégré", famille: "Supports", tiroir: "T4", dimensions: { longueur_mm: 22.9, largeur_mm: 6.4, hauteur_mm: 3.3 } };
+  const dip8: Composant = { ref: "XS3", designation: "Support de circuit intégré DIP-8", quantite: 1, source: "inventaire", inventaire_id: "t4-sup" };
+  const a = dimensionsAuto(dip8, f);
+  assert.equal(a?.standard, true);
+  assert.equal(a?.dimensions.longueur_mm, 9.3);
+  const sansBoitier: Composant = { ...dip8, designation: "Support de circuit intégré" };
+  assert.deepEqual(dimensionsAuto(sansBoitier, f), { dimensions: f.dimensions, standard: false });
 });

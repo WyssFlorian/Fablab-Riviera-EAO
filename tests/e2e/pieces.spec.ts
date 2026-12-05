@@ -200,3 +200,35 @@ test("ajout manuel au stock : cotes standard du boîtier, saisie obligatoire, fi
   await fen.getByRole("button", { name: "Fermer" }).click();
   await expect(fen).toHaveCount(0);
 });
+
+test("pièce commandée sans lien : le statut change quand même", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.locator("#ouvrir-inventaire").setInputFiles({ name: "inventaire.json", mimeType: "application/json", buffer: INVENTAIRE });
+  const d = z.locator("#dialogue-pieces");
+  await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
+  await d.getByRole("button", { name: "Lire la réponse" }).click();
+  const liste = z.locator("#liste-pieces");
+  const aCommander = liste.locator("li", { hasText: "À commander" }).first();
+  await aCommander.getByRole("button", { name: /^Compléter/ }).click();
+  const fen = page.locator("dialog.fenetre-complement");
+  await fen.getByLabel(/Pièce commandée \(statut/).check();
+  await fen.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fen).toHaveCount(0);
+  await expect(liste).toContainText("commande en cours, emplacement à confirmer");
+});
+
+test("pièces identiques groupées sur une ligne (thermostat : U1, U2)", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const liste = page.locator("#liste-pieces");
+  const groupe = liste.locator("li.groupe", { hasText: "LM3914" });
+  await expect(groupe).toHaveCount(1);
+  await expect(groupe.locator(".ref")).toHaveText("U1, U2");
+  await expect(groupe).toContainText("× 2");
+  await groupe.getByRole("button", { name: /^Compléter/ }).click();
+  const fen = page.locator("dialog.fenetre-complement");
+  await expect(fen.locator("#titre-complement")).toHaveText("Compléter U1, U2");
+  await fen.getByLabel("Numéro exact de l'article").fill("LM3914N-1");
+  await fen.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fen).toHaveCount(0);
+  await sansDebord(page);
+});

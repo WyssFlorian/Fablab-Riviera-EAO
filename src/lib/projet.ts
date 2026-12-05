@@ -34,7 +34,7 @@ export interface Composant {
   /** Points de montage électriques (broches, connecteurs) et trous de fixation, repris de l'inventaire. */
   montage?: Montage;
   /** Pièce commandée : lien de la commande (privé), quantité, statut. */
-  commande?: { lien: string; quantite_commandee: number; statut: string };
+  commande?: { lien?: string; quantite_commandee: number; statut: string };
   /** Compléments saisis pour une pièce du stock. */
   stock?: { quantite?: string; emplacement?: string };
 }
