@@ -186,6 +186,9 @@ test("lecture d'une photo ou d'une capture d'écran, sans lien", () => {
   const lu = appliquerLecture(p, "U9", "", { reference: "1602A", dimensions: { longueur_mm: 80, largeur_mm: 36 }, points_a_verifier: [] }, true);
   assert.equal(lu?.reference, "1602A");
   assert.equal(lu?.dimensions?.longueur_mm, 80);
-  assert.equal(lu?.commande, undefined); // pas de lien : pas de commande déclarée
+  // commande déclarée même sans lien (le lien est facultatif)
+  assert.deepEqual(lu?.commande, { quantite_commandee: 1, statut: STATUT_COMMANDE });
+  const cs = complementsStock(p, []);
+  assert.equal(cs.find((x) => x.nom.includes("LCD"))?.lien_commande, undefined);
   assert.equal(lu?.fiche_technique, undefined);
 });

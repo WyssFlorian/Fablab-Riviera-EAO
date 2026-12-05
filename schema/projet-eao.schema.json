@@ -101,7 +101,7 @@
             "description": "Pièce commandée : le lien reste dans le projet et la file privée, jamais dans l'inventaire public.",
             "type": "object",
             "additionalProperties": false,
-            "required": ["lien", "quantite_commandee", "statut"],
+            "required": ["quantite_commandee", "statut"],
             "properties": {
               "lien": { "type": "string", "pattern": "^https?://", "maxLength": 500 },
               "quantite_commandee": { "type": "integer", "minimum": 1, "maximum": 10000 },

@@ -200,16 +200,16 @@ export function appliquerLecture(p: Projet, ref: string, lien: string, l: Lectur
   if (l.valeur && !c.valeur) c.valeur = l.valeur;
   if (l.dimensions) c.dimensions = { ...c.dimensions, ...l.dimensions };
   if (!c.broches?.length && l.broches) c.broches = l.broches.map((b) => ({ ...b }));
-  if (commande && lienValide) {
+  if (commande) {
     const lot = l.quantite_lot ?? 1;
     const qte = Math.max(1, quantiteCommandee ?? lot);
-    c.commande = { lien, quantite_commandee: qte, statut: STATUT_COMMANDE };
+    c.commande = { ...(lienValide ? { lien } : c.commande?.lien ? { lien: c.commande.lien } : {}), quantite_commandee: qte, statut: STATUT_COMMANDE };
     if (l.fiche_technique) c.fiche_technique = l.fiche_technique;
     c.source = "web";
-  } else if (!commande) {
+  } else {
     const ft = l.fiche_technique ?? (lienValide ? lien : undefined);
     if (ft) c.fiche_technique = ft;
-  } else if (l.fiche_technique) c.fiche_technique = l.fiche_technique;
+  }
   for (const t of l.points_a_verifier) ajouterVerif(p, `${ref} : ${t}`);
   ajouterVerif(p, `${ref} : dimensions lues par Claude, à contrôler au pied à coulisse à la réception de la pièce.`);
   return c;
@@ -284,7 +284,7 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
     if (c.stock?.emplacement) x.emplacement = c.stock.emplacement;
     if (c.commande) {
       x.statut = c.commande.statut;
-      x.lien_commande = c.commande.lien;
+      if (c.commande.lien) x.lien_commande = c.commande.lien;
       x.quantite = `${c.commande.quantite_commandee} commandé${c.commande.quantite_commandee > 1 ? "s" : ""}`;
       const reste = c.commande.quantite_commandee - utilisees(p, c);
       if (reste > 0) x.reste_en_stock = reste;

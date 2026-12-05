@@ -561,8 +561,10 @@ export class Pieces {
       else delete x.dimensions;
       if (val("reference")) x.reference = val("reference");
       if (ft) x.fiche_technique = ft;
-      if (genre() === "commande" && lien) {
-        x.commande = { lien, quantite_commandee: Math.max(1, Math.round(Number(val("quantite_commandee")) || x.quantite)), statut: STATUT_COMMANDE };
+      if (genre() === "commande") {
+        // le lien de commande est utile (privé) mais pas obligatoire : le statut change dès qu'on coche « Pièce commandée »
+        const l = lien || x.commande?.lien;
+        x.commande = { ...(l ? { lien: l } : {}), quantite_commandee: Math.max(1, Math.round(Number(val("quantite_commandee")) || x.quantite)), statut: STATUT_COMMANDE };
         x.source = "web";
       } else if (genre() === "fiche") {
         // compléter seulement : la pièce ne passe pas (ou plus) en « commande en cours »
