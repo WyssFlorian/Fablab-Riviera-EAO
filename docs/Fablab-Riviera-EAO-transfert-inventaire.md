@@ -34,6 +34,10 @@ Dans l'EAO, les membres complètent les pièces du stock (fiche technique, dimen
 1. Code de lecture réservé au projet Inventaire : secret `CODE_INVENTAIRE` du relais, posé par Florian ; il ne permet que de lire et vider la file (ni IA ni moteur). Dans l'environnement de la tâche (jamais dans un fichier) : `EAO_CODE_INVENTAIRE=…`.
 2. Dans le dépôt EAO : `npm run complements -- complements-stock-AAAA-MM-JJ.json` (fichier privé, ignoré par git).
 3. Reporter chaque complément dans l'inventaire source, **après validation de Florian** : `inventaire_id` présent = fiche existante à compléter ; absent = nouvelle pièce commandée (`reste_en_stock` = pièces en plus après le projet).
+   Deux signalements viennent de la photo du tiroir :
+   - `introuvable: true` : la pièce n'est pas à l'emplacement indiqué. Vérifier le tiroir avant de corriger la fiche, ne pas la supprimer d'office.
+   - `repere: {x, y, precision: "manuel"}` (en % de la photo) : nouveau repère proposé par un membre, à reporter tel quel après validation.
+   La confirmation de sortie de stock (pièces prélevées) viendra de l'étape « montage » de l'EAO, pas encore construite.
 4. Les `dimensions` (mm) passent dans la copie publique ; le `lien_commande` **jamais** (il reste dans la source privée).
 5. Une fois intégrés : `npm run complements -- complements-stock-AAAA-MM-JJ.json --retirer` pour vider la file, puis la PR « Mise à jour inventaire » habituelle.
 

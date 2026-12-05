@@ -231,3 +231,16 @@ test("code Inventaire : lit et vide la file, mais n'ouvre ni l'IA ni le moteur",
   const moteur = new Request("https://relais.test/moteur/drc", { method: "POST", headers: { origin: ORIGINE, "x-code-membre": "inv-secret" }, body: "{}" });
   assert.equal((await relais.fetch(moteur, e)).status, 401);
 });
+
+test("compléments : signalements « introuvable » et repère corrigé", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace });
+  const ok = await relais.fetch(compl("POST", "/complements", { complements: [
+    { inventaire_id: "t1-a", nom: "LED", introuvable: true },
+    { inventaire_id: "t1-a", nom: "LED", repere: { x: 40, y: 60, precision: "zone" } },
+  ] }), e);
+  assert.equal(ok.status, 200);
+  const j = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  assert.deepEqual(j.depots[0]!.complements[1]!.repere, { x: 40, y: 60, precision: "manuel" });
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", introuvable: true }] }), e)).status, 400, "sans fiche visée");
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ inventaire_id: "a", nom: "X", repere: { x: 140, y: 2 } }] }), e)).status, 400);
+});

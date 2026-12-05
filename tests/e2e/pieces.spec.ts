@@ -109,8 +109,18 @@ test("voir une pièce sur la photo de son tiroir, avertissement des tiroirs priv
   const img = fen.locator("img");
   await expect(img).toHaveAttribute("src", "photos/tiroir-p1.jpg");
   await expect.poll(() => img.evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth)).toBeGreaterThan(0);
-  await expect(fen.locator(".repere")).toBeVisible();
+  await expect(fen.locator(".repere:not(.nouveau)")).toBeVisible();
   await sansDebord(page);
+  // corriger le repère : un clic sur la photo pose le nouveau repère
+  await fen.getByRole("button", { name: "Corriger le repère" }).click();
+  await expect(fen.getByRole("button", { name: "Corriger le repère" })).toHaveAttribute("aria-pressed", "true");
+  await img.click({ position: { x: 20, y: 20 } });
+  await expect(fen.locator(".repere.nouveau")).toBeVisible();
+  await fen.getByRole("button", { name: "Envoyer la correction" }).click();
+  // version de test sans relais : la page le dit au lieu de prétendre l'avoir envoyé
+  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci/);
+  await fen.getByRole("button", { name: "Pièce introuvable ici" }).click();
+  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci/);
   await fen.getByRole("button", { name: "Fermer" }).click();
   await expect(fen).toHaveCount(0);
 });

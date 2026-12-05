@@ -31,6 +31,7 @@ import {
   appliquerComplements,
   appliquerLecture,
   complementsStock,
+  signalement,
   construireInviteLien,
   informationsManquantes,
   lireDimensions,
@@ -114,17 +115,61 @@ export class Pieces {
       <figure class="photo-tiroir">
         <img src="${echapper(pr.photo)}" alt="Photo du ${echapper(nomTiroir(f.tiroir).toLowerCase())}" />
         <span class="repere${approx ? " approx" : ""}" style="left:${pr.repere.x}%;top:${pr.repere.y}%" aria-hidden="true"></span>
+        <span class="repere nouveau" aria-hidden="true" hidden></span>
         <figcaption class="note" hidden>Photo non disponible dans cette version de la page.</figcaption>
-      </figure>`;
+      </figure>
+      <div class="ligne signaler">
+        <button class="btn discret" type="button" data-signal="introuvable">Pièce introuvable ici</button>
+        <button class="btn discret" type="button" data-signal="repere" aria-pressed="false">Corriger le repère</button>
+        <button class="btn" type="button" data-signal="envoyer-repere" hidden>Envoyer la correction</button>
+      </div>
+      <p class="note" data-r="etat-signal" aria-live="polite"></p>`;
     const img = fen.querySelector("img")!;
     img.addEventListener("error", () => {
       img.hidden = true;
       fen.querySelector<HTMLElement>(".repere")!.hidden = true;
       fen.querySelector<HTMLElement>("figcaption")!.hidden = false;
     });
+    // signalements pour le stock : envoyés tout de suite dans la file privée
+    const etat = fen.querySelector<HTMLElement>('[data-r="etat-signal"]')!;
+    const nouveau = fen.querySelector<HTMLElement>(".repere.nouveau")!;
+    const boutonRepere = fen.querySelector<HTMLButtonElement>('[data-signal="repere"]')!;
+    const boutonEnvoyer = fen.querySelector<HTMLButtonElement>('[data-signal="envoyer-repere"]')!;
+    let place: { x: number; y: number } | null = null;
+    const envoyer = async (x: ComplementStock, merci: string) => {
+      etat.textContent = "Envoi…";
+      const err = await deposerComplements([x]);
+      if (err) {
+        etat.textContent = err;
+        return;
+      }
+      retenirComplements([x]);
+      appliquerComplements(this.fiches, [x]);
+      etat.textContent = merci;
+    };
+    const titre = () => this.lien.projet()?.meta.titre ?? "Recherche dans l'inventaire";
+    img.addEventListener("click", (ev) => {
+      if (boutonRepere.getAttribute("aria-pressed") !== "true") return;
+      const r = img.getBoundingClientRect();
+      place = { x: ((ev.clientX - r.left) / r.width) * 100, y: ((ev.clientY - r.top) / r.height) * 100 };
+      nouveau.style.left = `${place.x}%`;
+      nouveau.style.top = `${place.y}%`;
+      nouveau.hidden = false;
+      boutonEnvoyer.hidden = false;
+      etat.textContent = "Nouveau repère posé. Envoie la correction, ou clique ailleurs pour le déplacer.";
+    });
     fen.addEventListener("click", (ev) => {
       const t = ev.target as HTMLElement;
-      if (t === fen || t.closest("[data-fermer]")) fen.close();
+      if (t === fen || t.closest("[data-fermer]")) return fen.close();
+      const signal = t.closest<HTMLButtonElement>("[data-signal]")?.dataset.signal;
+      if (signal === "introuvable") void envoyer(signalement(f, titre(), { introuvable: true }), "Merci : la pièce est signalée introuvable à cet emplacement. Un·e animateur·ice vérifiera le tiroir.");
+      if (signal === "repere") {
+        const actif = boutonRepere.getAttribute("aria-pressed") !== "true";
+        boutonRepere.setAttribute("aria-pressed", String(actif));
+        img.classList.toggle("pointer", actif);
+        etat.textContent = actif ? "Clique sur la photo à l'endroit où se trouve vraiment la pièce." : "";
+      }
+      if (signal === "envoyer-repere" && place) void envoyer(signalement(f, titre(), { repere: place }), "Merci : la correction du repère est envoyée.");
     });
     fen.addEventListener("close", () => fen.remove());
     document.body.append(fen);
