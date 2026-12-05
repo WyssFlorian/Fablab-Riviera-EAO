@@ -28,6 +28,9 @@ from . import kicad
 # sinon connecteur générique : une erreur de correspondance ne peut plus perdre de liaison.
 SYMBOLES: list[tuple[str, str, str]] = [
     (r"\bLM ?358\b", "Amplifier_Operational", "LM358"),
+    (r"\bLM ?3914", "Driver_LED", "LM3914N"),
+    (r"barre de 10 LED|bargraph", "LED", "HLCP-J100"),
+    (r"interrupteur", "Switch", "SW_SPST"),
     (r"\bBC ?337\b", "Transistor_BJT", "BC337"),
     (r"\bNTC\b|thermistance", "Device", "Thermistor_NTC"),
     (r"potentiom[eè]tre", "Device", "R_Potentiometer"),
@@ -88,6 +91,8 @@ def symbole(c: dict[str, Any]) -> tuple[str, str] | None:
     t = f'{c.get("designation", "")} {c.get("valeur", "")}'
     prefixe_u = re.match(r"(U|IC)\d", c.get("ref", ""))
     for motif, lib, nom in SYMBOLES:
+        if nom == "HLCP-J100" and len(c.get("broches") or []) not in (0, 20):
+            continue
         if nom == "LED" and (prefixe_u or len(c.get("broches") or []) > 2):
             continue  # pilote de LED (LM3914), barre de LED : pas une LED à 2 broches
         if re.search(motif, t, re.I):
