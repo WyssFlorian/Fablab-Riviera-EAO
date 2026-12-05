@@ -222,3 +222,12 @@ test("compléments : champs inconnus ignorés, dimensions et liens contrôlés, 
   const j = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
   assert.deepEqual(Object.keys(j.depots[0]!.complements[0]!), ["nom"]);
 });
+
+test("code Inventaire : lit et vide la file, mais n'ouvre ni l'IA ni le moteur", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace, CODE_INVENTAIRE: "inv-secret" });
+  const ok = await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "inv-secret" }), e);
+  assert.equal(ok.status, 200);
+  assert.equal((await relais.fetch(demande(simple, { "x-code-membre": "inv-secret" }), e)).status, 401);
+  const moteur = new Request("https://relais.test/moteur/drc", { method: "POST", headers: { origin: ORIGINE, "x-code-membre": "inv-secret" }, body: "{}" });
+  assert.equal((await relais.fetch(moteur, e)).status, 401);
+});
