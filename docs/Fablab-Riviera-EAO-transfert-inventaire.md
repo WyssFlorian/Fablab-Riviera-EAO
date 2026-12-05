@@ -35,6 +35,7 @@ Dans l'EAO, les membres complètent les pièces du stock (fiche technique, dimen
 2. Dans le dépôt EAO : `npm run complements -- complements-stock-AAAA-MM-JJ.json` (fichier privé, ignoré par git).
 3. Reporter chaque complément dans l'inventaire source, **après validation de Florian** : `inventaire_id` présent = fiche existante à compléter ; absent = nouvelle pièce commandée (`reste_en_stock` = pièces en plus après le projet).
    Deux signalements viennent de la photo du tiroir :
+   - Les deux portent `tiroir` (ex. « T3 ») et `emplacement` (ex. « T3 R2-C4 ») : là où la fiche situe la pièce.
    - `introuvable: true` : la pièce n'est pas à l'emplacement indiqué. Vérifier le tiroir avant de corriger la fiche, ne pas la supprimer d'office.
    - `repere: {x, y, precision: "manuel"}` (en % de la photo) : nouveau repère proposé par un membre, à reporter tel quel après validation.
    - `ajout_manuel: true` (statut « ajout manuel, à valider ») : article ajouté à la main par un membre, hors des tiroirs d'électronique (moteur, capteur, outil…). Champs en plus : `famille`, `boitier`, `remarque`. C'est une nouvelle fiche à créer après validation, à l'`emplacement` indiqué.

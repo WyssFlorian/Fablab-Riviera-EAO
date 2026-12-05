@@ -1,6 +1,6 @@
 // Interface de l'étape 2 : recherche dans l'inventaire du Fablab, liste de pièces, Claude, recherche web.
 import type { Projet } from "./lib/projet.ts";
-import type { EtatIA } from "./lib/ia.ts";
+import { MESSAGE_IMAGES_COPIER, type EtatIA } from "./lib/ia.ts";
 import {
   ajouterDepuisInventaire,
   chercher,
@@ -63,6 +63,23 @@ function retenirComplements(cs: ComplementStock[]): void {
     localStorage.setItem(CLE_COMPLEMENTS, JSON.stringify([...garde, ...cs].slice(-300)));
   } catch {
     /* stockage indisponible : la file du relais garde tout */
+  }
+}
+
+/** Réduit une photo (côté le plus long 1600 px, JPEG) avant de la joindre ; rend l'original si impossible. */
+async function reduireImage(f: File): Promise<Blob> {
+  try {
+    const bmp = await createImageBitmap(f);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const toile = document.createElement("canvas");
+    toile.width = Math.round(bmp.width * k);
+    toile.height = Math.round(bmp.height * k);
+    toile.getContext("2d")!.drawImage(bmp, 0, 0, toile.width, toile.height);
+    bmp.close();
+    const b = await new Promise<Blob | null>((ok) => toile.toBlob(ok, "image/jpeg", 0.85));
+    return b ?? f;
+  } catch {
+    return f;
   }
 }
 
@@ -404,6 +421,12 @@ export class Pieces {
           <div class="ligne"><button class="btn discret" type="button" data-r="coller">Coller le lien</button></div>
           <div data-quantite><label class="champ court"><span>Quantité commandée</span><input type="number" min="1" step="1" data-c="quantite_commandee" value="${c.commande?.quantite_commandee ?? ""}" /></label>
           <p class="note">Statut : « ${STATUT_COMMANDE} ». Quantité et tiroir se complètent à la réception.</p></div>
+          <div class="photos-piece">
+            <span class="fichier"><span class="btn discret" aria-hidden="true">Photo ou capture d'écran</span><input type="file" accept="image/*" multiple data-c="photos" aria-label="Ajouter une photo ou une capture d'écran de l'article" /></span>
+            <span class="note">Quand la page ne se laisse pas lire ni copier : capture de la fiche de l'article (caractéristiques, dimensions, contenu du lot) ou photo de la pièce. Jusqu'à 4 images.</span>
+            <div class="vignettes" data-r="vignettes"></div>
+            <p class="note" data-r="note-photos" hidden></p>
+          </div>
           <details><summary>Claude ne peut pas ouvrir le lien ?</summary>
             <label class="champ large"><span>Colle ici le texte de la page ou les cotes de la fiche technique</span><textarea data-c="texte" rows="4"></textarea></label></details>
           <div data-r="dialogue-lien"></div>
@@ -438,12 +461,44 @@ export class Pieces {
       if (x.fiche_technique) fen.querySelector<HTMLInputElement>('[data-c="fiche_technique"]')!.value = x.fiche_technique;
       if (x.commande) fen.querySelector<HTMLInputElement>('[data-c="quantite_commandee"]')!.value = String(x.commande.quantite_commandee);
     };
+    // photos ou captures jointes : réduites dans la page, jamais envoyées au stock ni publiées
+    const photos: { blob: Blob; url: string }[] = [];
+    const vignettes = fen.querySelector<HTMLElement>('[data-r="vignettes"]')!;
+    const rendreVignettes = () => {
+      vignettes.innerHTML = photos
+        .map((x, i) => `<figure><img src="${x.url}" alt="Image ${i + 1}" /><button class="btn discret" type="button" data-retirer-photo="${i}" aria-label="Retirer l'image ${i + 1}">Retirer</button></figure>`)
+        .join("");
+      const note = fen.querySelector<HTMLElement>('[data-r="note-photos"]')!;
+      note.hidden = !photos.length || this.lien.etatIA().voie === "artefact";
+      note.textContent = MESSAGE_IMAGES_COPIER;
+      dialogue.majInvite();
+    };
+    vignettes.addEventListener("click", (ev) => {
+      const i = Number((ev.target as HTMLElement).closest<HTMLElement>("[data-retirer-photo]")?.dataset.retirerPhoto ?? NaN);
+      if (Number.isNaN(i)) return;
+      URL.revokeObjectURL(photos[i]!.url);
+      photos.splice(i, 1);
+      rendreVignettes();
+    });
+    fen.querySelector<HTMLInputElement>('[data-c="photos"]')!.addEventListener("change", async (ev) => {
+      const input = ev.target as HTMLInputElement;
+      for (const f of Array.from(input.files ?? []).slice(0, 4 - photos.length)) {
+        const blob = await reduireImage(f);
+        photos.push({ blob, url: URL.createObjectURL(blob) });
+      }
+      input.value = "";
+      rendreVignettes();
+    });
     const dialogue = new DialogueIA(fen.querySelector<HTMLElement>('[data-r="dialogue-lien"]')!, this.lien.etatIA, {
       tache: "pieces",
       titre: "Lire le lien avec Claude",
       intro: "Claude lit la page ou la fiche technique et donne les dimensions, la référence exacte et la quantité du lot. Contrôle toujours les cotes sur la pièce.",
-      invite: () => construireInviteLien(c, val("lien") || "(pas de lien)", val("texte")),
-      avant: () => (/^https?:\/\//.test(val("lien")) ? null : "Colle d'abord le lien de la pièce (il commence par https://)."),
+      invite: () => construireInviteLien(c, val("lien") || "(pas de lien)", val("texte"), photos.length),
+      images: () => photos.map((x) => x.blob),
+      avant: () =>
+        /^https?:\/\//.test(val("lien")) || photos.length || val("texte")
+          ? null
+          : "Colle d'abord le lien de la pièce (il commence par https://), ou ajoute une photo ou une capture d'écran.",
       traiter: (texte) => {
         const r = lireReponseLien(texte);
         if (!r.ok || !r.lecture) throw new Error(r.erreurs.join(" "));
@@ -522,7 +577,10 @@ export class Pieces {
       this.rendreListe();
       fen.close();
     });
-    fen.addEventListener("close", () => fen.remove());
+    fen.addEventListener("close", () => {
+      for (const x of photos) URL.revokeObjectURL(x.url);
+      fen.remove();
+    });
     fen.showModal();
   }
 

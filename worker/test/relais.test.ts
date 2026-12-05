@@ -265,6 +265,12 @@ test("ajout manuel au stock : champs famille, boîtier, remarque et drapeaux acc
   assert.equal(x.famille, "Moteurs");
   assert.equal(x.ajout_manuel, true);
   assert.equal(x.remarque, "Câble 4 fils");
+  const sig = await relais.fetch(compl("POST", "/complements", { complements: [{ inventaire_id: "t3-a", nom: "LED", introuvable: true, tiroir: "T3", emplacement: "T3 R2-C4", saisi_le: "2026-12-05" }] }), e);
+  assert.equal(sig.status, 200);
+  const tout = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  const s = tout.depots.flatMap((d) => d.complements).find((y) => y.inventaire_id === "t3-a")!;
+  assert.equal(s.tiroir, "T3");
+  assert.equal(s.emplacement, "T3 R2-C4");
   const faux = await relais.fetch(compl("POST", "/complements", { complements: [{ ...c, ajout_manuel: "oui" }] }), e);
   assert.equal(faux.status, 400);
 });

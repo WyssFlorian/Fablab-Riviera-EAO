@@ -112,11 +112,14 @@ test("signalements depuis la photo : pièce introuvable, repère corrigé", asyn
   const a = signalement(f, "Test", { introuvable: true });
   const b = signalement(f, "Test", { repere: { x: 42.345, y: 120 } });
   assert.equal(a.introuvable, true);
+  assert.equal(a.tiroir, "T1");
+  assert.equal(a.emplacement, "T1 T1-2");
   assert.deepEqual(b.repere, { x: 42.3, y: 100, precision: "manuel" });
   const inv = [f];
   appliquerComplements(inv, [a, b]);
   assert.deepEqual(inv[0]!.repere, { x: 42.3, y: 100, precision: "manuel" });
   assert.match(inv[0]!.statut!, /introuvable/);
+  assert.equal(inv[0]!.emplacement, "T1-2"); // un signalement ne réécrit pas l'emplacement
 });
 
 test("lien extrait d'un texte de partage de boutique", () => {
@@ -171,4 +174,18 @@ test("ajout manuel au stock : champs obligatoires, cotes standard, lien extrait"
   const mesure = ajoutManuel({ nom: "NE555", boitier: "DIP-8", quantite: "1", emplacement: "A2", dimensions: { longueur_mm: 9.6 } }, "Ajout manuel");
   assert.equal(mesure.complement?.dimensions_standard, undefined);
   assert.deepEqual(ajoutManuel({ nom: "X", quantite: "1", emplacement: "A2", fiche_technique: "pas un lien" }, "p").erreurs, ["Un lien doit commencer par https://"]);
+});
+
+test("lecture d'une photo ou d'une capture d'écran, sans lien", () => {
+  const p = avecEcran();
+  const c = p.composants.find((x) => x.ref === "U9")!;
+  const invite = construireInviteLien(c, "(pas de lien)", "", 2);
+  assert.match(invite, /2 images jointes/);
+  assert.match(invite, /n'estime pas une dimension à l'œil/);
+  assert.doesNotMatch(construireInviteLien(c, "https://exemple.org/x"), /jointe/);
+  const lu = appliquerLecture(p, "U9", "", { reference: "1602A", dimensions: { longueur_mm: 80, largeur_mm: 36 }, points_a_verifier: [] }, true);
+  assert.equal(lu?.reference, "1602A");
+  assert.equal(lu?.dimensions?.longueur_mm, 80);
+  assert.equal(lu?.commande, undefined); // pas de lien : pas de commande déclarée
+  assert.equal(lu?.fiche_technique, undefined);
 });

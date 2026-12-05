@@ -14,6 +14,8 @@ export interface ConfigDialogue {
   invite(): string;
   /** Rend un message d'empêchement (rien à demander encore), ou null. */
   avant?(): string | null;
+  /** Photos ou captures d'écran à joindre (voie artefact) ; vide = texte seul. */
+  images?(): Blob[];
   /** Traite la réponse ; rend le message de succès ou lève une Error avec un message pour la personne. */
   traiter(texte: string, voie: string): { message: string; explication: string };
 }
@@ -109,6 +111,7 @@ export class DialogueIA {
         tache: this.c.tache,
         codeMembre: (this.el("code") as HTMLInputElement | null)?.value.trim(),
         onTexte: (t) => (sortie.textContent = t),
+        images: this.c.images?.(),
       });
       this.traiter(texte, this.etat().voie);
     } catch (e) {

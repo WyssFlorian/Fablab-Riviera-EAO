@@ -255,3 +255,10 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 .photo-tiroir img.pointer { cursor: crosshair; outline: 3px dashed var(--accent); outline-offset: 2px; }
 .photo-tiroir .repere.nouveau { box-shadow: 0 0 0 3px #1d7a46, 0 0 12px 4px rgb(0 0 0 / .6); animation: none; }
 .signaler { flex-wrap: wrap; gap: 8px; }
+
+/* Photos ou captures d'écran jointes à « Compléter » */
+.photos-piece { display: grid; gap: 6px; }
+.vignettes { display: flex; flex-wrap: wrap; gap: 8px; }
+.vignettes:empty { display: none; }
+.vignettes figure { margin: 0; display: grid; gap: 4px; justify-items: center; }
+.vignettes img { width: 96px; height: 96px; object-fit: cover; border-radius: 6px; border: 1px solid var(--line); }
