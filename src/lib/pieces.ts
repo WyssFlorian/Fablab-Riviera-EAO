@@ -1,6 +1,6 @@
 // Recherche de pièces : inventaire du Fablab d'abord, puis recherche web.
 // Tout fonctionne sans IA : la recherche dans l'inventaire est locale.
-import { PRECISIONS_MONTAGE, TYPES_MONTAGE, type Composant, type Dimensions, type Montage, type Projet } from "./projet.ts";
+import { type Composant, type Dimensions, type Montage, type Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 
 /** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
@@ -120,36 +120,34 @@ const nombre = (v: unknown, min: number, max: number): number | undefined =>
   typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? Math.round(v * 1000) / 1000 : undefined;
 
 /**
- * Points de montage d'une fiche : seulement des nombres en mm, des noms de broches courts et les clés connues.
- * Rend undefined si la forme n'est pas reconnue (rien d'autre n'est recopié, ni note ni source).
+ * Points de montage d'une fiche (format convenu avec l'EAO) : seulement des nombres en mm, des noms de broches
+ * courts et les clés connues. Rend undefined si la forme n'est pas reconnue (rien d'autre n'est recopié).
  */
 export function lireMontage(brut: unknown): Montage | undefined {
   if (!brut || typeof brut !== "object" || Array.isArray(brut)) return undefined;
   const o = brut as Record<string, unknown>;
-  if (!(TYPES_MONTAGE as readonly unknown[]).includes(o.type) || !(PRECISIONS_MONTAGE as readonly unknown[]).includes(o.precision)) return undefined;
-  if (!Array.isArray(o.pastilles) || o.pastilles.length > 200) return undefined;
-  const pastilles: Montage["pastilles"] = [];
-  const vus = new Set<number>();
-  for (const b of o.pastilles) {
+  if (!Array.isArray(o.broches) || !o.broches.length || o.broches.length > 200) return undefined;
+  const texte = (v: unknown, max: number) => (typeof v === "string" && v.trim() && v.trim().length <= max && !/https?:|\//.test(v) ? v.trim() : undefined);
+  const broches: Montage["broches"] = [];
+  const vus = new Set<string>();
+  for (const b of o.broches) {
     if (!b || typeof b !== "object") return undefined;
     const q = b as Record<string, unknown>;
-    if (!Number.isInteger(q.n) || (q.n as number) < 1 || (q.n as number) > 200 || vus.has(q.n as number)) return undefined;
-    vus.add(q.n as number);
-    const p: Montage["pastilles"][number] = { n: q.n as number };
-    if (typeof q.nom === "string" && q.nom.trim() && !/https?:|\//.test(q.nom)) p.nom = q.nom.trim().slice(0, 24);
+    const nom = texte(q.nom, 10);
     const x = nombre(q.x, -300, 300);
     const y = nombre(q.y, -300, 300);
-    if (x !== undefined && y !== undefined) Object.assign(p, { x, y });
+    if (!nom || vus.has(nom) || x === undefined || y === undefined) return undefined;
+    vus.add(nom);
+    const p: Montage["broches"][number] = { nom, x, y };
+    const fonction = texte(q.fonction, 24);
+    if (fonction) p.fonction = fonction;
     const percage = nombre(q.percage, 0.01, 10);
     if (percage !== undefined) p.percage = percage;
-    pastilles.push(p);
+    broches.push(p);
   }
-  const m: Montage = { type: o.type as Montage["type"], pastilles, precision: o.precision as Montage["precision"] };
-  const c = o.corps as Record<string, unknown> | undefined;
-  if (c && typeof c === "object") {
-    const v = ["x0", "y0", "x1", "y1"].map((k) => nombre(c[k], -300, 300));
-    if (v.every((z) => z !== undefined)) m.corps = { x0: v[0]!, y0: v[1]!, x1: v[2]!, y1: v[3]! };
-  }
+  const m: Montage = { broches };
+  const pas = nombre(o.pas_mm, 0.01, 50);
+  if (pas !== undefined) m.pas_mm = pas;
   if (Array.isArray(o.fixations)) {
     const f = o.fixations
       .map((t) => (t && typeof t === "object" ? (t as Record<string, unknown>) : {}))
@@ -161,10 +159,11 @@ export function lireMontage(brut: unknown): Montage | undefined {
   return m;
 }
 
-/** Reprend sur le composant les points de montage de la fiche (pour l'empreinte de la carte). */
+/** Reprend sur le composant les points de montage et les dimensions de la fiche (pour l'empreinte de la carte). */
 function reprendreMontage(c: Composant, f: FicheInventaire): void {
   if (f.montage) c.montage = structuredClone(f.montage);
   else delete c.montage;
+  if (f.dimensions && !c.dimensions) c.dimensions = { ...f.dimensions };
 }
 
 /**
@@ -231,7 +230,8 @@ export function reduireInventaire(
     if (rep) reperes.set(fiche, rep);
     const dims = lireDimensionsFiche(o.dimensions);
     if (dims) fiche.dimensions = dims;
-    const montage = lireMontage(o.montage);
+    // Points de montage encore incertains (montage_a_verifier dans la source) : pas publiés.
+    const montage = o.montage_a_verifier === true ? undefined : lireMontage(o.montage);
     if (montage) fiche.montage = montage;
     composants.push(fiche);
   }

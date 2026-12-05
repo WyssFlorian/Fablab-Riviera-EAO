@@ -20,16 +20,22 @@ nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référen
 
 ### Points de montage (`montage`)
 
-Position des points de raccordement électriques (broches, bornes, connecteurs) et des trous de fixation, pour que l'EAO dessine l'empreinte exacte de la pièce sur la carte.
+Position des broches (points de raccordement électriques) et des trous de fixation, pour que l'EAO dessine l'empreinte exacte de la pièce sur la carte. Format convenu entre l'EAO et le projet « Inventaire » :
 
-- Unité : mm. Vue de dessus, côté composants. Origine = pastille 1 ; `x` vers la droite, `y` vers le bas (même repère que les empreintes de `src/lib/empreintes.ts`).
-- `type` : `traversant` (broches à souder), `cms`, `module` (carte à broches), `bornier` (bornes à vis), `fils` (sorties par fils, sans position), `panneau` (pièce de façade à cosses ou à vis).
-- `pastilles` : `[{ "n": 1, "nom": "VCC", "x": 0, "y": 0, "percage": 1.0 }, …]`. `nom` = nom de la broche sur la fiche technique ; `x`/`y` absents pour `fils` ; `percage` absent pour `cms`.
-- `corps` (facultatif) : encombrement `{ "x0", "y0", "x1", "y1" }` relatif à la pastille 1.
-- `fixations` (facultatif) : trous de vis `[{ "x", "y", "diametre" }]`, relatifs à la pastille 1.
-- `precision` : `fiche` (cotes lues sur la fiche technique ou le plan du fabricant), `standard` (boîtier normalisé : TO-92, TO-220, DIP, DO-41…), `a_verifier` (à contrôler sur la pièce : l'EAO marque l'empreinte « à vérifier »).
+```json
+"montage": {
+  "broches": [{ "nom": "1", "fonction": "IN", "x": 0, "y": 0, "percage": 1.1 }, …],
+  "pas_mm": 2.54,
+  "fixations": [{ "x": …, "y": …, "diametre": 3.2 }]
+}
+```
 
-Le script ne recopie que ces clés ; le test refuse tout autre champ. Une pièce prise dans l'inventaire garde ses points de montage dans le projet (`composants[].montage`), et l'empreinte de la carte les suit pour les types `traversant`, `module` et `bornier`.
+- Vue de dessus (côté composants), en mm. Origine = centre de la broche 1 ; axe `x` le long de la première rangée ; `y` vers le bas (repère des empreintes de `src/lib/empreintes.ts`). Pour un boîtier à deux rangées (DIP), la seconde rangée est à `y` négatif, numérotée dans le sens inverse des aiguilles d'une montre vu de dessus.
+- `nom` : numéro de la broche sur la fiche technique ; `fonction` (facultatif) : son rôle (IN, GND, C, B, E…).
+- Le corps de la pièce reste dans `dimensions` (`longueur_mm` le long de `x`, `largeur_mm`, `hauteur_mm`).
+- Les points de montage encore incertains restent dans la source privée (`montage_a_verifier: true`) et ne sont pas publiés.
+
+Le script ne recopie que ces clés ; le test refuse tout autre champ. Une pièce prise dans l'inventaire garde ses points de montage (et ses dimensions) dans le projet, et l'empreinte de la carte les suit.
 
 Pour chaque tiroir : identifiant, libellé, photo (`photos/tiroir-….jpg`) et avertissement éventuel.
 

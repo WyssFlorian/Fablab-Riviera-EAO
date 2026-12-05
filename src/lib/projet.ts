@@ -49,35 +49,28 @@ export interface Dimensions {
 }
 
 /**
- * Points de montage d'une pièce, en mm, vue de dessus côté composants : origine = pastille 1,
- * x vers la droite, y vers le bas (même repère que les empreintes de la carte).
+ * Points de montage d'une pièce (format convenu entre l'EAO et le projet Inventaire), en mm, vue de dessus
+ * côté composants : origine = centre de la broche 1, axe x le long de la première rangée, y vers le bas
+ * (repère des empreintes de la carte). Le corps de la pièce reste dans « dimensions ».
  */
 export interface Montage {
-  /** traversant : broches à souder ; cms : pattes en surface ; module : carte à broches ; bornier : bornes à vis ;
-   *  fils : sorties par fils (pas de pastilles fixes) ; panneau : pièce de façade raccordée par cosses ou vis. */
-  type: (typeof TYPES_MONTAGE)[number];
-  pastilles: PastilleMontage[];
-  /** Encombrement du corps, relatif à la pastille 1. */
-  corps?: { x0: number; y0: number; x1: number; y1: number };
-  /** Trous de fixation mécanique (vis), relatifs à la pastille 1. */
+  broches: BrocheMontage[];
+  /** Pas des broches (mm). */
+  pas_mm?: number;
+  /** Trous de fixation mécanique (vis). */
   fixations?: { x: number; y: number; diametre: number }[];
-  /** fiche : cotes lues sur la fiche technique ; standard : boîtier normalisé (TO-220, DIP…) ; a_verifier : à mesurer sur la pièce. */
-  precision: (typeof PRECISIONS_MONTAGE)[number];
 }
 
-export interface PastilleMontage {
-  /** Numéro de la broche (1 à n). */
-  n: number;
-  /** Nom de la broche sur la fiche technique (VCC, GND, IN, C, B, E…). */
-  nom?: string;
-  x?: number;
-  y?: number;
-  /** Perçage conseillé (mm) ; absent pour une pièce CMS. */
+export interface BrocheMontage {
+  /** Numéro de la broche sur la fiche technique (« 1 », « 2 »…). */
+  nom: string;
+  /** Rôle de la broche sur la fiche technique (IN, GND, C, B, E…), si connu. */
+  fonction?: string;
+  x: number;
+  y: number;
+  /** Perçage conseillé (mm). */
   percage?: number;
 }
-
-export const TYPES_MONTAGE = ["traversant", "cms", "module", "bornier", "fils", "panneau"] as const;
-export const PRECISIONS_MONTAGE = ["fiche", "standard", "a_verifier"] as const;
 
 export interface Net {
   nom: string;
