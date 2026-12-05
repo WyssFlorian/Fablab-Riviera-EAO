@@ -15,6 +15,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Codes membres acceptés, séparés par des virgules (secret). */
   CODES_MEMBRES?: string;
+  /** Code réservé au projet Inventaire : lit et vide la file des compléments, rien d'autre (secret). */
+  CODE_INVENTAIRE?: string;
   /** Origines autorisées, séparées par des virgules, par exemple https://eao.fablab-riviera.ch */
   ORIGINES_AUTORISEES?: string;
   /** Nombre de demandes IA par code membre et par jour (défaut 40). */
@@ -352,7 +354,9 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         if (requete.method === "POST" && url.pathname === "/complements") return deposerComplements(env, requete, cors);
         // relire ou retirer : code membre obligatoire (la file contient les liens de commande)
         const code = (requete.headers.get("x-code-membre") ?? "").trim();
-        if (!code || !liste(env.CODES_MEMBRES).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
+        const codeInventaire = (env.CODE_INVENTAIRE ?? "").trim();
+        const autorise = !!code && (liste(env.CODES_MEMBRES).some((c) => egal(c, code)) || (!!codeInventaire && egal(codeInventaire, code)));
+        if (!autorise) return json({ erreur: "Code membre inconnu." }, 401, cors);
         if (requete.method === "GET" && url.pathname === "/complements") return listerComplements(env, cors);
         const id = /^\/complements\/([\w-]{10,80})$/.exec(url.pathname)?.[1];
         if (requete.method === "DELETE" && id && env.QUOTAS) {
