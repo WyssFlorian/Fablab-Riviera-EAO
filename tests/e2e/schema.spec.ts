@@ -29,7 +29,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   const z = page.locator("#schema");
   await expect(z.locator("#erc")).toContainText("Aucune erreur ni avertissement");
   const svg = z.locator(".schema-svg svg");
@@ -47,7 +47,7 @@ test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }
 });
 
 test("schéma par copier-coller : le contrôle trouve la LED sans résistance", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   const z = page.locator("#schema");
   const d = z.locator("#dialogue-schema");
   await d.getByText("Voir l'invite").click();
@@ -73,7 +73,7 @@ test("projet sur secteur 230 V : avertissement et contrôle obligatoire", async 
 });
 
 test("l'exemple sur pile 9 V n'affiche aucun avertissement 230 V", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   await expect(page.locator("#schema #erc")).toContainText("Aucune erreur");
   await expect(page.locator(".danger")).toHaveCount(0);
 });

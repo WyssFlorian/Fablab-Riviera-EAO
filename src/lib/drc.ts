@@ -136,6 +136,14 @@ export function controlerDRC(p: Projet): PointDRC[] {
       }
     }
 
+  // chaque broche reliée a-t-elle sa pastille ? (empreinte trop petite pour la pièce)
+  const avecPastille = new Set(pads.filter((x) => x.broche).map((x) => `${x.ref}:${x.broche}`));
+  const posees = new Set(places.map((c) => c.c.ref));
+  for (const n of p.netlist.nets)
+    for (const x of n.connexions)
+      if (posees.has(x.ref) && !avecPastille.has(`${x.ref}:${x.broche}`))
+        res.push({ niveau: "erreur", message: `${x.ref}.${x.broche} (net ${n.nom}) n'a pas de pastille : l'empreinte ne correspond pas à la pièce.` });
+
   // chaque net est-il entièrement relié ? (pastilles, pistes et ponts)
   for (const net of new Set(pads.filter((x) => x.net).map((x) => x.net!))) {
     const ps = pads.filter((x) => x.net === net);

@@ -227,7 +227,8 @@ export interface PointERC {
 }
 
 const SOURCES: TypeBroche[] = ["sortie", "bidirectionnelle", "alimentation", "passive"];
-const estLED = (c: Composant) => /\bled\b/i.test(c.designation);
+/** Une LED (pas un circuit qui pilote des LED, ni une barre de LED à plusieurs broches). */
+const estLED = (c: Composant) => /\bled\b/i.test(c.designation) && !/^(U|IC)\d/.test(c.ref) && (c.broches?.length ?? 2) <= 2;
 /** Module tout fait (Arduino, ESP, carte relais…) : il a déjà son propre découplage. */
 const MODULE = /arduino|\besp\s?(32|8266|-?\d)|\bnano\b|\buno\b|\bpico\b|wemos|\bmodule\b|\bcarte\b|\bshield\b/i;
 const estCI = (c: Composant) => /^U\d/.test(c.ref) && (c.broches?.length ?? 0) > 3 && !MODULE.test(c.designation);
@@ -319,9 +320,12 @@ export function controlerERC(p: Projet): PointERC[] {
     const cle = `${[...nets].sort().join("|")}|${(c.valeur ?? "").replace(/\s+/g, "").toLowerCase()}`;
     paralleles.set(cle, [...(paralleles.get(cle) ?? []), c.ref]);
   }
+  // un 100 nF par circuit intégré nu alimenté sur ce net reste normal
+  const ciSur = (net: string) =>
+    p.composants.filter((c) => estCI(c) && c.broches!.some((x) => x.type === "alimentation" && netDe.get(`${c.ref}:${x.numero}`)?.nom === net)).length;
   for (const [cle, refs] of paralleles) {
-    if (refs.length < 2) continue;
     const [a, b] = cle.split("|");
+    if (refs.length <= Math.max(1, ciSur(a!) + ciSur(b!))) continue;
     const valeur = p.composants.find((c) => c.ref === refs[0])!.valeur;
     avert(`${refs.join(", ")}${valeur ? ` (${valeur})` : ""} sont en parallèle entre ${a} et ${b} : en général un seul suffit (un découplage par circuit intégré nu, aucun pour un module comme l'Arduino, qui a le sien).`, ...refs);
   }
@@ -413,7 +417,10 @@ export function supportsTenus(p: Projet): Map<string, Composant> {
       (c) => c !== s && !estSupport(c) && !pris.has(c.ref) && (fusible ? /^F\d/.test(c.ref) || /\bfusible\b/i.test(c.designation) : /^(U|IC)\d/.test(c.ref)),
     );
     const commun = (c: Composant) => [...(nets.get(c.ref) ?? [])].filter((n) => nets.get(s.ref)?.has(n)).length;
-    const tenu = candidats.sort((a, b) => commun(b) - commun(a))[0];
+    // un support DIP-18 tient un circuit à 18 broches
+    const n = Number(/(?:dip|tulipe)[- ]?(\d+)|(\d+)\s*broches/i.exec(s.designation)?.slice(1).find(Boolean) ?? 0);
+    const taille = (c: Composant) => (n && c.broches?.length === n ? 1 : 0);
+    const tenu = candidats.sort((a, b) => commun(b) - commun(a) || taille(b) - taille(a))[0];
     if (tenu) {
       res.set(s.ref, tenu);
       pris.add(tenu.ref);
