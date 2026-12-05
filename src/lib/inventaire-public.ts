@@ -1,9 +1,9 @@
 // Garde-fou de la copie publique de l'inventaire : rien sur les achats (fournisseur, prix exact, date, lien).
 // Photos de tiroirs et repères autorisés, dans un format strict.
-import { PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
+import { lireMontage, PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
 
 export const CLES_PUBLIQUES = new Set([
-  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions",
+  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions", "montage",
 ]);
 const CLES_REPERE = new Set(["x", "y", "precision"]);
 const CLES_RACINE = new Set(["date", "source", "composants", "tiroirs"]);
@@ -11,6 +11,12 @@ const CLES_TIROIR = new Set(["id", "nom", "photo", "avertissement"]);
 /** Photo de tiroir : fichier publié avec le site (photos/…), adresse https ou image intégrée. */
 const PHOTO = /^(photos\/[\w.-]+\.(jpe?g|png|webp)|https:\/\/\S+|data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+)$/;
 const MOTS_INTERDITS = /ali\s?-?express|prix_unitaire|date_achat|lien_produit|\bUSD\b/gi;
+
+/** JSON aux clés triées, pour comparer deux objets quel que soit l'ordre des clés. */
+const canonique = (v: unknown): string =>
+  Array.isArray(v) ? `[${v.map(canonique).join(",")}]`
+  : v && typeof v === "object" ? `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${canonique((v as Record<string, unknown>)[k])}`).join(",")}}`
+  : JSON.stringify(v);
 
 /** Liste des fuites trouvées dans une copie publique (vide si tout va bien). */
 export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): string[] {
@@ -47,6 +53,11 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
       const d = x.dimensions as Record<string, unknown> | null;
       if (!d || typeof d !== "object" || Array.isArray(d) || Object.entries(d).some(([k, v]) => !/^[a-z_]+_mm$/.test(k) || typeof v !== "number"))
         f.push(`${id} : dimensions illisibles`);
+    }
+    if (x.montage !== undefined) {
+      // La forme publiée doit être exactement celle que le lecteur garde : rien de plus (ni note, ni source).
+      const lu = lireMontage(x.montage);
+      if (!lu || canonique(lu) !== canonique(x.montage)) f.push(`${id} : points de montage illisibles ou champ non autorisé`);
     }
     for (const [k, v] of Object.entries(x)) if (typeof v === "string" && /https?:\/\//.test(v) && k !== "fiche_technique") f.push(`${id} : lien dans « ${k} »`);
   }

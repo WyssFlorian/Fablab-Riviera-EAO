@@ -16,7 +16,26 @@
 
 ## Ce que contient la copie publique
 
-nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF et repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »).
+nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) et points de montage (`montage`, ci-dessous).
+
+### Points de montage (`montage`)
+
+Position des broches (points de raccordement électriques) et des trous de fixation, pour que l'EAO dessine l'empreinte exacte de la pièce sur la carte. Format convenu entre l'EAO et le projet « Inventaire » :
+
+```json
+"montage": {
+  "broches": [{ "nom": "1", "fonction": "IN", "x": 0, "y": 0, "percage": 1.1 }, …],
+  "pas_mm": 2.54,
+  "fixations": [{ "x": …, "y": …, "diametre": 3.2 }]
+}
+```
+
+- Vue de dessus (côté composants), en mm. Origine = centre de la broche 1 ; axe `x` le long de la première rangée ; `y` vers le bas (repère des empreintes de `src/lib/empreintes.ts`). Pour un boîtier à deux rangées (DIP), la seconde rangée est à `y` négatif, numérotée dans le sens inverse des aiguilles d'une montre vu de dessus.
+- `nom` : numéro de la broche sur la fiche technique ; `fonction` (facultatif) : son rôle (IN, GND, C, B, E…).
+- Le corps de la pièce reste dans `dimensions` (`longueur_mm` le long de `x`, `largeur_mm`, `hauteur_mm`).
+- Les points de montage encore incertains restent dans la source privée (`montage_a_verifier: true`) et ne sont pas publiés.
+
+Le script ne recopie que ces clés ; le test refuse tout autre champ. Une pièce prise dans l'inventaire garde ses points de montage (et ses dimensions) dans le projet, et l'empreinte de la carte les suit.
 
 Pour chaque tiroir : identifiant, libellé, photo (`photos/tiroir-….jpg`) et avertissement éventuel.
 

@@ -1,6 +1,6 @@
 // Recherche de pièces : inventaire du Fablab d'abord, puis recherche web.
 // Tout fonctionne sans IA : la recherche dans l'inventaire est locale.
-import type { Composant, Dimensions, Projet } from "./projet.ts";
+import { type Composant, type Dimensions, type Montage, type Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 
 /** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
@@ -21,6 +21,8 @@ export interface FicheInventaire {
   repere?: Repere;
   /** Dimensions en mm (complétées depuis l'EAO, reprises par le projet Inventaire). */
   dimensions?: Dimensions;
+  /** Points de montage électriques (broches, connecteurs) et trous de fixation, en mm (repris par le projet Inventaire). */
+  montage?: Montage;
 }
 
 /** Repère sur la photo du tiroir : x et y en % de la largeur et de la hauteur (0 = coin haut gauche). */
@@ -114,6 +116,56 @@ function lireDimensionsFiche(brut: unknown): Dimensions | undefined {
   return Object.keys(d).length ? (d as Dimensions) : undefined;
 }
 
+const nombre = (v: unknown, min: number, max: number): number | undefined =>
+  typeof v === "number" && Number.isFinite(v) && v >= min && v <= max ? Math.round(v * 1000) / 1000 : undefined;
+
+/**
+ * Points de montage d'une fiche (format convenu avec l'EAO) : seulement des nombres en mm, des noms de broches
+ * courts et les clés connues. Rend undefined si la forme n'est pas reconnue (rien d'autre n'est recopié).
+ */
+export function lireMontage(brut: unknown): Montage | undefined {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return undefined;
+  const o = brut as Record<string, unknown>;
+  if (!Array.isArray(o.broches) || !o.broches.length || o.broches.length > 200) return undefined;
+  const texte = (v: unknown, max: number) => (typeof v === "string" && v.trim() && v.trim().length <= max && !/https?:|\//.test(v) ? v.trim() : undefined);
+  const broches: Montage["broches"] = [];
+  const vus = new Set<string>();
+  for (const b of o.broches) {
+    if (!b || typeof b !== "object") return undefined;
+    const q = b as Record<string, unknown>;
+    const nom = texte(q.nom, 10);
+    const x = nombre(q.x, -300, 300);
+    const y = nombre(q.y, -300, 300);
+    if (!nom || vus.has(nom) || x === undefined || y === undefined) return undefined;
+    vus.add(nom);
+    const p: Montage["broches"][number] = { nom, x, y };
+    const fonction = texte(q.fonction, 24);
+    if (fonction) p.fonction = fonction;
+    const percage = nombre(q.percage, 0.01, 10);
+    if (percage !== undefined) p.percage = percage;
+    broches.push(p);
+  }
+  const m: Montage = { broches };
+  const pas = nombre(o.pas_mm, 0.01, 50);
+  if (pas !== undefined) m.pas_mm = pas;
+  if (Array.isArray(o.fixations)) {
+    const f = o.fixations
+      .map((t) => (t && typeof t === "object" ? (t as Record<string, unknown>) : {}))
+      .map((t) => ({ x: nombre(t.x, -300, 300), y: nombre(t.y, -300, 300), diametre: nombre(t.diametre, 0.01, 20) }))
+      .filter((t): t is { x: number; y: number; diametre: number } => t.x !== undefined && t.y !== undefined && t.diametre !== undefined)
+      .slice(0, 8);
+    if (f.length) m.fixations = f;
+  }
+  return m;
+}
+
+/** Reprend sur le composant les points de montage et les dimensions de la fiche (pour l'empreinte de la carte). */
+function reprendreMontage(c: Composant, f: FicheInventaire): void {
+  if (f.montage) c.montage = structuredClone(f.montage);
+  else delete c.montage;
+  if (f.dimensions && !c.dimensions) c.dimensions = { ...f.dimensions };
+}
+
 /**
  * Tiroirs publics : identifiant, libellé et photo. Un tiroir privé (« prive: true ») n'a sa photo que s'il est
  * nommément dans la liste des tiroirs gardés ; il porte alors l'avertissement des tiroirs privés.
@@ -178,6 +230,9 @@ export function reduireInventaire(
     if (rep) reperes.set(fiche, rep);
     const dims = lireDimensionsFiche(o.dimensions);
     if (dims) fiche.dimensions = dims;
+    // Points de montage encore incertains (montage_a_verifier dans la source) : pas publiés.
+    const montage = o.montage_a_verifier === true ? undefined : lireMontage(o.montage);
+    if (montage) fiche.montage = montage;
     composants.push(fiche);
   }
   const inv: Inventaire = { date, source, composants };
@@ -383,6 +438,7 @@ export function ajouterDepuisInventaire(p: Projet, f: FicheInventaire, quantite 
   };
   if (f.valeur) c.valeur = f.valeur.slice(0, 60);
   if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
+  reprendreMontage(c, f);
   p.composants.push(c);
   return c;
 }
@@ -451,6 +507,7 @@ export function remplacerParInventaire(p: Projet, ref: string, f: FicheInventair
   else delete c.valeur;
   if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
   else delete c.fiche_technique;
+  reprendreMontage(c, f);
   if (p.netlist.nets.some((n) => n.connexions.some((x) => x.ref === ref)))
     p.verifications.push({ etape: "schema", statut: "a_verifier", message: `${ref} remplacé (${avant} → ${c.designation}) : vérifie que ses broches dans le schéma correspondent à la nouvelle pièce.` });
   p.historique.push({ date: maintenant.toISOString(), etape: "pieces", action: `${ref} remplacé par ${c.designation} (inventaire)`, par: "membre" });
@@ -647,6 +704,7 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
         if (f) {
           k.inventaire_id = f.id;
           if (f.fiche_technique) k.fiche_technique = f.fiche_technique;
+          reprendreMontage(k, f);
         }
         gardes.splice(i, 1);
         reste--;
@@ -663,6 +721,7 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
     if (f) {
       c.inventaire_id = f.id;
       if (f.fiche_technique) c.fiche_technique = f.fiche_technique;
+      reprendreMontage(c, f);
     } else if (x.recherche_web) c.lien = liensRecherche(x.recherche_web)[0]!.url;
     p.composants.push(c);
   }

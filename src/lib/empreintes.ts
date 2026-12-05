@@ -1,7 +1,7 @@
 // Empreintes traversantes pour une carte simple face gravée à la CNC du Fablab.
 // Toutes les pastilles sont rondes (plus simples à isoler à la fraise) ; la broche 1 est repérée par la sérigraphie.
 // Les cotes viennent des boîtiers standard ; celles marquées « approx » sont à confirmer avec la pièce en main.
-import type { Composant, Dimensions } from "./projet.ts";
+import type { Composant, Dimensions, Montage } from "./projet.ts";
 import { familleSymbole } from "./schema.ts";
 
 export interface Pastille {
@@ -88,8 +88,31 @@ function to220(): Empreinte {
  * puis l'ajuste aux dimensions lues sur la fiche technique ou la page de commande quand on les a.
  */
 export function choisirEmpreinte(c: Composant): Empreinte {
+  const m = c.montage ? empreinteDepuisMontage(c.montage, c.designation, c.dimensions) : undefined;
+  if (m) return m;
   const e = empreinteStandard(c);
   return c.dimensions ? ajusterAuxDimensions(e, c.dimensions) : e;
+}
+
+/**
+ * Empreinte tirée des points de montage relevés dans l'inventaire : une pastille par broche, aux positions de la
+ * fiche technique. Le corps vient des dimensions (centré sur les broches), sinon il encadre les pastilles.
+ */
+export function empreinteDepuisMontage(m: Montage, nom = "Pièce de l'inventaire", d?: Dimensions): Empreinte | undefined {
+  if (!m.broches?.length) return undefined;
+  const brutes = m.broches.map((b, i) => pad(/^\d+$/.test(b.nom) ? Number(b.nom) : i + 1, b.x, b.y, b.percage ?? 0.8));
+  // Pastilles rapprochées (pas de 2,54 mm ou moins) : on réduit le diamètre pour garder 0,5 mm d'isolation.
+  const pastilles = brutes.map((q) => {
+    const proche = Math.min(...brutes.filter((r) => r !== q).map((r) => Math.hypot(r.x - q.x, r.y - q.y)), Infinity);
+    return { ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.4, proche - 0.5)) };
+  });
+  let corps = encadrer(pastilles, 1.2);
+  if (d?.longueur_mm && d.largeur_mm) {
+    const cx = (corps.x0 + corps.x1) / 2;
+    const cy = (corps.y0 + corps.y1) / 2;
+    corps = { x0: cx - d.longueur_mm / 2, y0: cy - d.largeur_mm / 2, x1: cx + d.longueur_mm / 2, y1: cy + d.largeur_mm / 2 };
+  }
+  return { nom: `${nom.slice(0, 60)} (points de montage de l'inventaire)`, pastilles, corps, approx: false };
 }
 
 /** Empreinte recalculée avec les cotes de la pièce : pas, écart entre rangées, perçage, corps. */

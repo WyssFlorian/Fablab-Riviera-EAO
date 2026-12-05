@@ -31,6 +31,8 @@ export interface Composant {
   reference?: string;
   /** Dimensions lues sur la fiche technique ou la page de commande (carte et boîtier). */
   dimensions?: Dimensions;
+  /** Points de montage électriques (broches, connecteurs) et trous de fixation, repris de l'inventaire. */
+  montage?: Montage;
   /** Pièce commandée : lien de la commande (privé), quantité, statut. */
   commande?: { lien: string; quantite_commandee: number; statut: string };
   /** Compléments saisis pour une pièce du stock. */
@@ -44,6 +46,30 @@ export interface Dimensions {
   pas_mm?: number;
   entraxe_rangees_mm?: number;
   diametre_percage_mm?: number;
+}
+
+/**
+ * Points de montage d'une pièce (format convenu entre l'EAO et le projet Inventaire), en mm, vue de dessus
+ * côté composants : origine = centre de la broche 1, axe x le long de la première rangée, y vers le bas
+ * (repère des empreintes de la carte). Le corps de la pièce reste dans « dimensions ».
+ */
+export interface Montage {
+  broches: BrocheMontage[];
+  /** Pas des broches (mm). */
+  pas_mm?: number;
+  /** Trous de fixation mécanique (vis). */
+  fixations?: { x: number; y: number; diametre: number }[];
+}
+
+export interface BrocheMontage {
+  /** Numéro de la broche sur la fiche technique (« 1 », « 2 »…). */
+  nom: string;
+  /** Rôle de la broche sur la fiche technique (IN, GND, C, B, E…), si connu. */
+  fonction?: string;
+  x: number;
+  y: number;
+  /** Perçage conseillé (mm). */
+  percage?: number;
 }
 
 export interface Net {

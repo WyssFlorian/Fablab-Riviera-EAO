@@ -46,7 +46,7 @@ Dans l'EAO, les membres complètent les pièces du stock (fiche technique, dimen
 ## Règles à respecter absolument
 
 - **Aucune mention d'achats AliExpress dans les données publiques.** Le script retire tout champ qui en parle et refuse d'écrire si une mention reste ; le test `inventaire-public` bloque aussi la PR.
-- Dans la copie publique : nom, valeur, famille, tiroir, case, quantité, statut, référence, fiche technique (https), dimensions (mm) et **prix estimatif** en CHF seulement.
+- Dans la copie publique : nom, valeur, famille, tiroir, case, quantité, statut, référence, fiche technique (https), dimensions (mm), points de montage (`montage`, voir `inventaire/README.md`) et **prix estimatif** en CHF seulement.
 - Jamais de prix exact, de date d'achat, de lien d'achat, de notes ni de source.
 - **Ne jamais committer le fichier source complet** dans le dépôt EAO (il est public).
 - Si le script ou le test signale une fuite, ne pas contourner : corriger la source ou signaler le problème à Florian.

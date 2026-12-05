@@ -96,6 +96,7 @@
           "fiche_technique": { "type": "string", "pattern": "^https?://", "maxLength": 500 },
           "reference": { "type": "string", "maxLength": 80 },
           "dimensions": { "$ref": "#/definitions/dimensions" },
+          "montage": { "$ref": "#/definitions/montage" },
           "commande": {
             "description": "Pièce commandée : le lien reste dans le projet et la file privée, jamais dans l'inventaire public.",
             "type": "object",
@@ -322,6 +323,46 @@
         "pas_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "entraxe_rangees_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "diametre_percage_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
+      }
+    },
+    "montage": {
+      "description": "Points de montage : vue de dessus, mm, origine = centre de la broche 1, x le long de la première rangée, y vers le bas. Le corps reste dans dimensions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["broches"],
+      "properties": {
+        "broches": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nom", "x", "y"],
+            "properties": {
+              "nom": { "type": "string", "minLength": 1, "maxLength": 10 },
+              "fonction": { "type": "string", "minLength": 1, "maxLength": 24 },
+              "x": { "type": "number", "minimum": -300, "maximum": 300 },
+              "y": { "type": "number", "minimum": -300, "maximum": 300 },
+              "percage": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+            }
+          }
+        },
+        "pas_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 50 },
+        "fixations": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "diametre"],
+            "properties": {
+              "x": { "type": "number", "minimum": -300, "maximum": 300 },
+              "y": { "type": "number", "minimum": -300, "maximum": 300 },
+              "diametre": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+            }
+          }
+        }
       }
     },
     "horodatage": {
