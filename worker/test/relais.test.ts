@@ -268,3 +268,15 @@ test("ajout manuel au stock : champs famille, boîtier, remarque et drapeaux acc
   const faux = await relais.fetch(compl("POST", "/complements", { complements: [{ ...c, ajout_manuel: "oui" }] }), e);
   assert.equal(faux.status, 400);
 });
+
+test("code Inventaire : accepté aussi en Authorization Bearer ou x-code-membre préfixé, jamais un mauvais code", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace, CODE_INVENTAIRE: "inv-secret" });
+  const bons: Record<string, string>[] = [{ authorization: "Bearer inv-secret" }, { "x-code-membre": "Bearer inv-secret" }, { "x-code-membre": "inv-secret" }];
+  for (const h of bons) {
+    assert.equal((await relais.fetch(compl("GET", "/complements", undefined, h), e)).status, 200);
+  }
+  const mauvais: Record<string, string>[] = [{ authorization: "Bearer autre" }, { "x-code-membre": "Bearer " }, { authorization: "inv-secret-x" }, {}];
+  for (const h of mauvais) {
+    assert.equal((await relais.fetch(compl("GET", "/complements", undefined, h), e)).status, 401);
+  }
+});
