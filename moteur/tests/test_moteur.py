@@ -166,6 +166,9 @@ def test_symboles_kicad():
     assert symbole({"ref": "Q1", "designation": "Transistor BC337 NPN"}) == ("Transistor_BJT", "BC337")
     assert symbole({"ref": "TH1", "designation": "Thermistance NTC 10 kΩ"}) == ("Device", "Thermistor_NTC")
     assert symbole({"ref": "RV1", "designation": "Potentiomètre rotatif"}) == ("Device", "R_Potentiometer")
+    assert symbole({"ref": "U1", "designation": "Pilote de barre de LED LM3914 (DIP-18)"}) == ("Driver_LED", "LM3914N")
+    assert symbole({"ref": "SW1", "designation": "Interrupteur à levier ON-OFF"}) == ("Switch", "SW_SPST")
+    assert symbole({"ref": "D2", "designation": "Barre de 10 LED (bargraph)", "broches": [{}] * 20}) == ("LED", "HLCP-J100")
     # un pilote de LED ou une barre de 10 LED n'est pas une LED à 2 broches
     assert symbole({"ref": "U1", "designation": "Pilote de barre de LED LM3914 (DIP-18)"}) != ("Device", "LED")
     barre = {"ref": "D2", "designation": "Barre de 10 LED (bargraph)", "broches": [{}] * 20}
