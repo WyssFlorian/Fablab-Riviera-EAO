@@ -15,6 +15,8 @@ export interface Env {
   ANTHROPIC_API_KEY?: string;
   /** Codes membres acceptés, séparés par des virgules (secret). */
   CODES_MEMBRES?: string;
+  /** Même rôle que CODES_MEMBRES (nom posé sur le relais le 5.12.2026) : les deux sont lus. */
+  CODE_MEMBRES?: string;
   /** Code réservé au projet Inventaire : lit et vide la file des compléments, rien d'autre (secret). */
   CODE_INVENTAIRE?: string;
   /** Origines autorisées, séparées par des virgules, par exemple https://eao.fablab-riviera.ch */
@@ -102,6 +104,11 @@ export const appelClaude: AppelClaude = async (env, demande, reglage) => {
     },
   };
 };
+
+/** Codes membres : secret CODES_MEMBRES et/ou CODE_MEMBRES, séparés par des virgules. */
+function codesMembres(env: Env): string[] {
+  return [...liste(env.CODES_MEMBRES), ...liste(env.CODE_MEMBRES)];
+}
 
 function liste(valeur?: string): string[] {
   return (valeur ?? "")
@@ -352,7 +359,7 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
       if (requete.method === "POST" && routeMoteur && (ROUTES_MOTEUR as readonly string[]).includes(routeMoteur)) {
         if (origine && !liste(env.ORIGINES_AUTORISEES).includes(origine)) return json({ erreur: "Origine non autorisée." }, 403, cors);
         const code = (requete.headers.get("x-code-membre") ?? "").trim();
-        if (!code || !liste(env.CODES_MEMBRES).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
+        if (!code || !codesMembres(env).some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
         if (!moteurConfigure(env)) return json({ erreur: "Le moteur robuste n'est pas encore installé : la page garde son calcul." }, 503, cors);
         const texte = await requete.text();
         if (texte.length > TAILLE_MAX_MOTEUR) return json({ erreur: "Demande trop longue." }, 413, cors);
@@ -366,7 +373,7 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         // relire ou retirer : code membre obligatoire (la file contient les liens de commande)
         const code = (requete.headers.get("x-code-membre") ?? "").trim();
         const codeInventaire = (env.CODE_INVENTAIRE ?? "").trim();
-        const autorise = !!code && (liste(env.CODES_MEMBRES).some((c) => egal(c, code)) || (!!codeInventaire && egal(codeInventaire, code)));
+        const autorise = !!code && (codesMembres(env).some((c) => egal(c, code)) || (!!codeInventaire && egal(codeInventaire, code)));
         if (!autorise) return json({ erreur: "Code membre inconnu." }, 401, cors);
         if (requete.method === "GET" && url.pathname === "/complements") return listerComplements(env, cors);
         const id = /^\/complements\/([\w-]{10,80})$/.exec(url.pathname)?.[1];
@@ -385,7 +392,7 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         if (!env.ANTHROPIC_API_KEY) return json({ erreur: "La clé API n'est pas encore installée sur le relais." }, 503, cors);
 
         const code = (requete.headers.get("x-code-membre") ?? "").trim();
-        const codes = liste(env.CODES_MEMBRES);
+        const codes = codesMembres(env);
         if (!code || !codes.some((c) => egal(c, code))) return json({ erreur: "Code membre inconnu." }, 401, cors);
 
         const longueur = Number.parseInt(requete.headers.get("content-length") ?? "0", 10);

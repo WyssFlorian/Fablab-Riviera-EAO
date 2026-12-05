@@ -244,3 +244,9 @@ test("compléments : signalements « introuvable » et repère corrigé", async 
   assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", introuvable: true }] }), e)).status, 400, "sans fiche visée");
   assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ inventaire_id: "a", nom: "X", repere: { x: 140, y: 2 } }] }), e)).status, 400);
 });
+
+test("le secret peut aussi s'appeler CODE_MEMBRES (sans S)", async () => {
+  const e = env({ CODES_MEMBRES: undefined, CODE_MEMBRES: "abc123" });
+  assert.equal((await relais.fetch(demande(simple), e)).status, 200);
+  assert.equal((await relais.fetch(demande(simple, { "x-code-membre": "xyz789" }), e)).status, 401);
+});

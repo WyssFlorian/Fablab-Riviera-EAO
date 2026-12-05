@@ -173,3 +173,34 @@ def test_schema_kicad_exemple():
     assert sch.startswith("(kicad_sch")
     for lib_id in ("Device:R", "Device:LED", "Connector_Generic:Conn_01x02"):
         assert f'"{lib_id}"' in sch
+
+
+def test_drapeau_alimentation(tmp_path):
+    from eao_moteur.schema_kicad import flag_necessaire, noms_symboles_alimentation
+
+    (tmp_path / "power.kicad_sym").write_text(
+        '(kicad_symbol_lib\n\t(symbol "GND"\n\t\t(symbol "GND_0_1")\n\t)\n\t(symbol "+5V"\n\t\t(symbol "+5V_1_1")\n\t)\n)\n', encoding="utf-8"
+    )
+    noms = noms_symboles_alimentation(tmp_path)
+    assert noms == {"GND", "+5V"}
+    assert noms_symboles_alimentation(tmp_path / "absent") == set()
+    # GND et +5V deviennent des symboles d'alimentation (broche à piloter) : drapeau
+    assert flag_necessaire("masse", "GND", False, noms)
+    assert flag_necessaire("alimentation", "+5V", False, noms)
+    # VBAT reste une étiquette : drapeau seulement si une pièce a une entrée d'alimentation
+    assert not flag_necessaire("alimentation", "VBAT", False, noms)
+    assert flag_necessaire("alimentation", "VBAT", True, noms)
+    assert not flag_necessaire("signal", "GND", True, noms)
+
+
+@pytest.mark.skipif(not __import__("eao_moteur.schema_kicad", fromlist=["x"]).dossier_symboles(), reason="bibliothèques KiCad absentes (PC de l'atelier seulement)")
+@pytest.mark.parametrize("fichier", ["exemple-1-temoin-led.json", "exemple-2-thermostat-ventilateur.json"])
+def test_exemples_sans_erreur_erc_d_alimentation(fichier):
+    from eao_moteur.schema_kicad import schema_kicad
+
+    projet = json.loads((Path(__file__).parents[2] / "exemples" / fichier).read_text(encoding="utf-8"))
+    r = schema_kicad(projet, "Fablab-Riviera-essai")
+    if r["erc"] is None:
+        pytest.skip("kicad-cli absent")
+    erreurs = [p["message"] for p in r["erc"] if p["niveau"] == "erreur"]
+    assert not [m for m in erreurs if "not driven" in m or "Pin not connected" in m], erreurs
