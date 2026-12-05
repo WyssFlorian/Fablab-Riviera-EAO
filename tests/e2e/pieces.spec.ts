@@ -216,3 +216,19 @@ test("pièce commandée sans lien : le statut change quand même", async ({ page
   await expect(fen).toHaveCount(0);
   await expect(liste).toContainText("commande en cours, emplacement à confirmer");
 });
+
+test("pièces identiques groupées sur une ligne (thermostat : U1, U2)", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const liste = page.locator("#liste-pieces");
+  const groupe = liste.locator("li.groupe", { hasText: "LM3914" });
+  await expect(groupe).toHaveCount(1);
+  await expect(groupe.locator(".ref")).toHaveText("U1, U2");
+  await expect(groupe).toContainText("× 2");
+  await groupe.getByRole("button", { name: /^Compléter/ }).click();
+  const fen = page.locator("dialog.fenetre-complement");
+  await expect(fen.locator("#titre-complement")).toHaveText("Compléter U1, U2");
+  await fen.getByLabel("Numéro exact de l'article").fill("LM3914N-1");
+  await fen.getByRole("button", { name: "Enregistrer" }).click();
+  await expect(fen).toHaveCount(0);
+  await sansDebord(page);
+});

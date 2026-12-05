@@ -35,6 +35,10 @@ import {
   construireInviteLien,
   ajoutManuel,
   boitierStandard,
+  grouperPieces,
+  harmoniserIdentiques,
+  piecesIdentiques,
+  representant,
   dimensionsAuto,
   extraireLien,
   informationsManquantes,
@@ -315,7 +319,12 @@ export class Pieces {
     if (!p || !zone) return;
     const parId = new Map(this.fiches.map((f) => [f.id, f]));
     const points = p.verifications.filter((v) => v.etape === "pieces");
-    const lignes = p.composants.map((c) => {
+    // pièces identiques regroupées sur une ligne (U1, U2) : les boutons agissent sur tout le groupe
+    const lignes = grouperPieces(p.composants).map((g) => {
+      const c = representant(g);
+      const refs = g.map((x) => x.ref);
+      const nomRefs = refs.join(", ");
+      const quantite = g.reduce((t, x) => t + x.quantite, 0);
       const f = c.inventaire_id ? parId.get(c.inventaire_id) : undefined;
       const ou =
         c.source === "inventaire"
@@ -339,9 +348,9 @@ export class Pieces {
       const boutonCompleter =
         c.source === "inventaire" && !manques.length && !c.commande
           ? ""
-          : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(c.ref)}">Compléter</button>`;
-      return `<li><span class="ref">${echapper(c.ref)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${c.quantite}<span class="ou">${c.commande ? commande : ou}</span>${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
-        <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(c.ref)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(c.ref)}" aria-label="Retirer ${echapper(c.ref)}">Retirer</button></span></li>`;
+          : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(nomRefs)}">Compléter</button>`;
+      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span><div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
+        <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(nomRefs)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(refs.join(","))}" aria-label="Retirer ${echapper(nomRefs)}">Retirer</button></span></li>`;
     });
     const complements = complementsStock(p, this.fiches);
     zone.innerHTML = `
@@ -377,10 +386,11 @@ export class Pieces {
     zone.querySelectorAll<HTMLButtonElement>("[data-remplacer]").forEach((b) => b.addEventListener("click", () => this.ouvrirRemplacement(b.dataset.remplacer!)));
     zone.querySelectorAll<HTMLButtonElement>("[data-retirer]").forEach((b) =>
       b.addEventListener("click", () => {
-        const ref = b.dataset.retirer;
-        const relie = p.netlist.nets.some((n) => n.connexions.some((c) => c.ref === ref));
-        if (relie) return;
-        p.composants = p.composants.filter((c) => c.ref !== ref);
+        // groupe : on retire les pièces qui ne sont pas reliées au schéma
+        const refs = (b.dataset.retirer ?? "").split(",");
+        const libres = refs.filter((ref) => !p.netlist.nets.some((n) => n.connexions.some((c) => c.ref === ref)));
+        if (!libres.length) return;
+        p.composants = p.composants.filter((c) => !libres.includes(c.ref));
         rappelsTiroirsPrives(p, this.inventaire);
         conseilsAtelier(p, this.fiches);
         this.lien.modifie();
@@ -407,7 +417,7 @@ export class Pieces {
     const manques = informationsManquantes(c, f);
     fen.innerHTML = `
       <div class="fenetre-tete">
-        <h3 id="titre-complement">Compléter ${echapper(ref)}</h3>
+        <h3 id="titre-complement">Compléter ${echapper([ref, ...piecesIdentiques(p, ref).map((x) => x.ref)].join(", "))}</h3>
         <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
       </div>
       <p class="note"><b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>${manques.length ? ` · à compléter : ${manques.map((m) => echapper(LIBELLES_MANQUES[m])).join(", ")}` : ""}</p>
@@ -504,6 +514,7 @@ export class Pieces {
         if (!r.ok || !r.lecture) throw new Error(r.erreurs.join(" "));
         const qte = Number(val("quantite_commandee")) || undefined;
         appliquerLecture(p, ref, val("lien"), r.lecture, genre() === "commande", qte);
+        harmoniserIdentiques(p, ref);
         remplirChamps();
         this.lien.modifie();
         this.rendreListe();
@@ -575,6 +586,7 @@ export class Pieces {
         const stock = { quantite: val("stock_quantite") || undefined, emplacement: val("stock_emplacement") || undefined };
         if (stock.quantite || stock.emplacement) x.stock = JSON.parse(JSON.stringify(stock));
       }
+      harmoniserIdentiques(p, ref);
       this.lien.modifie();
       this.rendreListe();
       fen.close();
@@ -707,7 +719,7 @@ export class Pieces {
     fen.setAttribute("aria-labelledby", "titre-remplacer");
     fen.innerHTML = `
       <div class="fenetre-tete">
-        <h3 id="titre-remplacer">Remplacer ${echapper(ref)}</h3>
+        <h3 id="titre-remplacer">Remplacer ${echapper([ref, ...piecesIdentiques(p, ref).map((x) => x.ref)].join(", "))}</h3>
         <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
       </div>
       <p class="note">Actuellement : <b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>. Choisis la pièce du Fablab qui la remplace. La référence ${echapper(ref)} et ses liaisons restent.</p>
@@ -790,7 +802,9 @@ export class Pieces {
       }
       const choix = t.closest<HTMLButtonElement>("[data-choisir]");
       const f = choix && fiches.find((x) => x.id === choix.dataset.choisir);
+      const identiques = piecesIdentiques(p, ref).map((x) => x.ref);
       if (f && remplacerParInventaire(p, ref, f)) {
+        for (const autre of identiques) remplacerParInventaire(p, autre, f);
         rappelsTiroirsPrives(p, this.inventaire);
         conseilsAtelier(p, this.fiches);
         fen.close();

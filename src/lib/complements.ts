@@ -90,8 +90,14 @@ function texteBoitier(c: Composant, f?: FicheInventaire): string {
 
 /** Dimensions connues ou, à défaut, celles du boîtier standard reconnu (avec standard = true). */
 export function dimensionsAuto(c: Composant, f?: FicheInventaire): { dimensions: Dimensions; standard: boolean; boitier?: string } | undefined {
-  const connues = c.dimensions ?? f?.dimensions;
-  if (connues) return { dimensions: connues, standard: false };
+  if (c.dimensions) return { dimensions: c.dimensions, standard: false };
+  // Une fiche générique (« Support de circuit intégré » pour DIP-8 à DIP-40) ne donne pas les cotes de
+  // cette pièce-ci : si le nom de la pièce indique un autre boîtier que la fiche, on prend ce boîtier.
+  const propre = boitierStandard([c.designation, c.valeur, c.reference].filter(Boolean).join(" "));
+  const deFiche = f ? boitierStandard([f.nom, f.valeur, f.reference].filter(Boolean).join(" ")) : undefined;
+  if (f?.dimensions && (!propre || propre.nom === deFiche?.nom)) return { dimensions: f.dimensions, standard: false };
+  if (propre) return { dimensions: { ...propre.dimensions }, standard: true, boitier: propre.nom };
+  if (f?.dimensions) return { dimensions: f.dimensions, standard: false };
   const b = boitierStandard(texteBoitier(c, f));
   return b ? { dimensions: { ...b.dimensions }, standard: true, boitier: b.nom } : undefined;
 }
@@ -403,4 +409,54 @@ export function ajoutManuel(s: SaisieAjoutManuel, projet: string, maintenant = n
     x.dimensions_standard = true;
   }
   return { complement: x, erreurs: [] };
+}
+
+/** Clé d'une pièce identique : même désignation, même valeur, même fiche d'inventaire (ou même source). */
+function cleIdentique(c: Composant): string {
+  return [c.designation, c.valeur ?? "", c.inventaire_id ?? c.source ?? ""].join("|").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+/** Pièces identiques regroupées (U1 et U2 = deux LM3914), dans l'ordre de la liste. */
+export function grouperPieces(composants: Composant[]): Composant[][] {
+  const groupes = new Map<string, Composant[]>();
+  for (const c of composants) {
+    const k = cleIdentique(c);
+    const g = groupes.get(k);
+    if (g) g.push(c);
+    else groupes.set(k, [c]);
+  }
+  return [...groupes.values()];
+}
+
+/** Les autres pièces identiques à `ref` (même groupe), sans elle. */
+export function piecesIdentiques(p: Projet, ref: string): Composant[] {
+  const c = p.composants.find((x) => x.ref === ref);
+  if (!c) return [];
+  const k = cleIdentique(c);
+  return p.composants.filter((x) => x.ref !== ref && cleIdentique(x) === k);
+}
+
+/** Pièce du groupe qui porte le plus d'informations (commande, cotes, référence) : celle qu'on affiche. */
+export function representant(g: Composant[]): Composant {
+  const score = (c: Composant) => (c.commande ? 4 : 0) + (c.dimensions ? 2 : 0) + (c.reference ? 1 : 0) + (c.fiche_technique ? 1 : 0);
+  return g.reduce((a, b) => (score(b) > score(a) ? b : a), g[0]!);
+}
+
+/**
+ * Recopie ce qui a été complété sur `ref` aux pièces identiques : référence, fiche technique, cotes,
+ * commande (ou son retrait), stock. Un complément saisi une fois vaut pour tout le groupe.
+ */
+export function harmoniserIdentiques(p: Projet, ref: string): string[] {
+  const c = p.composants.find((x) => x.ref === ref);
+  if (!c) return [];
+  const autres = piecesIdentiques(p, ref);
+  const copie = <T>(v: T): T => (v === undefined ? v : (JSON.parse(JSON.stringify(v)) as T));
+  for (const x of autres) {
+    for (const k of ["reference", "fiche_technique", "dimensions", "commande", "stock"] as const) {
+      if (c[k] === undefined) delete x[k];
+      else (x as unknown as Record<string, unknown>)[k] = copie(c[k]);
+    }
+    if (c.commande) x.source = c.source;
+  }
+  return autres.map((x) => x.ref);
 }
