@@ -249,3 +249,14 @@ test("remplacer une résistance : valeurs proches du stock, à commander, mode c
   await page.getByRole("button", { name: "Remplacer R5" }).click();
   await expect(page.locator('dialog [data-r="combis"]')).toBeVisible();
 });
+
+test("liste de pièces : image du code (bagues, marquage) et du boîtier", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const liste = page.locator("#liste-pieces");
+  const r1 = liste.locator("li", { has: page.locator(".ref", { hasText: /^R1$/ }) });
+  await expect(r1.getByRole("img", { name: /Bagues : rouge, rouge, rouge, or/ })).toBeVisible();
+  await expect(liste.locator("li", { hasText: "Condensateur céramique" }).getByRole("img", { name: /Marquage : 104/ })).toBeVisible();
+  await expect(liste.locator("li.groupe", { hasText: "LM3914" }).getByRole("img", { name: /DIP-18/ })).toBeVisible();
+  await expect(liste.locator("li", { hasText: "BC337" }).getByRole("img", { name: /TO-92/ })).toBeVisible();
+  await sansDebord(page);
+});
