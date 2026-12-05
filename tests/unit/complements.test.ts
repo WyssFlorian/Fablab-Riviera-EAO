@@ -100,3 +100,16 @@ test("copie publique : les dimensions passent, les liens de commande jamais", ()
   assert.deepEqual(fuitesInventaire(inv), []);
   assert.ok(fuitesInventaire({ ...inv, composants: [{ ...inv.composants[0]!, dimensions: { longueur_mm: "80" } }] } as never).length > 0);
 });
+
+test("signalements depuis la photo : pièce introuvable, repère corrigé", async () => {
+  const { signalement } = await import("../../src/lib/complements.ts");
+  const f: FicheInventaire = { id: "t1-a", nom: "LED rouge", famille: "LED", tiroir: "T1", emplacement: "T1-2", quantite: "20", statut: "vérifié sur place", repere: { x: 10, y: 10, precision: "case" } };
+  const a = signalement(f, "Test", { introuvable: true });
+  const b = signalement(f, "Test", { repere: { x: 42.345, y: 120 } });
+  assert.equal(a.introuvable, true);
+  assert.deepEqual(b.repere, { x: 42.3, y: 100, precision: "manuel" });
+  const inv = [f];
+  appliquerComplements(inv, [a, b]);
+  assert.deepEqual(inv[0]!.repere, { x: 42.3, y: 100, precision: "manuel" });
+  assert.match(inv[0]!.statut!, /introuvable/);
+});

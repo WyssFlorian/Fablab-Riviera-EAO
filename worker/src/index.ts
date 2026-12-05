@@ -195,6 +195,7 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
     if ((o[k] as string).trim()) x[k] = (o[k] as string).trim();
   }
   if (typeof x.nom !== "string") return "Chaque complément a besoin d'un nom.";
+  if ((o.introuvable !== undefined || o.repere !== undefined) && typeof x.inventaire_id !== "string") return "Un signalement vise une fiche de l'inventaire.";
   for (const k of ["fiche_technique", "lien_commande"]) {
     if (o[k] === undefined) continue;
     if (typeof o[k] !== "string" || !/^https?:\/\/\S+$/.test(o[k] as string) || (o[k] as string).length > 500) return `Lien « ${k} » invalide.`;
@@ -203,6 +204,16 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
   if (o.reste_en_stock !== undefined) {
     if (!Number.isInteger(o.reste_en_stock) || (o.reste_en_stock as number) < 0 || (o.reste_en_stock as number) > 10000) return "Quantité restante invalide.";
     x.reste_en_stock = o.reste_en_stock;
+  }
+  if (o.introuvable !== undefined) {
+    if (o.introuvable !== true) return "Signalement invalide.";
+    x.introuvable = true;
+  }
+  if (o.repere !== undefined) {
+    const r = o.repere as Record<string, unknown>;
+    const dans = (v: unknown) => typeof v === "number" && v >= 0 && v <= 100;
+    if (!r || typeof r !== "object" || !dans(r.x) || !dans(r.y)) return "Repère invalide.";
+    x.repere = { x: r.x, y: r.y, precision: "manuel" };
   }
   if (o.dimensions !== undefined) {
     const d = o.dimensions as Record<string, unknown>;

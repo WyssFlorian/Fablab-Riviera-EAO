@@ -170,6 +170,10 @@ export interface ComplementStock {
   lien_commande?: string;
   /** Pièces commandées qui restent après le projet (ajoutées au stock). */
   reste_en_stock?: number;
+  /** Signalé : la pièce n'est pas à l'emplacement indiqué. */
+  introuvable?: boolean;
+  /** Repère corrigé sur la photo du tiroir (en % de la photo). */
+  repere?: { x: number; y: number; precision: "manuel" };
   projet: string;
   saisi_le: string;
 }
@@ -206,6 +210,17 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
   return res;
 }
 
+/** Signalement depuis la photo du tiroir : pièce introuvable, ou repère déplacé (x, y en %). */
+export function signalement(f: FicheInventaire, projet: string, quoi: { introuvable: true } | { repere: { x: number; y: number } }, maintenant = new Date()): ComplementStock {
+  const x: ComplementStock = { inventaire_id: f.id, nom: f.nom, projet, saisi_le: maintenant.toISOString().slice(0, 10) };
+  if ("introuvable" in quoi) x.introuvable = true;
+  else {
+    const borne = (v: number) => Math.round(Math.min(100, Math.max(0, v)) * 10) / 10;
+    x.repere = { x: borne(quoi.repere.x), y: borne(quoi.repere.y), precision: "manuel" };
+  }
+  return x;
+}
+
 /** Complète les fiches d'inventaire de cette page avec les compléments (pour ne pas les redemander). */
 export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock[]): void {
   const parId = new Map(inv.map((f) => [f.id, f]));
@@ -219,6 +234,8 @@ export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock
       f.quantite = x.quantite;
       f.statut = "complété dans l'EAO (à valider)";
     }
+    if (x.repere) f.repere = { ...x.repere };
+    if (x.introuvable) f.statut = "introuvable à cet emplacement (signalé)";
     if (x.emplacement) {
       f.emplacement = x.emplacement;
       const tiroir = /^([A-Z]+\d*)\b/.exec(x.emplacement)?.[1];
