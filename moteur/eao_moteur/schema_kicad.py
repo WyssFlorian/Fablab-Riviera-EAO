@@ -24,7 +24,13 @@ from typing import Any
 from . import kicad
 
 # (motif sur « désignation valeur », bibliothèque, symbole) : le premier qui correspond gagne
+# Un symbole n'est gardé que si toutes les broches du projet y existent (par numéro ou par nom),
+# sinon connecteur générique : une erreur de correspondance ne peut plus perdre de liaison.
 SYMBOLES: list[tuple[str, str, str]] = [
+    (r"\bLM ?358\b", "Amplifier_Operational", "LM358"),
+    (r"\bBC ?337\b", "Transistor_BJT", "BC337"),
+    (r"\bNTC\b|thermistance", "Device", "Thermistor_NTC"),
+    (r"potentiom[eè]tre", "Device", "R_Potentiometer"),
     (r"\bNE ?555|\bLM ?555", "Timer", "NE555P"),
     (r"\bLED\b", "Device", "LED"),
     (r"\bpile|batterie|accu", "Device", "Battery"),
@@ -80,7 +86,10 @@ def _condensateur(c: dict[str, Any]) -> tuple[str, str]:
 def symbole(c: dict[str, Any]) -> tuple[str, str] | None:
     """Symbole KiCad (bibliothèque, nom) d'un composant de l'EAO, ou None si inconnu."""
     t = f'{c.get("designation", "")} {c.get("valeur", "")}'
+    prefixe_u = re.match(r"(U|IC)\d", c.get("ref", ""))
     for motif, lib, nom in SYMBOLES:
+        if nom == "LED" and (prefixe_u or len(c.get("broches") or []) > 2):
+            continue  # pilote de LED (LM3914), barre de LED : pas une LED à 2 broches
         if re.search(motif, t, re.I):
             return (lib, nom)
     prefixe = re.match(r"[A-Z]+", c.get("ref", "")) and re.match(r"[A-Z]+", c["ref"]).group(0)
@@ -122,7 +131,7 @@ def schema_kicad(projet: dict[str, Any], base: str) -> dict[str, Any]:
 
 def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str], Path]:
     os.environ.setdefault("KICAD10_SYMBOL_DIR", str(sym))
-    from skidl import KICAD10, Net, Part, Pin, generate_schematic, lib_search_paths, reset, set_default_tool
+    from skidl import KICAD10, TEMPLATE, Net, Part, Pin, generate_schematic, lib_search_paths, reset, set_default_tool
     from skidl.errors import PlacementFailure, RoutingFailure
 
     reset()
@@ -146,12 +155,15 @@ def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str
         part, carte = None, {}
         choix = symbole(c)
         if choix:
+            # Modèle hors circuit : on vérifie que chaque broche du projet existe sur le symbole avant de
+            # l'ajouter. (Avant le 5.12.2026, part.rmv() échouait : un LM3914 restait une LED à 2 broches
+            # et ses autres liaisons disparaissaient en silence.)
+            modele = None
             with contextlib.suppress(Exception):
-                part = Part(choix[0], choix[1], ref=c["ref"])
+                modele = Part(choix[0], choix[1], dest=TEMPLATE)
+            if modele is not None and all(_broche(modele, num, nom) is not None for num, nom in broches):
+                part = modele(ref=c["ref"])
                 carte = {num: _broche(part, num, nom) for num, nom in broches}
-                if not all(carte.values()):
-                    part.rmv()  # type: ignore[union-attr]
-                    part = None
         if part is None:
             # connecteur générique : broches dans l'ordre du projet
             part = Part("Connector_Generic", f"Conn_01x{max(1, len(broches)):02d}", ref=c["ref"])
