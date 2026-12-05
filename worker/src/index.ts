@@ -137,6 +137,13 @@ function json(corps: unknown, statut: number, cors: Record<string, string>): Res
 }
 
 /** Comparaison en temps constant, pour ne pas révéler les codes par la durée de réponse. */
+/** Code présenté pour relire la file : `x-code-membre`, ou `Authorization: Bearer …` (secret réseau du
+ *  projet Inventaire). Un préfixe « Bearer » est retiré ; la valeur reste comparée en entier aux codes. */
+export function codePresente(requete: Request): string {
+  const sans = (v: string | null) => (v ?? "").trim().replace(/^Bearer\s+/i, "").trim();
+  return sans(requete.headers.get("x-code-membre")) || sans(requete.headers.get("authorization"));
+}
+
 function egal(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
   let diff = 0;
@@ -377,7 +384,7 @@ export function creerRelais(appel: AppelClaude = appelClaude) {
         if (origine && !liste(env.ORIGINES_AUTORISEES).includes(origine)) return json({ erreur: "Origine non autorisée." }, 403, cors);
         if (requete.method === "POST" && url.pathname === "/complements") return deposerComplements(env, requete, cors);
         // relire ou retirer : code membre obligatoire (la file contient les liens de commande)
-        const code = (requete.headers.get("x-code-membre") ?? "").trim();
+        const code = codePresente(requete);
         const codeInventaire = (env.CODE_INVENTAIRE ?? "").trim();
         const autorise = !!code && (codesMembres(env).some((c) => egal(c, code)) || (!!codeInventaire && egal(codeInventaire, code)));
         if (!autorise) return json({ erreur: "Code membre inconnu." }, 401, cors);
