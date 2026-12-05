@@ -84,6 +84,13 @@ def test_double_face():
     noms = [f["nom"] for f in fabrication.fichiers(carte, "t")]
     assert "t-F_Cu.gbr" in noms and "t-B_Cu.gbr" in noms
     assert "Copper,L1,Top" in fabrication.gerber_cuivre(carte, "dessus")
+    gcode = [f for f in fabrication.fichiers(carte, "t") if f["type"] == "gcode"]
+    assert [f["nom"] for f in gcode][0] == "t-0-reperes.nc" and gcode[-1]["nom"] == "t-4-detourage.nc"
+    assert any(f["nom"] == "t-3-isolation-dessus.nc" for f in gcode)
+    for f in gcode:
+        assert fabrication.verifier_wegstr(f["contenu"]) == [], f["nom"]
+    W = carte.largeur
+    assert f"G0 X{fabrication.n3(W / 2)} Y-5" in gcode[0]["contenu"]
 
 
 def test_gcode_wegstr():

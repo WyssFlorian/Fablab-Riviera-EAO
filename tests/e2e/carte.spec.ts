@@ -68,6 +68,8 @@ test("trop de ponts : passage en double face puis retour en simple face", async 
   await expect(z.getByRole("button", { name: /F_Cu\.gbr$/ })).toBeVisible();
   await expect(z.locator("#controles-carte")).toContainText("Contrôle DRC sans erreur");
   await expect(z.locator('[data-r="faces"]')).toContainText("des deux côtés");
+  await expect(page.locator("#cnc").getByRole("button", { name: /-0-reperes\.nc$/ })).toBeVisible();
+  await expect(page.locator("#cnc").getByRole("button", { name: /-3-isolation-dessus\.nc$/ })).toBeVisible();
   await sansDebord(page);
   await z.getByRole("button", { name: "Revenir en simple face" }).click();
   await expect(z.getByRole("button", { name: "Passer en double face" })).toBeVisible({ timeout: 30_000 });

@@ -40,6 +40,9 @@ class Reglages:
     attache_largeur: float = 1.5  # 4 attaches au milieu des côtés
     attache_z: float = -1.2
     broche_tr_min: int = 11000  # réglée sur la machine (information pour la page)
+    repere_marge: float = 5.0  # double face : trous de repère à 5 mm devant et derrière la carte (à confirmer)
+    repere_diametre: float = 1.0
+    repere_z: float = -2.5  # traversent la plaque et entrent dans la martyre
 
 
 INSTRUCTIONS_WEGSTR = {"G0", "G1", "G2", "G3", "G4", "G73", "G81", "G82", "G83", "M0", "M2", "M3", "M5", "M6", "M30"}
@@ -127,10 +130,13 @@ class GCode:
         return "\n".join(self.l) + "\n"
 
 
-def isolation(carte: Carte, r: Reglages) -> str:
-    """Fraise le contour du cuivre gonflé : tout ce qui n'est pas un signal reste en cuivre (rapide)."""
+def isolation(carte: Carte, r: Reglages, face: str = "dessous") -> str:
+    """Fraise le contour du cuivre gonflé : tout ce qui n'est pas un signal reste en cuivre (rapide).
+
+    Face du dessous vue en miroir (x_machine = largeur - x) ; face du dessus (double face) telle quelle."""
     W = carte.largeur
-    cuivre = unary_union([forme_pastille(q) for q in carte.pastilles] + [forme_piste(t.points, t.largeur) for t in carte.pistes_face("dessous")])
+    cuivre = unary_union([forme_pastille(q) for q in carte.pastilles] + [forme_piste(t.points, t.largeur) for t in carte.pistes_face(face)])
+    mx = (lambda x: W - x) if face == "dessous" else (lambda x: x)
     limite = box(0.05, 0.05, carte.largeur - 0.05, carte.hauteur - 0.05)
     g = GCode(r)
     for k in range(r.iso_passes):
@@ -143,10 +149,10 @@ def isolation(carte: Carte, r: Reglages) -> str:
             for anneau in [poly.exterior, *poly.interiors]:
                 pts = list(anneau.simplify(0.01).coords)
                 x0, y0 = pts[0]
-                g.rapide(W - x0, y0)
+                g.rapide(mx(x0), y0)
                 g.descendre(r.iso_z)
                 for x, y in pts[1:]:
-                    g.ligne(W - x, y)
+                    g.ligne(mx(x), y)
                 g.monter()
     return g.fin()
 
@@ -170,7 +176,28 @@ def percages(carte: Carte, r: Reglages) -> dict[float, str]:
     return res
 
 
-def detourage(carte: Carte, r: Reglages) -> str:
+def reperes(carte: Carte, r: Reglages) -> list[tuple[float, float]]:
+    """Double face : deux trous de repère sur l'axe de retournement gauche-droite (x = largeur / 2), hors de la carte."""
+    W, H = carte.largeur, carte.hauteur
+    return [(W / 2, -r.repere_marge), (W / 2, H + r.repere_marge)]
+
+
+def percage_reperes(carte: Carte, r: Reglages) -> str:
+    g = GCode(r)
+    for x, y in reperes(carte, r):
+        g.rapide(x, y)
+        z = -0.6
+        while z > r.repere_z:
+            g.descendre(z)
+            g.monter()
+            g.rapide(x, y)
+            z -= 0.6
+        g.descendre(r.repere_z)
+        g.monter()
+    return g.fin()
+
+
+def detourage(carte: Carte, r: Reglages, miroir: bool = True) -> str:
     """Rectangle extérieur décalé du rayon de la fraise, descente par passes, 4 attaches au milieu des côtés."""
     W, H = carte.largeur, carte.hauteur
     m = r.fraise_detourage / 2
@@ -185,15 +212,18 @@ def detourage(carte: Carte, r: Reglages) -> str:
     def dans_attache(x: float, y: float) -> bool:
         return any(a.distance(Point(x, y)) <= r.attache_largeur / 2 + m for a in attaches)
 
+    def mx(x: float) -> float:
+        return W - x if miroir else x
+
     g = GCode(r)
-    g.rapide(W - pts[0][0], pts[0][1])
+    g.rapide(mx(pts[0][0]), pts[0][1])
     z = 0.0
     while z > r.detourage_z + 1e-9:
         z = max(r.detourage_z, z - r.detourage_passe)
         g.descendre(z)
         for x, y in pts[1:]:
             zz = max(z, r.attache_z) if dans_attache(x, y) else z
-            g.ligne(W - x, y, zz)
+            g.ligne(mx(x), y, zz)
     g.monter()
     return g.fin()
 
@@ -217,17 +247,25 @@ def verifier_wegstr(gcode: str) -> list[str]:
 
 
 def fichiers(carte: Carte, base: str, r: Reglages | None = None) -> list[dict[str, str]]:
+    """Gerber, Excellon puis les G-code dans l'ordre où on les lance (mêmes noms que la page, étape 5)."""
     r = r or Reglages()
-    dessus = [{"nom": f"{base}-F_Cu.gbr", "type": "gerber", "contenu": gerber_cuivre(carte, "dessus")}] if carte.faces == 2 else []
-    res = dessus + [
+    double = carte.faces == 2 and bool(carte.pistes_face("dessus"))
+    fraise_v = f"fraise V {n3(r.v_largeur).replace('.', ',')} mm"
+    res = ([{"nom": f"{base}-F_Cu.gbr", "type": "gerber", "contenu": gerber_cuivre(carte, "dessus")}] if carte.faces == 2 else []) + [
         {"nom": f"{base}-B_Cu.gbr", "type": "gerber", "contenu": gerber_cuivre(carte)},
         {"nom": f"{base}-Edge_Cuts.gbr", "type": "gerber", "contenu": gerber_contour(carte)},
         {"nom": f"{base}.drl", "type": "excellon", "contenu": excellon(carte)},
-        {"nom": f"{base}-1-isolation.nc", "type": "gcode", "outil": f"fraise V {n3(r.v_largeur).replace('.', ',')} mm", "contenu": isolation(carte, r)},
     ]
+    if double:
+        res.append({"nom": f"{base}-0-reperes.nc", "type": "gcode", "outil": f"foret {n3(r.repere_diametre).replace('.', ',')} mm", "contenu": percage_reperes(carte, r)})
+    res.append({"nom": f"{base}-1-isolation{'-dessous' if double else ''}.nc", "type": "gcode", "outil": fraise_v, "contenu": isolation(carte, r)})
     for d, g in percages(carte, r).items():
         res.append({"nom": f"{base}-2-percage-{d:.1f}mm.nc", "type": "gcode", "outil": f"foret {d:.1f} mm".replace(".", ","), "contenu": g})
-    res.append({"nom": f"{base}-3-detourage.nc", "type": "gcode", "outil": f"fraise {n3(r.fraise_detourage).replace('.', ',')} mm", "contenu": detourage(carte, r)})
+    n = 3
+    if double:
+        res.append({"nom": f"{base}-3-isolation-dessus.nc", "type": "gcode", "outil": fraise_v, "contenu": isolation(carte, r, "dessus")})
+        n = 4
+    res.append({"nom": f"{base}-{n}-detourage.nc", "type": "gcode", "outil": f"fraise {n3(r.fraise_detourage).replace('.', ',')} mm", "contenu": detourage(carte, r, not double)})
     return res
 
 

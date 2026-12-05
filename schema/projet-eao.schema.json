@@ -239,6 +239,28 @@
               "contenu": { "type": "string", "maxLength": 5000000 }
             }
           }
+        },
+        "reglages_cnc": {
+          "description": "Réglages d'usinage Wegstr modifiés par le membre (mm, mm/min) ; les valeurs absentes reprennent les valeurs éprouvées.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "v_largeur": { "type": "number", "minimum": -10, "maximum": 400 },
+            "iso_z": { "type": "number", "minimum": -10, "maximum": 400 },
+            "iso_passes": { "type": "number", "minimum": -10, "maximum": 400 },
+            "avance_xy": { "type": "number", "minimum": -10, "maximum": 400 },
+            "avance_z": { "type": "number", "minimum": -10, "maximum": 400 },
+            "z_securite": { "type": "number", "minimum": -10, "maximum": 400 },
+            "percage_z": { "type": "number", "minimum": -10, "maximum": 400 },
+            "fraise_detourage": { "type": "number", "minimum": -10, "maximum": 400 },
+            "detourage_z": { "type": "number", "minimum": -10, "maximum": 400 },
+            "detourage_passe": { "type": "number", "minimum": -10, "maximum": 400 },
+            "attache_largeur": { "type": "number", "minimum": -10, "maximum": 400 },
+            "attache_z": { "type": "number", "minimum": -10, "maximum": 400 },
+            "repere_marge": { "type": "number", "minimum": -10, "maximum": 400 },
+            "repere_diametre": { "type": "number", "minimum": -10, "maximum": 400 },
+            "repere_z": { "type": "number", "minimum": -10, "maximum": 400 }
+          }
         }
       }
     },
