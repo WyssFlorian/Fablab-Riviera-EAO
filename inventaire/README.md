@@ -16,7 +16,20 @@
 
 ## Ce que contient la copie publique
 
-nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF et repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »).
+nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) et points de montage (`montage`, ci-dessous).
+
+### Points de montage (`montage`)
+
+Position des points de raccordement électriques (broches, bornes, connecteurs) et des trous de fixation, pour que l'EAO dessine l'empreinte exacte de la pièce sur la carte.
+
+- Unité : mm. Vue de dessus, côté composants. Origine = pastille 1 ; `x` vers la droite, `y` vers le bas (même repère que les empreintes de `src/lib/empreintes.ts`).
+- `type` : `traversant` (broches à souder), `cms`, `module` (carte à broches), `bornier` (bornes à vis), `fils` (sorties par fils, sans position), `panneau` (pièce de façade à cosses ou à vis).
+- `pastilles` : `[{ "n": 1, "nom": "VCC", "x": 0, "y": 0, "percage": 1.0 }, …]`. `nom` = nom de la broche sur la fiche technique ; `x`/`y` absents pour `fils` ; `percage` absent pour `cms`.
+- `corps` (facultatif) : encombrement `{ "x0", "y0", "x1", "y1" }` relatif à la pastille 1.
+- `fixations` (facultatif) : trous de vis `[{ "x", "y", "diametre" }]`, relatifs à la pastille 1.
+- `precision` : `fiche` (cotes lues sur la fiche technique ou le plan du fabricant), `standard` (boîtier normalisé : TO-92, TO-220, DIP, DO-41…), `a_verifier` (à contrôler sur la pièce : l'EAO marque l'empreinte « à vérifier »).
+
+Le script ne recopie que ces clés ; le test refuse tout autre champ. Une pièce prise dans l'inventaire garde ses points de montage dans le projet (`composants[].montage`), et l'empreinte de la carte les suit pour les types `traversant`, `module` et `bornier`.
 
 Pour chaque tiroir : identifiant, libellé, photo (`photos/tiroir-….jpg`) et avertissement éventuel.
 

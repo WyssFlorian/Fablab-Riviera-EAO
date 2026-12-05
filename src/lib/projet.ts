@@ -31,6 +31,8 @@ export interface Composant {
   reference?: string;
   /** Dimensions lues sur la fiche technique ou la page de commande (carte et boîtier). */
   dimensions?: Dimensions;
+  /** Points de montage électriques (broches, connecteurs) et trous de fixation, repris de l'inventaire. */
+  montage?: Montage;
   /** Pièce commandée : lien de la commande (privé), quantité, statut. */
   commande?: { lien: string; quantite_commandee: number; statut: string };
   /** Compléments saisis pour une pièce du stock. */
@@ -45,6 +47,37 @@ export interface Dimensions {
   entraxe_rangees_mm?: number;
   diametre_percage_mm?: number;
 }
+
+/**
+ * Points de montage d'une pièce, en mm, vue de dessus côté composants : origine = pastille 1,
+ * x vers la droite, y vers le bas (même repère que les empreintes de la carte).
+ */
+export interface Montage {
+  /** traversant : broches à souder ; cms : pattes en surface ; module : carte à broches ; bornier : bornes à vis ;
+   *  fils : sorties par fils (pas de pastilles fixes) ; panneau : pièce de façade raccordée par cosses ou vis. */
+  type: (typeof TYPES_MONTAGE)[number];
+  pastilles: PastilleMontage[];
+  /** Encombrement du corps, relatif à la pastille 1. */
+  corps?: { x0: number; y0: number; x1: number; y1: number };
+  /** Trous de fixation mécanique (vis), relatifs à la pastille 1. */
+  fixations?: { x: number; y: number; diametre: number }[];
+  /** fiche : cotes lues sur la fiche technique ; standard : boîtier normalisé (TO-220, DIP…) ; a_verifier : à mesurer sur la pièce. */
+  precision: (typeof PRECISIONS_MONTAGE)[number];
+}
+
+export interface PastilleMontage {
+  /** Numéro de la broche (1 à n). */
+  n: number;
+  /** Nom de la broche sur la fiche technique (VCC, GND, IN, C, B, E…). */
+  nom?: string;
+  x?: number;
+  y?: number;
+  /** Perçage conseillé (mm) ; absent pour une pièce CMS. */
+  percage?: number;
+}
+
+export const TYPES_MONTAGE = ["traversant", "cms", "module", "bornier", "fils", "panneau"] as const;
+export const PRECISIONS_MONTAGE = ["fiche", "standard", "a_verifier"] as const;
 
 export interface Net {
   nom: string;

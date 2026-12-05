@@ -1,7 +1,7 @@
 // Empreintes traversantes pour une carte simple face gravée à la CNC du Fablab.
 // Toutes les pastilles sont rondes (plus simples à isoler à la fraise) ; la broche 1 est repérée par la sérigraphie.
 // Les cotes viennent des boîtiers standard ; celles marquées « approx » sont à confirmer avec la pièce en main.
-import type { Composant, Dimensions } from "./projet.ts";
+import type { Composant, Dimensions, Montage } from "./projet.ts";
 import { familleSymbole } from "./schema.ts";
 
 export interface Pastille {
@@ -88,8 +88,32 @@ function to220(): Empreinte {
  * puis l'ajuste aux dimensions lues sur la fiche technique ou la page de commande quand on les a.
  */
 export function choisirEmpreinte(c: Composant): Empreinte {
+  const m = c.montage ? empreinteDepuisMontage(c.montage, c.designation) : undefined;
+  if (m) return m;
   const e = empreinteStandard(c);
   return c.dimensions ? ajusterAuxDimensions(e, c.dimensions) : e;
+}
+
+/**
+ * Empreinte tirée des points de montage relevés dans l'inventaire (fiche technique ou boîtier standard).
+ * Seulement pour une pièce à broches traversantes, un module ou un bornier dont toutes les pastilles ont une position ;
+ * sinon (CMS, fils, pièce de façade) on garde l'empreinte standard.
+ */
+export function empreinteDepuisMontage(m: Montage, nom = "Pièce de l'inventaire"): Empreinte | undefined {
+  if (!["traversant", "module", "bornier"].includes(m.type) || !m.pastilles.length) return undefined;
+  if (m.pastilles.some((q) => q.x === undefined || q.y === undefined)) return undefined;
+  const brutes = [...m.pastilles].sort((a, b) => a.n - b.n).map((q) => pad(q.n, q.x!, q.y!, q.percage ?? 0.8));
+  // Pastilles rapprochées (pas de 2,54 mm ou moins) : on réduit le diamètre pour garder 0,5 mm d'isolation.
+  const pastilles = brutes.map((q) => {
+    const proche = Math.min(...brutes.filter((r) => r !== q).map((r) => Math.hypot(r.x - q.x, r.y - q.y)), Infinity);
+    return { ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.4, proche - 0.5)) };
+  });
+  return {
+    nom: `${nom.slice(0, 60)} (points de montage de l'inventaire)`,
+    pastilles,
+    corps: m.corps ?? encadrer(pastilles, 1.2),
+    approx: m.precision === "a_verifier",
+  };
 }
 
 /** Empreinte recalculée avec les cotes de la pièce : pas, écart entre rangées, perçage, corps. */

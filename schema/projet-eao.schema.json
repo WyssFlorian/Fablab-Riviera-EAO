@@ -96,6 +96,7 @@
           "fiche_technique": { "type": "string", "pattern": "^https?://", "maxLength": 500 },
           "reference": { "type": "string", "maxLength": 80 },
           "dimensions": { "$ref": "#/definitions/dimensions" },
+          "montage": { "$ref": "#/definitions/montage" },
           "commande": {
             "description": "Pièce commandée : le lien reste dans le projet et la file privée, jamais dans l'inventaire public.",
             "type": "object",
@@ -322,6 +323,57 @@
         "pas_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "entraxe_rangees_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "diametre_percage_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
+      }
+    },
+    "montage": {
+      "description": "Points de montage électriques et trous de fixation, en mm, vue de dessus, origine = pastille 1, y vers le bas.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "pastilles", "precision"],
+      "properties": {
+        "type": { "enum": ["traversant", "cms", "module", "bornier", "fils", "panneau"] },
+        "precision": { "enum": ["fiche", "standard", "a_verifier"] },
+        "pastilles": {
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["n"],
+            "properties": {
+              "n": { "type": "integer", "minimum": 1, "maximum": 200 },
+              "nom": { "type": "string", "minLength": 1, "maxLength": 24 },
+              "x": { "type": "number", "minimum": -300, "maximum": 300 },
+              "y": { "type": "number", "minimum": -300, "maximum": 300 },
+              "percage": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+            }
+          }
+        },
+        "corps": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["x0", "y0", "x1", "y1"],
+          "properties": {
+            "x0": { "type": "number", "minimum": -300, "maximum": 300 },
+            "y0": { "type": "number", "minimum": -300, "maximum": 300 },
+            "x1": { "type": "number", "minimum": -300, "maximum": 300 },
+            "y1": { "type": "number", "minimum": -300, "maximum": 300 }
+          }
+        },
+        "fixations": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["x", "y", "diametre"],
+            "properties": {
+              "x": { "type": "number", "minimum": -300, "maximum": 300 },
+              "y": { "type": "number", "minimum": -300, "maximum": 300 },
+              "diametre": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+            }
+          }
+        }
       }
     },
     "horodatage": {
