@@ -11,6 +11,7 @@ variable KICAD10_SYMBOL_DIR). Une pièce sans symbole connu reçoit un connecteu
 
 from __future__ import annotations
 
+import builtins
 import contextlib
 import json
 import os
@@ -51,6 +52,22 @@ def dossier_symboles() -> Path | None:
     candidats = [Path(cli).resolve().parent.parent / "share" / "kicad" / "symbols"] if cli else []
     candidats += [Path("/usr/share/kicad/symbols"), Path("/Applications/KiCad/KiCad.app/Contents/SharedSupport/symbols")]
     return next((c for c in candidats if c.is_dir()), None)
+
+
+def noms_symboles_alimentation(sym: Path) -> set[str]:
+    """Noms des symboles d'alimentation de KiCad (GND, +5V…) : schematizer les dessine à la place
+    d'une étiquette quand un net porte ce nom, et leur broche « entrée d'alimentation » doit être pilotée."""
+    f = sym / "power.kicad_sym"
+    if not f.is_file():
+        return set()
+    noms = re.findall(r'\(symbol "([^"]+)"', f.read_text(encoding="utf-8"))
+    return {n for n in noms if not re.search(r"_\d+_\d+$", n)}  # sans les sous-unités « GND_0_1 »
+
+
+def flag_necessaire(classe: str | None, nom: str, entree_alim: bool, noms_alim: set[str]) -> bool:
+    """Drapeau PWR_FLAG sur un net d'alimentation ou de masse si une broche « entrée d'alimentation »
+    attend d'être pilotée : celle d'une pièce, ou celle du symbole que schematizer pose pour GND, +5V…"""
+    return classe in ("alimentation", "masse") and (entree_alim or nom in noms_alim)
 
 
 def _condensateur(c: dict[str, Any]) -> tuple[str, str]:
@@ -112,6 +129,7 @@ def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str
     set_default_tool(KICAD10)
     lib_search_paths[KICAD10] = [str(sym)]
     avert: list[str] = []
+    noms_alim = noms_symboles_alimentation(sym)
     cites: dict[str, list[str]] = {}
     for n in projet.get("netlist", {}).get("nets", []):
         for x in n.get("connexions", []):
@@ -141,6 +159,11 @@ def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str
             avert.append(f"{c['ref']} ({c.get('designation', '')}) : pas de symbole KiCad connu, connecteur générique à remplacer dans KiCad.")
         part.value = c.get("valeur") or c.get("designation", "")[:40]
         pieces[c["ref"]] = (part, carte)
+        # broches volontairement libres (contact de coupure du jack, tachymètre du ventilateur…) : croix « non connecté »
+        for b in c.get("broches") or []:
+            num = str(b["numero"])
+            if b.get("type") == "non_connectee" and num not in cites[c["ref"]] and carte.get(num) is not None:
+                carte[num] += builtins.NC  # posé par skidl, refait à chaque reset()
 
     for n in projet.get("netlist", {}).get("nets", []):
         net = Net(n["nom"])
@@ -150,7 +173,8 @@ def _generer(projet: dict[str, Any], sym: Path, dossier: Path) -> tuple[list[str
                 net += p[1][str(x["broche"])]
         # drapeau d'alimentation seulement si une broche « entrée d'alimentation » attend d'être pilotée
         # (sinon KiCad signale le drapeau lui-même comme non relié)
-        if n.get("classe") in ("alimentation", "masse") and any(getattr(x, "func", None) == Pin.types.PWRIN for x in net.pins):
+        entree = any(getattr(x, "func", None) == Pin.types.PWRIN for x in net.pins)
+        if flag_necessaire(n.get("classe"), n["nom"], entree, noms_alim):
             net += Part("power", "PWR_FLAG")[1]
 
     titre = re.sub(r"[^\w .,'-]", "", projet.get("meta", {}).get("titre", "Projet"))[:60]
