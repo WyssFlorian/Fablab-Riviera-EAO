@@ -42,11 +42,12 @@ class Ouvertures {
   }
 }
 
-/** Cuivre du dessous (B_Cu), vu de dessus comme le veut la norme Gerber. */
-export function gerberCuivre(p: Projet): string {
+/** Cuivre d'une face (B_Cu dessous par défaut, F_Cu dessus), vu de dessus comme le veut la norme Gerber. */
+export function gerberCuivre(p: Projet, face: "dessous" | "dessus" = "dessous"): string {
   const ap = new Ouvertures();
   const corps: string[] = ["G01*"];
   for (const t of p.carte.pistes) {
+    if ((t.face ?? "dessous") !== face) continue;
     corps.push(`D${ap.code(t.largeur_mm)}*`);
     t.points.forEach((pt, i) => corps.push(`X${c(pt[0])}Y${c(pt[1])}${i ? "D01" : "D02"}*`));
   }
@@ -55,7 +56,8 @@ export function gerberCuivre(p: Projet): string {
       corps.push(`D${ap.code(pad.diametre)}*`);
       corps.push(`X${c(pad.x)}Y${c(pad.y)}D03*`);
     }
-  return [...entete("Copper,L1,Bot", ["%TF.FilePolarity,Positive*%"]), ...ap.definitions(), ...corps, "M02*", ""].join("\n");
+  const couche = p.carte.faces === 2 ? (face === "dessus" ? "Copper,L1,Top" : "Copper,L2,Bot") : "Copper,L1,Bot";
+  return [...entete(couche, ["%TF.FilePolarity,Positive*%"]), ...ap.definitions(), ...corps, "M02*", ""].join("\n");
 }
 
 /** Contour de la carte (Edge_Cuts). */
@@ -100,7 +102,10 @@ export interface FichierFabrication {
 }
 
 export function fichiersFabrication(p: Projet, base: string): FichierFabrication[] {
+  const dessus: FichierFabrication[] =
+    p.carte.faces === 2 ? [{ nom: `${base}-F_Cu.gbr`, type: "gerber", contenu: gerberCuivre(p, "dessus"), description: "Cuivre (dessus, côté composants) : pistes et pastilles" }] : [];
   return [
+    ...dessus,
     { nom: `${base}-B_Cu.gbr`, type: "gerber", contenu: gerberCuivre(p), description: "Cuivre (dessous) : pistes et pastilles" },
     { nom: `${base}-Edge_Cuts.gbr`, type: "gerber", contenu: gerberContour(p), description: "Contour de la carte (détourage)" },
     { nom: `${base}-PTH.drl`, type: "excellon", contenu: excellon(p), description: "Perçages (Excellon)" },

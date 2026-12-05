@@ -67,7 +67,7 @@ def _c(v: float) -> str:
     return str(round(v * 1e6))
 
 
-def gerber_cuivre(carte: Carte) -> str:
+def gerber_cuivre(carte: Carte, face: str = "dessous") -> str:
     ouvertures: dict[str, int] = {}
 
     def code(d: float) -> int:
@@ -77,13 +77,14 @@ def gerber_cuivre(carte: Carte) -> str:
         return ouvertures[k]
 
     corps = ["G01*"]
-    for t in carte.pistes:
+    for t in carte.pistes_face(face):
         corps.append(f"D{code(t.largeur)}*")
         corps += [f"X{_c(x)}Y{_c(y)}{'D01' if i else 'D02'}*" for i, (x, y) in enumerate(t.points)]
     for q in carte.pastilles:
         corps += [f"D{code(q.diametre)}*", f"X{_c(q.x)}Y{_c(q.y)}D03*"]
     defs = [f"%ADD{n}C,{d}*%" for d, n in ouvertures.items()]
-    return "\n".join(_gerber_entete("Copper,L1,Bot") + ["%TF.FilePolarity,Positive*%"] + defs + corps + ["M02*", ""])
+    couche = ("Copper,L1,Top" if face == "dessus" else "Copper,L2,Bot") if carte.faces == 2 else "Copper,L1,Bot"
+    return "\n".join(_gerber_entete(couche) + ["%TF.FilePolarity,Positive*%"] + defs + corps + ["M02*", ""])
 
 
 def gerber_contour(carte: Carte) -> str:
@@ -129,7 +130,7 @@ class GCode:
 def isolation(carte: Carte, r: Reglages) -> str:
     """Fraise le contour du cuivre gonflé : tout ce qui n'est pas un signal reste en cuivre (rapide)."""
     W = carte.largeur
-    cuivre = unary_union([forme_pastille(q) for q in carte.pastilles] + [forme_piste(t.points, t.largeur) for t in carte.pistes])
+    cuivre = unary_union([forme_pastille(q) for q in carte.pastilles] + [forme_piste(t.points, t.largeur) for t in carte.pistes_face("dessous")])
     limite = box(0.05, 0.05, carte.largeur - 0.05, carte.hauteur - 0.05)
     g = GCode(r)
     for k in range(r.iso_passes):
@@ -217,7 +218,8 @@ def verifier_wegstr(gcode: str) -> list[str]:
 
 def fichiers(carte: Carte, base: str, r: Reglages | None = None) -> list[dict[str, str]]:
     r = r or Reglages()
-    res = [
+    dessus = [{"nom": f"{base}-F_Cu.gbr", "type": "gerber", "contenu": gerber_cuivre(carte, "dessus")}] if carte.faces == 2 else []
+    res = dessus + [
         {"nom": f"{base}-B_Cu.gbr", "type": "gerber", "contenu": gerber_cuivre(carte)},
         {"nom": f"{base}-Edge_Cuts.gbr", "type": "gerber", "contenu": gerber_contour(carte)},
         {"nom": f"{base}.drl", "type": "excellon", "contenu": excellon(carte)},

@@ -56,3 +56,20 @@ test("exemple intermédiaire : thermostat rempli jusqu'à la carte routée", asy
   await expect(z.locator("#controles-carte")).toContainText("Contrôle DRC sans erreur");
   await sansDebord(page);
 });
+
+test("trop de ponts : passage en double face puis retour en simple face", async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const z = page.locator("#carte");
+  await expect(z.locator('[data-r="faces"]')).toContainText("c'est beaucoup");
+  await z.getByRole("button", { name: "Passer en double face" }).click();
+  await expect(z.locator('[data-r="msg-routage"]')).toContainText("côté composants (double face)", { timeout: 30_000 });
+  await expect(z.locator(".carte-svg svg .piste[data-face=dessus]").first()).toBeAttached();
+  await expect(z.getByRole("button", { name: /F_Cu\.gbr$/ })).toBeVisible();
+  await expect(z.locator("#controles-carte")).toContainText("Contrôle DRC sans erreur");
+  await expect(z.locator('[data-r="faces"]')).toContainText("des deux côtés");
+  await sansDebord(page);
+  await z.getByRole("button", { name: "Revenir en simple face" }).click();
+  await expect(z.getByRole("button", { name: "Passer en double face" })).toBeVisible({ timeout: 30_000 });
+  await expect(z.getByRole("button", { name: /F_Cu\.gbr$/ })).toHaveCount(0);
+});

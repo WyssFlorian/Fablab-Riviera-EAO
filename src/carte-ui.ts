@@ -1,4 +1,4 @@
-// Interface de l'étape 4 : placement, routage simple face, contrôle DRC, aperçu et fichiers Gerber.
+// Interface de l'étape 4 : placement, routage simple ou double face, contrôle DRC, aperçu et fichiers Gerber.
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
@@ -9,7 +9,7 @@ import { fichiersFabrication } from "./lib/gerber.ts";
 import { fabricationRobuste, geometrieCarte, type ReponseFabrication, moteurLocalDisponible } from "./lib/moteur.ts";
 import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
 import { adresseRelais } from "./lib/relais.ts";
-import { appliquerPropositionCarte, controlerCarte, placerEtRouter, routerANouveau, type Bilan } from "./lib/etape-carte.ts";
+import { appliquerPropositionCarte, changerFaces, controlerCarte, doubleFaceConseillee, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE, type Bilan } from "./lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
 import { cocher } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
@@ -34,6 +34,7 @@ export class Carte {
   private dialogue: DialogueIA | null = null;
   private vue: "dessus" | "dessous" = "dessus";
   private cle = "";
+  private lancerFaces: ((faces: 1 | 2) => void) | null = null;
   /** Dernier résultat du PC de l'atelier, pour ne pas recalculer la même carte à chaque affichage. */
   private robuste: { cle: string; r: ReponseFabrication } | null = null;
 
@@ -54,7 +55,7 @@ export class Carte {
       ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte.</div>` : ""}
       <div class="panneau" id="routage">
         <h3>Placer et router</h3>
-        <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>
+        <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. S'il y a trop de ponts, la page te propose la double face. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>
         <div class="ligne regles">
           ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="0.05" min="0.1" max="5" data-regle="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
         </div>
@@ -63,6 +64,7 @@ export class Carte {
           <button class="btn discret" type="button" data-r="router" ${p.carte.placements.length ? "" : "disabled"}>Router à nouveau</button>
         </div>
         <div class="messages" data-r="msg-routage" aria-live="polite"></div>
+        <div data-r="faces"></div>
       </div>
       <div class="panneau" id="apercu-carte"></div>
       <div class="panneau" id="drc"></div>
@@ -87,7 +89,8 @@ export class Carte {
           this.lien.modifie();
           this.rendre();
           const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : agrandis-la dans la pré-étude.` : "";
-          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${echapper(hors)}</div>`;
+          const dessus = p.carte.faces === 2 ? ` dont ${b.dessus} côté composants (double face)` : "";
+          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${echapper(hors)}</div>`;
         } catch (e) {
           msg.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))}</div>`;
         }
@@ -106,6 +109,7 @@ export class Carte {
       lancer(() => placerEtRouter(p, lireRegles()));
     });
     this.racine.querySelector('[data-r="router"]')!.addEventListener("click", () => lancer(() => routerANouveau(p, lireRegles())));
+    this.lancerFaces = (faces) => lancer(() => changerFaces(p, faces));
 
     this.dialogue = new DialogueIA(this.racine.querySelector("#dialogue-carte")!, this.lien.etatIA, {
       tache: "carte",
@@ -141,6 +145,30 @@ export class Carte {
     this.rendreResultat();
   }
 
+  /** Choix simple / double face, proposé quand le routage simple face laisse trop de ponts. */
+  private rendreFaces(p: Projet, routee: boolean): void {
+    const z = this.racine.querySelector<HTMLElement>('[data-r="faces"]');
+    if (!z) return;
+    const ponts = p.carte.ponts?.length ?? 0;
+    const dessus = p.carte.pistes.filter((t) => t.face === "dessus").length;
+    if (!routee || !p.carte.pistes.length) {
+      z.innerHTML = "";
+      return;
+    }
+    if (p.carte.faces === 2) {
+      z.innerHTML = `<div class="message">
+        <b>Double face.</b> ${dessus ? `${dessus} piste${dessus > 1 ? "s" : ""} passe${dessus > 1 ? "nt" : ""} côté composants (en bleu dans l'aperçu).` : "Toutes les pistes passent finalement côté cuivre : la simple face suffit."}
+        Les trous ne sont pas métallisés : chaque pastille reliée par une piste du dessus se soude <b>des deux côtés</b>. Un support de circuit intégré ou un composant collé à la carte ne le permet pas toujours : soude alors la pièce directement (à confirmer avec un·e animateur·ice). La gravure demande un retournement aligné de la plaque.
+        <div class="ligne"><button class="btn discret" type="button" data-faces="1">Revenir en simple face</button></div></div>`;
+    } else if (ponts) {
+      const beaucoup = doubleFaceConseillee(p);
+      z.innerHTML = `<div class="message ${beaucoup ? "avertissement" : ""}">
+        ${beaucoup ? `<b>${ponts} ponts à souder à la main</b>, c'est beaucoup (plus de ${SEUIL_PONTS_DOUBLE_FACE}). Essaie de déplacer des composants avec Claude, ou passe en double face : les liaisons qui ne passent pas dessous sont tracées côté composants.` : `${ponts} pont${ponts > 1 ? "s" : ""} à souder. Tu peux aussi essayer la double face : les liaisons qui ne passent pas dessous sont tracées côté composants.`}
+        <div class="ligne"><button class="btn ${beaucoup ? "" : "discret"}" type="button" data-faces="2">Passer en double face</button></div></div>`;
+    } else z.innerHTML = "";
+    z.querySelectorAll<HTMLButtonElement>("[data-faces]").forEach((b) => b.addEventListener("click", () => this.lancerFaces?.(b.dataset.faces === "2" ? 2 : 1)));
+  }
+
   private rendreResultat(): void {
     const p = this.lien.projet();
     const zApercu = this.racine.querySelector("#apercu-carte");
@@ -149,6 +177,7 @@ export class Carte {
     if (!p || !zApercu || !zDrc || !zCtrl) return;
     const routee = !!(p.carte.placements.length && p.carte.largeur_mm && p.carte.hauteur_mm);
     const drc = routee ? controlerDRC(p) : [];
+    this.rendreFaces(p, routee);
 
     if (!routee) {
       zApercu.innerHTML = `<h3>Aperçu de la carte</h3><p class="note">L'aperçu apparaîtra ici après « Placer et router ».</p>`;
@@ -162,7 +191,7 @@ export class Carte {
           <button class="btn ${this.vue === "dessous" ? "" : "discret"}" type="button" data-vue="dessous" aria-pressed="${this.vue === "dessous"}">Côté cuivre (miroir)</button>
         </div>
         <div class="carte-svg" tabindex="0" aria-label="Aperçu de la carte (fais défiler si besoin)">${dessinerCarte(p, { vue: this.vue, drc })}</div>
-        <p class="note">${p.carte.ponts?.length ? "Trait rouge pointillé : pont à souder côté composants. " : ""}Cercle rouge : erreur du contrôle DRC. Contour pointillé : empreinte supposée, à vérifier.</p>
+        <p class="note">${p.carte.faces === 2 ? "Cuivre orange : pistes du dessous ; bleu : pistes du dessus (côté composants). " : ""}${p.carte.ponts?.length ? "Trait rouge pointillé : pont à souder côté composants. " : ""}Cercle rouge : erreur du contrôle DRC. Contour pointillé : empreinte supposée, à vérifier.</p>
         <h4>Fichiers pour la fabrication</h4>
         <ul class="fichiers">
           ${fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-fichier="${i}">${echapper(f.nom)}</button> <span class="note">${echapper(f.description)}</span></li>`).join("")}

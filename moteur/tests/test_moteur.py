@@ -59,6 +59,33 @@ def test_court_circuit():
     assert any("court-circuit" in m for m in erreurs(projet, geo))
 
 
+def test_double_face():
+    """Une piste du dessus relie ses pastilles ; elle ne gêne que le cuivre du dessus et les pastilles traversantes."""
+    projet, geo = exemple()
+    projet["carte"]["faces"] = 2
+    gnd = [t for t in projet["carte"]["pistes"] if t["net"] == "GND"]
+    autres = [t for t in projet["carte"]["pistes"] if t["net"] != "GND"]
+    assert gnd and autres
+    for t in gnd:
+        t["face"] = "dessus"
+    assert erreurs(projet, geo) == []
+    # simple face annoncée, mais une piste dessus : refusé
+    projet["carte"]["faces"] = 1
+    assert any("simple face" in m for m in erreurs(projet, geo))
+    projet["carte"]["faces"] = 2
+    # une piste d'un autre net posée sur une piste du dessous : court-circuit
+    t = copy.deepcopy(autres[0])
+    t["net"] = "GND"
+    t["face"] = "dessous"
+    projet["carte"]["pistes"].append(t)
+    assert any("court-circuit" in m for m in erreurs(projet, geo))
+    projet["carte"]["pistes"].pop()
+    carte = lire_carte(projet, geo)
+    noms = [f["nom"] for f in fabrication.fichiers(carte, "t")]
+    assert "t-F_Cu.gbr" in noms and "t-B_Cu.gbr" in noms
+    assert "Copper,L1,Top" in fabrication.gerber_cuivre(carte, "dessus")
+
+
 def test_gcode_wegstr():
     projet, geo = exemple()
     carte = lire_carte(projet, geo)

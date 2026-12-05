@@ -39,6 +39,7 @@ export function distSegments(a: P, b: P, c: P, d: P): number {
 
 interface Segment {
   net: string;
+  face: "dessus" | "dessous";
   w: number;
   a: P;
   b: P;
@@ -55,7 +56,7 @@ export function controlerDRC(p: Projet): PointDRC[] {
   const pads = places.flatMap((c) => c.pastilles);
   const secteur = netsSecteur(p);
   const ecart = (a?: string, b?: string) => (secteur.has(a ?? "") || secteur.has(b ?? "") ? r.ecart_secteur_mm : r.ecart_mm);
-  const segs: Segment[] = p.carte.pistes.flatMap((t) => t.points.slice(1).map((pt, i) => ({ net: t.net, w: t.largeur_mm, a: t.points[i] as P, b: pt as P })));
+  const segs: Segment[] = p.carte.pistes.flatMap((t) => t.points.slice(1).map((pt, i) => ({ net: t.net, face: t.face ?? "dessous", w: t.largeur_mm, a: t.points[i] as P, b: pt as P })));
   const tol = 1e-3;
 
   const nonPlaces = composantsCarte(p).filter((c) => !places.some((q) => q.c.ref === c.ref));
@@ -127,7 +128,7 @@ export function controlerDRC(p: Projet): PointDRC[] {
     for (let j = i + 1; j < segs.length; j++) {
       const a = segs[i]!;
       const b = segs[j]!;
-      if (a.net === b.net) continue;
+      if (a.net === b.net || a.face !== b.face) continue; // deux faces : isolées par l'époxy
       const e = ecart(a.net, b.net);
       const d = distSegments(a.a, a.b, b.a, b.b) - a.w / 2 - b.w / 2;
       if (d < e - tol) {
@@ -144,7 +145,7 @@ export function controlerDRC(p: Projet): PointDRC[] {
       if (posees.has(x.ref) && !avecPastille.has(`${x.ref}:${x.broche}`))
         res.push({ niveau: "erreur", message: `${x.ref}.${x.broche} (net ${n.nom}) n'a pas de pastille : l'empreinte ne correspond pas à la pièce.` });
 
-  // chaque net est-il entièrement relié ? (pastilles, pistes et ponts)
+  // chaque net est-il entièrement relié ? (pastilles, pistes et ponts ; les faces se rejoignent aux pastilles traversantes)
   for (const net of new Set(pads.filter((x) => x.net).map((x) => x.net!))) {
     const ps = pads.filter((x) => x.net === net);
     if (ps.length < 2) continue;
@@ -158,7 +159,7 @@ export function controlerDRC(p: Projet): PointDRC[] {
         if (distPointSegment([q.x, q.y], s.a, s.b) <= q.diametre / 2 + s.w / 2 + tol) unir(ps.length + i, k);
       });
       ss.forEach((t, k) => {
-        if (k > i && distSegments(s.a, s.b, t.a, t.b) <= (s.w + t.w) / 2 + tol) unir(ps.length + i, ps.length + k);
+        if (k > i && s.face === t.face && distSegments(s.a, s.b, t.a, t.b) <= (s.w + t.w) / 2 + tol) unir(ps.length + i, ps.length + k);
       });
     });
     for (const pont of p.carte.ponts ?? []) {
@@ -173,6 +174,9 @@ export function controlerDRC(p: Projet): PointDRC[] {
       res.push({ niveau: "erreur", message: `Le net ${net} n'est pas entièrement relié (${groupes.size} morceaux), par exemple ${seul.ref}.${seul.broche ?? seul.n}.`, x: seul.x, y: seul.y });
     }
   }
+
+  if (p.carte.faces === 1 && segs.some((s) => s.face === "dessus"))
+    res.push({ niveau: "erreur", message: "Carte simple face, mais des pistes sont côté composants : refais le routage." });
 
   for (const pont of p.carte.ponts ?? [])
     res.push({ niveau: "avertissement", message: `Pont à souder côté composants (fil isolé) pour ${pont.net}, longueur ${f1(Math.hypot(pont.a[0] - pont.de[0], pont.a[1] - pont.de[1]))} mm.`, x: (pont.de[0] + pont.a[0]) / 2, y: (pont.de[1] + pont.a[1]) / 2 });

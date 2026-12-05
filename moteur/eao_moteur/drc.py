@@ -57,13 +57,15 @@ def netlist_attendue(projet: dict[str, Any]) -> dict[str, str]:
     return res
 
 
-def cuivre_par_net(carte: Carte, attendu: dict[str, str] | None = None) -> dict[str, list]:
-    """Formes de cuivre regroupées par net (le net attendu prime sur celui de la pastille)."""
+def cuivre_par_net(carte: Carte, attendu: dict[str, str] | None = None, face: str | None = None) -> dict[str, list]:
+    """Formes de cuivre d'une face (toutes si face est None) regroupées par net (le net attendu prime sur celui de la pastille).
+
+    Les pastilles traversantes sont sur les deux faces."""
     groupes: dict[str, list] = {}
     for q in carte.pastilles:
         net = (attendu or {}).get(q.nom, q.net) or f"<libre {q.nom}>"
         groupes.setdefault(net, []).append(forme_pastille(q))
-    for t in carte.pistes:
+    for t in (carte.pistes if face is None else carte.pistes_face(face)):
         groupes.setdefault(t.net, []).append(forme_piste(t.points, t.largeur))
     return groupes
 
@@ -98,17 +100,26 @@ def controler(projet: dict[str, Any], carte: Carte) -> list[PointDRC]:
         if not interieur.contains(forme_piste(t.points, t.largeur)):
             res.append(PointDRC("erreur", f"Piste {t.net} trop près du bord de la carte.", *t.points[0]))
 
-    # 3. écarts entre nets différents
-    groupes = {net: unary_union(f) for net, f in cuivre_par_net(carte, attendu).items()}
-    noms = sorted(groupes)
-    for i, a in enumerate(noms):
-        for b in noms[i + 1:]:
-            e = r.ecart_secteur_mm if (a in carte.nets_secteur or b in carte.nets_secteur) else r.ecart_mm
-            d = groupes[a].distance(groupes[b])
-            if d < e - 1e-3:
-                pt = groupes[a].buffer(e).intersection(groupes[b]).representative_point() if d > 0 else groupes[a].intersection(groupes[b]).representative_point()
-                quoi = "se touchent (court-circuit)" if d <= 1e-6 else f"sont à {f2(d)} mm au lieu de {f2(e)} mm"
-                res.append(PointDRC("erreur", f"Les cuivres de {a} et {b} {quoi}.", pt.x, pt.y))
+    # 3. écarts entre nets différents, face par face (l'époxy isole les deux faces)
+    faces = ["dessous", "dessus"] if any(t.face == "dessus" for t in carte.pistes) else ["dessous"]
+    if carte.faces == 1 and len(faces) == 2:
+        res.append(PointDRC("erreur", "Carte simple face, mais des pistes sont côté composants : refaire le routage."))
+    deja: set[tuple[str, str]] = set()
+    for face in faces:
+        groupes = {net: unary_union(f) for net, f in cuivre_par_net(carte, attendu, face).items()}
+        noms = sorted(groupes)
+        for i, a in enumerate(noms):
+            for b in noms[i + 1:]:
+                if (a, b) in deja:
+                    continue
+                e = r.ecart_secteur_mm if (a in carte.nets_secteur or b in carte.nets_secteur) else r.ecart_mm
+                d = groupes[a].distance(groupes[b])
+                if d < e - 1e-3:
+                    deja.add((a, b))
+                    pt = groupes[a].buffer(e).intersection(groupes[b]).representative_point() if d > 0 else groupes[a].intersection(groupes[b]).representative_point()
+                    quoi = "se touchent (court-circuit)" if d <= 1e-6 else f"sont à {f2(d)} mm au lieu de {f2(e)} mm"
+                    cote = " (côté composants)" if face == "dessus" else ""
+                    res.append(PointDRC("erreur", f"Les cuivres de {a} et {b}{cote} {quoi}.", pt.x, pt.y))
 
     # 4. continuité de chaque net attendu
     nets_attendus = sorted(set(attendu.values()))
@@ -116,16 +127,29 @@ def controler(projet: dict[str, Any], carte: Carte) -> list[PointDRC]:
         pads = [q for q in carte.pastilles if attendu.get(q.nom) == net]
         if len(pads) < 2:
             continue
-        formes = [forme_pastille(q) for q in pads] + [forme_piste(t.points, t.largeur) for t in carte.pistes if t.net == net]
-        for p in carte.ponts:
-            if p.net == net:
-                formes.append(LineString([p.de, p.a]).buffer(0.05))
-        union = unary_union(formes)
-        ilots = list(union.geoms) if hasattr(union, "geoms") else [union]
-        if len(ilots) > 1:
-            principal = max(ilots, key=lambda g: sum(1 for q in pads if g.intersects(Point(q.x, q.y))))
-            hors = [q.nom for q in pads if not principal.intersects(Point(q.x, q.y))]
-            res.append(PointDRC("erreur", f"NET COUPÉ {net} : {len(ilots)} îlots ; pastilles hors de l'îlot principal : {', '.join(hors)}.", pads[0].x, pads[0].y))
+        # îlots de chaque face, réunis par les pastilles traversantes (union-find sur les pastilles)
+        parent = list(range(len(pads)))
+
+        def racine(i: int) -> int:
+            while parent[i] != i:
+                parent[i] = parent[parent[i]]
+                i = parent[i]
+            return i
+
+        for face in faces:
+            formes = [forme_pastille(q) for q in pads] + [forme_piste(t.points, t.largeur) for t in carte.pistes_face(face) if t.net == net]
+            if face == "dessous":
+                formes += [LineString([p.de, p.a]).buffer(0.05) for p in carte.ponts if p.net == net]
+            union = unary_union(formes)
+            for ilot in (list(union.geoms) if hasattr(union, "geoms") else [union]):
+                dedans = [k for k, q in enumerate(pads) if ilot.intersects(Point(q.x, q.y))]
+                for k in dedans[1:]:
+                    parent[racine(k)] = racine(dedans[0])
+        morceaux = {racine(k) for k in range(len(pads))}
+        if len(morceaux) > 1:
+            principal = max(morceaux, key=lambda m: sum(1 for k in range(len(pads)) if racine(k) == m))
+            hors = [q.nom for k, q in enumerate(pads) if racine(k) != principal]
+            res.append(PointDRC("erreur", f"NET COUPÉ {net} : {len(morceaux)} îlots ; pastilles hors de l'îlot principal : {', '.join(hors)}.", pads[0].x, pads[0].y))
 
     for p in carte.ponts:
         res.append(PointDRC("avertissement", f"Pont à souder (fil isolé) pour {p.net}.", (p.de[0] + p.a[0]) / 2, (p.de[1] + p.a[1]) / 2))

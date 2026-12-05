@@ -7,7 +7,7 @@ import { composantsPlaces, netsSecteur, placerAutomatiquement } from "../../src/
 import { simplifier } from "../../src/lib/routage.ts";
 import { controlerDRC, distSegments } from "../../src/lib/drc.ts";
 import { excellon, fichiersFabrication, gerberContour, gerberCuivre } from "../../src/lib/gerber.ts";
-import { appliquerPropositionCarte, controlerCarte, IMPRESSION, placerEtRouter, routerANouveau } from "../../src/lib/etape-carte.ts";
+import { appliquerPropositionCarte, changerFaces, controlerCarte, doubleFaceConseillee, IMPRESSION, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE } from "../../src/lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "../../src/lib/conseil-carte.ts";
 import { cocher } from "../../src/lib/schema.ts";
 import { dessinerCarte } from "../../src/lib/dessin-carte.ts";
@@ -147,4 +147,39 @@ test("outils géométriques et aperçu SVG", () => {
   const svg = dessinerCarte(p, { vue: "dessous" });
   assert.ok(svg.startsWith("<svg") && svg.includes("côté cuivre"));
   assert.equal((svg.match(/class="piste"/g) ?? []).length, 3);
+});
+
+test("double face : moins de ponts, pistes du dessus contrôlées, Gerber F_Cu, retour en simple face", () => {
+  const p = lire("../../exemples/exemple-2-thermostat-ventilateur.json");
+  const simple = p.carte.ponts?.length ?? 0;
+  assert.ok(simple > SEUIL_PONTS_DOUBLE_FACE);
+  assert.equal(doubleFaceConseillee(p), true);
+  const b = changerFaces(p, 2);
+  assert.equal(p.carte.faces, 2);
+  assert.ok(b.ponts < simple, `${b.ponts} ponts en double face contre ${simple}`);
+  assert.ok(b.dessus > 0);
+  assert.equal(doubleFaceConseillee(p), false);
+  assert.deepEqual(erreurs(p), []);
+  assert.deepEqual(validerProjet(p).erreurs, []);
+  const noms = fichiersFabrication(p, "t").map((f) => f.nom);
+  assert.ok(noms.includes("t-F_Cu.gbr") && noms.includes("t-B_Cu.gbr"));
+  const haut = gerberCuivre(p, "dessus");
+  assert.match(haut, /Copper,L1,Top/);
+  assert.match(gerberCuivre(p), /Copper,L2,Bot/);
+  assert.match(dessinerCarte(p, { vue: "dessus" }), /data-face="dessus"/);
+  assert.ok(controlerCarte(p).some((c) => /Double face/.test(c.libelle)));
+  // deux pistes de faces différentes peuvent se croiser ; sur la même face, c'est une erreur
+  const t = p.carte.pistes.find((x) => x.face === "dessus")!;
+  const croise = { ...t, net: "AUTRE_NET_TEST" };
+  p.netlist.nets.push({ nom: "AUTRE_NET_TEST", connexions: [] });
+  p.carte.pistes.push({ ...croise, face: "dessous" });
+  assert.ok(!erreurs(p).some((m) => /AUTRE_NET_TEST.*trop proches|trop proches.*AUTRE_NET_TEST/.test(m) && /Pistes/.test(m) && m.includes(t.net)));
+  p.carte.pistes.pop();
+  p.carte.pistes.push({ ...croise, face: "dessus" });
+  assert.ok(erreurs(p).some((m) => /Pistes/.test(m) && m.includes("AUTRE_NET_TEST") && m.includes(t.net)));
+  p.carte.pistes.pop();
+  p.netlist.nets.pop();
+  changerFaces(p, 1);
+  assert.equal(p.carte.pistes.some((x) => x.face === "dessus"), false);
+  assert.ok(p.carte.ponts!.length > b.ponts);
 });
