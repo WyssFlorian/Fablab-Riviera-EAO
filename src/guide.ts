@@ -14,7 +14,7 @@ interface Slide {
 export const SLIDES: Slide[] = [
   {
     titre: "Salut, moi c'est Ledo !",
-    texte: `<p>Je suis un circuit intégré avec une LED en guise de tête. Je t'accompagne de ton idée jusqu'à la carte gravée, soudée et programmée.</p>
+    texte: `<p>Je t'accompagne de ton idée jusqu'à la carte gravée, soudée et programmée.</p>
       <p>Tu décris ce que ta carte doit faire <b>avec tes mots</b> : le logiciel s'occupe du reste, étape par étape.</p>`,
     pose: POSES.salut,
   },
