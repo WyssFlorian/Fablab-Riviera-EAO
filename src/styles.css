@@ -270,5 +270,37 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 #cnc .btn { white-space: normal; max-width: 100%; }
 #cnc .carte-svg svg { width: 100%; height: auto; }
 
+/* Guide d'accueil (Ledo) et aide « Comment ça marche ? » */
+.hero-guide { display: flex; gap: 16px 24px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.revoir-guide { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; }
+.revoir-guide .mascotte { width: 34px; height: 40px; }
+.fenetre-guide { width: min(760px, calc(100vw - 24px)); }
+.fenetre-guide[open] { padding: 18px 20px; gap: 14px; }
+.guide-slide { display: grid; grid-template-columns: 190px 1fr; gap: 24px; align-items: center; min-height: 260px; }
+.guide-dessin .mascotte { width: 100%; height: auto; display: block; animation: ledo-bouge 3s ease-in-out infinite; }
+.guide-texte { display: grid; gap: 12px; min-width: 0; }
+.guide-texte h3 { font-size: 1.6rem; }
+.guide-corps { display: grid; gap: 10px; font-size: 1.05rem; }
+.guide-pied { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 12px; }
+.guide-points { display: flex; flex-wrap: wrap; gap: 4px; list-style: none; margin: 0; padding: 0; justify-content: center; }
+.guide-points button { width: 24px; height: 24px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; }
+.guide-points button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.guide-points button[aria-current]::before { background: var(--accent); transform: scale(1.3); }
+@keyframes ledo-bouge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@media (prefers-reduced-motion: reduce) { .guide-dessin .mascotte { animation: none; } }
+@media (max-width: 560px) {
+  .guide-slide { grid-template-columns: 1fr; gap: 10px; min-height: 0; }
+  .guide-dessin { width: 120px; margin: 0 auto; }
+  .guide-texte h3 { font-size: 1.35rem; }
+  .guide-corps { font-size: 1rem; }
+  .guide-pied .btn { padding: 10px 10px; }
+}
+details.aide { background: var(--info-bg); border-radius: 6px; padding: 10px 12px; max-width: 76ch; }
+details.aide summary { color: var(--info); }
+details.aide ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-size: .95rem; }
+@media (max-width: 560px) {
+  .guide-pied { flex-wrap: wrap; }
+  .guide-points { order: -1; width: 100%; }
+}
 .suggestions-valeur h4 { margin: 12px 0 6px; }
 .suggestions-valeur .case { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; }
