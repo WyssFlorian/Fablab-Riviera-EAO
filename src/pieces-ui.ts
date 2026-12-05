@@ -33,6 +33,9 @@ import {
   complementsStock,
   signalement,
   construireInviteLien,
+  ajoutManuel,
+  boitierStandard,
+  dimensionsAuto,
   extraireLien,
   informationsManquantes,
   lireDimensions,
@@ -195,12 +198,14 @@ export class Pieces {
         <div class="ligne">
           <label class="champ"><span>Nom, valeur ou référence</span><input type="search" id="recherche-inventaire" placeholder="Par exemple : 10k, LED, relais, LM7805" autocomplete="off" /></label>
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un inventaire</span><input type="file" id="ouvrir-inventaire" accept="application/json,.json" aria-label="Ouvrir un fichier d'inventaire" /></span>
+          <button class="btn discret" type="button" id="ajout-manuel">Ajout manuel au stock</button>
         </div>
         <ul class="resultats" id="resultats-inventaire" aria-live="polite"></ul>
         <div data-r="web"></div>
       </div>
       <div class="panneau" id="dialogue-pieces"></div>
       <div class="panneau" id="liste-pieces"></div>`;
+    this.racine.querySelector("#ajout-manuel")!.addEventListener("click", () => this.ouvrirAjoutManuel());
     const champ = this.racine.querySelector<HTMLInputElement>("#recherche-inventaire")!;
     champ.addEventListener("input", () => this.rendreResultats(champ.value));
     this.racine.querySelector("#resultats-inventaire")!.addEventListener("click", (ev) => {
@@ -310,8 +315,9 @@ export class Pieces {
       const aCompleter = manques.length
         ? `<span class="a-completer">À compléter : ${manques.map((m) => echapper(LIBELLES_MANQUES[m])).join(", ")}.</span>`
         : "";
-      const dims = c.dimensions ?? f?.dimensions;
-      const cotes = dims?.longueur_mm && dims.largeur_mm ? `<span class="note">${dims.longueur_mm} × ${dims.largeur_mm}${dims.hauteur_mm ? ` × ${dims.hauteur_mm}` : ""} mm</span>` : "";
+      const auto = dimensionsAuto(c, f);
+      const dims = auto?.dimensions;
+      const cotes = dims?.longueur_mm && dims.largeur_mm ? `<span class="note">${dims.longueur_mm} × ${dims.largeur_mm}${dims.hauteur_mm ? ` × ${dims.hauteur_mm}` : ""} mm${auto?.standard ? ` (${echapper(auto.boitier ?? "")} standard)` : ""}</span>` : "";
       const boutonCompleter =
         c.source === "inventaire" || c.commande
           ? manques.length || c.commande
@@ -377,7 +383,8 @@ export class Pieces {
     if (!p || !c) return;
     const f = c.inventaire_id ? this.fiches.find((x) => x.id === c.inventaire_id) : undefined;
     const enStock = c.source === "inventaire";
-    const dims = c.dimensions ?? f?.dimensions ?? {};
+    const auto = dimensionsAuto(c, f);
+    const dims = auto?.dimensions ?? {};
     const fen = document.createElement("dialog");
     fen.className = "fenetre-inventaire fenetre-complement";
     fen.setAttribute("aria-labelledby", "titre-complement");
@@ -404,6 +411,7 @@ export class Pieces {
         <fieldset><legend>2. Ce qui manque encore</legend>
           <label class="champ large"><span>Lien vers la fiche technique</span><input type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" data-c="fiche_technique" placeholder="https://…" value="${echapper(c.fiche_technique ?? f?.fiche_technique ?? "")}" /></label>
           <label class="champ"><span>Numéro exact de l'article</span><input type="text" data-c="reference" maxlength="80" value="${echapper(c.reference ?? f?.reference ?? "")}" /></label>
+          ${auto?.standard ? `<p class="note" data-r="cotes-standard">Cotes standard du boîtier ${echapper(auto.boitier ?? "")} remplies automatiquement : contrôle-les au pied à coulisse.</p>` : ""}
           <div class="grille-cotes">${CLES_DIMENSIONS.map(
             (k) => `<label class="champ court"><span>${LIBELLES_DIMENSIONS[k]}</span><input type="number" min="0" step="0.01" data-dim="${k}" value="${dims[k] ?? ""}" /></label>`,
           ).join("")}</div>
@@ -509,6 +517,111 @@ export class Pieces {
       this.lien.modifie();
       this.rendreListe();
       fen.close();
+    });
+    fen.addEventListener("close", () => fen.remove());
+    fen.showModal();
+  }
+
+  /**
+   * Fenêtre « Ajout manuel au stock » (demande de Florian, 5.12.2026) : un article hors des tiroirs
+   * d'électronique (moteur, capteur, outil, visserie…) part dans la file privée des compléments,
+   * le projet Inventaire le reprend après validation. Cotes standard remplies quand le boîtier est connu.
+   */
+  private ouvrirAjoutManuel(): void {
+    const familles = [...new Set(this.fiches.map((f) => f.famille).filter(Boolean))].sort((a, b) => a.localeCompare(b, "fr"));
+    const fen = document.createElement("dialog");
+    fen.className = "fenetre-inventaire fenetre-complement fenetre-ajout";
+    fen.setAttribute("aria-labelledby", "titre-ajout");
+    const champ = (k: string, libelle: string, attrs = "", classe = "champ") =>
+      `<label class="${classe}"><span>${libelle}</span><input type="text" data-a="${k}" ${attrs} /></label>`;
+    fen.innerHTML = `
+      <div class="fenetre-tete">
+        <h3 id="titre-ajout">Ajout manuel au stock</h3>
+        <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
+      </div>
+      <p class="note">Pour un article qui n'est pas dans les tiroirs d'électronique. Il part dans une file privée : un·e animateur·ice le valide avant qu'il apparaisse dans l'inventaire. Les liens de commande restent privés.</p>
+      <div class="fenetre-corps">
+        <fieldset><legend>Article</legend>
+          ${champ("nom", "Nom de l'article *", 'maxlength="200" autocomplete="off"', "champ large")}
+          <div class="ligne">
+            ${champ("valeur", "Valeur", 'maxlength="60" placeholder="10 kΩ, 5 V…"', "champ court")}
+            <label class="champ"><span>Famille</span><input type="text" data-a="famille" maxlength="60" list="familles-ajout" autocomplete="off" /></label>
+            <datalist id="familles-ajout">${familles.map((x) => `<option value="${echapper(x)}"></option>`).join("")}</datalist>
+            ${champ("boitier", "Boîtier", 'maxlength="40" placeholder="DIP-8, TO-92, LED 5 mm…" autocomplete="off"', "champ court")}
+          </div>
+          ${champ("reference", "Numéro exact de l'article", 'maxlength="80" autocomplete="off"')}
+          <div class="ligne">
+            ${champ("quantite", "Quantité *", 'maxlength="60" inputmode="numeric"', "champ court")}
+            ${champ("emplacement", "Emplacement * (meuble, tiroir, case)", 'maxlength="60" placeholder="Armoire A2, bac 3"')}
+          </div>
+          ${champ("fiche_technique", "Lien vers la fiche technique", 'inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"', "champ large")}
+          ${champ("lien_commande", "Lien de la commande (privé)", 'inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="https://…"', "champ large")}
+        </fieldset>
+        <fieldset><legend>Dimensions</legend>
+          <p class="note" data-r="cotes-standard" aria-live="polite"></p>
+          <div class="grille-cotes">${CLES_DIMENSIONS.map(
+            (k) => `<label class="champ court"><span>${LIBELLES_DIMENSIONS[k]}</span><input type="number" min="0" step="0.01" data-dim="${k}" /></label>`,
+          ).join("")}</div>
+          <label class="champ large"><span>Remarque</span><textarea data-a="remarque" rows="2" maxlength="300"></textarea></label>
+        </fieldset>
+        <div class="ligne"><button class="btn" type="button" data-r="envoyer">Envoyer au stock</button><button class="btn discret" type="button" data-r="telecharger">Télécharger le fichier</button></div>
+        <div class="messages" data-r="msg" aria-live="polite"></div>
+      </div>`;
+    document.body.append(fen);
+    const v = (k: string) => fen.querySelector<HTMLInputElement | HTMLTextAreaElement>(`[data-a="${k}"]`)!.value;
+    const noteCotes = fen.querySelector<HTMLElement>('[data-r="cotes-standard"]')!;
+    const msg = fen.querySelector<HTMLElement>('[data-r="msg"]')!;
+    // cotes proposées par le boîtier : remplies seulement dans les cases vides ou déjà proposées
+    const proposees = new Set<string>();
+    const majCotes = () => {
+      const std = boitierStandard([v("boitier"), v("nom"), v("valeur"), v("reference")].join(" "));
+      for (const k of CLES_DIMENSIONS) {
+        const i = fen.querySelector<HTMLInputElement>(`[data-dim="${k}"]`)!;
+        if (i.value && !proposees.has(k)) continue;
+        const val = std?.dimensions[k];
+        i.value = val === undefined ? "" : String(val);
+        if (val === undefined) proposees.delete(k);
+        else proposees.add(k);
+      }
+      noteCotes.textContent = std ? `Cotes standard du boîtier ${std.nom} remplies automatiquement : contrôle-les au pied à coulisse.` : "";
+    };
+    for (const k of ["nom", "valeur", "boitier", "reference"]) fen.querySelector(`[data-a="${k}"]`)!.addEventListener("input", majCotes);
+    fen.querySelectorAll<HTMLInputElement>("[data-dim]").forEach((i) => i.addEventListener("input", () => proposees.delete(i.dataset.dim!)));
+    const saisie = () => {
+      const brut: Record<string, string> = {};
+      fen.querySelectorAll<HTMLInputElement>("[data-dim]").forEach((i) => i.value && (brut[i.dataset.dim!] = i.value));
+      return ajoutManuel(
+        {
+          nom: v("nom"), valeur: v("valeur"), famille: v("famille"), boitier: v("boitier"), reference: v("reference"), quantite: v("quantite"),
+          emplacement: v("emplacement"), fiche_technique: v("fiche_technique"), lien_commande: v("lien_commande"), dimensions: lireDimensions(brut), remarque: v("remarque"),
+        },
+        this.lien.projet()?.meta.titre ?? "Ajout manuel",
+      );
+    };
+    const montrerErreurs = (e: string[]) => (msg.innerHTML = e.map((x) => `<div class="message erreur">${echapper(x)}</div>`).join(""));
+    fen.addEventListener("click", async (ev) => {
+      const t = ev.target as HTMLElement;
+      if (t === fen || t.closest("[data-fermer]")) return fen.close();
+      const action = t.closest<HTMLButtonElement>("[data-r=envoyer], [data-r=telecharger]")?.dataset.r;
+      if (!action) return;
+      const r = saisie();
+      if (!r.complement) return montrerErreurs(r.erreurs);
+      if (action === "telecharger") {
+        const err = await enregistrerFichier(`Fablab-Riviera-ajout-stock-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ complements: [r.complement] }, null, 2), "application/json");
+        msg.innerHTML = err ? `<div class="message erreur">${echapper(err)}</div>` : `<div class="message succes">Fichier prêt : transmets-le à un·e animateur·ice.</div>`;
+        return;
+      }
+      msg.innerHTML = `<div class="message">Envoi…</div>`;
+      const err = await deposerComplements([r.complement]);
+      if (err) {
+        msg.innerHTML = `<div class="message avertissement">${echapper(err)} Tu peux télécharger le fichier et le transmettre à un·e animateur·ice.</div>`;
+        return;
+      }
+      retenirComplements([r.complement]);
+      msg.innerHTML = `<div class="message succes">Merci : « ${echapper(r.complement.nom)} » est envoyé. Il apparaîtra dans l'inventaire après validation.</div>`;
+      fen.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-a], [data-dim]").forEach((i) => (i.value = ""));
+      proposees.clear();
+      noteCotes.textContent = "";
     });
     fen.addEventListener("close", () => fen.remove());
     fen.showModal();

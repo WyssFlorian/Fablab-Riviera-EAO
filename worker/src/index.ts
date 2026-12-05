@@ -189,6 +189,7 @@ const DEPOTS_JOUR = 30;
 const CLES_DIM = ["longueur_mm", "largeur_mm", "hauteur_mm", "pas_mm", "entraxe_rangees_mm", "diametre_percage_mm"];
 const CHAMPS_TEXTE: Record<string, number> = {
   inventaire_id: 60, nom: 200, valeur: 60, reference: 80, quantite: 60, emplacement: 60, statut: 80, projet: 120, saisi_le: 10,
+  famille: 60, boitier: 40, remarque: 300,
 };
 
 /** Garde seulement les champs connus d'un complément ; rend un message d'erreur sinon. */
@@ -211,6 +212,11 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
   if (o.reste_en_stock !== undefined) {
     if (!Number.isInteger(o.reste_en_stock) || (o.reste_en_stock as number) < 0 || (o.reste_en_stock as number) > 10000) return "Quantité restante invalide.";
     x.reste_en_stock = o.reste_en_stock;
+  }
+  for (const k of ["ajout_manuel", "dimensions_standard"]) {
+    if (o[k] === undefined) continue;
+    if (o[k] !== true) return `Champ « ${k} » invalide.`;
+    x[k] = true;
   }
   if (o.introuvable !== undefined) {
     if (o.introuvable !== true) return "Signalement invalide.";

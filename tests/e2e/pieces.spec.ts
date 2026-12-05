@@ -159,3 +159,24 @@ test("pièce commandée : lien lu par Claude, statut, compléments pour le stock
   await expect(liste.locator(".complements-stock")).toContainText("Compléments pour le stock du Fablab");
   await expect(liste).toContainText("à contrôler au pied à coulisse");
 });
+
+test("ajout manuel au stock : cotes standard du boîtier, saisie obligatoire, fichier si pas de relais", async ({ page }) => {
+  const z = page.locator("#pieces");
+  await z.getByRole("button", { name: "Ajout manuel au stock" }).click();
+  const fen = page.locator("dialog.fenetre-ajout");
+  await expect(fen).toBeVisible();
+  await fen.getByRole("button", { name: "Envoyer au stock" }).click();
+  await expect(fen.locator(".message.erreur")).toHaveCount(3);
+  await fen.getByLabel("Nom de l'article *").fill("Minuterie NE555");
+  await fen.getByLabel("Boîtier").fill("DIP-8");
+  await expect(fen.locator("[data-dim=entraxe_rangees_mm]")).toHaveValue("7.62");
+  await expect(fen.locator('[data-r="cotes-standard"]')).toContainText("DIP-8");
+  await fen.getByLabel("Quantité *").fill("12");
+  await fen.getByLabel("Emplacement * (meuble, tiroir, case)").fill("Armoire A2, bac 3");
+  await sansDebord(page);
+  await fen.getByRole("button", { name: "Envoyer au stock" }).click();
+  // version de test sans relais : la page le dit et propose le fichier
+  await expect(fen.locator('[data-r="msg"]')).toContainText(/relais|Merci/);
+  await fen.getByRole("button", { name: "Fermer" }).click();
+  await expect(fen).toHaveCount(0);
+});

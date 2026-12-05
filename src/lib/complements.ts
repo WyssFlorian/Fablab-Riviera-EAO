@@ -21,7 +21,6 @@ export const LIBELLES_DIMENSIONS: Record<CleDimension, string> = {
   diametre_percage_mm: "Perçage (mm)",
 };
 
-/** Lit des dimensions plausibles (nombres positifs < 500 mm) ; rend undefined si rien d'utile. */
 /**
  * Lien http(s) trouvé dans un texte collé : les applications de boutique partagent souvent
  * « Regarde cet article ! https://… » ; on garde seulement l'adresse (sans ponctuation finale).
@@ -31,6 +30,7 @@ export function extraireLien(texte: string): string {
   return m ? m[0].replace(/[.,;:!?)\]]+$/, "") : (texte ?? "").trim();
 }
 
+/** Lit des dimensions plausibles (nombres positifs < 500 mm) ; rend undefined si rien d'utile. */
 export function lireDimensions(brut: unknown): Dimensions | undefined {
   if (!brut || typeof brut !== "object") return undefined;
   const o = brut as Record<string, unknown>;
@@ -40,6 +40,60 @@ export function lireDimensions(brut: unknown): Dimensions | undefined {
     if (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 500) d[k] = Math.round(v * 100) / 100;
   }
   return Object.keys(d).length ? d : undefined;
+}
+
+/** Boîtier normalisé reconnu dans un nom (« LM358 (DIP-8) », « BC337 TO-92 »…) et ses cotes nominales. */
+export interface BoitierStandard {
+  nom: string;
+  dimensions: Dimensions;
+}
+
+// Longueur du corps des boîtiers DIP (mm, valeurs JEDEC courantes) ; sinon n/2 × 2,54 + 1,3.
+const LONGUEUR_DIP: Record<number, number> = { 4: 4.9, 6: 7.6, 8: 9.3, 14: 19.0, 16: 19.3, 18: 22.9, 20: 26.2, 24: 31.8, 28: 35.6, 40: 52.1 };
+
+/**
+ * Cotes nominales d'un boîtier traversant standard (DIP, TO-92, TO-220, LED 3 et 5 mm,
+ * résistance 1/4 W, diode DO-41), d'après le nom, la valeur ou la référence.
+ * Ce sont des valeurs de catalogue : à contrôler au pied à coulisse.
+ */
+export function boitierStandard(texte: string): BoitierStandard | undefined {
+  const t = ` ${texte ?? ""} `;
+  const dip = /\b(?:P?DIP|DIL)[\s-]?(\d{1,2})\b/i.exec(t);
+  if (dip) {
+    const n = Number(dip[1]);
+    if (n >= 4 && n <= 64 && n % 2 === 0) {
+      const large = n > 28;
+      return {
+        nom: `DIP-${n}`,
+        dimensions: { longueur_mm: LONGUEUR_DIP[n] ?? Math.round((n / 2) * 2.54 * 10 + 13) / 10, largeur_mm: large ? 13.8 : 6.4, hauteur_mm: 3.3, pas_mm: 2.54, entraxe_rangees_mm: large ? 15.24 : 7.62, diametre_percage_mm: 0.8 },
+      };
+    }
+  }
+  if (/\bTO-?220\b/i.test(t)) return { nom: "TO-220", dimensions: { longueur_mm: 10.2, largeur_mm: 4.6, hauteur_mm: 15.6, pas_mm: 2.54, diametre_percage_mm: 1 } };
+  if (/\bTO-?92\b/i.test(t)) return { nom: "TO-92", dimensions: { longueur_mm: 4.8, largeur_mm: 3.8, hauteur_mm: 4.6, pas_mm: 2.54, diametre_percage_mm: 0.8 } };
+  if (/\bDO-?41\b|\b1N400[1-7]\b/i.test(t)) return { nom: "DO-41", dimensions: { longueur_mm: 5.2, largeur_mm: 2.7, hauteur_mm: 2.7, pas_mm: 10.16, diametre_percage_mm: 1 } };
+  const led = /\bLED\b/i.test(t) && !/barre|bargraph|ruban|matrice|afficheur|pilote|driver/i.test(t) && /\b([35])\s?mm\b/i.exec(t);
+  if (led) {
+    const d = Number(led[1]);
+    return { nom: `LED ${d} mm`, dimensions: { longueur_mm: d, largeur_mm: d, hauteur_mm: d === 5 ? 8.6 : 5.3, pas_mm: 2.54, diametre_percage_mm: 0.8 } };
+  }
+  if (/r[ée]sistance|resistor/i.test(t) && /\b1\/4\s?W\b|\b0[.,]25\s?W\b/i.test(t)) {
+    return { nom: "Résistance 1/4 W", dimensions: { longueur_mm: 6.3, largeur_mm: 2.5, hauteur_mm: 2.5, pas_mm: 10.16, diametre_percage_mm: 0.8 } };
+  }
+  return undefined;
+}
+
+/** Texte où chercher le boîtier d'une pièce du projet (et de sa fiche d'inventaire). */
+function texteBoitier(c: Composant, f?: FicheInventaire): string {
+  return [c.designation, c.valeur, c.reference, f?.nom, f?.valeur, f?.reference].filter(Boolean).join(" ");
+}
+
+/** Dimensions connues ou, à défaut, celles du boîtier standard reconnu (avec standard = true). */
+export function dimensionsAuto(c: Composant, f?: FicheInventaire): { dimensions: Dimensions; standard: boolean; boitier?: string } | undefined {
+  const connues = c.dimensions ?? f?.dimensions;
+  if (connues) return { dimensions: connues, standard: false };
+  const b = boitierStandard(texteBoitier(c, f));
+  return b ? { dimensions: { ...b.dimensions }, standard: true, boitier: b.nom } : undefined;
 }
 
 export type InfoManquante = "fiche_technique" | "dimensions" | "reference" | "quantite" | "emplacement";
@@ -61,7 +115,7 @@ export function informationsManquantes(c: Composant, f?: FicheInventaire): InfoM
   if (c.source !== "inventaire" && !c.commande) return [];
   const m: InfoManquante[] = [];
   if (!c.fiche_technique && !f?.fiche_technique) m.push("fiche_technique");
-  const dims = c.dimensions ?? f?.dimensions;
+  const dims = dimensionsAuto(c, f);
   if (!dims && (c.broches?.length ?? 0) > 0 && choisirEmpreinte(c).approx) m.push("dimensions");
   if (!c.reference && !f?.reference && !valeurSuffit(c)) m.push("reference");
   if (c.commande) return m; // quantité et emplacement : connus à la réception
@@ -181,6 +235,14 @@ export interface ComplementStock {
   reste_en_stock?: number;
   /** Signalé : la pièce n'est pas à l'emplacement indiqué. */
   introuvable?: boolean;
+  /** Cotes nominales du boîtier standard (DIP-8…), pas mesurées : à contrôler. */
+  dimensions_standard?: boolean;
+  /** Boîtier reconnu ou saisi (DIP-8, TO-92…). */
+  boitier?: string;
+  /** Article ajouté à la main au stock (hors tiroirs d'électronique). */
+  ajout_manuel?: boolean;
+  famille?: string;
+  remarque?: string;
   /** Repère corrigé sur la photo du tiroir (en % de la photo). */
   repere?: { x: number; y: number; precision: "manuel" };
   projet: string;
@@ -199,7 +261,21 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
     if (c.valeur && c.valeur !== f?.valeur) x.valeur = c.valeur;
     if (c.reference && c.reference !== f?.reference) x.reference = c.reference;
     if (c.fiche_technique && c.fiche_technique !== f?.fiche_technique && /^https:\/\//.test(c.fiche_technique)) x.fiche_technique = c.fiche_technique;
-    if (c.dimensions) x.dimensions = c.dimensions;
+    if (c.dimensions) {
+      x.dimensions = c.dimensions;
+      const std = boitierStandard(texteBoitier(c, f));
+      if (std && CLES_DIMENSIONS.every((k) => c.dimensions![k] === undefined || c.dimensions![k] === std.dimensions[k])) {
+        x.dimensions_standard = true;
+        x.boitier = std.nom;
+      }
+    } else if ((c.inventaire_id || c.commande) && !f?.dimensions) {
+      const auto = dimensionsAuto(c, f);
+      if (auto?.standard) {
+        x.dimensions = auto.dimensions;
+        x.dimensions_standard = true;
+        x.boitier = auto.boitier;
+      }
+    }
     if (c.stock?.quantite) x.quantite = c.stock.quantite;
     if (c.stock?.emplacement) x.emplacement = c.stock.emplacement;
     if (c.commande) {
@@ -256,4 +332,67 @@ export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock
 /** Taille réelle de l'empreinte : corps d'après les dimensions lues, si elles existent. */
 export function dimensionsConnues(c: Composant, f?: FicheInventaire): Dimensions | undefined {
   return c.dimensions ?? f?.dimensions;
+}
+
+/** Article ajouté à la main au stock du Fablab (pièce hors tiroirs d'électronique). */
+export interface SaisieAjoutManuel {
+  nom: string;
+  valeur?: string;
+  famille?: string;
+  boitier?: string;
+  reference?: string;
+  quantite: string;
+  emplacement: string;
+  fiche_technique?: string;
+  lien_commande?: string;
+  dimensions?: Dimensions;
+  remarque?: string;
+}
+
+export const STATUT_AJOUT_MANUEL = "ajout manuel, à valider";
+
+/** Vérifie la saisie et construit le complément ; rend la liste des erreurs sinon. */
+export function ajoutManuel(s: SaisieAjoutManuel, projet: string, maintenant = new Date()): { complement?: ComplementStock; erreurs: string[] } {
+  const net = (v?: string, max = 200) => (v ?? "").trim().slice(0, max) || undefined;
+  const erreurs: string[] = [];
+  const nom = net(s.nom);
+  if (!nom) erreurs.push("Donne le nom de l'article.");
+  const quantite = net(s.quantite, 60);
+  if (!quantite) erreurs.push("Indique la quantité.");
+  const emplacement = net(s.emplacement, 60);
+  if (!emplacement) erreurs.push("Indique où l'article est rangé (meuble, tiroir, case).");
+  const lien = (k: "fiche_technique" | "lien_commande") => {
+    const v = net(s[k], 500);
+    if (!v) return undefined;
+    const l = extraireLien(v);
+    if (!/^https?:\/\/\S+$/.test(l)) erreurs.push("Un lien doit commencer par https://");
+    return l;
+  };
+  const ft = lien("fiche_technique");
+  const commande = lien("lien_commande");
+  if (erreurs.length) return { erreurs };
+  const x: ComplementStock = { nom: nom!, quantite, emplacement, statut: STATUT_AJOUT_MANUEL, ajout_manuel: true, projet: projet.slice(0, 120), saisi_le: maintenant.toISOString().slice(0, 10) };
+  const valeur = net(s.valeur, 60);
+  if (valeur) x.valeur = valeur;
+  const famille = net(s.famille, 60);
+  if (famille) x.famille = famille;
+  const reference = net(s.reference, 80);
+  if (reference) x.reference = reference;
+  if (ft) x.fiche_technique = ft;
+  if (commande) x.lien_commande = commande;
+  const remarque = net(s.remarque, 300);
+  if (remarque) x.remarque = remarque;
+  const std = boitierStandard([s.boitier, nom, valeur, reference].filter(Boolean).join(" "));
+  const boitier = net(s.boitier, 40) ?? std?.nom;
+  if (boitier) x.boitier = boitier;
+  const d = lireDimensions(s.dimensions);
+  if (d) {
+    x.dimensions = d;
+    // cotes laissées telles que proposées : standard, pas mesurées
+    if (std && CLES_DIMENSIONS.every((k) => d[k] === undefined || d[k] === std.dimensions[k])) x.dimensions_standard = true;
+  } else if (std) {
+    x.dimensions = { ...std.dimensions };
+    x.dimensions_standard = true;
+  }
+  return { complement: x, erreurs: [] };
 }

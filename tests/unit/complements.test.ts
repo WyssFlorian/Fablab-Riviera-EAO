@@ -11,6 +11,10 @@ import {
   appliquerComplements,
   appliquerLecture,
   complementsStock,
+  STATUT_AJOUT_MANUEL,
+  ajoutManuel,
+  boitierStandard,
+  dimensionsAuto,
   construireInviteLien,
   extraireLien,
   informationsManquantes,
@@ -120,4 +124,51 @@ test("lien extrait d'un texte de partage de boutique", () => {
   assert.equal(extraireLien("Regarde cet article ! 12,50 CHF https://a.exemple.com/_mK2x9Q, à bientôt."), "https://a.exemple.com/_mK2x9Q");
   assert.equal(extraireLien("  pas de lien  "), "pas de lien");
   assert.equal(extraireLien(""), "");
+});
+
+test("cotes standard des boîtiers connus", () => {
+  assert.deepEqual(boitierStandard("Double ampli-op LM358 (DIP-8)")?.dimensions, { longueur_mm: 9.3, largeur_mm: 6.4, hauteur_mm: 3.3, pas_mm: 2.54, entraxe_rangees_mm: 7.62, diametre_percage_mm: 0.8 });
+  assert.equal(boitierStandard("LM3914 DIP18")?.nom, "DIP-18");
+  assert.equal(boitierStandard("ATmega 40 broches PDIP-40")?.dimensions.entraxe_rangees_mm, 15.24);
+  assert.equal(boitierStandard("Transistor BC337 (TO-92)")?.nom, "TO-92");
+  assert.equal(boitierStandard("Régulateur LM7805 TO220")?.nom, "TO-220");
+  assert.equal(boitierStandard("Diode 1N4007")?.nom, "DO-41");
+  assert.equal(boitierStandard("LED rouge 5 mm")?.dimensions.longueur_mm, 5);
+  assert.equal(boitierStandard("Résistance 1/4 W 10 kΩ")?.dimensions.pas_mm, 10.16);
+  assert.equal(boitierStandard("Barre de 10 LED 5 mm"), undefined);
+  assert.equal(boitierStandard("Écran LCD 16×2"), undefined);
+  assert.equal(boitierStandard("DIP-7"), undefined);
+});
+
+test("dimensions automatiques d'une pièce du projet, sans écraser les cotes connues", () => {
+  const c: Composant = { ref: "U3", designation: "Double ampli-op LM358 (DIP-8)", quantite: 1, source: "inventaire", inventaire_id: "x1", broches: broches(8) };
+  const a = dimensionsAuto(c);
+  assert.equal(a?.standard, true);
+  assert.equal(a?.boitier, "DIP-8");
+  assert.ok(!informationsManquantes(c).includes("dimensions"));
+  c.dimensions = { longueur_mm: 9.5 };
+  assert.deepEqual(dimensionsAuto(c), { dimensions: { longueur_mm: 9.5 }, standard: false });
+});
+
+test("ajout manuel au stock : champs obligatoires, cotes standard, lien extrait", () => {
+  const vide = ajoutManuel({ nom: " ", quantite: "", emplacement: "" }, "Ajout manuel");
+  assert.equal(vide.complement, undefined);
+  assert.equal(vide.erreurs.length, 3);
+  const r = ajoutManuel(
+    { nom: "Minuterie NE555", boitier: "DIP-8", quantite: "12", emplacement: "Armoire A2, bac 3", lien_commande: "Voici : https://exemple.org/ne555 merci" },
+    "Ajout manuel",
+    new Date("2026-12-05T10:00:00Z"),
+  );
+  assert.deepEqual(r.erreurs, []);
+  const x = r.complement!;
+  assert.equal(x.ajout_manuel, true);
+  assert.equal(x.statut, STATUT_AJOUT_MANUEL);
+  assert.equal(x.boitier, "DIP-8");
+  assert.equal(x.dimensions_standard, true);
+  assert.equal(x.dimensions?.entraxe_rangees_mm, 7.62);
+  assert.equal(x.lien_commande, "https://exemple.org/ne555");
+  assert.equal(x.saisi_le, "2026-12-05");
+  const mesure = ajoutManuel({ nom: "NE555", boitier: "DIP-8", quantite: "1", emplacement: "A2", dimensions: { longueur_mm: 9.6 } }, "Ajout manuel");
+  assert.equal(mesure.complement?.dimensions_standard, undefined);
+  assert.deepEqual(ajoutManuel({ nom: "X", quantite: "1", emplacement: "A2", fiche_technique: "pas un lien" }, "p").erreurs, ["Un lien doit commencer par https://"]);
 });

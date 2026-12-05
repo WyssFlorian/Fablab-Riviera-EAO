@@ -37,6 +37,8 @@ Dans l'EAO, les membres complètent les pièces du stock (fiche technique, dimen
    Deux signalements viennent de la photo du tiroir :
    - `introuvable: true` : la pièce n'est pas à l'emplacement indiqué. Vérifier le tiroir avant de corriger la fiche, ne pas la supprimer d'office.
    - `repere: {x, y, precision: "manuel"}` (en % de la photo) : nouveau repère proposé par un membre, à reporter tel quel après validation.
+   - `ajout_manuel: true` (statut « ajout manuel, à valider ») : article ajouté à la main par un membre, hors des tiroirs d'électronique (moteur, capteur, outil…). Champs en plus : `famille`, `boitier`, `remarque`. C'est une nouvelle fiche à créer après validation, à l'`emplacement` indiqué.
+   - `dimensions_standard: true` : les `dimensions` sont les cotes nominales du `boitier` (DIP-8, TO-92…) remplies automatiquement, pas mesurées. On peut les reporter, en les notant « standard ».
    La confirmation de sortie de stock (pièces prélevées) viendra de l'étape « montage » de l'EAO, pas encore construite.
 4. Les `dimensions` (mm) passent dans la copie publique ; le `lien_commande` **jamais** (il reste dans la source privée).
 5. Une fois intégrés : `npm run complements -- complements-stock-AAAA-MM-JJ.json --retirer` pour vider la file, puis la PR « Mise à jour inventaire » habituelle.

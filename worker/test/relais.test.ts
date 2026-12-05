@@ -250,3 +250,21 @@ test("le secret peut aussi s'appeler CODE_MEMBRES (sans S)", async () => {
   assert.equal((await relais.fetch(demande(simple), e)).status, 200);
   assert.equal((await relais.fetch(demande(simple, { "x-code-membre": "xyz789" }), e)).status, 401);
 });
+
+test("ajout manuel au stock : champs famille, boîtier, remarque et drapeaux acceptés", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace });
+  const c = {
+    nom: "Moteur pas à pas NEMA 17", famille: "Moteurs", boitier: "NEMA 17", quantite: "3", emplacement: "Armoire A2",
+    statut: "ajout manuel, à valider", ajout_manuel: true, dimensions_standard: true, remarque: "Câble 4 fils", projet: "Ajout manuel", saisi_le: "2026-12-05",
+  };
+  const r = await relais.fetch(compl("POST", "/complements", { complements: [c] }), e);
+  assert.equal(r.status, 200);
+  const l = await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e);
+  const j = (await l.json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  const x = j.depots[0]!.complements[0]!;
+  assert.equal(x.famille, "Moteurs");
+  assert.equal(x.ajout_manuel, true);
+  assert.equal(x.remarque, "Câble 4 fils");
+  const faux = await relais.fetch(compl("POST", "/complements", { complements: [{ ...c, ajout_manuel: "oui" }] }), e);
+  assert.equal(faux.status, 400);
+});
