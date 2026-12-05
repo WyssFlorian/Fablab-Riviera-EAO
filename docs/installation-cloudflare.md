@@ -29,7 +29,7 @@ Dans `worker/wrangler.toml`, décommentez le bloc `[[kv_namespaces]]` et collez 
 
 ```bash
 npx wrangler secret put ANTHROPIC_API_KEY           # collez la clé quand wrangler la demande
-npx wrangler secret put CODES_MEMBRES               # par exemple : atelier-hiver,animation-2027
+npx wrangler secret put CODES_MEMBRES               # par exemple : atelier-hiver,animation-2027 (le nom CODE_MEMBRES est aussi lu)
 npx wrangler secret put CODE_INVENTAIRE             # code réservé au projet Inventaire : lit et vide la file des compléments, rien d'autre
 npx wrangler deploy
 ```
