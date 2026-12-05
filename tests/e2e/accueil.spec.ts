@@ -53,7 +53,7 @@ test("créer un projet puis l'enregistrer", async ({ page }) => {
 });
 
 test("l'exemple s'ouvre et un fichier invalide est refusé", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   await expect(page.locator("#resume-projet")).toContainText("Témoin LED sur pile 9 V");
   await page.locator("#ouvrir").setInputFiles({ name: "faux.json", mimeType: "application/json", buffer: Buffer.from('{"format":"autre"}') });
   await expect(page.locator(".message.erreur")).toContainText("ne peut pas être ouvert");
@@ -68,6 +68,6 @@ test("la case « PC de l'atelier » choisie au début est enregistrée dans le p
   const json = JSON.parse(await (await telechargement.createReadStream()).toArray().then((b) => Buffer.concat(b).toString("utf8")));
   expect(json.meta.pc_atelier).toBe(true);
   // l'exemple n'a pas la case : elle se décoche à l'ouverture
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   await expect(page.getByLabel(/Calculer sur le PC de l'atelier quand il répond/)).not.toBeChecked();
 });

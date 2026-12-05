@@ -1,0 +1,3957 @@
+{
+  "format": "fablab-riviera-eao",
+  "version": "0.1.0",
+  "meta": {
+    "id": "exemple-thermostat-ventilateur-0002",
+    "titre": "Thermostat à ventilateur (exemple intermédiaire)",
+    "auteur": "Fablab-Riviera",
+    "cree_le": "2026-12-05T08:00:00Z",
+    "modifie_le": "2026-12-05T08:00:00Z",
+    "mode": "debutant",
+    "moteur": "navigateur"
+  },
+  "besoins": {
+    "description": "Mesurer la température avec une sonde NTC simple, l'afficher sur une barre de LED, régler un seuil avec un potentiomètre (affiché sur une seconde barre de LED), et enclencher un petit ventilateur de PC 5 V branché sur la carte quand la température dépasse le seuil. Alimentation 5 V 2 A par jack coaxial, avec interrupteur marche/arrêt.",
+    "fonctions": [
+      "Mesurer la température (thermistance NTC 10 kΩ)",
+      "Afficher la température sur une barre de 10 LED",
+      "Régler le seuil d'enclenchement avec un potentiomètre, affiché sur une seconde barre de 10 LED",
+      "Enclencher le ventilateur 5 V par un transistor quand la température dépasse le seuil",
+      "Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm, avec interrupteur marche/arrêt"
+    ],
+    "contraintes": {
+      "alimentation": "Bloc secteur 5 V 2 A, fiche coaxiale 5,5 × 2,1 mm (centre +)",
+      "tension_v": 5,
+      "largeur_max_mm": 100,
+      "hauteur_max_mm": 80,
+      "faces": 1
+    },
+    "questions_reponses": [
+      {
+        "question": "Quelle plage de température veux-tu afficher ?",
+        "reponse": "De 0 à environ 55 °C, c'est pour un petit boîtier (à confirmer à l'essai)."
+      },
+      {
+        "question": "Le ventilateur doit-il varier en vitesse ?",
+        "reponse": "Non, tout ou rien suffit."
+      },
+      {
+        "question": "La sonde est-elle sur la carte ?",
+        "reponse": "Oui, une thermistance NTC 10 kΩ soudée sur la carte."
+      },
+      {
+        "question": "Microcontrôleur ?",
+        "reponse": "Non : circuit analogique (LM3914 et LM358), sans programmation."
+      }
+    ]
+  },
+  "composants": [
+    {
+      "ref": "J1",
+      "designation": "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t3-157",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+5V",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "3",
+          "nom": "SW",
+          "type": "non_connectee"
+        }
+      ]
+    },
+    {
+      "ref": "SW1",
+      "designation": "Interrupteur à levier miniature ON-OFF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t3-168",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        },
+        {
+          "numero": "3",
+          "nom": "3",
+          "type": "non_connectee"
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "designation": "Condensateur électrolytique 470 µF 16 V",
+      "valeur": "470 µF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-048",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "-",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "designation": "Condensateur céramique",
+      "valeur": "100 nF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-145",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C3",
+      "designation": "Condensateur céramique",
+      "valeur": "100 nF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-145",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C4",
+      "designation": "Condensateur céramique",
+      "valeur": "100 nF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-145",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "TH1",
+      "designation": "Thermistance NTC 10 kΩ (B 3950)",
+      "valeur": "10 kΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-058",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "designation": "Résistance 1/4 W",
+      "valeur": "2,2 kΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-094",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "designation": "Résistance 1/4 W",
+      "valeur": "1 kΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-090",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "designation": "Résistance 1/4 W",
+      "valeur": "680 Ω",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-088",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R4",
+      "designation": "Résistance 1/4 W",
+      "valeur": "1 kΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-090",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R5",
+      "designation": "Résistance 1/4 W",
+      "valeur": "1 MΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-125",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R6",
+      "designation": "Résistance 1/4 W",
+      "valeur": "470 Ω",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-086",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "RV1",
+      "designation": "Potentiomètre rotatif à axe, linéaire",
+      "valeur": "10 kΩ",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-069",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "curseur",
+          "type": "passive"
+        },
+        {
+          "numero": "3",
+          "nom": "3",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "U1",
+      "designation": "Pilote de barre de LED LM3914 (DIP-18)",
+      "valeur": "LM3914N",
+      "quantite": 1,
+      "source": "web",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "L1",
+          "type": "sortie"
+        },
+        {
+          "numero": "2",
+          "nom": "V-",
+          "type": "masse"
+        },
+        {
+          "numero": "3",
+          "nom": "V+",
+          "type": "alimentation"
+        },
+        {
+          "numero": "4",
+          "nom": "RLO",
+          "type": "entree"
+        },
+        {
+          "numero": "5",
+          "nom": "SIG",
+          "type": "entree"
+        },
+        {
+          "numero": "6",
+          "nom": "RHI",
+          "type": "entree"
+        },
+        {
+          "numero": "7",
+          "nom": "REFOUT",
+          "type": "sortie"
+        },
+        {
+          "numero": "8",
+          "nom": "REFADJ",
+          "type": "entree"
+        },
+        {
+          "numero": "9",
+          "nom": "MODE",
+          "type": "entree"
+        },
+        {
+          "numero": "10",
+          "nom": "L10",
+          "type": "sortie"
+        },
+        {
+          "numero": "11",
+          "nom": "L9",
+          "type": "sortie"
+        },
+        {
+          "numero": "12",
+          "nom": "L8",
+          "type": "sortie"
+        },
+        {
+          "numero": "13",
+          "nom": "L7",
+          "type": "sortie"
+        },
+        {
+          "numero": "14",
+          "nom": "L6",
+          "type": "sortie"
+        },
+        {
+          "numero": "15",
+          "nom": "L5",
+          "type": "sortie"
+        },
+        {
+          "numero": "16",
+          "nom": "L4",
+          "type": "sortie"
+        },
+        {
+          "numero": "17",
+          "nom": "L3",
+          "type": "sortie"
+        },
+        {
+          "numero": "18",
+          "nom": "L2",
+          "type": "sortie"
+        }
+      ],
+      "fiche_technique": "https://www.ti.com/lit/ds/symlink/lm3914.pdf"
+    },
+    {
+      "ref": "U2",
+      "designation": "Pilote de barre de LED LM3914 (DIP-18)",
+      "valeur": "LM3914N",
+      "quantite": 1,
+      "source": "web",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "L1",
+          "type": "sortie"
+        },
+        {
+          "numero": "2",
+          "nom": "V-",
+          "type": "masse"
+        },
+        {
+          "numero": "3",
+          "nom": "V+",
+          "type": "alimentation"
+        },
+        {
+          "numero": "4",
+          "nom": "RLO",
+          "type": "entree"
+        },
+        {
+          "numero": "5",
+          "nom": "SIG",
+          "type": "entree"
+        },
+        {
+          "numero": "6",
+          "nom": "RHI",
+          "type": "entree"
+        },
+        {
+          "numero": "7",
+          "nom": "REFOUT",
+          "type": "sortie"
+        },
+        {
+          "numero": "8",
+          "nom": "REFADJ",
+          "type": "entree"
+        },
+        {
+          "numero": "9",
+          "nom": "MODE",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "10",
+          "nom": "L10",
+          "type": "sortie"
+        },
+        {
+          "numero": "11",
+          "nom": "L9",
+          "type": "sortie"
+        },
+        {
+          "numero": "12",
+          "nom": "L8",
+          "type": "sortie"
+        },
+        {
+          "numero": "13",
+          "nom": "L7",
+          "type": "sortie"
+        },
+        {
+          "numero": "14",
+          "nom": "L6",
+          "type": "sortie"
+        },
+        {
+          "numero": "15",
+          "nom": "L5",
+          "type": "sortie"
+        },
+        {
+          "numero": "16",
+          "nom": "L4",
+          "type": "sortie"
+        },
+        {
+          "numero": "17",
+          "nom": "L3",
+          "type": "sortie"
+        },
+        {
+          "numero": "18",
+          "nom": "L2",
+          "type": "sortie"
+        }
+      ],
+      "fiche_technique": "https://www.ti.com/lit/ds/symlink/lm3914.pdf"
+    },
+    {
+      "ref": "U3",
+      "designation": "Double ampli-op LM358 (DIP-8)",
+      "valeur": "LM358N",
+      "quantite": 1,
+      "source": "web",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "OUTA",
+          "type": "sortie"
+        },
+        {
+          "numero": "2",
+          "nom": "INA-",
+          "type": "entree"
+        },
+        {
+          "numero": "3",
+          "nom": "INA+",
+          "type": "entree"
+        },
+        {
+          "numero": "4",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "5",
+          "nom": "INB+",
+          "type": "entree"
+        },
+        {
+          "numero": "6",
+          "nom": "INB-",
+          "type": "entree"
+        },
+        {
+          "numero": "7",
+          "nom": "OUTB",
+          "type": "sortie"
+        },
+        {
+          "numero": "8",
+          "nom": "V+",
+          "type": "alimentation"
+        }
+      ],
+      "fiche_technique": "https://www.ti.com/lit/ds/symlink/lm358.pdf"
+    },
+    {
+      "ref": "XS1",
+      "designation": "Support de circuit intégré DIP-18",
+      "quantite": 2,
+      "source": "inventaire",
+      "inventaire_id": "v2-t4-206"
+    },
+    {
+      "ref": "XS2",
+      "designation": "Support de circuit intégré DIP-18",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t4-206"
+    },
+    {
+      "ref": "XS3",
+      "designation": "Support de circuit intégré DIP-8",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t4-206"
+    },
+    {
+      "ref": "D2",
+      "designation": "Barre de 10 LED (bargraph) verte (température)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-139-barres-de-led-bargraph",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "A1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "A2",
+          "type": "passive"
+        },
+        {
+          "numero": "3",
+          "nom": "A3",
+          "type": "passive"
+        },
+        {
+          "numero": "4",
+          "nom": "A4",
+          "type": "passive"
+        },
+        {
+          "numero": "5",
+          "nom": "A5",
+          "type": "passive"
+        },
+        {
+          "numero": "6",
+          "nom": "A6",
+          "type": "passive"
+        },
+        {
+          "numero": "7",
+          "nom": "A7",
+          "type": "passive"
+        },
+        {
+          "numero": "8",
+          "nom": "A8",
+          "type": "passive"
+        },
+        {
+          "numero": "9",
+          "nom": "A9",
+          "type": "passive"
+        },
+        {
+          "numero": "10",
+          "nom": "A10",
+          "type": "passive"
+        },
+        {
+          "numero": "11",
+          "nom": "K10",
+          "type": "passive"
+        },
+        {
+          "numero": "12",
+          "nom": "K9",
+          "type": "passive"
+        },
+        {
+          "numero": "13",
+          "nom": "K8",
+          "type": "passive"
+        },
+        {
+          "numero": "14",
+          "nom": "K7",
+          "type": "passive"
+        },
+        {
+          "numero": "15",
+          "nom": "K6",
+          "type": "passive"
+        },
+        {
+          "numero": "16",
+          "nom": "K5",
+          "type": "passive"
+        },
+        {
+          "numero": "17",
+          "nom": "K4",
+          "type": "passive"
+        },
+        {
+          "numero": "18",
+          "nom": "K3",
+          "type": "passive"
+        },
+        {
+          "numero": "19",
+          "nom": "K2",
+          "type": "passive"
+        },
+        {
+          "numero": "20",
+          "nom": "K1",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D3",
+      "designation": "Barre de 10 LED (bargraph) jaune (seuil)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-139-barres-de-led-bargraph",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "A1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "A2",
+          "type": "passive"
+        },
+        {
+          "numero": "3",
+          "nom": "A3",
+          "type": "passive"
+        },
+        {
+          "numero": "4",
+          "nom": "A4",
+          "type": "passive"
+        },
+        {
+          "numero": "5",
+          "nom": "A5",
+          "type": "passive"
+        },
+        {
+          "numero": "6",
+          "nom": "A6",
+          "type": "passive"
+        },
+        {
+          "numero": "7",
+          "nom": "A7",
+          "type": "passive"
+        },
+        {
+          "numero": "8",
+          "nom": "A8",
+          "type": "passive"
+        },
+        {
+          "numero": "9",
+          "nom": "A9",
+          "type": "passive"
+        },
+        {
+          "numero": "10",
+          "nom": "A10",
+          "type": "passive"
+        },
+        {
+          "numero": "11",
+          "nom": "K10",
+          "type": "passive"
+        },
+        {
+          "numero": "12",
+          "nom": "K9",
+          "type": "passive"
+        },
+        {
+          "numero": "13",
+          "nom": "K8",
+          "type": "passive"
+        },
+        {
+          "numero": "14",
+          "nom": "K7",
+          "type": "passive"
+        },
+        {
+          "numero": "15",
+          "nom": "K6",
+          "type": "passive"
+        },
+        {
+          "numero": "16",
+          "nom": "K5",
+          "type": "passive"
+        },
+        {
+          "numero": "17",
+          "nom": "K4",
+          "type": "passive"
+        },
+        {
+          "numero": "18",
+          "nom": "K3",
+          "type": "passive"
+        },
+        {
+          "numero": "19",
+          "nom": "K2",
+          "type": "passive"
+        },
+        {
+          "numero": "20",
+          "nom": "K1",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "Q1",
+      "designation": "Transistor BC337 NPN 800 mA (TO-92)",
+      "valeur": "BC337",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-012-transistor-bc337",
+      "broches": [
+        {
+          "numero": "C",
+          "nom": "C",
+          "type": "passive"
+        },
+        {
+          "numero": "B",
+          "nom": "B",
+          "type": "entree"
+        },
+        {
+          "numero": "E",
+          "nom": "E",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "designation": "Diode 1N4007 (roue libre du ventilateur)",
+      "valeur": "1N4007",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-112-diode-1n4007",
+      "broches": [
+        {
+          "numero": "A",
+          "nom": "A",
+          "type": "passive"
+        },
+        {
+          "numero": "K",
+          "nom": "K",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "J2",
+      "designation": "Barrette mâle 3 broches 2,54 mm (prise du ventilateur)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t4-214",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "GND-",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "+5V",
+          "type": "passive"
+        },
+        {
+          "numero": "3",
+          "nom": "TACHY",
+          "type": "non_connectee"
+        }
+      ]
+    },
+    {
+      "ref": "M1",
+      "designation": "Ventilateur de PC 5 V 40 × 40 mm (prise 3 fils)",
+      "quantite": 1,
+      "source": "web"
+    },
+    {
+      "ref": "U4",
+      "designation": "Boîtier imprimé en 3D",
+      "quantite": 1,
+      "source": "a_definir"
+    }
+  ],
+  "netlist": {
+    "nets": [
+      {
+        "nom": "VIN",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "J1",
+            "broche": "1"
+          },
+          {
+            "ref": "SW1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "+5V",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "SW1",
+            "broche": "2"
+          },
+          {
+            "ref": "C1",
+            "broche": "1"
+          },
+          {
+            "ref": "C2",
+            "broche": "1"
+          },
+          {
+            "ref": "C3",
+            "broche": "1"
+          },
+          {
+            "ref": "C4",
+            "broche": "1"
+          },
+          {
+            "ref": "TH1",
+            "broche": "1"
+          },
+          {
+            "ref": "U1",
+            "broche": "3"
+          },
+          {
+            "ref": "U1",
+            "broche": "9"
+          },
+          {
+            "ref": "U2",
+            "broche": "3"
+          },
+          {
+            "ref": "U3",
+            "broche": "8"
+          },
+          {
+            "ref": "J2",
+            "broche": "2"
+          },
+          {
+            "ref": "D1",
+            "broche": "K"
+          },
+          {
+            "ref": "D2",
+            "broche": "1"
+          },
+          {
+            "ref": "D2",
+            "broche": "2"
+          },
+          {
+            "ref": "D2",
+            "broche": "3"
+          },
+          {
+            "ref": "D2",
+            "broche": "4"
+          },
+          {
+            "ref": "D2",
+            "broche": "5"
+          },
+          {
+            "ref": "D2",
+            "broche": "6"
+          },
+          {
+            "ref": "D2",
+            "broche": "7"
+          },
+          {
+            "ref": "D2",
+            "broche": "8"
+          },
+          {
+            "ref": "D2",
+            "broche": "9"
+          },
+          {
+            "ref": "D2",
+            "broche": "10"
+          },
+          {
+            "ref": "D3",
+            "broche": "1"
+          },
+          {
+            "ref": "D3",
+            "broche": "2"
+          },
+          {
+            "ref": "D3",
+            "broche": "3"
+          },
+          {
+            "ref": "D3",
+            "broche": "4"
+          },
+          {
+            "ref": "D3",
+            "broche": "5"
+          },
+          {
+            "ref": "D3",
+            "broche": "6"
+          },
+          {
+            "ref": "D3",
+            "broche": "7"
+          },
+          {
+            "ref": "D3",
+            "broche": "8"
+          },
+          {
+            "ref": "D3",
+            "broche": "9"
+          },
+          {
+            "ref": "D3",
+            "broche": "10"
+          }
+        ]
+      },
+      {
+        "nom": "GND",
+        "classe": "masse",
+        "connexions": [
+          {
+            "ref": "J1",
+            "broche": "2"
+          },
+          {
+            "ref": "C1",
+            "broche": "2"
+          },
+          {
+            "ref": "C2",
+            "broche": "2"
+          },
+          {
+            "ref": "C3",
+            "broche": "2"
+          },
+          {
+            "ref": "C4",
+            "broche": "2"
+          },
+          {
+            "ref": "R1",
+            "broche": "2"
+          },
+          {
+            "ref": "R3",
+            "broche": "2"
+          },
+          {
+            "ref": "R4",
+            "broche": "2"
+          },
+          {
+            "ref": "RV1",
+            "broche": "3"
+          },
+          {
+            "ref": "U1",
+            "broche": "2"
+          },
+          {
+            "ref": "U1",
+            "broche": "4"
+          },
+          {
+            "ref": "U2",
+            "broche": "2"
+          },
+          {
+            "ref": "U2",
+            "broche": "4"
+          },
+          {
+            "ref": "U3",
+            "broche": "4"
+          },
+          {
+            "ref": "U3",
+            "broche": "5"
+          },
+          {
+            "ref": "Q1",
+            "broche": "E"
+          }
+        ]
+      },
+      {
+        "nom": "VTEMP",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "TH1",
+            "broche": "2"
+          },
+          {
+            "ref": "R1",
+            "broche": "1"
+          },
+          {
+            "ref": "U1",
+            "broche": "5"
+          },
+          {
+            "ref": "U3",
+            "broche": "3"
+          },
+          {
+            "ref": "R5",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VREF",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "7"
+          },
+          {
+            "ref": "U1",
+            "broche": "6"
+          },
+          {
+            "ref": "R2",
+            "broche": "1"
+          },
+          {
+            "ref": "RV1",
+            "broche": "1"
+          },
+          {
+            "ref": "U2",
+            "broche": "6"
+          }
+        ]
+      },
+      {
+        "nom": "REFADJ1",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "8"
+          },
+          {
+            "ref": "R2",
+            "broche": "2"
+          },
+          {
+            "ref": "R3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "REFADJ2",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "8"
+          },
+          {
+            "ref": "R4",
+            "broche": "1"
+          },
+          {
+            "ref": "U2",
+            "broche": "7"
+          }
+        ]
+      },
+      {
+        "nom": "VSEUIL",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "RV1",
+            "broche": "2"
+          },
+          {
+            "ref": "U2",
+            "broche": "5"
+          },
+          {
+            "ref": "U3",
+            "broche": "2"
+          }
+        ]
+      },
+      {
+        "nom": "CMP",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U3",
+            "broche": "1"
+          },
+          {
+            "ref": "R5",
+            "broche": "2"
+          },
+          {
+            "ref": "R6",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "BASE",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "R6",
+            "broche": "2"
+          },
+          {
+            "ref": "Q1",
+            "broche": "B"
+          }
+        ]
+      },
+      {
+        "nom": "VENT-",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "Q1",
+            "broche": "C"
+          },
+          {
+            "ref": "J2",
+            "broche": "1"
+          },
+          {
+            "ref": "D1",
+            "broche": "A"
+          }
+        ]
+      },
+      {
+        "nom": "SUIVEUR",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U3",
+            "broche": "6"
+          },
+          {
+            "ref": "U3",
+            "broche": "7"
+          }
+        ]
+      },
+      {
+        "nom": "T1",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "1"
+          },
+          {
+            "ref": "D2",
+            "broche": "20"
+          }
+        ]
+      },
+      {
+        "nom": "S1",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "1"
+          },
+          {
+            "ref": "D3",
+            "broche": "20"
+          }
+        ]
+      },
+      {
+        "nom": "T2",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "18"
+          },
+          {
+            "ref": "D2",
+            "broche": "19"
+          }
+        ]
+      },
+      {
+        "nom": "S2",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "18"
+          },
+          {
+            "ref": "D3",
+            "broche": "19"
+          }
+        ]
+      },
+      {
+        "nom": "T3",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "17"
+          },
+          {
+            "ref": "D2",
+            "broche": "18"
+          }
+        ]
+      },
+      {
+        "nom": "S3",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "17"
+          },
+          {
+            "ref": "D3",
+            "broche": "18"
+          }
+        ]
+      },
+      {
+        "nom": "T4",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "16"
+          },
+          {
+            "ref": "D2",
+            "broche": "17"
+          }
+        ]
+      },
+      {
+        "nom": "S4",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "16"
+          },
+          {
+            "ref": "D3",
+            "broche": "17"
+          }
+        ]
+      },
+      {
+        "nom": "T5",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "15"
+          },
+          {
+            "ref": "D2",
+            "broche": "16"
+          }
+        ]
+      },
+      {
+        "nom": "S5",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "15"
+          },
+          {
+            "ref": "D3",
+            "broche": "16"
+          }
+        ]
+      },
+      {
+        "nom": "T6",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "14"
+          },
+          {
+            "ref": "D2",
+            "broche": "15"
+          }
+        ]
+      },
+      {
+        "nom": "S6",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "14"
+          },
+          {
+            "ref": "D3",
+            "broche": "15"
+          }
+        ]
+      },
+      {
+        "nom": "T7",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "13"
+          },
+          {
+            "ref": "D2",
+            "broche": "14"
+          }
+        ]
+      },
+      {
+        "nom": "S7",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "13"
+          },
+          {
+            "ref": "D3",
+            "broche": "14"
+          }
+        ]
+      },
+      {
+        "nom": "T8",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "12"
+          },
+          {
+            "ref": "D2",
+            "broche": "13"
+          }
+        ]
+      },
+      {
+        "nom": "S8",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "12"
+          },
+          {
+            "ref": "D3",
+            "broche": "13"
+          }
+        ]
+      },
+      {
+        "nom": "T9",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "11"
+          },
+          {
+            "ref": "D2",
+            "broche": "12"
+          }
+        ]
+      },
+      {
+        "nom": "S9",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "11"
+          },
+          {
+            "ref": "D3",
+            "broche": "12"
+          }
+        ]
+      },
+      {
+        "nom": "T10",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "10"
+          },
+          {
+            "ref": "D2",
+            "broche": "11"
+          }
+        ]
+      },
+      {
+        "nom": "S10",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "10"
+          },
+          {
+            "ref": "D3",
+            "broche": "11"
+          }
+        ]
+      }
+    ]
+  },
+  "carte": {
+    "faces": 1,
+    "largeur_mm": 100,
+    "hauteur_mm": 80,
+    "placements": [
+      {
+        "ref": "D2",
+        "x": 46.13,
+        "y": 51.56,
+        "rotation": 0
+      },
+      {
+        "ref": "D3",
+        "x": 41.050000000000004,
+        "y": 28.7,
+        "rotation": 180
+      },
+      {
+        "ref": "U1",
+        "x": 58.83,
+        "y": 49.02,
+        "rotation": 0
+      },
+      {
+        "ref": "U2",
+        "x": 28.35,
+        "y": 31.240000000000002,
+        "rotation": 180
+      },
+      {
+        "ref": "U3",
+        "x": 50.29,
+        "y": 56.29,
+        "rotation": 90
+      },
+      {
+        "ref": "J2",
+        "x": 50.22,
+        "y": 70.51,
+        "rotation": 90
+      },
+      {
+        "ref": "SW1",
+        "x": 36.22,
+        "y": 21.51,
+        "rotation": 0
+      },
+      {
+        "ref": "C1",
+        "x": 58.49,
+        "y": 72.46000000000001,
+        "rotation": 270
+      },
+      {
+        "ref": "C2",
+        "x": 66.73,
+        "y": 72.8,
+        "rotation": 270
+      },
+      {
+        "ref": "C3",
+        "x": 74.35000000000001,
+        "y": 72.8,
+        "rotation": 270
+      },
+      {
+        "ref": "C4",
+        "x": 81.97,
+        "y": 72.8,
+        "rotation": 270
+      },
+      {
+        "ref": "D1",
+        "x": 43.17,
+        "y": 61.52,
+        "rotation": 90
+      },
+      {
+        "ref": "TH1",
+        "x": 59.11,
+        "y": 20.98,
+        "rotation": 90
+      },
+      {
+        "ref": "Q1",
+        "x": 63.89,
+        "y": 61.620000000000005,
+        "rotation": 270
+      },
+      {
+        "ref": "J1",
+        "x": 31.09,
+        "y": 18.85,
+        "rotation": 180
+      },
+      {
+        "ref": "R1",
+        "x": 70.26,
+        "y": 56.94,
+        "rotation": 0
+      },
+      {
+        "ref": "RV1",
+        "x": 12.08,
+        "y": 43.68,
+        "rotation": 270
+      },
+      {
+        "ref": "R3",
+        "x": 72.18,
+        "y": 30.89,
+        "rotation": 90
+      },
+      {
+        "ref": "R4",
+        "x": 27.080000000000002,
+        "y": 56.94,
+        "rotation": 0
+      },
+      {
+        "ref": "R2",
+        "x": 65.18,
+        "y": 22.650000000000002,
+        "rotation": 0
+      },
+      {
+        "ref": "R5",
+        "x": 71.53,
+        "y": 50.59,
+        "rotation": 0
+      },
+      {
+        "ref": "R6",
+        "x": 87.42,
+        "y": 49.94,
+        "rotation": 90
+      }
+    ],
+    "pistes": [
+      {
+        "net": "SUIVEUR",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            55.37,
+            63.91
+          ],
+          [
+            54.5,
+            64
+          ],
+          [
+            53.75,
+            64
+          ],
+          [
+            52.83,
+            63.91
+          ]
+        ]
+      },
+      {
+        "net": "S1",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            33.43,
+            28.7
+          ],
+          [
+            32.5,
+            28.75
+          ],
+          [
+            30.25,
+            31
+          ],
+          [
+            29.25,
+            31
+          ],
+          [
+            28.35,
+            31.24
+          ]
+        ]
+      },
+      {
+        "net": "T1",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            53.75,
+            51.56
+          ],
+          [
+            54.5,
+            51
+          ],
+          [
+            56.25,
+            51
+          ],
+          [
+            58,
+            49.25
+          ],
+          [
+            58.83,
+            49.02
+          ]
+        ]
+      },
+      {
+        "net": "VIN",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            36.22,
+            21.51
+          ],
+          [
+            35.25,
+            21
+          ],
+          [
+            33.75,
+            19.5
+          ],
+          [
+            32.25,
+            19.5
+          ],
+          [
+            31.09,
+            18.85
+          ]
+        ]
+      },
+      {
+        "net": "REFADJ2",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            28.35,
+            46.48
+          ],
+          [
+            28.5,
+            47.25
+          ],
+          [
+            28.5,
+            48.25
+          ],
+          [
+            28.35,
+            49.02
+          ]
+        ]
+      },
+      {
+        "net": "REFADJ2",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            28.35,
+            49.02
+          ],
+          [
+            27.5,
+            49.25
+          ],
+          [
+            26.25,
+            50.5
+          ],
+          [
+            26.25,
+            55.25
+          ],
+          [
+            27,
+            56
+          ],
+          [
+            27.08,
+            56.94
+          ]
+        ]
+      },
+      {
+        "net": "S10",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            33.43,
+            51.56
+          ],
+          [
+            33.5,
+            52.5
+          ],
+          [
+            33.5,
+            53.5
+          ],
+          [
+            28,
+            59
+          ],
+          [
+            26.25,
+            59
+          ],
+          [
+            20.75,
+            53.5
+          ],
+          [
+            20.75,
+            52.5
+          ],
+          [
+            20.73,
+            51.56
+          ]
+        ]
+      },
+      {
+        "net": "S9",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            33.43,
+            49.02
+          ],
+          [
+            34.25,
+            49.25
+          ],
+          [
+            35.5,
+            50.5
+          ],
+          [
+            35.5,
+            53.75
+          ],
+          [
+            28.75,
+            60.5
+          ],
+          [
+            25.5,
+            60.5
+          ],
+          [
+            18.75,
+            53.75
+          ],
+          [
+            18.75,
+            50.5
+          ],
+          [
+            20,
+            49.25
+          ],
+          [
+            20.73,
+            49.02
+          ]
+        ]
+      },
+      {
+        "net": "S8",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            33.43,
+            46.48
+          ],
+          [
+            34.25,
+            46.75
+          ],
+          [
+            37,
+            49.5
+          ],
+          [
+            37,
+            54.5
+          ],
+          [
+            36.25,
+            55.25
+          ],
+          [
+            36,
+            55.25
+          ],
+          [
+            36,
+            55.5
+          ],
+          [
+            35.75,
+            55.5
+          ],
+          [
+            35.75,
+            55.75
+          ],
+          [
+            35.5,
+            55.75
+          ],
+          [
+            35.5,
+            56
+          ],
+          [
+            29.5,
+            62
+          ],
+          [
+            24.75,
+            62
+          ],
+          [
+            17.25,
+            54.5
+          ],
+          [
+            17.25,
+            49.5
+          ],
+          [
+            20,
+            46.75
+          ],
+          [
+            20.73,
+            46.48
+          ]
+        ]
+      },
+      {
+        "net": "S7",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            33.43,
+            43.94
+          ],
+          [
+            34.25,
+            43.5
+          ],
+          [
+            35.5,
+            42.25
+          ],
+          [
+            35.5,
+            27.75
+          ],
+          [
+            34.5,
+            26.75
+          ],
+          [
+            30,
+            26.75
+          ],
+          [
+            26.25,
+            30.5
+          ],
+          [
+            26.25,
+            38.75
+          ],
+          [
+            21.5,
+            43.5
+          ],
+          [
+            20.73,
+            43.94
+          ]
+        ]
+      },
+      {
+        "net": "T10",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            53.75,
+            28.7
+          ],
+          [
+            54.5,
+            28.25
+          ],
+          [
+            56,
+            26.75
+          ],
+          [
+            64.25,
+            26.75
+          ],
+          [
+            65.75,
+            28.25
+          ],
+          [
+            66.45,
+            28.7
+          ]
+        ]
+      },
+      {
+        "net": "T9",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            53.75,
+            31.24
+          ],
+          [
+            53,
+            31
+          ],
+          [
+            51.75,
+            29.75
+          ],
+          [
+            51.75,
+            25.5
+          ],
+          [
+            58.25,
+            19
+          ],
+          [
+            60,
+            19
+          ],
+          [
+            61.25,
+            20.25
+          ],
+          [
+            61.25,
+            21.75
+          ],
+          [
+            64.25,
+            24.75
+          ],
+          [
+            65.5,
+            24.75
+          ],
+          [
+            68.5,
+            27.75
+          ],
+          [
+            68.5,
+            29.5
+          ],
+          [
+            67.25,
+            30.75
+          ],
+          [
+            66.45,
+            31.24
+          ]
+        ]
+      },
+      {
+        "net": "T8",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            53.75,
+            33.78
+          ],
+          [
+            53,
+            33.5
+          ],
+          [
+            50.25,
+            30.75
+          ],
+          [
+            50.25,
+            24.75
+          ],
+          [
+            57.5,
+            17.5
+          ],
+          [
+            63,
+            17.5
+          ],
+          [
+            70,
+            24.5
+          ],
+          [
+            70,
+            30.75
+          ],
+          [
+            67.25,
+            33.5
+          ],
+          [
+            66.45,
+            33.78
+          ]
+        ]
+      },
+      {
+        "net": "T7",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            53.75,
+            36.32
+          ],
+          [
+            53,
+            36.75
+          ],
+          [
+            51.75,
+            38
+          ],
+          [
+            51.75,
+            52.5
+          ],
+          [
+            53,
+            53.75
+          ],
+          [
+            57,
+            53.75
+          ],
+          [
+            61,
+            49.75
+          ],
+          [
+            61,
+            41.25
+          ],
+          [
+            65.75,
+            36.5
+          ],
+          [
+            66.45,
+            36.32
+          ]
+        ]
+      },
+      {
+        "net": "BASE",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            63.89,
+            59.08
+          ],
+          [
+            64.75,
+            59.25
+          ],
+          [
+            65.5,
+            60
+          ],
+          [
+            86.5,
+            60
+          ],
+          [
+            87.42,
+            60.1
+          ]
+        ]
+      },
+      {
+        "net": "REFADJ1",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            72.18,
+            30.89
+          ],
+          [
+            72.5,
+            30
+          ],
+          [
+            75,
+            27.5
+          ],
+          [
+            75,
+            23.5
+          ],
+          [
+            75.34,
+            22.65
+          ]
+        ]
+      },
+      {
+        "net": "VENT-",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            50.22,
+            70.51
+          ],
+          [
+            49.5,
+            71
+          ],
+          [
+            44,
+            71
+          ],
+          [
+            43.17,
+            71.68
+          ]
+        ]
+      },
+      {
+        "net": "VENT-",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            50.22,
+            70.51
+          ],
+          [
+            51,
+            70
+          ],
+          [
+            54.75,
+            70
+          ],
+          [
+            63,
+            61.75
+          ],
+          [
+            63.89,
+            61.62
+          ]
+        ]
+      },
+      {
+        "net": "CMP",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            50.29,
+            56.29
+          ],
+          [
+            50.5,
+            57
+          ],
+          [
+            51.75,
+            58.25
+          ],
+          [
+            59.25,
+            58.25
+          ],
+          [
+            63,
+            54.5
+          ],
+          [
+            76.75,
+            54.5
+          ],
+          [
+            80.75,
+            50.5
+          ],
+          [
+            81.69,
+            50.59
+          ]
+        ]
+      },
+      {
+        "net": "CMP",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            81.69,
+            50.59
+          ],
+          [
+            82.5,
+            50.25
+          ],
+          [
+            86.75,
+            50.25
+          ],
+          [
+            87.42,
+            49.94
+          ]
+        ]
+      },
+      {
+        "net": "VSEUIL",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            12.08,
+            38.68
+          ],
+          [
+            12.25,
+            39.75
+          ],
+          [
+            15.25,
+            42.75
+          ],
+          [
+            15.25,
+            54.75
+          ],
+          [
+            24,
+            63.5
+          ],
+          [
+            38,
+            63.5
+          ],
+          [
+            47.25,
+            54.25
+          ],
+          [
+            51.25,
+            54.25
+          ],
+          [
+            52.5,
+            55.5
+          ],
+          [
+            52.83,
+            56.29
+          ]
+        ]
+      },
+      {
+        "net": "VTEMP",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            71.53,
+            50.59
+          ],
+          [
+            72.25,
+            50
+          ],
+          [
+            74.5,
+            47.75
+          ],
+          [
+            88.25,
+            47.75
+          ],
+          [
+            89.5,
+            49
+          ],
+          [
+            89.5,
+            50.75
+          ],
+          [
+            87.5,
+            52.75
+          ],
+          [
+            80.75,
+            52.75
+          ],
+          [
+            77,
+            56.5
+          ],
+          [
+            71,
+            56.5
+          ],
+          [
+            70.26,
+            56.94
+          ]
+        ]
+      },
+      {
+        "net": "VREF",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            58.83,
+            36.32
+          ],
+          [
+            59,
+            35.5
+          ],
+          [
+            59,
+            34.5
+          ],
+          [
+            58.83,
+            33.78
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            51.56
+          ],
+          [
+            46,
+            50.75
+          ],
+          [
+            46,
+            49.75
+          ],
+          [
+            46.13,
+            49.02
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            49.02
+          ],
+          [
+            46,
+            48.25
+          ],
+          [
+            46,
+            47.25
+          ],
+          [
+            46.13,
+            46.48
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            46.48
+          ],
+          [
+            46.25,
+            45.75
+          ],
+          [
+            46.25,
+            44.75
+          ],
+          [
+            46.13,
+            43.94
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            43.94
+          ],
+          [
+            46.25,
+            43
+          ],
+          [
+            46.25,
+            42.25
+          ],
+          [
+            46.13,
+            41.4
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            41.4
+          ],
+          [
+            46.25,
+            40.5
+          ],
+          [
+            46.25,
+            39.75
+          ],
+          [
+            46.13,
+            38.86
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            38.86
+          ],
+          [
+            46.25,
+            38
+          ],
+          [
+            46.25,
+            37.25
+          ],
+          [
+            46.13,
+            36.32
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            36.32
+          ],
+          [
+            46.25,
+            35.5
+          ],
+          [
+            46.25,
+            34.5
+          ],
+          [
+            46.13,
+            33.78
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            33.78
+          ],
+          [
+            46.25,
+            33
+          ],
+          [
+            46.25,
+            32
+          ],
+          [
+            46.13,
+            31.24
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            31.24
+          ],
+          [
+            46.25,
+            30.5
+          ],
+          [
+            46.25,
+            29.5
+          ],
+          [
+            46.13,
+            28.7
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            46.13,
+            49.02
+          ],
+          [
+            45.25,
+            49
+          ],
+          [
+            41.75,
+            49
+          ],
+          [
+            41.05,
+            49.02
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            49.02
+          ],
+          [
+            41,
+            48.25
+          ],
+          [
+            41,
+            47.25
+          ],
+          [
+            41.05,
+            46.48
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            49.02
+          ],
+          [
+            41,
+            49.75
+          ],
+          [
+            41,
+            50.75
+          ],
+          [
+            41.05,
+            51.56
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            46.48
+          ],
+          [
+            41,
+            45.75
+          ],
+          [
+            41,
+            44.75
+          ],
+          [
+            41.05,
+            43.94
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            43.94
+          ],
+          [
+            41,
+            43
+          ],
+          [
+            41,
+            42.25
+          ],
+          [
+            41.05,
+            41.4
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            41.4
+          ],
+          [
+            41,
+            40.5
+          ],
+          [
+            41,
+            39.75
+          ],
+          [
+            41.05,
+            38.86
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            38.86
+          ],
+          [
+            41,
+            38
+          ],
+          [
+            41,
+            37.25
+          ],
+          [
+            41.05,
+            36.32
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            36.32
+          ],
+          [
+            41,
+            35.5
+          ],
+          [
+            41,
+            34.5
+          ],
+          [
+            41.05,
+            33.78
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            33.78
+          ],
+          [
+            41,
+            33
+          ],
+          [
+            41,
+            32
+          ],
+          [
+            41.05,
+            31.24
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            31.24
+          ],
+          [
+            41,
+            30.5
+          ],
+          [
+            41,
+            29.5
+          ],
+          [
+            41.05,
+            28.7
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.05,
+            28.7
+          ],
+          [
+            41.25,
+            28
+          ],
+          [
+            41.25,
+            22.5
+          ],
+          [
+            41.3,
+            21.51
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            41.3,
+            21.51
+          ],
+          [
+            40.25,
+            21.75
+          ],
+          [
+            38.25,
+            23.75
+          ],
+          [
+            32.25,
+            23.75
+          ],
+          [
+            29.5,
+            21
+          ],
+          [
+            26.75,
+            21
+          ],
+          [
+            18.75,
+            29
+          ],
+          [
+            18.75,
+            30.5
+          ],
+          [
+            13.25,
+            36
+          ],
+          [
+            11.25,
+            36
+          ],
+          [
+            9.75,
+            37.5
+          ],
+          [
+            9.75,
+            51.75
+          ],
+          [
+            23,
+            65
+          ],
+          [
+            39.25,
+            65
+          ],
+          [
+            42.25,
+            62
+          ],
+          [
+            43.17,
+            61.52
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            43.17,
+            61.52
+          ],
+          [
+            44.25,
+            61.5
+          ],
+          [
+            46.25,
+            63.5
+          ],
+          [
+            49.5,
+            63.5
+          ],
+          [
+            50.29,
+            63.91
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            39.25,
+            65
+          ],
+          [
+            39.25,
+            71.25
+          ],
+          [
+            42,
+            74
+          ],
+          [
+            48.5,
+            74
+          ],
+          [
+            49.25,
+            73.25
+          ],
+          [
+            50.22,
+            73.05
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            50.22,
+            73.05
+          ],
+          [
+            51,
+            72.5
+          ],
+          [
+            57.75,
+            72.5
+          ],
+          [
+            58.49,
+            72.46
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            58.49,
+            72.46
+          ],
+          [
+            59.25,
+            72.75
+          ],
+          [
+            66,
+            72.75
+          ],
+          [
+            66.73,
+            72.8
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            66.73,
+            72.8
+          ],
+          [
+            67.5,
+            72.75
+          ],
+          [
+            73.5,
+            72.75
+          ],
+          [
+            74.35,
+            72.8
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            74.35,
+            72.8
+          ],
+          [
+            75.25,
+            72.75
+          ],
+          [
+            81.25,
+            72.75
+          ],
+          [
+            81.97,
+            72.8
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            58.83,
+            43.94
+          ],
+          [
+            58,
+            43.75
+          ],
+          [
+            56.75,
+            42.5
+          ],
+          [
+            56.75,
+            30
+          ],
+          [
+            58,
+            28.75
+          ],
+          [
+            58.83,
+            28.7
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            57.91,
+            56.29
+          ],
+          [
+            58.75,
+            56
+          ],
+          [
+            63.75,
+            51
+          ],
+          [
+            67.75,
+            51
+          ],
+          [
+            71.75,
+            47
+          ],
+          [
+            71.75,
+            41.75
+          ],
+          [
+            72.18,
+            41.05
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            71.75,
+            46.25
+          ],
+          [
+            89.25,
+            46.25
+          ],
+          [
+            91,
+            48
+          ],
+          [
+            91,
+            51.75
+          ],
+          [
+            86.25,
+            56.5
+          ],
+          [
+            81.25,
+            56.5
+          ],
+          [
+            80.42,
+            56.94
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            86.75,
+            56
+          ],
+          [
+            89.5,
+            58.75
+          ],
+          [
+            89.5,
+            61.25
+          ],
+          [
+            83.5,
+            67.25
+          ],
+          [
+            82.75,
+            67.25
+          ],
+          [
+            81.97,
+            67.72
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            81.97,
+            67.72
+          ],
+          [
+            81.25,
+            67.75
+          ],
+          [
+            75.25,
+            67.75
+          ],
+          [
+            74.35,
+            67.72
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            74.35,
+            67.72
+          ],
+          [
+            73.5,
+            67.75
+          ],
+          [
+            67.5,
+            67.75
+          ],
+          [
+            66.73,
+            67.72
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            66.73,
+            67.72
+          ],
+          [
+            66,
+            68.25
+          ],
+          [
+            60.5,
+            68.25
+          ],
+          [
+            59.25,
+            69.5
+          ],
+          [
+            58.49,
+            69.92
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            72.18,
+            41.05
+          ],
+          [
+            72.5,
+            40.25
+          ],
+          [
+            77.5,
+            35.25
+          ],
+          [
+            77.5,
+            21.5
+          ],
+          [
+            72,
+            16
+          ],
+          [
+            28.5,
+            16
+          ],
+          [
+            26.25,
+            18.25
+          ],
+          [
+            25.09,
+            18.85
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            25.09,
+            18.85
+          ],
+          [
+            24.5,
+            20
+          ],
+          [
+            12.5,
+            32
+          ],
+          [
+            12.5,
+            32.75
+          ],
+          [
+            12.08,
+            33.68
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            63.89,
+            56.54
+          ],
+          [
+            63.25,
+            57
+          ],
+          [
+            62.75,
+            57
+          ],
+          [
+            62.75,
+            57.25
+          ],
+          [
+            62.5,
+            57.25
+          ],
+          [
+            62.5,
+            57.5
+          ],
+          [
+            62.25,
+            57.5
+          ],
+          [
+            62.25,
+            57.75
+          ],
+          [
+            62,
+            57.75
+          ],
+          [
+            62,
+            58
+          ],
+          [
+            61.75,
+            58
+          ],
+          [
+            61.75,
+            59.25
+          ],
+          [
+            58,
+            63
+          ],
+          [
+            57.91,
+            63.91
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            28.35,
+            33.78
+          ],
+          [
+            29.25,
+            34
+          ],
+          [
+            30.5,
+            35.25
+          ],
+          [
+            30.5,
+            37.5
+          ],
+          [
+            29.25,
+            38.75
+          ],
+          [
+            28.35,
+            38.86
+          ]
+        ]
+      }
+    ],
+    "ponts": [
+      {
+        "net": "S6",
+        "de": [
+          33.43,
+          41.4
+        ],
+        "a": [
+          20.73,
+          41.4
+        ]
+      },
+      {
+        "net": "S5",
+        "de": [
+          33.43,
+          38.86
+        ],
+        "a": [
+          20.73,
+          38.86
+        ]
+      },
+      {
+        "net": "S4",
+        "de": [
+          33.43,
+          36.32
+        ],
+        "a": [
+          20.73,
+          36.32
+        ]
+      },
+      {
+        "net": "S3",
+        "de": [
+          33.43,
+          33.78
+        ],
+        "a": [
+          20.73,
+          33.78
+        ]
+      },
+      {
+        "net": "S2",
+        "de": [
+          33.43,
+          31.240000000000002
+        ],
+        "a": [
+          20.73,
+          31.240000000000002
+        ]
+      },
+      {
+        "net": "T6",
+        "de": [
+          53.75,
+          38.86
+        ],
+        "a": [
+          66.45,
+          38.86
+        ]
+      },
+      {
+        "net": "T5",
+        "de": [
+          53.75,
+          41.4
+        ],
+        "a": [
+          66.45,
+          41.4
+        ]
+      },
+      {
+        "net": "T4",
+        "de": [
+          53.75,
+          43.940000000000005
+        ],
+        "a": [
+          66.45,
+          43.940000000000005
+        ]
+      },
+      {
+        "net": "T3",
+        "de": [
+          53.75,
+          46.480000000000004
+        ],
+        "a": [
+          66.45,
+          46.480000000000004
+        ]
+      },
+      {
+        "net": "T2",
+        "de": [
+          53.75,
+          49.02
+        ],
+        "a": [
+          66.45,
+          49.02
+        ]
+      },
+      {
+        "net": "REFADJ1",
+        "de": [
+          58.830000000000005,
+          31.240000000000002
+        ],
+        "a": [
+          72.18,
+          30.89
+        ]
+      },
+      {
+        "net": "VSEUIL",
+        "de": [
+          28.35,
+          41.4
+        ],
+        "a": [
+          12.08,
+          38.68
+        ]
+      },
+      {
+        "net": "VTEMP",
+        "de": [
+          58.830000000000005,
+          38.86
+        ],
+        "a": [
+          59.11,
+          23.52
+        ]
+      },
+      {
+        "net": "VTEMP",
+        "de": [
+          58.830000000000005,
+          38.86
+        ],
+        "a": [
+          71.53,
+          50.59
+        ]
+      },
+      {
+        "net": "VTEMP",
+        "de": [
+          70.26,
+          56.940000000000005
+        ],
+        "a": [
+          55.370000000000005,
+          56.29
+        ]
+      },
+      {
+        "net": "VREF",
+        "de": [
+          58.830000000000005,
+          33.78
+        ],
+        "a": [
+          65.18,
+          22.650000000000002
+        ]
+      },
+      {
+        "net": "VREF",
+        "de": [
+          58.830000000000005,
+          36.32
+        ],
+        "a": [
+          28.35,
+          43.940000000000005
+        ]
+      },
+      {
+        "net": "VREF",
+        "de": [
+          28.35,
+          43.940000000000005
+        ],
+        "a": [
+          12.08,
+          43.68
+        ]
+      },
+      {
+        "net": "+5V",
+        "de": [
+          46.13,
+          43.940000000000005
+        ],
+        "a": [
+          58.830000000000005,
+          43.940000000000005
+        ]
+      },
+      {
+        "net": "+5V",
+        "de": [
+          58.830000000000005,
+          28.700000000000003
+        ],
+        "a": [
+          59.11,
+          20.98
+        ]
+      },
+      {
+        "net": "+5V",
+        "de": [
+          41.050000000000004,
+          36.32
+        ],
+        "a": [
+          28.35,
+          36.32
+        ]
+      },
+      {
+        "net": "GND",
+        "de": [
+          58.830000000000005,
+          46.480000000000004
+        ],
+        "a": [
+          58.830000000000005,
+          41.4
+        ]
+      },
+      {
+        "net": "GND",
+        "de": [
+          58.830000000000005,
+          46.480000000000004
+        ],
+        "a": [
+          57.910000000000004,
+          56.29
+        ]
+      },
+      {
+        "net": "GND",
+        "de": [
+          57.910000000000004,
+          56.29
+        ],
+        "a": [
+          63.89,
+          56.540000000000006
+        ]
+      },
+      {
+        "net": "GND",
+        "de": [
+          25.09,
+          18.85
+        ],
+        "a": [
+          28.35,
+          33.78
+        ]
+      },
+      {
+        "net": "GND",
+        "de": [
+          28.35,
+          38.86
+        ],
+        "a": [
+          37.24,
+          56.940000000000005
+        ]
+      }
+    ]
+  },
+  "fabrication": {
+    "fichiers": []
+  },
+  "verifications": [
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "LM3914 et LM358 : pas dans l'inventaire public, à commander (bouton « Pièce commandée »)."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Échelle des barres : 0 à 2,1 V (référence du LM3914 réglée par R2 et R3), soit environ 0 à 55 °C avec R1 = 2,2 kΩ. À confirmer à l'essai."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Barre du seuil (D3) en mode point : broche MODE du second LM3914 laissée libre."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Courant des LED ≈ 12 mA par segment (R2, R4 = 1 kΩ). Vérifier le brochage de la barre de LED avec sa fiche technique."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Ventilateur : vérifier qu'il consomme moins de 300 mA (BC337 avec 470 Ω en base) et le sens de la prise 3 fils."
+    }
+  ],
+  "historique": [
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "pre-etude",
+      "action": "Projet d'exemple créé",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "pieces",
+      "action": "Liste de pièces de l'exemple",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "schema",
+      "action": "Schéma de l'exemple",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 61 pistes, 26 ponts",
+      "par": "moteur-navigateur"
+    }
+  ]
+}

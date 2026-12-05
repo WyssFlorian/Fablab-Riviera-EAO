@@ -11,9 +11,8 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("l'exemple est placé, routé, contrôlé, et les fichiers Gerber se téléchargent", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   const z = page.locator("#carte");
-  await expect(z.locator("#apercu-carte")).toContainText("après « Placer et router »");
   await z.getByRole("button", { name: "Placer et router" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("3 pistes, 0 pont");
   await expect(z.locator(".carte-svg svg .piste")).toHaveCount(3);
@@ -29,7 +28,7 @@ test("l'exemple est placé, routé, contrôlé, et les fichiers Gerber se télé
 });
 
 test("placement proposé par Claude en copier-coller", async ({ page }) => {
-  await page.getByRole("button", { name: "Charger l'exemple" }).click();
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   const z = page.locator("#carte");
   await z.getByRole("button", { name: "Placer et router" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");
@@ -42,5 +41,18 @@ test("placement proposé par Claude en copier-coller", async ({ page }) => {
   await expect(d.locator("[data-r=messages]")).toContainText("Placement de Claude appliqué");
   await expect(z.locator("#controles-carte")).toContainText("LED au bord de la carte");
   await expect(z.locator(".carte-svg svg")).toContainText("40 × 20 mm");
+  await sansDebord(page);
+});
+
+test("exemple intermédiaire : thermostat rempli jusqu'à la carte routée", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await expect(page.locator("#messages")).toContainText("Thermostat à ventilateur");
+  await expect(page.locator("#liste-pieces")).toContainText("LM3914");
+  await expect(page.locator("#liste-pieces")).toContainText("Barre de 10 LED");
+  await expect(page.locator("#schema svg").first()).toContainText("U3");
+  const z = page.locator("#carte");
+  await expect(z.locator(".carte-svg svg .piste").first()).toBeVisible();
+  await expect(z.locator("#drc")).toContainText("Pont à souder");
+  await expect(z.locator("#controles-carte")).toContainText("Contrôle DRC sans erreur");
   await sansDebord(page);
 });

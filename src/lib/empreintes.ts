@@ -47,7 +47,8 @@ export function radiale(entraxe: number, diametreCorps: number, percage = 0.8, n
 }
 
 export function enLigne(n: number, pas = PAS, percage = 0.8, nom = `Ligne ${n} × ${pas} mm`, profondeur = 2.5): Empreinte {
-  const p = Array.from({ length: n }, (_, i) => pad(i + 1, i * pas, 0, percage));
+  // au pas de 2,54 mm, une pastille de 2,2 mm ne laisse que 0,34 mm : on la réduit pour garder 0,5 mm d'isolation
+  const p = Array.from({ length: n }, (_, i) => pad(i + 1, i * pas, 0, percage)).map((q) => ({ ...q, diametre: Math.min(q.diametre, Math.max(percage + 0.8, pas - 0.5)) }));
   const c = encadrer(p);
   return { nom, pastilles: p, corps: { ...c, y0: -profondeur, y1: profondeur }, approx: false };
 }
@@ -69,6 +70,12 @@ export function module(n: number, ecart: number): Empreinte {
 function poussoir(): Empreinte {
   const p = [pad(1, 0, 0, 1), pad(2, 6.5, 0, 1), pad(3, 0, 4.5, 1), pad(4, 6.5, 4.5, 1)];
   return { nom: "Bouton poussoir 6 × 6 mm", pastilles: p, corps: { x0: 0.25, y0: -0.75, x1: 6.25, y1: 5.25 }, approx: false };
+}
+
+/** Embase jack DC 5,5 × 2,1 mm pour circuit imprimé (type PJ-002A) : cotes approximatives. */
+function jackDC(): Empreinte {
+  const p = [pad(1, 0, 0, 1.3), pad(2, 6, 0, 1.3), pad(3, 3, 4.7, 1.3)];
+  return { nom: "Embase jack DC 5,5 × 2,1 mm", pastilles: p, corps: { x0: -1.5, y0: -10.5, x1: 7.5, y1: 3.5 }, approx: true };
 }
 
 function to220(): Empreinte {
@@ -141,12 +148,15 @@ function empreinteStandard(c: Composant): Empreinte {
     case "L":
       return approx(axiale(10.16, 0.8, "Inductance axiale"));
     case "D":
+      // barre de LED (bargraph) ou afficheur : deux rangées de broches
+      if (n > 2 && n % 2 === 0) return approx(dip(n, 7.62));
       return /\bled\b/i.test(t) ? radiale(2.54, 5.8, 0.8, "LED 5 mm") : axiale(10.16, 1.0, "Diode axiale (DO-41)", 2.8);
     case "F":
       return /5\s?[x×]\s?20|porte/i.test(t) ? approx(axiale(22.6, 1.3, "Porte-fusible 5 × 20 mm", 9)) : approx(axiale(10.16, 1.0, "Fusible"));
     case "SW":
       return n === 4 ? poussoir() : approx(enLigne(n, 5.08, 1.0, "Interrupteur", 3));
     case "J":
+      if (/jack\s*dc|dc\s*jack|jack.*(5,5|5\.5)|coaxial/i.test(t) && n === 3) return jackDC();
       return /bornier|wago|vis/i.test(t) ? enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4) : enLigne(n, PAS, 1.0, `Connecteur ${n} broches 2,54 mm`);
     case "BT":
     case "M":

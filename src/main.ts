@@ -11,7 +11,8 @@ import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
-import exemple from "../exemples/projet-exemple.json?raw";
+import exemple1 from "../exemples/exemple-1-temoin-led.json?raw";
+import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 
 const VERSION = __VERSION_EAO__;
 const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte"]);
@@ -82,7 +83,8 @@ function gabarit(): string {
         <label class="case"><input type="checkbox" id="pc-atelier" /> <span>Calculer sur le PC de l'atelier quand il répond (mode robuste : contrôle exact, G-code Wegstr). Sinon, tout se fait dans cette page.</span></label>
         <div class="ligne">
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un fichier</span><input type="file" id="ouvrir" accept="application/json,.json" aria-label="Ouvrir un fichier de projet" /></span>
-          <button class="btn discret" type="button" id="exemple">Charger l'exemple</button>
+          <button class="btn discret" type="button" id="exemple-1" title="Pile 9 V, résistance, LED : rempli jusqu'à la carte routée">Exemple simple : témoin LED</button>
+          <button class="btn discret" type="button" id="exemple-2" title="NTC, barres de LED, seuil réglable, ventilateur 5 V : rempli jusqu'à la carte routée">Exemple intermédiaire : thermostat</button>
           <button class="btn discret" type="button" id="enregistrer" disabled>Enregistrer</button>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
@@ -265,7 +267,8 @@ function demarrer(): void {
     carte?.rendre();
   });
 
-  $("#exemple").addEventListener("click", () => ouvrirTexte(exemple, "Exemple"));
+  $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
+  $("#exemple-2").addEventListener("click", () => ouvrirTexte(exemple2, "Exemple"));
   $("#enregistrer").addEventListener("click", () => void telecharger());
 
   const brouillon = lireBrouillon();
