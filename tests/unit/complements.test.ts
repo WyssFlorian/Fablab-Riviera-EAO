@@ -175,3 +175,17 @@ test("ajout manuel au stock : champs obligatoires, cotes standard, lien extrait"
   assert.equal(mesure.complement?.dimensions_standard, undefined);
   assert.deepEqual(ajoutManuel({ nom: "X", quantite: "1", emplacement: "A2", fiche_technique: "pas un lien" }, "p").erreurs, ["Un lien doit commencer par https://"]);
 });
+
+test("lecture d'une photo ou d'une capture d'écran, sans lien", () => {
+  const p = avecEcran();
+  const c = p.composants.find((x) => x.ref === "U9")!;
+  const invite = construireInviteLien(c, "(pas de lien)", "", 2);
+  assert.match(invite, /2 images jointes/);
+  assert.match(invite, /n'estime pas une dimension à l'œil/);
+  assert.doesNotMatch(construireInviteLien(c, "https://exemple.org/x"), /jointe/);
+  const lu = appliquerLecture(p, "U9", "", { reference: "1602A", dimensions: { longueur_mm: 80, largeur_mm: 36 }, points_a_verifier: [] }, true);
+  assert.equal(lu?.reference, "1602A");
+  assert.equal(lu?.dimensions?.longueur_mm, 80);
+  assert.equal(lu?.commande, undefined); // pas de lien : pas de commande déclarée
+  assert.equal(lu?.fiche_technique, undefined);
+});

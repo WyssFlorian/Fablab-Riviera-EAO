@@ -159,6 +159,15 @@ test("pièce commandée : lien lu par Claude, statut, compléments pour le stock
   await fen.getByLabel("Colle ici toute la réponse de Claude").fill(
     'Lot de 10.\n```json\n{"reference": "BC547B", "quantite_lot": 10, "dimensions": {"longueur_mm": 4.6, "largeur_mm": 3.6, "hauteur_mm": 4.6, "pas_mm": 1.27}, "points_a_verifier": []}\n```',
   );
+  // photo ou capture d'écran : vignette, invite qui l'annonce, conseil pour la joindre dans claude.ai
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==", "base64");
+  await fen.getByLabel("Ajouter une photo ou une capture d'écran de l'article").setInputFiles({ name: "capture.png", mimeType: "image/png", buffer: png });
+  await expect(fen.locator(".vignettes img")).toHaveCount(1);
+  await expect(fen.locator("[data-r=invite]")).toHaveValue(/1 image jointe/);
+  await expect(fen.locator('[data-r="note-photos"]')).toContainText("joins la photo");
+  await sansDebord(page);
+  await fen.getByRole("button", { name: "Retirer l'image 1" }).click();
+  await expect(fen.locator(".vignettes img")).toHaveCount(0);
   await fen.getByRole("button", { name: "Lire la réponse" }).click();
   await expect(fen.locator("[data-dim=pas_mm]")).toHaveValue("1.27");
   await expect(fen.getByLabel("Quantité commandée")).toHaveValue("10");

@@ -138,12 +138,12 @@ export interface LecturePiece {
   points_a_verifier: string[];
 }
 
-export function construireInviteLien(c: Composant, lien: string, texte = ""): string {
+export function construireInviteLien(c: Composant, lien: string, texte = "", photos = 0): string {
   return `Tu aides un·e membre du Fablab-Riviera (Suisse romande) à intégrer une pièce électronique à sa carte.
 Pièce prévue dans le projet : ${c.ref} — ${c.designation}${c.valeur ? ` (${c.valeur})` : ""}, ${c.broches?.length ?? 0} broche(s).
 Lien fourni (page de la pièce commandée ou fiche technique) : ${lien}
-${texte.trim() ? `\nTexte copié de la page ou de la fiche technique par le membre :\n"""\n${texte.trim().slice(0, 6000)}\n"""\n` : ""}
-Ouvre le lien si tu le peux. N'invente rien : si tu ne peux lire ni le lien ni le texte, ou si une valeur n'y figure pas, laisse le champ absent et ajoute-le dans « points_a_verifier ».
+${photos ? `\n${photos} image${photos > 1 ? "s" : ""} jointe${photos > 1 ? "s" : ""} : capture${photos > 1 ? "s" : ""} d'écran de la page de l'article ou photo de la pièce (ou de son emballage). Lis-y les caractéristiques, le tableau des dimensions et le contenu du lot. Une photo de la pièce ne donne pas de cote fiable : n'estime pas une dimension à l'œil, mets-la dans « points_a_verifier ».\n` : ""}${texte.trim() ? `\nTexte copié de la page ou de la fiche technique par le membre :\n"""\n${texte.trim().slice(0, 6000)}\n"""\n` : ""}
+Ouvre le lien si tu le peux. N'invente rien : si tu ne peux lire ni le lien, ni le texte, ni les images, ou si une valeur n'y figure pas, laisse le champ absent et ajoute-le dans « points_a_verifier ».
 Donne en millimètres le corps de la pièce (longueur × largeur × hauteur hors broches), le pas entre broches, l'écart entre deux rangées de broches (module ou circuit à deux rangées) et le diamètre de perçage conseillé.
 « quantite_lot » = nombre de pièces dans l'article commandé (lot de 5 → 5).
 Ne mentionne jamais le prix ni le nom du vendeur.
@@ -194,20 +194,22 @@ function utilisees(p: Projet, c: Composant): number {
  */
 export function appliquerLecture(p: Projet, ref: string, lien: string, l: LecturePiece, commande: boolean, quantiteCommandee?: number): Composant | undefined {
   const c = p.composants.find((x) => x.ref === ref);
-  if (!c || !/^https?:\/\//.test(lien)) return undefined;
+  if (!c) return undefined;
+  const lienValide = /^https?:\/\//.test(lien);
   if (l.reference) c.reference = l.reference;
   if (l.valeur && !c.valeur) c.valeur = l.valeur;
   if (l.dimensions) c.dimensions = { ...c.dimensions, ...l.dimensions };
   if (!c.broches?.length && l.broches) c.broches = l.broches.map((b) => ({ ...b }));
-  if (commande) {
+  if (commande && lienValide) {
     const lot = l.quantite_lot ?? 1;
     const qte = Math.max(1, quantiteCommandee ?? lot);
     c.commande = { lien, quantite_commandee: qte, statut: STATUT_COMMANDE };
     if (l.fiche_technique) c.fiche_technique = l.fiche_technique;
     c.source = "web";
-  } else {
-    c.fiche_technique = l.fiche_technique ?? lien;
-  }
+  } else if (!commande) {
+    const ft = l.fiche_technique ?? (lienValide ? lien : undefined);
+    if (ft) c.fiche_technique = ft;
+  } else if (l.fiche_technique) c.fiche_technique = l.fiche_technique;
   for (const t of l.points_a_verifier) ajouterVerif(p, `${ref} : ${t}`);
   ajouterVerif(p, `${ref} : dimensions lues par Claude, à contrôler au pied à coulisse à la réception de la pièce.`);
   return c;

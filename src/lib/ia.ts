@@ -14,7 +14,7 @@ interface ErreurSample {
 
 type FonctionSample = ((
   entree: string,
-  options?: { onText?: (u: { text: string; delta: string }) => void; signal?: AbortSignal; modelTier?: string; cache?: boolean },
+  options?: { onText?: (u: { text: string; delta: string }) => void; signal?: AbortSignal; modelTier?: string; cache?: boolean; images?: Blob[] },
 ) => Promise<{ text: string; truncated: boolean }>) & { limits?: () => Promise<unknown> };
 
 interface ClaudeArtefact {
@@ -97,13 +97,32 @@ export interface OptionsDemande {
   codeMembre?: string;
   /** Tâche annoncée au relais (choix du modèle). */
   tache?: Tache;
+  /** Photos ou captures d'écran jointes (voie artefact seulement). */
+  images?: Blob[];
 }
+
+/** Vrai si Claude peut recevoir des images dans cette page (artefact déclaré avec images). */
+export async function imagesPossibles(): Promise<boolean> {
+  const s = await lireSample();
+  if (!s?.limits) return false;
+  try {
+    const l = (await s.limits()) as { images?: unknown } | null;
+    return !!l?.images;
+  } catch {
+    return false;
+  }
+}
+
+export const MESSAGE_IMAGES_COPIER =
+  "Ici, Claude ne peut pas recevoir la photo directement : copie l'invite, ouvre claude.ai, joins la photo ou la capture à ton message (trombone), puis recolle la réponse.";
 
 /** Envoie l'invite par la voie choisie et rend le texte complet de la réponse. */
 export async function demander(voie: VoieIA, invite: string, o: OptionsDemande = {}): Promise<string> {
   if (voie === "artefact") {
     const s = await lireSample();
     if (!s) throw new ErreurIA("Claude n'est pas disponible ici.", true);
+    const images = o.images?.length ? o.images : undefined;
+    if (images && !(await imagesPossibles())) throw new ErreurIA(MESSAGE_IMAGES_COPIER, true);
     try {
       const r = await s(invite, {
         // Le schéma demande le plus de raisonnement (Opus côté relais).
@@ -111,6 +130,7 @@ export async function demander(voie: VoieIA, invite: string, o: OptionsDemande =
         cache: false,
         signal: o.signal,
         onText: o.onTexte ? ({ text }) => o.onTexte!(text) : undefined,
+        ...(images ? { images } : {}),
       });
       return r.text;
     } catch (e) {
@@ -118,6 +138,7 @@ export async function demander(voie: VoieIA, invite: string, o: OptionsDemande =
     }
   }
   if (voie === "relais") {
+    if (o.images?.length) throw new ErreurIA(MESSAGE_IMAGES_COPIER, true);
     if (!o.codeMembre) throw new ErreurIA("Saisis ton code membre.", false);
     try {
       const r = await demanderIA(o.tache ?? "pre-etude", [{ role: "user", content: invite }], o.codeMembre);
