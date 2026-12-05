@@ -269,3 +269,6 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 #cnc h3 { overflow-wrap: anywhere; }
 #cnc .btn { white-space: normal; max-width: 100%; }
 #cnc .carte-svg svg { width: 100%; height: auto; }
+
+.suggestions-valeur h4 { margin: 12px 0 6px; }
+.suggestions-valeur .case { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; }

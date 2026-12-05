@@ -12,6 +12,7 @@ import {
   rappelsTiroirsPrives,
   conseilsAtelier,
   remplacerParInventaire,
+  prochaineReference,
   construireInvitePieces,
   controlerPieces,
   emplacement,
@@ -47,6 +48,8 @@ import {
   type ComplementStock,
 } from "./lib/complements.ts";
 import { deposerComplements } from "./lib/relais.ts";
+import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur, nomGenre, plusProches, texteCommande, valeursACommander, type Combinaison } from "./lib/valeurs.ts";
+import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
@@ -714,6 +717,46 @@ export class Pieces {
     const tiroirs = compterPar(fiches, "tiroir", ordre);
     const photos = new Map((this.inventaire.tiroirs ?? []).filter((t) => t.photo).map((t) => [t.id, t.photo!]));
     const infos = new Map((this.inventaire.tiroirs ?? []).map((t) => [t.id, t]));
+    // résistance, condensateur ou self avec une valeur : valeurs du stock les plus proches, puis à commander, puis combinaisons (mode optionnel)
+    const genre = genreDe(c);
+    const cible = genre ? lireValeur(c.valeur, genre) : undefined;
+    const proches = genre && cible ? plusProches(cible, genre, fiches, 4) : [];
+    const aCommander = genre && cible ? valeursACommander(cible, genre) : [];
+    const combis: Combinaison[] = genre && cible ? combinaisons(cible, genre, fiches) : [];
+    const pct = (e: number) => (Math.abs(e) < 0.0005 ? "valeur exacte" : `${e > 0 ? "+" : "−"}${Math.abs(e * 100).toLocaleString("fr-CH", { maximumFractionDigits: 1 })} %`);
+    const suggestions =
+      genre && cible
+        ? `<div class="suggestions-valeur">
+        <h4>Valeurs les plus proches dans le stock (${echapper(formaterValeur(cible, genre))} voulu)</h4>
+        <ul class="resultats">${proches
+          .map(
+            (x) => `<li${x.fiche.id === actuelle?.id ? ' class="actuelle"' : ""}><div class="fiche"><b>${echapper(x.fiche.nom)}</b> <span class="valeur">${echapper(formaterValeur(x.valeur, genre))}</span> <span class="puce ${Math.abs(x.ecart) < 0.05 ? "ok" : "warn"}">${pct(x.ecart)}</span>
+            <span class="ou">${echapper(emplacement(x.fiche))}${x.fiche.quantite ? ` · ${echapper(x.fiche.quantite)}` : ""}</span>${this.avert(x.fiche)}</div>
+            <span class="actions-piece">${this.boutonPhoto(x.fiche)}${x.fiche.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(x.fiche.id)}">Choisir</button>`}</span></li>`,
+          )
+          .join("") || `<li class="vide-liste">Aucune ${nomGenre(genre)} de valeur lisible dans le stock.</li>`}</ul>
+        <h4>À commander</h4>
+        <ul class="resultats">${aCommander
+          .map(
+            (v) => `<li><div class="fiche"><b>${echapper(formaterValeur(v, genre))}</b> <span class="puce ${Math.abs(v - cible) / cible < 0.005 ? "ok" : "warn"}">${pct((v - cible) / cible)}</span>
+            <span class="ou">${liensRecherche(texteCommande(v, genre, c.designation)).map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`).join(" · ")}</span></div>
+            <span class="actions-piece"><button class="btn discret" type="button" data-acheter="${v}">À acheter</button></span></li>`,
+          )
+          .join("")}</ul>
+        <label class="case"><input type="checkbox" data-combiner ${lireCombiner() ? "checked" : ""}/> Mode « combiner des composants » : deux pièces du stock en série ou en parallèle, au lieu d'acheter</label>
+        <div data-r="combis" ${lireCombiner() ? "" : "hidden"}>
+          <p class="note">À n'utiliser que si la valeur exacte compte et qu'on ne peut pas attendre l'achat : deux pièces prennent plus de place et ajoutent des soudures. La page met le schéma à jour ; refais ensuite le placement de la carte.</p>
+          <ul class="resultats">${combis
+            .map(
+              (k, i) => `<li><div class="fiche"><b>${echapper(formaterValeur(k.va, genre))} ${k.montage === "serie" ? "en série avec" : "en parallèle avec"} ${echapper(formaterValeur(k.vb, genre))}</b> = <span class="valeur">${echapper(formaterValeur(k.valeur, genre))}</span> <span class="puce ${Math.abs(k.ecart) < 0.01 ? "ok" : "warn"}">${pct(k.ecart)}</span>
+              <span class="ou">${echapper(emplacement(k.a))}${k.a.id !== k.b.id ? ` et ${echapper(emplacement(k.b))}` : " (deux fois)"}</span></div>
+              <span class="actions-piece"><button class="btn" type="button" data-combinaison="${i}">Choisir</button></span></li>`,
+            )
+            .join("") || `<li class="vide-liste">Aucune combinaison de deux pièces du stock ne fait mieux que la pièce seule la plus proche.</li>`}</ul>
+        </div>
+        <h4>Toutes les pièces du stock</h4>
+      </div>`
+        : "";
     const fen = document.createElement("dialog");
     fen.className = "fenetre-inventaire";
     fen.setAttribute("aria-labelledby", "titre-remplacer");
@@ -723,6 +766,7 @@ export class Pieces {
         <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
       </div>
       <p class="note">Actuellement : <b>${echapper([c.designation, c.valeur].filter(Boolean).join(" "))}</b>. Choisis la pièce du Fablab qui la remplace. La référence ${echapper(ref)} et ses liaisons restent.</p>
+      ${suggestions}
       <div class="filtres">
         <label class="champ"><span>Mot-clé</span><input type="search" data-f="texte" placeholder="Par exemple : 10k, BC547, bornier" autocomplete="off" /></label>
         <label class="champ"><span>Catégorie</span><select data-f="famille"><option value="">Toutes</option>${compterPar(fiches, "famille")
@@ -781,6 +825,11 @@ export class Pieces {
               : ""
           }</li>`;
     };
+    fen.querySelector<HTMLInputElement>("[data-combiner]")?.addEventListener("change", (ev) => {
+      const oui = (ev.target as HTMLInputElement).checked;
+      ecrireCombiner(oui);
+      fen.querySelector<HTMLElement>('[data-r="combis"]')!.hidden = !oui;
+    });
     fen.addEventListener("input", (ev) => {
       if ((ev.target as HTMLElement).matches("[data-f]")) {
         vue("liste");
@@ -800,9 +849,34 @@ export class Pieces {
         vue("liste");
         return afficher();
       }
+      const identiques = piecesIdentiques(p, ref).map((x) => x.ref);
+      const acheter = t.closest<HTMLButtonElement>("[data-acheter]");
+      if (acheter && genre) {
+        const v = formaterValeur(Number(acheter.dataset.acheter), genre);
+        for (const r of [ref, ...identiques]) {
+          const x = p.composants.find((y) => y.ref === r)!;
+          x.valeur = v;
+          x.source = "web";
+          delete x.inventaire_id;
+        }
+        p.historique.push({ date: new Date().toISOString(), etape: "pieces", action: `${[ref, ...identiques].join(", ")} : ${v} à acheter`, par: "membre" });
+        fen.close();
+        this.lien.modifie();
+        this.rendreListe();
+        return;
+      }
+      const combi = t.closest<HTMLButtonElement>("[data-combinaison]");
+      if (combi) {
+        const k = combis[Number(combi.dataset.combinaison)];
+        if (k) for (const r of [ref, ...identiques]) appliquerCombinaison(p, r, k, (prefixe) => prochaineReference(p, prefixe));
+        rappelsTiroirsPrives(p, this.inventaire);
+        fen.close();
+        this.lien.modifie();
+        this.rendreListe();
+        return;
+      }
       const choix = t.closest<HTMLButtonElement>("[data-choisir]");
       const f = choix && fiches.find((x) => x.id === choix.dataset.choisir);
-      const identiques = piecesIdentiques(p, ref).map((x) => x.ref);
       if (f && remplacerParInventaire(p, ref, f)) {
         for (const autre of identiques) remplacerParInventaire(p, autre, f);
         rappelsTiroirsPrives(p, this.inventaire);
