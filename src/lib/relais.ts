@@ -95,3 +95,19 @@ export async function demanderIA(
   if (!r.ok) throw new ErreurRelais(j.erreur ?? `Le relais a répondu ${r.status}.`, r.status);
   return { texte: j.texte ?? "", modele: j.modele ?? "", arret: j.arret ?? "" };
 }
+
+/**
+ * Dépose les compléments de stock dans la file privée du relais (relue par le projet Inventaire).
+ * Rend null si c'est enregistré, sinon un message pour la personne.
+ */
+export async function deposerComplements(complements: unknown[], base = adresseRelais()): Promise<string | null> {
+  if (!base) return "Cette version de la page n'a pas de relais : télécharge le fichier des compléments et donne-le à un·e animateur·ice.";
+  try {
+    const r = await avecDelai(`${base}/complements`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ complements }) }, 10000);
+    if (r.ok) return null;
+    const j = (await r.json().catch(() => ({}))) as { erreur?: string };
+    return j.erreur ?? `Le relais a répondu ${r.status}.`;
+  } catch {
+    return "Le relais ne répond pas (pas de réseau, ou page ouverte dans claude.ai) : télécharge le fichier des compléments à la place.";
+  }
+}

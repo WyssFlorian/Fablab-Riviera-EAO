@@ -11,3 +11,6 @@ dist-artefact/
 # Fichier source complet de l'inventaire (jamais dans le dépôt public)
 inventaire/source*.json
 inventaire/*complet*.json
+
+# File privée des compléments de stock (liens de commande) : jamais dans le dépôt
+complements-stock-*.json

@@ -1,6 +1,6 @@
 // Recherche de pièces : inventaire du Fablab d'abord, puis recherche web.
 // Tout fonctionne sans IA : la recherche dans l'inventaire est locale.
-import type { Composant, Projet } from "./projet.ts";
+import type { Composant, Dimensions, Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 
 /** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
@@ -19,6 +19,8 @@ export interface FicheInventaire {
   prix_estimatif_chf?: number;
   /** Position de la pièce sur la photo de son tiroir. */
   repere?: Repere;
+  /** Dimensions en mm (complétées depuis l'EAO, reprises par le projet Inventaire). */
+  dimensions?: Dimensions;
 }
 
 /** Repère sur la photo du tiroir : x et y en % de la largeur et de la hauteur (0 = coin haut gauche). */
@@ -101,6 +103,17 @@ function lireRepere(r: unknown): Repere | undefined {
   return rep;
 }
 
+/** Dimensions d'une fiche : seulement des nombres en mm, clés connues. */
+function lireDimensionsFiche(brut: unknown): Dimensions | undefined {
+  if (!brut || typeof brut !== "object" || Array.isArray(brut)) return undefined;
+  const d: Record<string, number> = {};
+  for (const k of ["longueur_mm", "largeur_mm", "hauteur_mm", "pas_mm", "entraxe_rangees_mm", "diametre_percage_mm"]) {
+    const v = (brut as Record<string, unknown>)[k];
+    if (typeof v === "number" && v > 0 && v < 500) d[k] = v;
+  }
+  return Object.keys(d).length ? (d as Dimensions) : undefined;
+}
+
 /**
  * Tiroirs publics : identifiant, libellé et photo. Un tiroir privé (« prive: true ») n'a sa photo que s'il est
  * nommément dans la liste des tiroirs gardés ; il porte alors l'avertissement des tiroirs privés.
@@ -163,6 +176,8 @@ export function reduireInventaire(
     if (prix !== undefined) fiche.prix_estimatif_chf = prix;
     const rep = lireRepere(o.repere);
     if (rep) reperes.set(fiche, rep);
+    const dims = lireDimensionsFiche(o.dimensions);
+    if (dims) fiche.dimensions = dims;
     composants.push(fiche);
   }
   const inv: Inventaire = { date, source, composants };

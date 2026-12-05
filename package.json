@@ -12,7 +12,8 @@
     "test": "node --test \"tests/unit/**/*.test.ts\"",
     "test:e2e": "playwright test --trace off",
     "artefact": "node scripts/construire-artefact.mjs",
-    "inventaire": "node scripts/reduire-inventaire.mjs"
+    "inventaire": "node scripts/reduire-inventaire.mjs",
+    "complements": "node scripts/lire-complements.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0"

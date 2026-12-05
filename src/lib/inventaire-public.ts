@@ -3,7 +3,7 @@
 import { PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
 
 export const CLES_PUBLIQUES = new Set([
-  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere",
+  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions",
 ]);
 const CLES_REPERE = new Set(["x", "y", "precision"]);
 const CLES_RACINE = new Set(["date", "source", "composants", "tiroirs"]);
@@ -42,6 +42,11 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
         if (!dans(r.x) || !dans(r.y)) f.push(`${id} : repère hors de la photo`);
         if (r.precision !== undefined && !(PRECISIONS_REPERE as readonly unknown[]).includes(r.precision)) f.push(`${id} : précision de repère inconnue`);
       }
+    }
+    if (x.dimensions !== undefined) {
+      const d = x.dimensions as Record<string, unknown> | null;
+      if (!d || typeof d !== "object" || Array.isArray(d) || Object.entries(d).some(([k, v]) => !/^[a-z_]+_mm$/.test(k) || typeof v !== "number"))
+        f.push(`${id} : dimensions illisibles`);
     }
     for (const [k, v] of Object.entries(x)) if (typeof v === "string" && /https?:\/\//.test(v) && k !== "fiche_technique") f.push(`${id} : lien dans « ${k} »`);
   }

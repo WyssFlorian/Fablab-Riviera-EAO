@@ -27,6 +27,23 @@ export interface Composant {
   inventaire_id?: string;
   lien?: string;
   fiche_technique?: string;
+  /** Numéro exact de l'article (fabricant). */
+  reference?: string;
+  /** Dimensions lues sur la fiche technique ou la page de commande (carte et boîtier). */
+  dimensions?: Dimensions;
+  /** Pièce commandée : lien de la commande (privé), quantité, statut. */
+  commande?: { lien: string; quantite_commandee: number; statut: string };
+  /** Compléments saisis pour une pièce du stock. */
+  stock?: { quantite?: string; emplacement?: string };
+}
+
+export interface Dimensions {
+  longueur_mm?: number;
+  largeur_mm?: number;
+  hauteur_mm?: number;
+  pas_mm?: number;
+  entraxe_rangees_mm?: number;
+  diametre_percage_mm?: number;
 }
 
 export interface Net {
