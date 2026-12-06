@@ -117,6 +117,7 @@ test("une ancienne réponse de Claude, faite pour une autre liste, est refusée"
   p.composants[0]!.broches = [{ numero: "1", nom: "1" }];
   p.netlist = { nets: [{ nom: "GND", classe: "masse", connexions: [{ ref: nano, broche: "4" }] }] };
   const n = p.composants.length;
+  p.composants.push({ ref: "C99", designation: "Condensateur ajouté", quantite: 1, source: "a_definir", origine: "schema" });
   effacerSchema(p);
   assert.equal(p.netlist.nets.length, 0);
   assert.equal(p.composants.length, n);
@@ -130,4 +131,64 @@ test("un porte-fusible n'est pas compté comme fusible non branché", async () =
   const porte = p.composants.find((c) => /Porte-fusible/.test(c.designation))!;
   p.netlist = { nets: [{ nom: "PE", classe: "masse", connexions: [] }] };
   assert.ok(!controlerERC(p).some((e) => e.message.includes(`fusible ${porte.ref} `)));
+});
+
+test("composant ajouté avec une référence déjà prise : renuméroté, liaisons suivies", async () => {
+  const { lireReponseSchema } = await import("../../src/lib/schema.ts");
+  const p = creerProjet("Tempéreuse");
+  integrerPieces(p, liste(), inv);
+  const nano = p.composants.find((c) => /Arduino/.test(c.designation))!.ref;
+  const pate = p.composants.find((c) => /Pâte/.test(c.designation))!.ref; // pièce de la liste, pas reliée par Claude
+  const sonde = p.composants.find((c) => /DS18B20/.test(c.designation))!.ref;
+  const r = lireReponseSchema(
+    "```json\n" +
+      JSON.stringify({
+        composants: [{ ref: nano, designation: "Arduino Nano", broches: [{ numero: "4", nom: "GND", type: "masse" }, { numero: "8", nom: "D5", type: "bidirectionnelle" }] }],
+        composants_ajoutes: [
+          { ref: pate, designation: "Sonde de température étanche DS18B20", broches: [{ numero: "1", nom: "GND", type: "masse" }, { numero: "2", nom: "DQ", type: "bidirectionnelle" }] },
+          { ref: sonde, designation: "Sonde de température étanche DS18B20", broches: [{ numero: "1", nom: "GND", type: "masse" }] },
+        ],
+        nets: [
+          { nom: "GND", classe: "masse", connexions: [{ ref: nano, broche: "4" }, { ref: pate, broche: "1" }, { ref: sonde, broche: "1" }] },
+          { nom: "DQ", classe: "signal", connexions: [{ ref: nano, broche: "8" }, { ref: pate, broche: "2" }] },
+        ],
+      }) +
+      "\n```",
+    p,
+  );
+  assert.ok(r.ok, r.erreurs.join(" "));
+  const ajoute = r.schema!.ajoutes;
+  assert.equal(ajoute.length, 1, "la sonde déjà dans la liste est réutilisée, l'autre est ajoutée");
+  assert.notEqual(ajoute[0]!.ref, pate);
+  assert.equal(ajoute[0]!.origine, "schema");
+  const dq = r.schema!.nets.find((n) => n.nom === "DQ")!;
+  assert.ok(dq.connexions.some((x) => x.ref === ajoute[0]!.ref), "la liaison suit la nouvelle référence");
+  assert.ok(r.schema!.broches.has(sonde));
+  assert.ok(r.schema!.points_a_verifier.some((m) => m.includes(`devient ${ajoute[0]!.ref}`)));
+});
+
+test("réinitialiser une étape efface elle et les suivantes, pas les précédentes", async () => {
+  const { reinitialiserDepuis } = await import("../../src/lib/projet.ts");
+  const ex = JSON.parse(readFileSync("exemples/exemple-2-thermostat-ventilateur.json", "utf8"));
+  const p = structuredClone(ex);
+  p.fabrication.reglages_cnc = { iso_z: -0.1 };
+  p.verifications.push({ etape: "cnc", statut: "ok", message: "x" });
+  reinitialiserDepuis(p, "carte");
+  assert.equal(p.carte.placements.length, 0);
+  assert.equal(p.carte.pistes.length, 0);
+  assert.equal(p.fabrication.reglages_cnc, undefined);
+  assert.ok(p.netlist.nets.length > 0, "le schéma reste");
+  assert.ok(!p.verifications.some((v: { etape: string }) => v.etape === "carte" || v.etape === "cnc"));
+  assert.ok(p.verifications.some((v: { etape: string }) => v.etape === "schema"));
+  reinitialiserDepuis(p, "schema");
+  assert.equal(p.netlist.nets.length, 0);
+  assert.ok(p.composants.length > 0 && p.composants.every((c: { broches?: unknown }) => !c.broches));
+  assert.ok(p.besoins.description, "la pré-étude reste");
+  reinitialiserDepuis(p, "pieces");
+  assert.equal(p.composants.length, 0);
+  reinitialiserDepuis(p, "pre-etude");
+  assert.equal(p.besoins.description, "");
+  assert.equal(p.verifications.length, 0);
+  const { validerProjet } = await import("../../src/lib/projet.ts");
+  assert.ok(validerProjet(p).valide);
 });

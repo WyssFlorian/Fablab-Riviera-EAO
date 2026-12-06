@@ -86,6 +86,7 @@ input[type="text"], input[type="url"], input[type="number"], textarea { font: in
 .btn.discret { background: transparent; color: var(--accent); }
 .btn[disabled] { opacity: .5; cursor: default; }
 .btn.discret.danger-btn { color: var(--bad); border-color: var(--bad); }
+.reinit { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .fichier { position: relative; overflow: hidden; display: inline-block; }
 .fichier .btn { display: inline-block; }
 .fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }

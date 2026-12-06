@@ -19,6 +19,8 @@ export interface Broche {
 export interface Composant {
   ref: string;
   designation: string;
+  /** « schema » : ajoutée par l'étape schéma (retirée quand on réinitialise le schéma). */
+  origine?: "schema";
   valeur?: string;
   empreinte?: string;
   broches?: Broche[];
@@ -334,4 +336,41 @@ export function nomFichier(p: Projet): string {
     .replace(/^-|-$/g, "")
     .slice(0, 50);
   return `Fablab-Riviera-EAO-${base || "carte"}.json`;
+}
+
+// ---------------------------------------------------------------------------
+// Réinitialisation d'une étape et des suivantes
+
+/** Étapes dans l'ordre du parcours (celles qui ont des données dans le projet). */
+export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc"] as const;
+export type EtapeReinitialisable = (typeof ORDRE_ETAPES)[number];
+
+/**
+ * Remet à zéro l'étape donnée et toutes les suivantes, comme si on n'y était jamais passé : rien de ce
+ * qu'elles ont produit ne reste dans le projet (pièces ajoutées par le schéma, broches, liaisons, placement,
+ * pistes, fichiers, réglages, points à vérifier et cases cochées). Les étapes précédentes ne bougent pas.
+ */
+export function reinitialiserDepuis(p: Projet, etape: EtapeReinitialisable, date = new Date()): void {
+  const depuis = ORDRE_ETAPES.indexOf(etape);
+  const touchees = new Set<Etape>(ORDRE_ETAPES.slice(depuis));
+  if (touchees.has("cnc")) {
+    delete p.fabrication.reglages_cnc;
+    p.fabrication.fichiers = p.fabrication.fichiers.filter((f) => f.type !== "gcode");
+  }
+  if (touchees.has("carte")) {
+    p.carte = { faces: 1, placements: [], pistes: [] };
+    p.fabrication = { fichiers: [] };
+  }
+  if (touchees.has("schema")) {
+    p.netlist = { nets: [] };
+    p.composants = p.composants.filter((c) => c.origine !== "schema");
+    for (const c of p.composants) delete c.broches;
+  }
+  if (touchees.has("pieces")) p.composants = [];
+  if (touchees.has("pre-etude")) p.besoins = { description: "", fonctions: [], contraintes: {}, questions_reponses: [] };
+  delete p.boitier; // le boîtier (étape 8) se calcule d'après la carte
+  // les étapes à venir (montage, programmation, boîtier) dépendent de tout ce qui précède
+  for (const e of ["montage", "programmation", "boitier"] as Etape[]) touchees.add(e);
+  p.verifications = p.verifications.filter((v) => !touchees.has(v.etape));
+  p.historique.push({ date: date.toISOString(), etape, action: `Étape réinitialisée, ainsi que les suivantes`, par: "membre" });
 }

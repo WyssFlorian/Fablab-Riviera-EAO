@@ -65,6 +65,12 @@ export class PreEtude {
   }
 
   /** Nouveau projet ouvert, ou changement de mode. */
+  /** Après une réinitialisation : la pré-étude repart de la première question. */
+  oublier(): void {
+    this.idProjet = "";
+    this.pas = 0;
+  }
+
   rendre(): void {
     const p = this.lien.projet();
     if (!p) {
