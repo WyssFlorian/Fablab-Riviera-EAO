@@ -1,4 +1,5 @@
 // Interface de l'étape 4 : placement, routage simple ou double face, contrôle DRC, aperçu et fichiers Gerber.
+import { blocPlan230 } from "./lib/secteur.ts";
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
@@ -52,7 +53,7 @@ export class Carte {
     const r = regles(p);
     const secteur = concerneSecteur(p);
     this.racine.innerHTML = `
-      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte.</div>` : ""}
+      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte.</div>${blocPlan230(p) ? `<div class="panneau">${blocPlan230(p)}</div>` : ""}` : ""}
       <div class="panneau" id="routage">
         <h3>Placer et router</h3>
         <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. S'il y a trop de ponts, la page te propose la double face. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>

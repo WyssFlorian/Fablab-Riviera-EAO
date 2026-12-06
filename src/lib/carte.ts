@@ -128,7 +128,9 @@ export function netsSecteur(p: Projet): Set<string> {
   if (!concerneSecteur(p)) return res;
   const fusibles = new Set(p.composants.filter((c) => /^F\d/.test(c.ref)).map((c) => c.ref));
   for (const n of p.netlist.nets) {
-    if (/^(L|N|PE|PHASE|NEUTRE|TERRE|LIGNE|AC\w*|VAC\w*|230\w*|SECTEUR\w*|MAINS\w*)(_\d+)?$/i.test(n.nom) || n.connexions.some((x) => fusibles.has(x.ref))) res.add(n.nom);
+    // AC1, AC2 au secondaire d'un transformateur : c'est de la basse tension alternative
+    const secondaire = /^(AC|VAC)/i.test(n.nom) && n.connexions.some((x) => /sec/i.test(p.composants.find((c) => c.ref === x.ref)?.broches?.find((b) => b.numero === x.broche)?.nom ?? ""));
+    if ((/^(L|N|PE|PHASE|NEUTRE|TERRE|LIGNE|AC\w*|VAC\w*|230\w*|SECTEUR\w*|MAINS\w*)(_\d+)?$/i.test(n.nom) && !secondaire) || n.connexions.some((x) => fusibles.has(x.ref))) res.add(n.nom);
   }
   // Le secteur passe aussi par les contacts d'un relais (COM, NO, NC) et par les autres bornes d'un bornier secteur.
   const contact = (ref: string, broche: string) => {

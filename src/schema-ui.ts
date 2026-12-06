@@ -2,6 +2,7 @@
 import type { Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
+import { blocPlan230 } from "./lib/secteur.ts";
 import { cocher, construireInviteSchema, controlerERC, controlerSchema, integrerSchema, lireReponseSchema } from "./lib/schema.ts";
 import { dessinerSchema, netlistTexte } from "./lib/dessin-schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
@@ -95,7 +96,8 @@ export class Schema {
                 .map((x) => `<li class="${x.niveau}"><span class="puce ${x.niveau === "erreur" ? "bad" : "warn"}">${x.niveau === "erreur" ? "Erreur" : "À vérifier"}</span> ${echapper(x.message)}</li>`)
                 .join("")}</ul>`
             : `<p class="message succes">Aucune erreur ni avertissement. Le schéma reste à relire avec un·e animateur·ice.</p>`
-      }`;
+      }
+      ${blocPlan230(p)}`;
 
     zoneDessin.innerHTML = vide
       ? `<h3>Schéma</h3><p class="note">Le dessin apparaîtra ici.</p>`
