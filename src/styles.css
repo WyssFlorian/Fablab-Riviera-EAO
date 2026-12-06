@@ -230,7 +230,7 @@ input[type="number"] { font: inherit; color: var(--ink); background: var(--bg); 
 .resultats.pieces .fiche { flex: 1 1 180px; }
 .resultats.pieces .vignette { flex: 0 0 72px; width: 72px; height: 32px; display: inline-flex; color: var(--muted, #6b6b6b); }
 .resultats.pieces .vignette svg { width: 72px; height: 32px; display: block; }
-.resultats.pieces .code-piece { display: block; }
+.resultats.pieces .code-piece, .resultats.pieces .note-stock { display: block; }
 .resultats .ou .puce { white-space: normal; overflow-wrap: anywhere; max-width: 100%; }
 
 /* Photo du tiroir avec le repère de la pièce */

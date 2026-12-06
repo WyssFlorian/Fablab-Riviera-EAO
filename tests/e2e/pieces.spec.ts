@@ -260,3 +260,11 @@ test("liste de pièces : image du code (bagues, marquage) et du boîtier", async
   await expect(liste.locator("li", { hasText: "BC337" }).getByRole("img", { name: /TO-92/ })).toBeVisible();
   await sansDebord(page);
 });
+
+test("liste de pièces : quantité non garantie et pièce pas encore rangée", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const d1 = page.locator("#liste-pieces li", { hasText: "1N4007" });
+  await expect(d1.locator(".note-stock")).toContainText("Quantité non garantie");
+  await expect(d1.locator(".note-stock")).toContainText("pas encore de case dans le tiroir T2");
+  await expect(page.locator("#liste-pieces li", { hasText: "Résistance 1/4 W" }).first().locator(".note-stock")).toHaveCount(0);
+});

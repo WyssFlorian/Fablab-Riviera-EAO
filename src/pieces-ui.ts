@@ -52,6 +52,7 @@ import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur
 import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { vignette } from "./lib/vignettes.ts";
+import { noteStock, quantiteAffichee } from "./lib/pieces.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
 
@@ -306,7 +307,7 @@ export class Pieces {
       ? res
           .map(
             (f) => `<li><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
-              <span class="ou">${echapper(emplacement(f))}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.prix_estimatif_chf ? ` · ≈ ${f.prix_estimatif_chf.toFixed(2)} CHF` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
+              <span class="ou">${echapper(emplacement(f))}${quantiteAffichee(f) ? ` · ${echapper(quantiteAffichee(f)!)}` : ""}${f.prix_estimatif_chf ? ` · ≈ ${f.prix_estimatif_chf.toFixed(2)} CHF` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
               <span class="actions-piece">${this.boutonPhoto(f)}<button class="btn discret" type="button" data-ajouter="${echapper(f.id)}">Ajouter</button></span></li>`,
           )
           .join("")
@@ -354,9 +355,11 @@ export class Pieces {
           ? ""
           : `<button class="btn discret" type="button" data-completer="${echapper(c.ref)}" aria-label="Compléter ${echapper(nomRefs)}">Compléter</button>`;
       const vig = vignette(c, f);
+      const ns = c.source === "inventaire" && f ? noteStock(f) : undefined;
+      const note = ns ? `<span class="note note-stock">${echapper(ns.charAt(0).toUpperCase() + ns.slice(1))}</span>` : "";
       const image = vig ? `<span class="vignette" role="img" aria-label="${echapper(vig.texte)}" title="${echapper(vig.texte)}">${vig.svg}</span>` : "";
       const legende = vig ? `<span class="note code-piece">${echapper(vig.texte)}</span>` : "";
-      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
+      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${note}${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
         <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(nomRefs)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(refs.join(","))}" aria-label="Retirer ${echapper(nomRefs)}">Retirer</button></span></li>`;
     });
     const complements = complementsStock(p, this.fiches);
@@ -817,7 +820,7 @@ export class Pieces {
         ? res
             .map(
               (f) => `<li${f.id === actuelle?.id ? ' class="actuelle"' : ""}><div class="fiche"><b>${echapper(f.nom)}</b>${f.valeur ? ` <span class="valeur">${echapper(f.valeur)}</span>` : ""}
-              <span class="ou">${echapper(emplacement(f))} · ${echapper(f.famille)}${f.quantite ? ` · ${echapper(f.quantite)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
+              <span class="ou">${echapper(emplacement(f))} · ${echapper(f.famille)}${quantiteAffichee(f) ? ` · ${echapper(quantiteAffichee(f)!)}` : ""}${f.statut === "à vérifier" ? " · à vérifier" : ""}</span>${this.avert(f)}</div>
               <span class="actions-piece">${this.boutonPhoto(f)}${f.id === actuelle?.id ? `<span class="puce ok">Actuelle</span>` : `<button class="btn" type="button" data-choisir="${echapper(f.id)}">Choisir</button>`}</span></li>`,
             )
             .join("")

@@ -62,3 +62,12 @@ test("vignettes des fiches d'inventaire (base partagée)", () => {
   const bandes = inv.filter((f: { nom: string }) => /bande|ruban|filament/i.test(f.nom));
   for (const f of bandes) assert.equal(vignetteFiche(f), undefined, f.nom);
 });
+
+test("stock : quantité non garantie et pièce pas encore rangée", async () => {
+  const { noteStock, quantiteAffichee } = await import("../../src/lib/pieces.ts");
+  const f = { id: "x", nom: "Diode 1N4007", famille: "Semi-conducteurs", tiroir: "T2", emplacement: "à ranger", quantite: "inconnue" };
+  assert.equal(quantiteAffichee(f), "présente, quantité non garantie");
+  assert.match(noteStock(f)!, /quantité non garantie.*pas encore de case dans le tiroir T2/);
+  assert.equal(noteStock({ ...f, emplacement: "R2-C4", quantite: "~20" }), undefined);
+  assert.equal(quantiteAffichee({ ...f, quantite: "~20" }), "~20");
+});

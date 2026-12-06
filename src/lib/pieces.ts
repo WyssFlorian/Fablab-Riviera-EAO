@@ -415,6 +415,25 @@ export function chercher(inv: FicheInventaire[], requete: string, max = 30): Fic
     .map((x) => x.f);
 }
 
+/** Quantité « inconnue » dans l'inventaire : la pièce est présente, mais personne ne l'a comptée. */
+export const quantiteNonGarantie = (f: FicheInventaire) => /inconnu/i.test(f.quantite ?? "");
+/** Pièce récupérée qui n'a pas encore de case dans son tiroir. */
+export const aRanger = (f: FicheInventaire) => /^\s*[àa] ranger\b/i.test(f.emplacement ?? "");
+
+/** Quantité à afficher (« ~20 », « quantité non garantie »). */
+export function quantiteAffichee(f: FicheInventaire): string | undefined {
+  if (!f.quantite) return undefined;
+  return quantiteNonGarantie(f) ? "présente, quantité non garantie" : f.quantite;
+}
+
+/** Note pour la liste de pièces : compter sur place, chercher une pièce pas encore rangée. */
+export function noteStock(f: FicheInventaire): string | undefined {
+  const n: string[] = [];
+  if (quantiteNonGarantie(f)) n.push("quantité non garantie : compte les pièces sur place avant de compter dessus");
+  if (aRanger(f) && f.tiroir !== "NL") n.push(`pas encore de case dans le tiroir ${f.tiroir} : demande à un·e animateur·ice où elle se trouve`);
+  return n.length ? `${n.join(" ; ")}.` : undefined;
+}
+
 export function emplacement(f: FicheInventaire): string {
   if (f.tiroir === "NL") return "Commandé, pas encore rangé";
   return [`Tiroir ${f.tiroir}`, f.emplacement].filter(Boolean).join(" · ");
