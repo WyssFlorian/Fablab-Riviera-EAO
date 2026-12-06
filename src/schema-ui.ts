@@ -2,7 +2,7 @@
 import type { Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
-import { cocher, construireInviteSchema, controlerERC, controlerSchema, integrerSchema, lireReponseSchema } from "./lib/schema.ts";
+import { cocher, effacerSchema, construireInviteSchema, controlerERC, controlerSchema, integrerSchema, lireReponseSchema } from "./lib/schema.ts";
 import { dessinerSchema, netlistTexte } from "./lib/dessin-schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { accesMoteur, schemaRobuste, type ReponseSchemaKiCad } from "./lib/moteur.ts";
@@ -104,7 +104,9 @@ export class Schema {
          <div class="ligne">
            <button class="btn discret" type="button" data-r="svg">Enregistrer le dessin (SVG)</button>
            <button class="btn discret" type="button" data-r="netlist">Enregistrer la netlist (texte)</button>
+           <button class="btn discret" type="button" data-r="effacer" aria-describedby="note-effacer">Effacer le schéma</button>
          </div>
+         <p class="note" id="note-effacer">« Effacer le schéma » enlève les liaisons et les broches mais garde la liste de pièces : utile si la liste a changé et que le schéma ne lui correspond plus. Refais ensuite la demande à Claude.</p>
          <div class="messages" data-r="msg-dessin" aria-live="polite"></div>
          ${
            adresseRelais()
@@ -123,6 +125,19 @@ export class Schema {
       if (z) z.innerHTML = m ? `<div class="message erreur">${echapper(m)}</div>` : "";
     };
     zoneDessin.querySelector('[data-r="svg"]')?.addEventListener("click", async () => afficher(await enregistrerFichier(`${base}-schema.svg`, dessinerSchema(p), "image/svg+xml")));
+    const effacer = zoneDessin.querySelector<HTMLButtonElement>('[data-r="effacer"]');
+    effacer?.addEventListener("click", () => {
+      // deux clics : le premier demande confirmation sur le bouton lui-même
+      if (effacer.dataset.confirmer !== "1") {
+        effacer.dataset.confirmer = "1";
+        effacer.textContent = "Confirmer : effacer le schéma";
+        effacer.classList.add("danger-btn");
+        return;
+      }
+      effacerSchema(p);
+      this.lien.modifie();
+      this.rendreResultat();
+    });
     zoneDessin.querySelector('[data-r="netlist"]')?.addEventListener("click", async () => afficher(await enregistrerFichier(`${base}-netlist.txt`, netlistTexte(p), "text/plain")));
 
     const zKicad = zoneDessin.querySelector<HTMLElement>('[data-r="resultat-kicad"]');

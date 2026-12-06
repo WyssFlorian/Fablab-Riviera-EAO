@@ -88,3 +88,46 @@ test("pièces mécaniques de la liste hors schéma (dissipateur, pâte, presse-�
     assert.ok(meca.some((d) => m.test(d)), `${m} devrait être mécanique`);
   assert.ok(!meca.some((d) => /Connecteurs circulaires/.test(d)));
 });
+
+test("une ancienne réponse de Claude, faite pour une autre liste, est refusée", async () => {
+  const { lireReponseSchema, effacerSchema } = await import("../../src/lib/schema.ts");
+  const p = creerProjet("Tempéreuse");
+  integrerPieces(p, liste(), inv);
+  const ref = (re: RegExp) => p.composants.find((c) => re.test(c.designation))!.ref;
+  const nano = ref(/Arduino/);
+  const reponse = (desA: string, desB: string) =>
+    "```json\n" +
+    JSON.stringify({
+      composants: [
+        { ref: nano, designation: desA, broches: [{ numero: "4", nom: "GND", type: "masse" }] },
+        { ref: ref(/LCD/), designation: desB, broches: [{ numero: "1", nom: "GND", type: "masse" }] },
+      ],
+      nets: [{ nom: "GND", classe: "masse", connexions: [{ ref: nano, broche: "4" }, { ref: ref(/LCD/), broche: "1" }] }],
+    }) +
+    "\n```";
+  const bonne = lireReponseSchema(reponse("Arduino Nano (clone)", "Écran LCD 20×4 I2C"), p);
+  assert.ok(bonne.ok, bonne.erreurs.join(" "));
+  const vieille = lireReponseSchema(reponse("Pâte thermique", "Sonde DS18B20"), p);
+  assert.equal(vieille.ok, false);
+  assert.match(vieille.erreurs.join(" "), /ne correspond pas à ta liste de pièces actuelle/);
+  const une = lireReponseSchema(reponse("Microcontrôleur", "Écran LCD"), p);
+  assert.ok(une.ok, "une seule reformulation ne bloque pas");
+  assert.ok(une.schema!.points_a_verifier.some((m) => /À vérifier/.test(m)));
+  // effacer le schéma garde les pièces et enlève liaisons et broches
+  p.composants[0]!.broches = [{ numero: "1", nom: "1" }];
+  p.netlist = { nets: [{ nom: "GND", classe: "masse", connexions: [{ ref: nano, broche: "4" }] }] };
+  const n = p.composants.length;
+  effacerSchema(p);
+  assert.equal(p.netlist.nets.length, 0);
+  assert.equal(p.composants.length, n);
+  assert.ok(p.composants.every((c) => !c.broches));
+});
+
+test("un porte-fusible n'est pas compté comme fusible non branché", async () => {
+  const { controlerERC } = await import("../../src/lib/schema.ts");
+  const p = creerProjet("Tempéreuse");
+  integrerPieces(p, liste(), inv);
+  const porte = p.composants.find((c) => /Porte-fusible/.test(c.designation))!;
+  p.netlist = { nets: [{ nom: "PE", classe: "masse", connexions: [] }] };
+  assert.ok(!controlerERC(p).some((e) => e.message.includes(`fusible ${porte.ref} `)));
+});
