@@ -1,5 +1,5 @@
 {
- "date": "2026-12-05",
+ "date": "2026-12-06",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -9316,6 +9316,7 @@
   {
    "id": "v2-t2-048",
    "nom": "Condensateurs électrolytiques moyens",
+   "valeur": "470 µF",
    "famille": "Condensateurs",
    "tiroir": "T2",
    "emplacement": "R1-C4",
@@ -9458,6 +9459,7 @@
   {
    "id": "v2-t2-058",
    "nom": "Sachet de composants (thermistances, à vérifier)",
+   "valeur": "10 kΩ",
    "famille": "Semi-conducteurs",
    "tiroir": "T2",
    "emplacement": "R3-C3",
@@ -9612,6 +9614,7 @@
   {
    "id": "v2-t2-069",
    "nom": "Potentiomètres rotatifs à axe et commutateurs",
+   "valeur": "10 kΩ",
    "famille": "Potentiomètres",
    "tiroir": "T2",
    "emplacement": "R6-C1…C5",
@@ -9875,6 +9878,13 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "dimensions": {
+    "longueur_mm": 6.3,
+    "largeur_mm": 2.5,
+    "hauteur_mm": 2.5,
+    "pas_mm": 10.16,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -9905,6 +9915,13 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "dimensions": {
+    "longueur_mm": 6.3,
+    "largeur_mm": 2.5,
+    "hauteur_mm": 2.5,
+    "pas_mm": 10.16,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -9935,6 +9952,13 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "dimensions": {
+    "longueur_mm": 6.3,
+    "largeur_mm": 2.5,
+    "hauteur_mm": 2.5,
+    "pas_mm": 10.16,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -9995,6 +10019,13 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "dimensions": {
+    "longueur_mm": 6.3,
+    "largeur_mm": 2.5,
+    "hauteur_mm": 2.5,
+    "pas_mm": 10.16,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -10460,6 +10491,13 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "dimensions": {
+    "longueur_mm": 6.3,
+    "largeur_mm": 2.5,
+    "hauteur_mm": 2.5,
+    "pas_mm": 10.16,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -11634,6 +11672,14 @@
     "x": 40,
     "y": 51,
     "precision": "case"
+   },
+   "dimensions": {
+    "longueur_mm": 22.9,
+    "largeur_mm": 6.4,
+    "hauteur_mm": 3.3,
+    "pas_mm": 2.54,
+    "entraxe_rangees_mm": 7.62,
+    "diametre_percage_mm": 0.8
    }
   },
   {
@@ -12760,6 +12806,65 @@
     "x": 84,
     "y": 70,
     "precision": "zone"
+   }
+  },
+  {
+   "id": "cmd-lm3914n",
+   "nom": "Pilote de barre de LED LM3914 (DIP-18)",
+   "valeur": "LM3914N",
+   "famille": "Circuits intégrés",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "LM3914N-1",
+   "fiche_technique": "https://www.ti.com/lit/gpn/lm3914",
+   "dimensions": {
+    "longueur_mm": 22.86,
+    "largeur_mm": 6.35,
+    "hauteur_mm": 5.33,
+    "pas_mm": 2.54,
+    "entraxe_rangees_mm": 7.62,
+    "diametre_percage_mm": 0.8
+   }
+  },
+  {
+   "id": "cmd-lm358n",
+   "nom": "Double ampli-op LM358 (DIP-8)",
+   "valeur": "LM358N",
+   "famille": "Circuits intégrés",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "LM358N",
+   "fiche_technique": "https://www.ti.com/lit/ds/symlink/lm358.pdf"
+  },
+  {
+   "id": "cmd-resistance-680-ohm-1-4w",
+   "nom": "Résistance 1/4 W",
+   "valeur": "680 Ω",
+   "famille": "Résistances",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "inconnue",
+   "statut": "commande en cours, emplacement à confirmer"
+  },
+  {
+   "id": "cmd-led-rouge-5-mm",
+   "nom": "LED rouge 5 mm",
+   "valeur": "Rouge, 1,8–2,2 V, 20 mA",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 8.6,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
    }
   }
  ],
