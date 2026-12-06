@@ -1,9 +1,9 @@
 // Garde-fou de la copie publique de l'inventaire : rien sur les achats (fournisseur, prix exact, date, lien).
 // Photos de tiroirs et repères autorisés, dans un format strict.
-import { lireMontage, PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
+import { lireMontage, lireVignette, PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
 
 export const CLES_PUBLIQUES = new Set([
-  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions", "montage",
+  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions", "montage", "vignette",
 ]);
 const CLES_REPERE = new Set(["x", "y", "precision"]);
 const CLES_RACINE = new Set(["date", "source", "composants", "tiroirs"]);
@@ -58,6 +58,10 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
       // La forme publiée doit être exactement celle que le lecteur garde : rien de plus (ni note, ni source).
       const lu = lireMontage(x.montage);
       if (!lu || canonique(lu) !== canonique(x.montage)) f.push(`${id} : points de montage illisibles ou champ non autorisé`);
+    }
+    if (x.vignette !== undefined) {
+      const lu = lireVignette(x.vignette);
+      if (!lu || canonique(lu) !== canonique(x.vignette)) f.push(`${id} : vignette illisible ou champ non autorisé`);
     }
     for (const [k, v] of Object.entries(x)) if (typeof v === "string" && /https?:\/\//.test(v) && k !== "fiche_technique") f.push(`${id} : lien dans « ${k} »`);
   }

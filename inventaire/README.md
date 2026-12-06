@@ -16,7 +16,7 @@
 
 ## Ce que contient la copie publique
 
-nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) et points de montage (`montage`, ci-dessous).
+nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) points de montage (`montage`, ci-dessous) et vignette (`vignette` : `svg` de 72 × 32 sans script ni lien, `texte`, `code` facultatif ; dessin de repère produit par `npm run vignettes`, la fiche technique fait foi).
 
 ### Points de montage (`montage`)
 

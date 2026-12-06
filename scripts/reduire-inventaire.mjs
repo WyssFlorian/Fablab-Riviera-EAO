@@ -1,6 +1,6 @@
 // Prépare la copie publique de l'inventaire du Fablab à partir du fichier source complet du projet « Inventaire ».
 // Garde seulement : nom, valeur, famille, tiroir, case, quantité, statut, référence, fiche technique, prix estimatif,
-// repère sur la photo du tiroir, dimensions et points de montage (mm), et pour les tiroirs : libellé et photo (sauf tiroirs privés).
+// repère sur la photo du tiroir, dimensions et points de montage (mm), vignette (image SVG de repère), et pour les tiroirs : libellé et photo (sauf tiroirs privés).
 // Jamais de prix exact, de date d'achat, de lien d'achat ni de mention du fournisseur des achats.
 // Usage : npm run inventaire -- <source-complete.json> [sortie.json] [date AAAA-MM-JJ] [dossier des photos de tiroirs]
 // Formes de source acceptées : une liste de fiches, { composants: [...], tiroirs: [...] } (listes ou { id: fiche })
