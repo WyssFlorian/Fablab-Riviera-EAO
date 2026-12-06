@@ -1,6 +1,8 @@
 // Enchaînement de l'étape 4 : placement, routage, contrôle et check-list.
 import type { Projet } from "./projet.ts";
-import { composantsCarte, placerAutomatiquement, regles, type Regles } from "./carte.ts";
+import { composantsCarte, netsSecteur, placerAutomatiquement, regles, type Regles } from "./carte.ts";
+
+const f1 = (v: number) => v.toLocaleString("fr-CH", { maximumFractionDigits: 2 });
 import { concerneSecteur } from "./pre-etude.ts";
 import { routerCarte } from "./routage.ts";
 import { controlerDRC, type PointDRC } from "./drc.ts";
@@ -19,6 +21,8 @@ export interface Bilan {
   /** Pistes tracées côté composants (double face). */
   dessus: number;
   ms: number;
+  /** Projet 230 V : vrai si toutes les pistes tiennent l'écart secteur, faux si la basse tension a dû se rapprocher. */
+  ecartLarge?: boolean;
 }
 
 function enregistrerRoutage(p: Projet, debut: number, action: string, maintenant: Date): Bilan {
@@ -30,9 +34,10 @@ function enregistrerRoutage(p: Projet, debut: number, action: string, maintenant
   const dessus = r.pistes.filter((t) => t.face === "dessus").length;
   // une vérification d'impression faite sur l'ancienne carte ne vaut plus
   p.verifications = p.verifications.filter((v) => !(v.etape === "carte" && v.statut === "ok"));
+  const large = netsSecteur(p).size ? (r.ecart_large ? `, toutes les pistes à ${f1(regles(p).ecart_secteur_mm)} mm ou plus` : `, basse tension à l'écart normal (plus de ponts sinon)`) : "";
   const detail = faces === 2 ? `${r.pistes.length} pistes dont ${dessus} côté composants, ${r.ponts.length} ponts (double face)` : `${r.pistes.length} pistes, ${r.ponts.length} ponts`;
-  p.historique.push({ date: maintenant.toISOString(), etape: "carte", action: `${action} : ${detail}`, par: "moteur-navigateur" });
-  return { pistes: r.pistes.length, ponts: r.ponts.length, dessus, ms: Date.now() - debut };
+  p.historique.push({ date: maintenant.toISOString(), etape: "carte", action: `${action} : ${detail}${large}`, par: "moteur-navigateur" });
+  return { pistes: r.pistes.length, ponts: r.ponts.length, dessus, ms: Date.now() - debut, ...(netsSecteur(p).size ? { ecartLarge: !!r.ecart_large } : {}) };
 }
 
 /** Passe la carte en simple ou double face et refait le routage (le placement est gardé). */

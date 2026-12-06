@@ -634,7 +634,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     "- Préfère les composants traversants, faciles à souder. N'oublie pas les pièces discrètes (résistances, condensateurs de découplage, connecteurs d'alimentation).",
     "- Ne combine jamais plusieurs condensateurs (en parallèle ou en série) pour obtenir une valeur : choisis une seule pièce de la bonne valeur. Si l'inventaire ne l'a pas, propose l'achat (« recherche_web ») ou une recherche manuelle dans les tiroirs (« points_a_verifier »).",
     secteur
-      ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
+      ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), des borniers à vis au pas de 5 mm pour la partie 230 V (écris « pas 5 mm » dans la désignation), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
       : "",
     "- Si une information manque pour choisir, ne l'invente pas : mets la question dans « points_a_verifier ».",
     ...avertis.map((t) => `- Tiroir ${t.id} : ${t.avertissement} Si tu proposes une pièce de ce tiroir, ajoute ce rappel dans « points_a_verifier ».`),

@@ -12,7 +12,7 @@
 // ni G21, ni G90, ni G17, ni S, ni T. Chaque fichier commence par « G0 Z2.00 » / « M3 »
 // et finit par « G0 Z2.00 » / « M5 » / « G0 X0 Y0 » / « M30 ». Avance jamais au-delà de 170 mm/min.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, type PastillePlacee } from "./carte.ts";
+import { composantsPlaces, netsSecteur, regles, type PastillePlacee } from "./carte.ts";
 
 export interface ReglagesCNC {
   /** Largeur de coupe de la fraise V à la profondeur choisie (mm). */
@@ -120,12 +120,12 @@ function distSegment(px: number, py: number, a: P, b: P): number {
 export type FaceCuivre = "dessous" | "dessus";
 
 /** Cuivre d'une face : toutes les pastilles (traversantes) et les pistes de cette face. */
-function cuivreFace(p: Projet, face: FaceCuivre): { disques: Disque[]; capsules: Capsule[] } {
-  const pads = composantsPlaces(p).flatMap((c) => c.pastilles);
+function cuivreFace(p: Projet, face: FaceCuivre, garder: (net: string | undefined) => boolean = () => true): { disques: Disque[]; capsules: Capsule[] } {
+  const pads = composantsPlaces(p).flatMap((c) => c.pastilles).filter((q) => garder(q.net));
   const disques = pads.map((q) => ({ x: q.x, y: q.y, r: q.diametre / 2 }));
   const capsules: Capsule[] = [];
   for (const t of p.carte.pistes) {
-    if ((t.face ?? "dessous") !== face) continue;
+    if ((t.face ?? "dessous") !== face || !garder(t.net)) continue;
     for (let i = 1; i < t.points.length; i++) capsules.push({ a: t.points[i - 1] as P, b: t.points[i] as P, r: t.largeur_mm / 2 });
   }
   return { disques, capsules };
@@ -135,17 +135,34 @@ function cuivreFace(p: Projet, face: FaceCuivre): { disques: Disque[]; capsules:
  * Contours du cuivre gonflé de `decalage`, limité à la carte (retrait de 0,05 mm), en coordonnées du projet.
  * Champ de distance signé sur une grille fine, puis courbes de niveau (marching squares) avec interpolation.
  */
-export function contoursIsolation(p: Projet, face: FaceCuivre, decalage: number, pas = 0.05): P[][] {
+export function contoursIsolation(p: Projet, face: FaceCuivre, decalage: number, pas = 0.05, zone?: { nets: Set<string>; eviter: number }): P[][] {
   const W = p.carte.largeur_mm ?? 0;
   const H = p.carte.hauteur_mm ?? 0;
-  const { disques, capsules } = cuivreFace(p, face);
   const nx = Math.ceil(W / pas) + 3;
   const ny = Math.ceil(H / pas) + 3;
   const X = (i: number) => (i - 1) * pas;
   const Y = (j: number) => (j - 1) * pas;
+  const f = champCuivre(cuivreFace(p, face, zone ? (n) => zone.nets.has(n ?? "") : undefined), decalage, pas, nx, ny, X, Y, 3 * pas);
+  if (zone) {
+    // fraisage d'isolement 230 V : la fraise reste à `eviter` du reste du cuivre (basse tension)
+    const autre = champCuivre(cuivreFace(p, face, (n) => !zone.nets.has(n ?? "")), zone.eviter, pas, nx, ny, X, Y, zone.eviter + 3 * pas);
+    for (let c = 0; c < f.length; c++) if (-autre[c]! > f[c]!) f[c] = -autre[c]!;
+  }
+  // intersection avec la carte : max des deux champs
+  const m = 0.05;
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const b = Math.max(m - X(i), X(i) - (W - m), m - Y(j), Y(j) - (H - m));
+      const c = j * nx + i;
+      if (b > f[c]!) f[c] = b;
+    }
+  return niveauZero(f, nx, ny, X, Y);
+}
+
+/** Champ de distance signé au cuivre gonflé de `decalage` (négatif dedans), calculé jusqu'à `portee` au-delà. */
+function champCuivre({ disques, capsules }: { disques: Disque[]; capsules: Capsule[] }, decalage: number, pas: number, nx: number, ny: number, X: (i: number) => number, Y: (j: number) => number, portee: number): Float32Array {
   const INF = 1e6;
   const f = new Float32Array(nx * ny).fill(INF);
-  const portee = 3 * pas;
   const borner = (x0: number, x1: number, y0: number, y1: number) => [
     Math.max(0, Math.floor(x0 / pas)),
     Math.min(nx - 1, Math.ceil(x1 / pas) + 2),
@@ -172,15 +189,7 @@ export function contoursIsolation(p: Projet, face: FaceCuivre, decalage: number,
         if (v < f[c]!) f[c] = v;
       }
   }
-  // intersection avec la carte : max des deux champs
-  const m = 0.05;
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const b = Math.max(m - X(i), X(i) - (W - m), m - Y(j), Y(j) - (H - m));
-      const c = j * nx + i;
-      if (b > f[c]!) f[c] = b;
-    }
-  return niveauZero(f, nx, ny, X, Y);
+  return f;
 }
 
 /** Courbes de niveau 0 du champ (marching squares), assemblées en anneaux fermés. */
@@ -317,6 +326,40 @@ export function isolation(p: Projet, r: ReglagesCNC, face: FaceCuivre = "dessous
     }
   }
   return g.fin();
+}
+
+/**
+ * Carte 230 V (Florian, 6.12.2026) : fraisage d'isolement autour du cuivre du secteur, à la fraise de détourage,
+ * à fleur de cuivre. Il enlève le cuivre resté entre les pistes sur tout l'écart secteur (3 mm), pour éviter
+ * qu'une bavure ou un îlot de cuivre ne fasse un court-circuit. La fraise reste à distance du cuivre basse tension.
+ * Rien si la face n'a pas de cuivre du secteur. Profondeur et recouvrement à confirmer par un essai.
+ */
+export function isolement230(p: Projet, r: ReglagesCNC, face: FaceCuivre = "dessous"): string | undefined {
+  const nets = netsSecteur(p);
+  if (!nets.size) return undefined;
+  const W = p.carte.largeur_mm ?? 0;
+  const mx = (x: number) => (face === "dessous" ? W - x : x);
+  const rf = r.fraise_detourage / 2;
+  const premier = r.v_largeur + rf; // la fraise recouvre l'isolation à la fraise V
+  const dernier = Math.max(premier, regles(p).ecart_secteur_mm - rf);
+  const n = Math.max(1, Math.ceil((dernier - premier) / (0.8 * r.fraise_detourage)));
+  const z = Math.min(r.iso_z, -0.1);
+  const g = new GCode(r);
+  let rien = true;
+  for (let k = 0; k <= n; k++) {
+    const decalage = premier + ((dernier - premier) * k) / n;
+    for (const anneau of contoursIsolation(p, face, decalage, 0.05, { nets, eviter: rf + 0.25 })) {
+      if (anneau.length < 3) continue;
+      rien = false;
+      g.rapide(mx(anneau[0]![0]), anneau[0]![1]);
+      g.descendre(z);
+      for (const [x, y] of anneau.slice(1)) g.ligne(mx(x), y);
+      g.ligne(mx(anneau[0]![0]), anneau[0]![1]);
+      g.monter();
+    }
+    if (premier === dernier) break;
+  }
+  return rien ? undefined : g.fin();
 }
 
 const pastilles = (p: Projet): PastillePlacee[] => composantsPlaces(p).flatMap((c) => c.pastilles);
@@ -475,6 +518,9 @@ export function fichiersCNC(p: Projet, base: string, r: ReglagesCNC = reglagesCN
     consigne: double ? "Change de fraise, refais seulement le zéro Z au palpeur, puis le relevé de surface." : "Plaque collée à plat, cuivre en haut. X0 Y0 au coin avant gauche de la carte, Z0 au palpeur, puis relevé de surface.",
     contenu: isolation(p, r, "dessous"),
   });
+  const consigne230 = "Conseillé pour le 230 V : fraise de détourage, refais seulement le zéro Z au palpeur. Elle enlève le cuivre à fleur sur 3 mm autour des pistes du secteur, pour qu'aucun îlot ni bavure de cuivre ne relie la phase, le neutre et la basse tension. Profondeur à confirmer par un essai.";
+  const iso230 = isolement230(p, r, "dessous");
+  if (iso230) res.push({ nom: `${base}-${n++}-isolement-230V${double ? "-dessous" : ""}.nc`, outil: `fraise ${mm(r.fraise_detourage)}`, consigne: consigne230, contenu: iso230 });
   for (const [d, contenu] of percages(p, r))
     res.push({ nom: `${base}-${n}-percage-${d.toFixed(1)}mm.nc`, outil: `foret ${mm(d)}`, consigne: "Change de foret et refais seulement le zéro Z au palpeur.", contenu });
   n++;
@@ -485,6 +531,8 @@ export function fichiersCNC(p: Projet, base: string, r: ReglagesCNC = reglagesCN
       consigne: "Retourne la plaque de gauche à droite (l'avant reste devant), enfile-la sur les deux goupilles plantées dans les trous de repère. Ne touche pas à X0 Y0 ; refais le zéro Z au palpeur et le relevé de surface.",
       contenu: isolation(p, r, "dessus"),
     });
+  const iso230d = double ? isolement230(p, r, "dessus") : undefined;
+  if (iso230d) res.push({ nom: `${base}-${n++}-isolement-230V-dessus.nc`, outil: `fraise ${mm(r.fraise_detourage)}`, consigne: consigne230, contenu: iso230d });
   res.push({
     nom: `${base}-${n}-detourage.nc`,
     outil: `fraise ${mm(r.fraise_detourage)}`,

@@ -36,7 +36,7 @@ export function construireInviteCarte(p: Projet): string {
     "- Connecteurs, borniers et fusible au bord de la carte. Condensateur de découplage tout près des broches d'alimentation du circuit intégré.",
     "- Pense au routage simple face : deux liaisons ne peuvent pas se croiser. Aligne les composants dans le sens de leurs liaisons.",
     secteur.length
-      ? `- Secteur 230 V (nets ${secteur.join(", ")}) : regroupe la partie secteur d'un côté de la carte, au moins ${r.ecart_secteur_mm} mm de toute autre piste, et explique-le.`
+      ? `- Secteur 230 V (nets ${secteur.join(", ")}) : regroupe la partie secteur d'un côté de la carte, au moins ${r.ecart_secteur_mm} mm de toute autre piste ; sur une carte 230 V, garde ${r.ecart_secteur_mm} mm entre toutes les pistes partout où c'est possible ; borniers au pas de 5 mm. Explique-le.`
       : "",
     "- Tu peux proposer une autre taille de carte si c'est utile (largeur_mm, hauteur_mm).",
     "",

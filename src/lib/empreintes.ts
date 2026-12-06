@@ -87,6 +87,9 @@ function to220(): Empreinte {
  * Choisit l'empreinte d'un composant d'après son champ « empreinte », sinon d'après sa famille et ses broches,
  * puis l'ajuste aux dimensions lues sur la fiche technique ou la page de commande quand on les a.
  */
+/** Bornier au pas de 5 mm : désignation qui le dit, ou bornier du secteur 230 V. */
+const BORNIER_5MM = /pas (de )?5([,.]0)? ?mm|\b5([,.]0)? ?mm|secteur|230 ?V/i;
+
 export function choisirEmpreinte(c: Composant): Empreinte {
   const m = c.montage ? empreinteDepuisMontage(c.montage, c.designation, c.dimensions) : undefined;
   if (m) return m;
@@ -180,7 +183,10 @@ function empreinteStandard(c: Composant): Empreinte {
       return n === 4 ? poussoir() : approx(enLigne(n, 5.08, 1.0, "Interrupteur", 3));
     case "J":
       if (/jack\s*dc|dc\s*jack|jack.*(5,5|5\.5)|coaxial/i.test(t) && n === 3) return jackDC();
-      return /bornier|wago|vis/i.test(t) ? enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4) : enLigne(n, PAS, 1.0, `Connecteur ${n} broches 2,54 mm`);
+      if (/bornier|wago|vis/i.test(t))
+        // bornier 230 V (Florian, 6.12.2026) : pas de 5 mm entre les bornes
+        return BORNIER_5MM.test(t) ? enLigne(n, 5, 1.3, `Bornier ${n} points 5 mm`, 4) : enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4);
+      return enLigne(n, PAS, 1.0, `Connecteur ${n} broches 2,54 mm`);
     case "BT":
     case "M":
       return enLigne(n, 5.08, 1.3, `Bornier ${n} points 5,08 mm`, 4);
