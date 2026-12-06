@@ -20,6 +20,8 @@ interface Brochage {
   motif: RegExp;
   broches: Def[];
   aConfirmer?: boolean;
+  /** Familles de référence admises (par défaut : toutes sauf les composants simples). */
+  familles?: string[];
 }
 
 const B = (...noms: [string, Broche["type"]][]): Def[] => noms.map(([nom, type], i) => [String(i + 1), nom, type]);
@@ -48,15 +50,23 @@ export const BROCHAGES: Brochage[] = [
   { motif: /\b(2N2222A?|2N3904|2N3906|PN2222A?|S8050|S8550)\b/i, broches: B(["E", "passive"], ["B", "entree"], ["C", "passive"]), aConfirmer: true },
   { motif: /\b(TIP1[2-4][0-7]|TIP3[12]C?|BD13[5-9]|BD14[0-2])\b/i, broches: B(["B", "entree"], ["C", "passive"], ["E", "passive"]), aConfirmer: true },
   { motif: /\b(IRF[ZL]?\w*\d+N?|IRL[ZB]?\d+\w*|BUZ11|2N7000|BS170)\b/i, broches: B(["G", "entree"], ["D", "passive"], ["S", "passive"]), aConfirmer: true },
+  // Modules et pièces courantes du Fablab : bornes par défaut, pour qu'aucune pièce ne reste sans bornes sur le schéma.
+  { motif: /\bDS18B20\b/i, broches: B(["GND", "masse"], ["DQ", "bidirectionnelle"], ["VDD", "alimentation"]), aConfirmer: true },
+  { motif: /\b(lcd|[ée]cran|oled|afficheur)\b.*\bi2c\b|\bi2c\b.*\b(lcd|[ée]cran|oled|afficheur)\b|\bSSD1306\b/i, broches: B(["GND", "masse"], ["VCC", "alimentation"], ["SDA", "bidirectionnelle"], ["SCL", "entree"]), aConfirmer: true },
+  { motif: /\bKY-?040\b|encodeur rotatif/i, broches: B(["CLK", "sortie"], ["DT", "sortie"], ["SW", "sortie"], ["+", "alimentation"], ["GND", "masse"]), aConfirmer: true, familles: ["U", "SW"] },
+  { motif: /\bLM2596\b|\bMP1584\b|\bXL4015\b|convertisseur (dc-?dc|abaisseur|[ée]l[ée]vateur)|\b(buck|boost)\b/i, broches: B(["IN+", "alimentation"], ["IN-", "masse"], ["OUT+", "sortie"], ["OUT-", "masse"]), aConfirmer: true },
+  { motif: /relais statique|\bSSR-?\d/i, broches: B(["CHARGE_1", "passive"], ["CHARGE_2", "passive"], ["IN+", "entree"], ["IN-", "masse"]), aConfirmer: true, familles: ["K", "U"] },
+  { motif: /pont de diodes|graetz|redresseur en pont|\b(KBP|DB|GBU|KBU)\d{2,4}\b|\bW0[1-9]M?\b/i, broches: B(["AC1", "passive"], ["AC2", "passive"], ["+", "sortie"], ["-", "masse"]), aConfirmer: true, familles: ["D", "U"] },
+  { motif: /\btransfo(rmateur)?\b/i, broches: B(["PRIMAIRE_A", "passive"], ["PRIMAIRE_B", "passive"], ["SECONDAIRE_A", "passive"], ["SECONDAIRE_B", "passive"]), aConfirmer: true, familles: ["T", "L", "U"] },
 ];
 
 /** Familles de composants simples : leur désignation peut citer un circuit (« découplage de l'Arduino ») sans en être un. */
 const SANS_BROCHAGE = new Set(["R", "RV", "C", "L", "D", "F", "SW", "BT", "Y", "BZ", "M", "J", "P", "X"]);
 
 export function brochageConnu(c: Composant): Brochage | undefined {
-  if (SANS_BROCHAGE.has(familleSymbole(c))) return undefined;
+  const fam = familleSymbole(c);
   const t = `${c.designation} ${c.valeur ?? ""}`;
-  return BROCHAGES.find((b) => b.motif.test(t));
+  return BROCHAGES.find((b) => (b.familles ? b.familles.includes(fam) : !SANS_BROCHAGE.has(fam)) && b.motif.test(t));
 }
 
 /** Familles dont les deux bornes n'ont pas besoin de numéro. */

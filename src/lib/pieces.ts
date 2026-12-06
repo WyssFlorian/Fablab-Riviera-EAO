@@ -415,6 +415,25 @@ export function chercher(inv: FicheInventaire[], requete: string, max = 30): Fic
     .map((x) => x.f);
 }
 
+/** Quantité « inconnue » dans l'inventaire : la pièce est présente, mais personne ne l'a comptée. */
+export const quantiteNonGarantie = (f: FicheInventaire) => /inconnu/i.test(f.quantite ?? "");
+/** Pièce récupérée qui n'a pas encore de case dans son tiroir. */
+export const aRanger = (f: FicheInventaire) => /^\s*[àa] ranger\b/i.test(f.emplacement ?? "");
+
+/** Quantité à afficher (« ~20 », « quantité non garantie »). */
+export function quantiteAffichee(f: FicheInventaire): string | undefined {
+  if (!f.quantite) return undefined;
+  return quantiteNonGarantie(f) ? "présente, quantité non garantie" : f.quantite;
+}
+
+/** Note pour la liste de pièces : compter sur place, chercher une pièce pas encore rangée. */
+export function noteStock(f: FicheInventaire): string | undefined {
+  const n: string[] = [];
+  if (quantiteNonGarantie(f)) n.push("quantité non garantie : compte les pièces sur place avant de compter dessus");
+  if (aRanger(f) && f.tiroir !== "NL") n.push(`pas encore de case dans le tiroir ${f.tiroir} : demande à un·e animateur·ice où elle se trouve`);
+  return n.length ? `${n.join(" ; ")}.` : undefined;
+}
+
 export function emplacement(f: FicheInventaire): string {
   if (f.tiroir === "NL") return "Commandé, pas encore rangé";
   return [`Tiroir ${f.tiroir}`, f.emplacement].filter(Boolean).join(" · ");
@@ -437,16 +456,25 @@ const PREFIXES: [RegExp, string][] = [
   [/relais/i, "K"],
   [/inductance|bobine|self/i, "L"],
   [/interrupteur|bouton|switch|poussoir/i, "SW"],
-  [/connecteur|bornier|jack|usb|header|prise|wago/i, "J"],
-  [/buzzer|haut-parleur/i, "BZ"],
+  [/connecteur|bornier|jack|usb|header|prise|wago|barrettes?\b|fiche (secteur|m[âa]le|femelle)/i, "J"],
+  [/buzzer|haut-parleur|avertisseur/i, "BZ"],
   [/quartz|cristal|oscillateur/i, "Y"],
   [/pile|batterie|accu/i, "BT"],
   [/moteur/i, "M"],
 ];
 
+/**
+ * Préfixe de référence d'après le nom de la pièce : le mot cherché le plus tôt dans la désignation gagne
+ * (« Fusible …, phase du transformateur » est un fusible, pas un transformateur), puis la famille d'inventaire.
+ */
 export function prefixeReference(designation: string, famille = ""): string {
-  const t = `${designation} ${famille}`;
-  for (const [re, p] of PREFIXES) if (re.test(t)) return p;
+  let meilleur: { i: number; p: string } | undefined;
+  for (const [re, p] of PREFIXES) {
+    const m = re.exec(designation);
+    if (m && (!meilleur || m.index < meilleur.i)) meilleur = { i: m.index, p };
+  }
+  if (meilleur) return meilleur.p;
+  for (const [re, p] of PREFIXES) if (re.test(famille)) return p;
   return "U";
 }
 
@@ -714,6 +742,23 @@ export function valeurComparable(v?: string): string {
  * gardés et la pièce proposée qui leur correspond (même lettre de référence, même valeur) les met à jour
  * au lieu d'être ajoutée une seconde fois.
  */
+const CHIFFRE = /^\s*\d/;
+const premierMot = (s: string) => normaliser(s).split(/[^a-z0-9]+/).find((m) => m.length >= 3) ?? "";
+
+/**
+ * Une pièce de la nouvelle liste reprend-elle un composant déjà relié au schéma ? Même fiche d'inventaire,
+ * ou même valeur, ou même nom quand aucune valeur ne les distingue. Jamais une pièce sans rapport
+ * (la pâte thermique ne prend pas la place d'une sonde DS18B20 sous prétexte qu'elles n'ont pas de valeur).
+ */
+function memePiece(x: ListePieces["pieces"][number], f: FicheInventaire | undefined, k: Composant): boolean {
+  const valeurs = x.valeur && k.valeur ? valeurComparable(x.valeur) === valeurComparable(k.valeur) : undefined;
+  if (valeurs) return true;
+  // un coffret de l'inventaire couvre plusieurs valeurs : deux valeurs différentes restent deux pièces
+  if (f && k.inventaire_id === f.id) return valeurs === undefined || !CHIFFRE.test(x.valeur!) || !CHIFFRE.test(k.valeur!);
+  if (valeurs === false) return false;
+  return premierMot(x.designation) === premierMot(k.designation);
+}
+
 export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[], maintenant = new Date()): void {
   const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((c) => c.ref)));
   p.composants = p.composants.filter((c) => relies.has(c.ref));
@@ -723,24 +768,23 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
     const f = x.inventaire_id ? parId.get(x.inventaire_id) : undefined;
     const prefixe = prefixeReference(x.designation, f?.famille);
     // quantité 2 ou plus : la pièce couvre autant de composants déjà reliés (R1 et R2 en 680 Ω, par exemple)
+    // Les composants déjà reliés qui correspondent reprennent la pièce : un par composant, et le dernier garde
+    // le reste de la quantité (une pièce en quantité 2 restée un seul composant ne revient pas en double).
+    const reprises = gardes.filter((k) => k.ref.replace(/\d+$/, "") === prefixe && memePiece(x, f, k)).slice(0, x.quantite);
     let reste = x.quantite;
-    for (let i = 0; reste > 0 && i < gardes.length; ) {
-      const k = gardes[i]!;
-      const memeValeur = !x.valeur || !k.valeur || valeurComparable(x.valeur) === valeurComparable(k.valeur);
-      if (k.ref.replace(/\d+$/, "") === prefixe && memeValeur) {
-        k.designation = x.designation;
-        if (x.valeur) k.valeur = x.valeur;
-        k.quantite = 1;
-        k.source = f ? "inventaire" : x.recherche_web ? "web" : "a_definir";
-        if (f) {
-          k.inventaire_id = f.id;
-          if (f.fiche_technique) k.fiche_technique = f.fiche_technique;
-          reprendreMontage(k, f);
-        }
-        gardes.splice(i, 1);
-        reste--;
-      } else i++;
-    }
+    reprises.forEach((k, i) => {
+      k.designation = x.designation;
+      if (x.valeur) k.valeur = x.valeur;
+      k.quantite = i === reprises.length - 1 ? reste : 1;
+      reste -= k.quantite;
+      k.source = f ? "inventaire" : x.recherche_web ? "web" : "a_definir";
+      if (f) {
+        k.inventaire_id = f.id;
+        if (f.fiche_technique) k.fiche_technique = f.fiche_technique;
+        reprendreMontage(k, f);
+      }
+      gardes.splice(gardes.indexOf(k), 1);
+    });
     if (reste <= 0) continue;
     const c: Composant = {
       ref: prochaineReference(p, prefixe),
@@ -757,6 +801,13 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
     p.composants.push(c);
   }
   p.verifications = p.verifications.filter((v) => !(v.etape === "pieces" && v.statut === "a_verifier"));
+  // pièces reliées dans l'ancien schéma qu'aucune pièce de la nouvelle liste ne reprend : on le dit
+  for (const k of gardes)
+    p.verifications.push({
+      etape: "pieces",
+      statut: "a_verifier",
+      message: `${k.ref} (${k.designation}) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste.`,
+    });
   for (const m of l.points_a_verifier) p.verifications.push({ etape: "pieces", statut: "a_verifier", message: m });
   p.historique.push({
     date: maintenant.toISOString(),

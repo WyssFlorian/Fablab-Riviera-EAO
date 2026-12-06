@@ -1,0 +1,287 @@
+{
+ "pieces": [
+  {
+   "designation": "Arduino Nano (clone)",
+   "valeur": "5 V, ATmega328",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t1-030",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Barrettes femelles 2,54 mm, 20 contacts (à couper à la pince)",
+   "valeur": "2 barrettes de 15 contacts",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "t4-barrettes-femelles-ci-20-contacts-20261203",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Sonde de température étanche DS18B20",
+   "valeur": "-55 à +125 °C, précision ± 0,5 °C",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-l1-310",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Résistance",
+   "valeur": "4,7 kΩ",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-098",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Écran LCD 20×4 avec interface I2C",
+   "valeur": "20 caractères × 4 lignes",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-l1-302",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Module encodeur rotatif KY-040 avec bouton poussoir",
+   "valeur": "",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "at2-004-modules-encodeur-rotatif-ky-04",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Bouton de potentiomètre noir (grand)",
+   "valeur": "",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-066",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Câbles Dupont",
+   "valeur": "femelle-femelle",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-t3-156",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Avertisseur sonore (buzzer actif 5 V)",
+   "valeur": "5 V",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t1-034",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Transistor NPN petit signal",
+   "valeur": "BC547 (boîtier TO-92)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "",
+   "recherche_web": "transistor NPN BC547 TO-92"
+  },
+  {
+   "designation": "Résistance",
+   "valeur": "1 kΩ",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-090",
+   "recherche_web": ""
+  },
+  {
+   "designation": "LED 5 mm",
+   "valeur": "rouge",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t1-041",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Résistance",
+   "valeur": "330 Ω",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-084",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Relais statique EARU SSR-25 DA",
+   "valeur": "commande 3-32 V continu, sortie 24-380 V alternatif, 25 A",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t1-003",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Dissipateur pour relais statique",
+   "valeur": "format SSR monophasé, avec trous de fixation",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "",
+   "recherche_web": "dissipateur aluminium relais statique SSR-25 monophasé"
+  },
+  {
+   "designation": "Pâte thermique",
+   "valeur": "",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-l1-315",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Transformateur pour circuit imprimé, encapsulé",
+   "valeur": "primaire 230 V, secondaire à lire sur la pièce (voir points à vérifier)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-052",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Pont de diodes (Graetz)",
+   "valeur": "au moins 1 A, tension à lire sur la pièce",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "at-121-ponts-de-diodes-5-tailles",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Condensateur électrolytique",
+   "valeur": "470 µF (tension à lire sur la pièce, au moins 25 V)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t2-048",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Convertisseur DC-DC abaisseur LM2596 (module)",
+   "valeur": "réglé sur 5 V en sortie",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t1-014",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Condensateur céramique de découplage",
+   "valeur": "100 nF",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-t2-145",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Borniers à vis pour circuit imprimé",
+   "valeur": "2 et 3 voies (à assembler)",
+   "quantite": 4,
+   "role": "",
+   "inventaire_id": "v2-t4-205",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Porte-fusible de panneau 5×20 mm",
+   "valeur": "",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-t3-165",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Fusible verre 5×20 mm, phase principale",
+   "valeur": "10 A (à confirmer)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t3-172",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Fusible verre 5×20 mm, phase du transformateur",
+   "valeur": "faible calibre (à confirmer)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t3-179",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Interrupteur à bascule rond",
+   "valeur": "230 V, au moins 10 A (à vérifier)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t3-167",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Fiche secteur mâle",
+   "valeur": "type 12 ou 13 (suisse)",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t3-148",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Prise secteur encastrable (type 13 / 23, suisse)",
+   "valeur": "230 V, avec terre",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t3-150",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Fil de câblage 230 V (récupération)",
+   "valeur": "1,5 mm² (section à confirmer), bleu / brun / vert-jaune",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Bornier de terre (Wago 221)",
+   "valeur": "",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t5-248",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Cosses à œil non isolées",
+   "valeur": "",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-t5-255",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Gaine thermorétractable, petits fils moins de 4 mm",
+   "valeur": "moins de 4 mm",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "t4-gaine-thermo-moins-4mm-20261204",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Presse-étoupe plastique",
+   "valeur": "taille adaptée au câble secteur",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "v2-t6-265",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Connecteurs circulaires étanches (M12 / GX) avec capuchons",
+   "valeur": "3 contacts minimum (à vérifier)",
+   "quantite": 2,
+   "role": "",
+   "inventaire_id": "v2-t3-155",
+   "recherche_web": ""
+  },
+  {
+   "designation": "Boîtier du commerce, option achat",
+   "valeur": "plastique ABS ou polycarbonate, IP65, dimensions à définir",
+   "quantite": 1,
+   "role": "",
+   "inventaire_id": "",
+   "recherche_web": "boîtier plastique étanche IP65 ABS avec couvercle transparent ou plein, pour montage électrique"
+  }
+ ],
+ "points_a_verifier": [
+  "DANGER 230 V"
+ ]
+}

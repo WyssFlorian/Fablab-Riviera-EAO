@@ -40,6 +40,7 @@ export function construireInviteSchema(p: Projet): string {
     "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
       TYPES_BROCHE.join(", ") +
       ".",
+    "- Chaque pièce électrique de la liste doit être dans le schéma avec ses broches. Si une pièce ne sert à rien dans ce schéma, ne l'invente pas : cite sa référence dans « points_a_verifier » pour qu'elle soit retirée de la liste.",
     "- Brochage : suis la fiche technique du boîtier traversant (DIP, TO-92, TO-220…). Si tu n'es pas sûr·e d'un brochage, dis-le dans « points_a_verifier ».",
     "- Chaque liaison est un net : nom court en majuscules (GND, VCC, +5V, LED_A…), classe « masse », « alimentation » ou « signal », et la liste des broches reliées. Une broche n'apparaît que dans un seul net.",
     "- La masse s'appelle GND. Chaque LED a sa résistance en série.",
@@ -272,10 +273,15 @@ export function controlerERC(p: Projet): PointERC[] {
     });
   }
 
-  let sansBroches = 0;
-  for (const c of composantsSchema(p)) {
+  const sansBroches: Composant[] = [];
+  const parDefaut: Composant[] = [];
+  const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((x) => x.ref)));
+  const dessines = composantsSchema(p);
+  for (const c of dessines) {
     if (!c.broches?.length) {
-      sansBroches++;
+      if (relies.has(c.ref)) continue; // bornes reprises de la netlist
+      if (bornesCompletes(c).length) parDefaut.push(c);
+      else sansBroches.push(c);
       continue;
     }
     // broches données par Claude, plus celles du boîtier connu qu'il aurait oubliées (ex. 2e GND d'un Arduino Nano)
@@ -286,7 +292,29 @@ export function controlerERC(p: Projet): PointERC[] {
       else avert(`${c.ref} : la broche ${b.numero} (${b.nom}) n'est reliée à rien. Si c'est voulu, marque-la « non connectée ».`, c.ref);
     }
   }
-  if (sansBroches) avert(`${sansBroches} composant${sansBroches > 1 ? "s n'ont" : " n'a"} pas encore de broches : ${sansBroches > 1 ? "ils ne sont pas" : "il n'est pas"} dans le schéma.`);
+  // Aucune pièce ne disparaît sans le dire : on nomme celles qui ne sont reliées à rien.
+  const liste = (cs: Composant[]) => cs.map((c) => `${c.ref} (${c.designation})`).join(", ");
+  const pluriel = (cs: Composant[], un: string, plusieurs: string) => (cs.length > 1 ? plusieurs : un);
+  if (sansBroches.length)
+    avert(
+      `Sans broches, dessiné${pluriel(sansBroches, "", "s")} « bornes ? » et relié${pluriel(sansBroches, "", "s")} à rien : ${liste(sansBroches)}. Redemande le schéma à Claude (il doit donner les broches de chaque pièce), ou retire ${pluriel(sansBroches, "cette pièce", "ces pièces")} de la liste si ${pluriel(sansBroches, "elle ne sert", "elles ne servent")} pas.`,
+      ...sansBroches.map((c) => c.ref),
+    );
+  if (parDefaut.length)
+    avert(
+      `Bornes par défaut (brochage courant, à confirmer), reliées à rien : ${liste(parDefaut)}. Redemande le schéma pour ${pluriel(parDefaut, "la", "les")} relier, ou retire ${pluriel(parDefaut, "cette pièce", "ces pièces")} de la liste.`,
+      ...parDefaut.map((c) => c.ref),
+    );
+  if (p.netlist.nets.length) {
+    const vus = new Set(dessines.map((c) => c.ref));
+    const supports = supportsTenus(p);
+    const caches = p.composants.filter((c) => !vus.has(c.ref) && !estMecanique(c) && !supports.has(c.ref));
+    if (caches.length)
+      avert(
+        `Pas dessiné${pluriel(caches, "", "s")} sur le schéma, car relié${pluriel(caches, "", "s")} à rien : ${liste(caches)}. Si ${pluriel(caches, "cette pièce sert", "ces pièces servent")}, redemande le schéma.`,
+        ...caches.map((c) => c.ref),
+      );
+  }
 
   if (p.netlist.nets.length && !p.netlist.nets.some((n) => classe(n) === "masse")) erreur("Aucun net de masse (GND) dans le schéma.");
 
@@ -400,8 +428,8 @@ export function estCoche(p: Projet, message: string, etape: Etape): boolean {
  * jamais dans le schéma électrique ni sur la carte. Un composant à qui le schéma a donné des broches
  * reste électrique (un boîtier de piles, par exemple).
  */
-const MECANIQUE = /\b(bo[iî]tiers?|vis|visserie|[ée]crous?|entretoises?|rondelles?|pieds?|couvercles?|fa[çc]ade|plaques?|colle|aimants?|charni[èe]res?|serre-c[âa]bles?|colliers?|gaines?|thermor[ée]tractable|fils?|c[âa]bles?|[ée]tain|soudure|filament)\b/i;
-const ELECTRIQUE = /\b(piles?|batterie|accu|connecteur|bornier|interrupteur|fusible|led|r[ée]sistance|condensateur)\b/i;
+const MECANIQUE = /\b(bo[iî]tiers?|vis|visserie|[ée]crous?|entretoises?|rondelles?|pieds?|couvercles?|fa[çc]ade|plaques?|colle|aimants?|charni[èe]res?|serre-c[âa]bles?|colliers?|gaines?|thermor[ée]tractable|fils?|c[âa]bles?|[ée]tain|soudure|filament|dissipateurs?|radiateurs?|p[âa]te|presse-[ée]toupes?|cosses?|capuchons?|bouton de potentiom[eè]tre|manchons?)\b/i;
+const ELECTRIQUE = /\b(piles?|batteries?|accus?|connecteurs?|borniers?|interrupteurs?|fusibles?|leds?|r[ée]sistances?|condensateurs?)\b/i;
 export function estMecanique(c: Composant): boolean {
   return !c.broches?.length && MECANIQUE.test(c.designation) && !ELECTRIQUE.test(c.designation);
 }
