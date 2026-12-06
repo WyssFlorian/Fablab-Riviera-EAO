@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { creerProjet, validerProjet } from "../../src/lib/projet.ts";
+import { fuitesInventaire } from "../../src/lib/inventaire-public.ts";
 import { appliquerReponses } from "../../src/lib/pre-etude.ts";
 import {
   ajouterDepuisInventaire,
@@ -11,6 +12,7 @@ import {
   filtrerInventaire,
   remplacerParInventaire,
   rappelsTiroirsPrives,
+  avertissementTiroir,
   conseilsAtelier,
   reglesAtelier,
   controlerPieces,
@@ -182,6 +184,24 @@ test("tiroirs privés : un rappel « demander avant de prendre » par pièce, re
   p.composants = p.composants.filter((x) => x.ref !== c.ref);
   assert.equal(rappelsTiroirsPrives(p, complet), 0);
   assert.equal(p.verifications.filter((v) => v.message.includes("demander à Florian")).length, 0);
+});
+
+test("tiroir privé : une fiche en libre-service n'a ni avertissement ni rappel, et reste publique sans fuite", () => {
+  const copie = structuredClone(brut);
+  const fiche = copie.composants.find((x: { id?: string }) => x.id === "t1-ldr");
+  fiche.tiroir = "P1";
+  fiche.libre_service = true;
+  fiche.notes = "se servir sans demander";
+  const complet = reduireInventaire(copie, "2026-12-06", "test", { tiroirsGardes: new Set(["P1", "T1", "T2"]), avertissementPrive: "Tiroir privé : demander à Florian avant de prendre un article." });
+  const f = complet.composants.find((x) => x.id === "t1-ldr")!;
+  assert.equal(f.libre_service, true);
+  assert.equal(avertissementTiroir(complet, f), undefined);
+  const p = creerProjet("Libre");
+  ajouterDepuisInventaire(p, f);
+  assert.equal(rappelsTiroirsPrives(p, complet), 0);
+  assert.deepEqual(fuitesInventaire(complet), []);
+  fiche.libre_service = "oui";
+  assert.equal(reduireInventaire(copie, "2026-12-06", "test", { tiroirsGardes: new Set(["P1", "T1", "T2"]) }).composants.find((x) => x.id === "t1-ldr")!.libre_service, undefined);
 });
 
 test("tiroirs dans l'ordre du meuble (liste « tiroirs » de l'inventaire), NL en dernier", () => {

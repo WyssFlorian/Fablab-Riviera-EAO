@@ -3,7 +3,7 @@
 import { lireMontage, lireVignette, PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
 
 export const CLES_PUBLIQUES = new Set([
-  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions", "montage", "vignette",
+  "id", "nom", "valeur", "famille", "tiroir", "emplacement", "quantite", "statut", "reference", "fiche_technique", "prix_estimatif_chf", "repere", "dimensions", "montage", "vignette", "libre_service",
 ]);
 const CLES_REPERE = new Set(["x", "y", "precision"]);
 const CLES_RACINE = new Set(["date", "source", "composants", "tiroirs"]);
@@ -59,6 +59,7 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
       const lu = lireMontage(x.montage);
       if (!lu || canonique(lu) !== canonique(x.montage)) f.push(`${id} : points de montage illisibles ou champ non autorisé`);
     }
+    if (x.libre_service !== undefined && x.libre_service !== true) f.push(`${id} : libre_service doit être true`);
     if (x.vignette !== undefined) {
       const lu = lireVignette(x.vignette);
       if (!lu || canonique(lu) !== canonique(x.vignette)) f.push(`${id} : vignette illisible ou champ non autorisé`);
