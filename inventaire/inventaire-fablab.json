@@ -133,7 +133,11 @@
    "statut": "commandé (non vérifié en tiroir)",
    "reference": "MOC3052M",
    "fiche_technique": "https://www.onsemi.com/download/data-sheet/pdf/moc3052m-d.pdf",
-   "prix_estimatif_chf": 4.8
+   "prix_estimatif_chf": 4.8,
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"28.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"28.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"41.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"41.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"26.6\" y=\"6\" width=\"18.8\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M26.6 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"29.6\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"5.0\" font-family=\"sans-serif\" fill=\"#e6e6e6\">MOC3052M</text></svg>",
+    "texte": "Boîtier DIP-6, marquage MOC3052M : encoche et point = broche 1."
+   }
   },
   {
    "id": "nl-011-moteur-vibrant-2838-12-v-avec-",
@@ -1502,7 +1506,12 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 0.45
+   "prix_estimatif_chf": 0.45,
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#8fb8e0\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"24.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"28.8\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"33.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/></svg>",
+    "texte": "Bagues : marron, noir, noir, rouge, marron (10 kΩ, ± 1 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-noir-rouge-marron"
+   }
   },
   {
    "id": "nl-135-condensateurs-multicouches-100",
@@ -1513,7 +1522,12 @@
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 1
+   "prix_estimatif_chf": 1,
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">104</text></svg>",
+    "texte": "Marquage : 104 (100 nF : 10 suivi de 4 zéros, en pF).",
+    "code": "104"
+   }
   },
   {
    "id": "nl-136-capteurs-de-turbidite-ts-300b",
@@ -1764,7 +1778,11 @@
    "statut": "commandé (non vérifié en tiroir)",
    "reference": "1N4007",
    "fiche_technique": "https://www.vishay.com/docs/88503/1n4001.pdf",
-   "prix_estimatif_chf": 0.75
+   "prix_estimatif_chf": 0.75,
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"12\" x2=\"70\" y2=\"12\" stroke=\"#9aa0a6\" stroke-width=\"1.4\"/><rect x=\"20\" y=\"5\" width=\"32\" height=\"14\" rx=\"2\" fill=\"#1b1b1b\" fill-opacity=\"1\" stroke=\"#555\" stroke-width=\".5\"/><rect x=\"45\" y=\"5\" width=\"4\" height=\"14\" fill=\"#c4c4c4\"/><text x=\"36\" y=\"29\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"currentColor\">1N4007</text></svg>",
+    "texte": "Boîtier DO-41, marquage 1N4007 : la bague claire marque la cathode."
+   }
   },
   {
    "id": "nl-158-electrovannes-12-v-1-2",
@@ -2665,6 +2683,10 @@
     "x": 41.2,
     "y": 25.8,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.2\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC550C</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC550C : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -2682,6 +2704,10 @@
     "x": 41.2,
     "y": 26,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.2\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC548B</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC548B : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -2699,6 +2725,10 @@
     "x": 41.1,
     "y": 25.1,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC547</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC547 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -2716,6 +2746,10 @@
     "x": 41.8,
     "y": 25.4,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.2\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC546B</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC546B : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -2750,6 +2784,10 @@
     "x": 27,
     "y": 35,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC337</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC337 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -2920,6 +2958,10 @@
     "x": 40.9,
     "y": 26,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BC556</text></svg>",
+    "texte": "Boîtier TO-92, marquage BC556 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -3498,6 +3540,10 @@
     "x": 24.7,
     "y": 23.3,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.3\" font-family=\"sans-serif\" fill=\"#e6e6e6\">IRFZ24N</text></svg>",
+    "texte": "Boîtier TO-220, marquage IRFZ24N : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -3768,6 +3814,10 @@
     "x": 40.6,
     "y": 26.6,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM350T</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM350T : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -3802,6 +3852,10 @@
     "x": 40.6,
     "y": 25.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"5.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM340T15</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM340T15 : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -3819,6 +3873,10 @@
     "x": 41.3,
     "y": 25.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.3\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM340T5</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM340T5 : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -3836,6 +3894,10 @@
     "x": 41.2,
     "y": 25.3,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"5.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM340T12</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM340T12 : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -3870,6 +3932,10 @@
     "x": 41,
     "y": 26.1,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">78L12</text></svg>",
+    "texte": "Boîtier TO-92, marquage 78L12 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -4006,6 +4072,10 @@
     "x": 41.6,
     "y": 25.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM317T</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM317T : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4023,6 +4093,10 @@
     "x": 41.7,
     "y": 26.1,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM7805</text></svg>",
+    "texte": "Boîtier TO-220, marquage LM7805 : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4091,6 +4165,10 @@
     "x": 41,
     "y": 26.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"5.0\" font-family=\"sans-serif\" fill=\"#e6e6e6\">MC78L15ACP</text></svg>",
+    "texte": "Boîtier TO-92, marquage MC78L15ACP : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -4108,6 +4186,10 @@
     "x": 41.9,
     "y": 26.1,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">79L15</text></svg>",
+    "texte": "Boîtier TO-92, marquage 79L15 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -4276,6 +4358,10 @@
     "x": 41.1,
     "y": 26,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"30\" y1=\"20\" x2=\"30\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"36\" y1=\"20\" x2=\"36\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><line x1=\"42\" y1=\"20\" x2=\"42\" y2=\"31\" stroke=\"#b8bcc2\" stroke-width=\"1.4\"/><path d=\"M24 21 V9 a12 8 0 0 1 24 0 V21 Z\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"16\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">MAC92</text></svg>",
+    "texte": "Boîtier TO-92, marquage MAC92 : face plate vers soi, broches de gauche à droite selon la fiche technique."
    }
   },
   {
@@ -4424,7 +4510,11 @@
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "reference": "1N4148",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4148"
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=1N4148",
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"12\" x2=\"70\" y2=\"12\" stroke=\"#9aa0a6\" stroke-width=\"1.4\"/><rect x=\"24\" y=\"7\" width=\"24\" height=\"10\" rx=\"4\" fill=\"#e88a3a\" fill-opacity=\"0.85\" stroke=\"#555\" stroke-width=\".5\"/><rect x=\"42\" y=\"7\" width=\"3\" height=\"10\" fill=\"#111\"/><text x=\"36\" y=\"29\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"currentColor\">1N4148</text></svg>",
+    "texte": "Boîtier DO-35, marquage 1N4148 : la bague noire marque la cathode."
+   }
   },
   {
    "id": "at-112-diode-1n4007",
@@ -4441,6 +4531,10 @@
     "x": 27.3,
     "y": 59.8,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"12\" x2=\"70\" y2=\"12\" stroke=\"#9aa0a6\" stroke-width=\"1.4\"/><rect x=\"20\" y=\"5\" width=\"32\" height=\"14\" rx=\"2\" fill=\"#1b1b1b\" fill-opacity=\"1\" stroke=\"#555\" stroke-width=\".5\"/><rect x=\"45\" y=\"5\" width=\"4\" height=\"14\" fill=\"#c4c4c4\"/><text x=\"36\" y=\"29\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"currentColor\">1N4007</text></svg>",
+    "texte": "Boîtier DO-41, marquage 1N4007 : la bague claire marque la cathode."
    }
   },
   {
@@ -4458,6 +4552,10 @@
     "x": 26.6,
     "y": 59.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"12\" x2=\"70\" y2=\"12\" stroke=\"#9aa0a6\" stroke-width=\"1.4\"/><rect x=\"20\" y=\"5\" width=\"32\" height=\"14\" rx=\"2\" fill=\"#1b1b1b\" fill-opacity=\"1\" stroke=\"#555\" stroke-width=\".5\"/><rect x=\"45\" y=\"5\" width=\"4\" height=\"14\" fill=\"#c4c4c4\"/><text x=\"36\" y=\"29\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"currentColor\">1N4005</text></svg>",
+    "texte": "Boîtier DO-41, marquage 1N4005 : la bague claire marque la cathode."
    }
   },
   {
@@ -4475,6 +4573,10 @@
     "x": 27.5,
     "y": 59.5,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"12\" x2=\"70\" y2=\"12\" stroke=\"#9aa0a6\" stroke-width=\"1.4\"/><rect x=\"20\" y=\"5\" width=\"32\" height=\"14\" rx=\"2\" fill=\"#1b1b1b\" fill-opacity=\"1\" stroke=\"#555\" stroke-width=\".5\"/><rect x=\"45\" y=\"5\" width=\"4\" height=\"14\" fill=\"#c4c4c4\"/><text x=\"36\" y=\"29\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"currentColor\">1N4004</text></svg>",
+    "texte": "Boîtier DO-41, marquage 1N4004 : la bague claire marque la cathode."
    }
   },
   {
@@ -4649,6 +4751,10 @@
     "x": 27,
     "y": 35,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">BDX34A</text></svg>",
+    "texte": "Boîtier TO-220, marquage BDX34A : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4792,6 +4898,10 @@
     "x": 41.3,
     "y": 25.7,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"27.2\" y1=\"22\" x2=\"27.2\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"29.4\" y1=\"22\" x2=\"29.4\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"31.6\" y1=\"22\" x2=\"31.6\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"33.8\" y1=\"22\" x2=\"33.8\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"38.2\" y1=\"22\" x2=\"38.2\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"40.4\" y1=\"22\" x2=\"40.4\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"42.6\" y1=\"22\" x2=\"42.6\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"44.8\" y1=\"22\" x2=\"44.8\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.3\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM3875T</text></svg>",
+    "texte": "Boîtier TO-220 (11 broches), marquage LM3875T : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4879,6 +4989,10 @@
     "x": 40.9,
     "y": 25.7,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"30.5\" y1=\"22\" x2=\"30.5\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"41.5\" y1=\"22\" x2=\"41.5\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM675T</text></svg>",
+    "texte": "Boîtier TO-220 (5 broches), marquage LM675T : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4896,6 +5010,10 @@
     "x": 41.6,
     "y": 25.7,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"22\" y=\"0.5\" width=\"28\" height=\"9\" fill=\"#c4c8ce\" stroke=\"#888\" stroke-width=\".5\"/><circle cx=\"36\" cy=\"4.6\" r=\"2.3\" fill=\"var(--bg, #fff)\" stroke=\"#888\" stroke-width=\".5\"/><line x1=\"25.0\" y1=\"22\" x2=\"25.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"30.5\" y1=\"22\" x2=\"30.5\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"36.0\" y1=\"22\" x2=\"36.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"41.5\" y1=\"22\" x2=\"41.5\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><line x1=\"47.0\" y1=\"22\" x2=\"47.0\" y2=\"31.5\" stroke=\"#b8bcc2\" stroke-width=\"1.6\"/><rect x=\"22\" y=\"9\" width=\"28\" height=\"14\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><text x=\"36\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.3\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM1875T</text></svg>",
+    "texte": "Boîtier TO-220 (5 broches), marquage LM1875T : face imprimée vers soi, semelle métallique derrière."
    }
   },
   {
@@ -4913,6 +5031,10 @@
     "x": 40.8,
     "y": 25.9,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"21.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"21.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"25.9\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"25.9\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.5\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.5\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.5\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.5\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"44.1\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"44.1\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"48.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"48.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"19.4\" y=\"6\" width=\"33.2\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M19.4 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"22.4\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"6.6\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM556CN</text></svg>",
+    "texte": "Boîtier DIP-14, marquage LM556CN : encoche et point = broche 1."
    }
   },
   {
@@ -4930,6 +5052,10 @@
     "x": 42,
     "y": 25.9,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"21.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"21.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"25.9\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"25.9\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.5\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.5\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.5\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.5\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"44.1\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"44.1\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"48.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"48.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"19.4\" y=\"6\" width=\"33.2\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M19.4 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"22.4\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"7.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">NE556N</text></svg>",
+    "texte": "Boîtier DIP-14, marquage NE556N : encoche et point = broche 1."
    }
   },
   {
@@ -4947,6 +5073,10 @@
     "x": 42.2,
     "y": 25.9,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"17.8\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"17.8\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"22.1\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"22.1\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"26.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"26.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.7\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"30.7\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"35.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.3\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"39.3\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"43.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"43.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"47.9\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"47.9\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"52.2\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"52.2\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"15.8\" y=\"6\" width=\"40.4\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M15.8 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"18.8\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"7.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">UC3637N</text></svg>",
+    "texte": "Boîtier DIP-18, marquage UC3637N : encoche et point = broche 1."
    }
   },
   {
@@ -4964,6 +5094,10 @@
     "x": 41.2,
     "y": 25.7,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"26.8\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"26.8\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"32.3\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"32.3\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"37.7\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"37.7\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"43.2\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"43.2\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"24.8\" y=\"6\" width=\"22.4\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M24.8 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"27.8\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"5.0\" font-family=\"sans-serif\" fill=\"#e6e6e6\">LM318N</text></svg>",
+    "texte": "Boîtier DIP-8, marquage LM318N : encoche et point = broche 1."
    }
   },
   {
@@ -4981,6 +5115,10 @@
     "x": 17.7,
     "y": 44.4,
     "precision": "manuel"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><rect x=\"19.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"19.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"24.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"24.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"28.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"28.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"32.8\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"32.8\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"37.2\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"37.2\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"41.6\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"41.6\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"46.0\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"46.0\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"50.4\" y=\"2\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"50.4\" y=\"25\" width=\"2\" height=\"5\" fill=\"#b8bcc2\"/><rect x=\"17.6\" y=\"6\" width=\"36.8\" height=\"20\" rx=\"1.5\" fill=\"#1b1b1b\" stroke=\"#555\" stroke-width=\".6\"/><path d=\"M17.6 12.5 a3.5 3.5 0 0 1 0 7\" fill=\"#444\"/><circle cx=\"20.6\" cy=\"22.5\" r=\"1.1\" fill=\"#666\"/><text x=\"37.5\" y=\"18.5\" text-anchor=\"middle\" font-size=\"7.5\" font-family=\"sans-serif\" fill=\"#e6e6e6\">CA3161E</text></svg>",
+    "texte": "Boîtier DIP-16, marquage CA3161E : encoche et point = broche 1."
    }
   },
   {
@@ -7612,6 +7750,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, noir, or (10 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-noir-or"
    }
   },
   {
@@ -7627,6 +7770,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, noir, or (15 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-noir-or"
    }
   },
   {
@@ -7642,6 +7790,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, rouge, noir, or (22 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-rouge-noir-or"
    }
   },
   {
@@ -7657,6 +7810,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, orange, noir, or (33 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-orange-noir-or"
    }
   },
   {
@@ -7672,6 +7830,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : jaune, violet, noir, or (47 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "jaune-violet-noir-or"
    }
   },
   {
@@ -7687,6 +7850,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : vert, bleu, noir, or (56 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "vert-bleu-noir-or"
    }
   },
   {
@@ -7702,6 +7870,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : bleu, gris, noir, or (68 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "bleu-gris-noir-or"
    }
   },
   {
@@ -7717,6 +7890,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, marron, or (100 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-marron-or"
    }
   },
   {
@@ -7732,6 +7910,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, rouge, marron, or (120 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-rouge-marron-or"
    }
   },
   {
@@ -7747,6 +7930,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, marron, or (150 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-marron-or"
    }
   },
   {
@@ -7762,6 +7950,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, gris, marron, or (180 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-gris-marron-or"
    }
   },
   {
@@ -7777,6 +7970,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, rouge, marron, or (220 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-rouge-marron-or"
    }
   },
   {
@@ -7792,6 +7990,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, violet, marron, or (270 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-violet-marron-or"
    }
   },
   {
@@ -7807,6 +8010,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, orange, marron, or (330 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-orange-marron-or"
    }
   },
   {
@@ -7822,6 +8030,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f7f7f7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, blanc, marron, or (390 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-blanc-marron-or"
    }
   },
   {
@@ -7837,6 +8050,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : jaune, violet, marron, or (470 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "jaune-violet-marron-or"
    }
   },
   {
@@ -7852,6 +8070,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : vert, bleu, marron, or (560 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "vert-bleu-marron-or"
    }
   },
   {
@@ -7867,6 +8090,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : bleu, gris, marron, or (680 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "bleu-gris-marron-or"
    }
   },
   {
@@ -7882,6 +8110,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : gris, rouge, marron, or (820 Ω, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "gris-rouge-marron-or"
    }
   },
   {
@@ -7897,6 +8130,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, rouge, or (1 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-rouge-or"
    }
   },
   {
@@ -7927,6 +8165,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, rouge, or (1,5 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-rouge-or"
    }
   },
   {
@@ -7942,6 +8185,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, gris, rouge, or (1,8 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-gris-rouge-or"
    }
   },
   {
@@ -7957,6 +8205,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, rouge, rouge, or (2,2 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-rouge-rouge-or"
    }
   },
   {
@@ -7972,6 +8225,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, violet, rouge, or (2,7 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-violet-rouge-or"
    }
   },
   {
@@ -7987,6 +8245,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, orange, rouge, or (3,3 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-orange-rouge-or"
    }
   },
   {
@@ -8002,6 +8265,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f7f7f7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, blanc, rouge, or (3,9 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-blanc-rouge-or"
    }
   },
   {
@@ -8017,6 +8285,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : jaune, violet, rouge, or (4,7 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "jaune-violet-rouge-or"
    }
   },
   {
@@ -8032,6 +8305,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : vert, bleu, rouge, or (5,6 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "vert-bleu-rouge-or"
    }
   },
   {
@@ -8047,6 +8325,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : bleu, gris, rouge, or (6,8 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "bleu-gris-rouge-or"
    }
   },
   {
@@ -8062,6 +8345,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : gris, rouge, rouge, or (8,2 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "gris-rouge-rouge-or"
    }
   },
   {
@@ -8077,6 +8365,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, orange, or (10 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-orange-or"
    }
   },
   {
@@ -8092,6 +8385,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, rouge, orange, or (12 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-rouge-orange-or"
    }
   },
   {
@@ -8107,6 +8405,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, orange, or (15 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-orange-or"
    }
   },
   {
@@ -8122,6 +8425,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, gris, orange, or (18 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-gris-orange-or"
    }
   },
   {
@@ -8137,6 +8445,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, rouge, orange, or (22 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-rouge-orange-or"
    }
   },
   {
@@ -8152,6 +8465,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, violet, orange, or (27 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-violet-orange-or"
    }
   },
   {
@@ -8167,6 +8485,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, orange, orange, or (33 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-orange-orange-or"
    }
   },
   {
@@ -8182,6 +8505,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f7f7f7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, blanc, orange, or (39 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-blanc-orange-or"
    }
   },
   {
@@ -8197,6 +8525,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : jaune, violet, orange, or (47 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "jaune-violet-orange-or"
    }
   },
   {
@@ -8212,6 +8545,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : vert, bleu, orange, or (56 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "vert-bleu-orange-or"
    }
   },
   {
@@ -8227,6 +8565,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : gris, rouge, orange, or (82 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "gris-rouge-orange-or"
    }
   },
   {
@@ -8242,6 +8585,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, jaune, or (100 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-jaune-or"
    }
   },
   {
@@ -8257,6 +8605,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, rouge, jaune, or (120 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-rouge-jaune-or"
    }
   },
   {
@@ -8272,6 +8625,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, jaune, or (150 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-jaune-or"
    }
   },
   {
@@ -8287,6 +8645,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, gris, jaune, or (180 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-gris-jaune-or"
    }
   },
   {
@@ -8302,6 +8665,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, rouge, jaune, or (220 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-rouge-jaune-or"
    }
   },
   {
@@ -8317,6 +8685,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : rouge, violet, jaune, or (270 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "rouge-violet-jaune-or"
    }
   },
   {
@@ -8332,6 +8705,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, orange, jaune, or (330 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-orange-jaune-or"
    }
   },
   {
@@ -8347,6 +8725,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f28c00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#f7f7f7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : orange, blanc, jaune, or (390 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "orange-blanc-jaune-or"
    }
   },
   {
@@ -8362,6 +8745,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8a3fc7\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : jaune, violet, jaune, or (470 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "jaune-violet-jaune-or"
    }
   },
   {
@@ -8377,6 +8765,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : vert, bleu, jaune, or (560 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "vert-bleu-jaune-or"
    }
   },
   {
@@ -8392,6 +8785,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f5fd1\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : bleu, gris, jaune, or (680 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "bleu-gris-jaune-or"
    }
   },
   {
@@ -8407,6 +8805,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#8c8c8c\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#ffd500\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : gris, rouge, jaune, or (820 kΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "gris-rouge-jaune-or"
    }
   },
   {
@@ -8422,6 +8825,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, noir, vert, or (1 MΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-noir-vert-or"
    }
   },
   {
@@ -8437,6 +8845,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, rouge, vert, or (1,2 MΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-rouge-vert-or"
    }
   },
   {
@@ -8452,6 +8865,11 @@
     "x": 57,
     "y": 42,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#e6cf9e\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"25.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"30.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#1f9a3a\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#c9a227\"/></svg>",
+    "texte": "Bagues : marron, vert, vert, or (1,5 MΩ, ± 5 %). Lire en partant de la bague la plus proche d'une extrémité.",
+    "code": "marron-vert-vert-or"
    }
   },
   {
@@ -8511,6 +8929,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">331</text></svg>",
+    "texte": "Marquage : 331 (330 pF : 33 suivi de 1 zéro, en pF).",
+    "code": "331"
    }
   },
   {
@@ -8526,6 +8949,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">471</text></svg>",
+    "texte": "Marquage : 471 (470 pF : 47 suivi de 1 zéro, en pF).",
+    "code": "471"
    }
   },
   {
@@ -8541,6 +8969,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">681</text></svg>",
+    "texte": "Marquage : 681 (680 pF : 68 suivi de 1 zéro, en pF).",
+    "code": "681"
    }
   },
   {
@@ -8556,6 +8989,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">102</text></svg>",
+    "texte": "Marquage : 102 (1 nF : 10 suivi de 2 zéros, en pF).",
+    "code": "102"
    }
   },
   {
@@ -8571,6 +9009,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">152</text></svg>",
+    "texte": "Marquage : 152 (1,5 nF : 15 suivi de 2 zéros, en pF).",
+    "code": "152"
    }
   },
   {
@@ -8586,6 +9029,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">222</text></svg>",
+    "texte": "Marquage : 222 (2,2 nF : 22 suivi de 2 zéros, en pF).",
+    "code": "222"
    }
   },
   {
@@ -8601,6 +9049,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">332</text></svg>",
+    "texte": "Marquage : 332 (3,3 nF : 33 suivi de 2 zéros, en pF).",
+    "code": "332"
    }
   },
   {
@@ -8616,6 +9069,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">472</text></svg>",
+    "texte": "Marquage : 472 (4,7 nF : 47 suivi de 2 zéros, en pF).",
+    "code": "472"
    }
   },
   {
@@ -8631,6 +9089,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">682</text></svg>",
+    "texte": "Marquage : 682 (6,8 nF : 68 suivi de 2 zéros, en pF).",
+    "code": "682"
    }
   },
   {
@@ -8646,6 +9109,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">103</text></svg>",
+    "texte": "Marquage : 103 (10 nF : 10 suivi de 3 zéros, en pF).",
+    "code": "103"
    }
   },
   {
@@ -8661,6 +9129,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">153</text></svg>",
+    "texte": "Marquage : 153 (15 nF : 15 suivi de 3 zéros, en pF).",
+    "code": "153"
    }
   },
   {
@@ -8676,6 +9149,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">223</text></svg>",
+    "texte": "Marquage : 223 (22 nF : 22 suivi de 3 zéros, en pF).",
+    "code": "223"
    }
   },
   {
@@ -8691,6 +9169,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">473</text></svg>",
+    "texte": "Marquage : 473 (47 nF : 47 suivi de 3 zéros, en pF).",
+    "code": "473"
    }
   },
   {
@@ -8706,6 +9189,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">683</text></svg>",
+    "texte": "Marquage : 683 (68 nF : 68 suivi de 3 zéros, en pF).",
+    "code": "683"
    }
   },
   {
@@ -8721,6 +9209,11 @@
     "x": 32,
     "y": 48,
     "precision": "zone"
+   },
+   "vignette": {
+    "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"31\" y1=\"22\" x2=\"29\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><line x1=\"41\" y1=\"22\" x2=\"43\" y2=\"31\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><ellipse cx=\"36\" cy=\"13\" rx=\"14\" ry=\"11\" fill=\"#e2a33a\" stroke=\"#9c6a14\" stroke-width=\".6\"/><text x=\"36\" y=\"16.5\" text-anchor=\"middle\" font-size=\"9\" font-family=\"sans-serif\" font-weight=\"700\" fill=\"#3b2500\">104</text></svg>",
+    "texte": "Marquage : 104 (100 nF : 10 suivi de 4 zéros, en pF).",
+    "code": "104"
    }
   },
   {
