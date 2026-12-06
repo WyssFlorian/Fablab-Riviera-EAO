@@ -8295,6 +8295,466 @@
    }
   },
   {
+   "id": "cmd-bc327",
+   "nom": "Transistor BC327",
+   "valeur": "PNP",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC327",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC327",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc337",
+   "nom": "Transistor BC337",
+   "valeur": "NPN",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC337",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC337",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc517",
+   "nom": "Transistor BC517",
+   "valeur": "NPN Darlington",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC517",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC517",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc547",
+   "nom": "Transistor BC547",
+   "valeur": "NPN",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC547",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC547",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc548",
+   "nom": "Transistor BC548",
+   "valeur": "NPN",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC548",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC548",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc549",
+   "nom": "Transistor BC549",
+   "valeur": "NPN",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC549",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC549",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc550",
+   "nom": "Transistor BC550",
+   "valeur": "NPN",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC550",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC550",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc556",
+   "nom": "Transistor BC556",
+   "valeur": "PNP",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC556",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC556",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc557",
+   "nom": "Transistor BC557",
+   "valeur": "PNP",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC557",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC557",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
+   "id": "cmd-bc558",
+   "nom": "Transistor BC558",
+   "valeur": "PNP",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "Coffret de 200 transistors TO-92 (20 par modèle), à ranger dans P1",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "BC558",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BC558",
+   "dimensions": {
+    "longueur_mm": 4.8,
+    "largeur_mm": 3.8,
+    "hauteur_mm": 4.8,
+    "pas_mm": 2.54,
+    "diametre_percage_mm": 0.8
+   },
+   "montage": {
+    "broches": [
+     {
+      "nom": "1",
+      "x": 0,
+      "y": 0,
+      "fonction": "C",
+      "percage": 0.8
+     },
+     {
+      "nom": "2",
+      "x": 2.54,
+      "y": 0,
+      "fonction": "B",
+      "percage": 0.8
+     },
+     {
+      "nom": "3",
+      "x": 5.08,
+      "y": 0,
+      "fonction": "E",
+      "percage": 0.8
+     }
+    ],
+    "pas_mm": 2.54
+   },
+   "libre_service": true
+  },
+  {
    "id": "p2-capteurdetemperatureir3-5viicgy906bc-mx92yb56",
    "nom": "Capteur de température IR 3-5V IIC GY906 BCC",
    "valeur": "GY906 BCC",
