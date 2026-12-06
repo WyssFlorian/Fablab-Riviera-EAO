@@ -8300,8 +8300,11 @@
    "valeur": "GY906 BCC",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
+   "emplacement": "à ranger",
    "quantite": "1",
    "statut": "vérifié sur place",
+   "reference": "MLX90614",
+   "fiche_technique": "https://www.melexis.com/en/documents/documentation/datasheets/datasheet-mlx90614",
    "repere": {
     "x": 81.9,
     "y": 48,
@@ -8649,6 +8652,7 @@
    "quantite": "4",
    "statut": "vérifié sur place",
    "reference": "A3967",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=A3967",
    "repere": {
     "x": 85.1,
     "y": 66.5,
@@ -8709,6 +8713,7 @@
    "quantite": "1",
    "statut": "vérifié sur place",
    "reference": "TMC2208",
+   "fiche_technique": "https://www.analog.com/en/products/tmc2208.html",
    "repere": {
     "x": 64.4,
     "y": 81.7,
