@@ -23,6 +23,8 @@ export interface FicheInventaire {
   dimensions?: Dimensions;
   /** Points de montage électriques (broches, connecteurs) et trous de fixation, en mm (repris par le projet Inventaire). */
   montage?: Montage;
+  /** Pièce que chacun peut prendre sans demander, même dans un tiroir privé (Florian l'a autorisé pour cette fiche). */
+  libre_service?: true;
   /** Petite image de repère (bagues, code, boîtier), dessinée par `npm run vignettes` : la fiche technique fait foi. */
   vignette?: VignettePublique;
 }
@@ -263,6 +265,7 @@ export function reduireInventaire(
     if (montage) fiche.montage = montage;
     const vignette = lireVignette(o.vignette);
     if (vignette) fiche.vignette = vignette;
+    if (o.libre_service === true) fiche.libre_service = true;
     composants.push(fiche);
   }
   const inv: Inventaire = { date, source, composants };
@@ -277,8 +280,9 @@ export function reduireInventaire(
   return inv;
 }
 
-/** Avertissement du tiroir de la fiche (tiroir privé), s'il y en a un. */
+/** Avertissement du tiroir de la fiche (tiroir privé), s'il y en a un. Aucun pour une fiche en libre-service. */
 export function avertissementTiroir(inv: Inventaire, f: FicheInventaire): string | undefined {
+  if (f.libre_service) return undefined;
   return inv.tiroirs?.find((t) => t.id === f.tiroir)?.avertissement;
 }
 
