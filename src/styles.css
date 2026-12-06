@@ -85,6 +85,7 @@ input[type="text"], input[type="url"], input[type="number"], textarea { font: in
 .btn { font: 600 .95rem/1 var(--f-body); background: var(--accent); color: var(--accent-ink); border: 1px solid var(--accent); border-radius: 6px; padding: 10px 14px; cursor: pointer; white-space: nowrap; }
 .btn.discret { background: transparent; color: var(--accent); }
 .btn[disabled] { opacity: .5; cursor: default; }
+.btn.discret.danger-btn { color: var(--bad); border-color: var(--bad); }
 .fichier { position: relative; overflow: hidden; display: inline-block; }
 .fichier .btn { display: inline-block; }
 .fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }

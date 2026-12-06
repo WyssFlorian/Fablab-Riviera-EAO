@@ -79,3 +79,15 @@ test("l'exemple sur pile 9 V n'affiche aucun avertissement 230 V", async ({ page
   await expect(page.locator("#schema #erc")).toContainText("Aucune erreur");
   await expect(page.locator(".danger")).toHaveCount(0);
 });
+
+test("effacer le schéma (deux clics) garde la liste de pièces", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  const z = page.locator("#schema");
+  const bouton = z.getByRole("button", { name: "Effacer le schéma" });
+  await bouton.click();
+  await expect(z.locator(".schema-svg svg")).toBeVisible();
+  await z.getByRole("button", { name: "Confirmer : effacer le schéma" }).click();
+  await expect(z.locator("#erc")).toContainText("Pas encore de liaisons");
+  await expect(page.locator("#liste-pieces li").first()).toBeVisible();
+  await sansDebord(page);
+});

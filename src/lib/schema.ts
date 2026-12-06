@@ -2,7 +2,7 @@
 // la page contrôle le résultat (ERC) et le dessine. L'IA ne décide jamais seule : tout reste « à vérifier ».
 import type { Broche, Composant, Etape, Net, Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
-import { extraireJSON, prefixeReference } from "./pieces.ts";
+import { extraireJSON, normaliser, prefixeReference } from "./pieces.ts";
 import { bornesCompletes } from "./bornes.ts";
 
 /** Noms de broches de masse, même quand leur type n'est pas indiqué (une masse de module oubliée ne se voit pas). */
@@ -40,6 +40,7 @@ export function construireInviteSchema(p: Projet): string {
     "- Pour chaque composant utilisé, donne TOUTES ses broches (numéro de broche du boîtier traversant, nom, type), y compris GND, VCC et les broches inutilisées (type « non_connectee »). Types possibles : " +
       TYPES_BROCHE.join(", ") +
       ".",
+    "- Dans « composants », recopie la désignation de chaque référence telle qu'elle est dans la liste ci-dessous.",
     "- Chaque pièce électrique de la liste doit être dans le schéma avec ses broches. Si une pièce ne sert à rien dans ce schéma, ne l'invente pas : cite sa référence dans « points_a_verifier » pour qu'elle soit retirée de la liste.",
     "- Brochage : suis la fiche technique du boîtier traversant (DIP, TO-92, TO-220…). Si tu n'es pas sûr·e d'un brochage, dis-le dans « points_a_verifier ».",
     "- Chaque liaison est un net : nom court en majuscules (GND, VCC, +5V, LED_A…), classe « masse », « alimentation » ou « signal », et la liste des broches reliées. Une broche n'apparaît que dans un seul net.",
@@ -60,7 +61,7 @@ export function construireInviteSchema(p: Projet): string {
     "```json",
     JSON.stringify(
       {
-        composants: [{ ref: "R1", broches: [{ numero: "1", nom: "1", type: "passive" }, { numero: "2", nom: "2", type: "passive" }] }],
+        composants: [{ ref: "R1", designation: "Résistance", broches: [{ numero: "1", nom: "1", type: "passive" }, { numero: "2", nom: "2", type: "passive" }] }],
         composants_ajoutes: [{ ref: "C1", designation: "Condensateur céramique", valeur: "100 nF", broches: [{ numero: "1", nom: "1", type: "passive" }, { numero: "2", nom: "2", type: "passive" }] }],
         nets: [{ nom: "GND", classe: "masse", connexions: [{ ref: "C1", broche: "2" }] }],
         points_a_verifier: ["Point à vérifier avec un·e animateur·ice"],
@@ -120,6 +121,28 @@ function classeNet(nom: string, v: unknown): Net["classe"] {
   return "signal";
 }
 
+const motsSignificatifs = (t: string) =>
+  new Set(
+    normaliser(t)
+      .split(/[^a-z0-9]+/)
+      .filter((m) => m.length >= 3 && !/^(avec|pour|les|des|une|sur|sans|type|mm|boitier)$/.test(m)),
+  );
+/** La désignation recopiée par Claude parle-t-elle de la même pièce (au moins un mot significatif commun) ? */
+export function memeDesignation(a: string, b: string): boolean {
+  const ma = motsSignificatifs(a);
+  const mb = motsSignificatifs(b);
+  if (!ma.size || !mb.size) return true;
+  return [...ma].some((m) => mb.has(m) || [...mb].some((n) => m.length >= 5 && n.length >= 5 && (m.startsWith(n.slice(0, 5)) || n.startsWith(m.slice(0, 5)))));
+}
+
+/** Efface le schéma (liaisons et broches) en gardant la liste de pièces : pour repartir d'une base propre. */
+export function effacerSchema(p: Projet, maintenant = new Date()): void {
+  p.netlist = { nets: [] };
+  for (const c of p.composants) delete c.broches;
+  p.verifications = p.verifications.filter((v) => v.etape !== "schema");
+  p.historique.push({ date: maintenant.toISOString(), etape: "schema", action: "Schéma effacé (liste de pièces gardée)", par: "membre" });
+}
+
 export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
   const r = extraireJSON(texteBrut);
   if (r.erreur) return { ok: false, explication: r.explication, erreurs: [r.erreur.replace("liste de pièces", "proposition de schéma")] };
@@ -129,6 +152,7 @@ export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
   const existants = new Set(p.composants.map((c) => c.ref));
 
   const broches = new Map<string, Broche[]>();
+  const discordances: string[] = [];
   for (const x of Array.isArray(o.composants) ? o.composants.slice(0, 120) : []) {
     const c = (x ?? {}) as Record<string, unknown>;
     const ref = texte(c.ref, 8).toUpperCase();
@@ -136,9 +160,18 @@ export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
       avertissements.push(`Claude parle de ${ref || "un composant sans référence"}, absent de ta liste : ignoré.`);
       continue;
     }
+    const dit = texte(c.designation, 200);
+    const ici = p.composants.find((k) => k.ref === ref)!;
+    if (dit && !memeDesignation(dit, ici.designation)) discordances.push(`${ref} est « ${ici.designation} » dans ta liste, mais « ${dit} » dans la réponse`);
     const bs = lireBroches(c.broches);
     if (bs.length) broches.set(ref, bs);
   }
+  // une seule différence peut être une reformulation de Claude : on la signale ; plusieurs, c'est une autre liste
+  if (discordances.length === 1) avertissements.push(`À vérifier : ${discordances[0]}.`);
+  if (discordances.length > 1)
+    erreurs.push(
+      `Cette réponse ne correspond pas à ta liste de pièces actuelle : ${discordances.slice(0, 4).join(" ; ")}${discordances.length > 4 ? ` (et ${discordances.length - 4} autres)` : ""}. Elle a sans doute été faite pour une ancienne liste. Copie la nouvelle demande ci-dessus et redemande le schéma.`,
+    );
 
   const ajoutes: Composant[] = [];
   for (const x of Array.isArray(o.composants_ajoutes) ? o.composants_ajoutes.slice(0, 60) : []) {
@@ -374,7 +407,8 @@ export function controlerERC(p: Projet): PointERC[] {
 
 function controlerSecteur(p: Projet, netDe: Map<string, Net>): PointERC[] {
   const res: PointERC[] = [];
-  const fusibles = p.composants.filter((c) => /^F\d/.test(c.ref) || /fusible/i.test(c.designation));
+  // un porte-fusible n'est pas un fusible : il est dessiné en cadre autour du fusible qu'il tient
+  const fusibles = p.composants.filter((c) => !estSupport(c) && !estMecanique(c) && (/^F\d/.test(c.ref) || /fusible/i.test(c.designation)));
   if (!fusibles.length) res.push({ niveau: "erreur", message: "Secteur 230 V : aucun fusible dans le schéma. Il faut un fusible en série sur la phase, juste après l'entrée.", refs: [] });
   for (const f of fusibles) {
     const relies = (f.broches ?? []).filter((b) => netDe.has(`${f.ref}:${b.numero}`)).length;
