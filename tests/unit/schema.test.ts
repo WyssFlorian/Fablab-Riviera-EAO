@@ -160,7 +160,15 @@ test("lecture d'une réponse de Claude et intégration dans le projet", () => {
 test("réponse refusée : net vers un composant inconnu, référence ajoutée déjà prise, rien de lisible", () => {
   const p = exemple();
   assert.ok(!lireReponseSchema(reponse({ nets: [{ nom: "A", connexions: [{ ref: "Q7", broche: "1" }] }] }), p).ok);
-  assert.ok(!lireReponseSchema(reponse({ composants_ajoutes: [{ ref: "R1", designation: "Résistance" }], nets: [{ nom: "A", connexions: [{ ref: "R1", broche: "1" }] }] }), p).ok);
+  // R1 relié par Claude ET « ajouté » comme une autre pièce : impossible de savoir quelle pièce les liaisons visent
+  assert.ok(
+    !lireReponseSchema(
+      reponse({ composants: [{ ref: "R1", broches: [{ numero: "1", nom: "1" }] }], composants_ajoutes: [{ ref: "R1", designation: "Condensateur" }], nets: [{ nom: "A", connexions: [{ ref: "R1", broche: "1" }] }] }),
+      p,
+    ).ok,
+  );
+  // R1 « ajouté » alors qu'il est déjà dans la liste sous ce nom : réutilisé, pas une erreur
+  assert.ok(lireReponseSchema(reponse({ composants_ajoutes: [{ ref: "R1", designation: "Résistance" }], nets: [{ nom: "A", connexions: [{ ref: "R1", broche: "1" }] }] }), p).ok);
   assert.ok(!lireReponseSchema("Pas de JSON ici.", p).ok);
   assert.ok(!lireReponseSchema(reponse({ nets: [] }), p).ok);
 });

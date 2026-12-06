@@ -80,14 +80,20 @@ test("l'exemple sur pile 9 V n'affiche aucun avertissement 230 V", async ({ page
   await expect(page.locator(".danger")).toHaveCount(0);
 });
 
-test("effacer le schéma (deux clics) garde la liste de pièces", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+test("réinitialiser l'étape 3 (deux clics) garde les pièces et efface schéma et carte", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
   const z = page.locator("#schema");
-  const bouton = z.getByRole("button", { name: "Effacer le schéma" });
-  await bouton.click();
   await expect(z.locator(".schema-svg svg")).toBeVisible();
-  await z.getByRole("button", { name: "Confirmer : effacer le schéma" }).click();
+  const n = await page.locator("#liste-pieces li .ref").count();
+  await page.getByRole("button", { name: "Réinitialiser l'étape 3 et les suivantes" }).click();
+  await expect(z.locator(".schema-svg svg")).toBeVisible();
+  await page.getByRole("button", { name: "Confirmer : effacer l'étape 3 et les suivantes" }).click();
   await expect(z.locator("#erc")).toContainText("Pas encore de liaisons");
-  await expect(page.locator("#liste-pieces li").first()).toBeVisible();
+  await expect(page.locator("#liste-pieces li .ref")).toHaveCount(n);
+  await expect(page.locator("#resume-projet")).toContainText("Connexions0");
+  await page.getByRole("button", { name: "Réinitialiser l'étape 2 et les suivantes" }).click();
+  await page.getByRole("button", { name: "Confirmer : effacer l'étape 2 et les suivantes" }).click();
+  await expect(page.locator("#liste-pieces li .ref")).toHaveCount(0);
+  await expect(page.locator("#resume-projet")).toContainText("Composants0");
   await sansDebord(page);
 });

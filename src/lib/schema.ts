@@ -1,6 +1,6 @@
 // Étape 3 : schéma électronique. Claude propose les broches et les liaisons (netlist) ;
 // la page contrôle le résultat (ERC) et le dessine. L'IA ne décide jamais seule : tout reste « à vérifier ».
-import type { Broche, Composant, Etape, Net, Projet } from "./projet.ts";
+import { reinitialiserDepuis, type Broche, type Composant, type Etape, type Net, type Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { extraireJSON, normaliser, prefixeReference } from "./pieces.ts";
 import { bornesCompletes } from "./bornes.ts";
@@ -14,6 +14,16 @@ const REFERENCE = /^[A-Z]{1,4}[0-9]{1,4}$/;
 
 // ---------------------------------------------------------------------------
 // Invite pour Claude
+
+/** Première référence libre pour les préfixes courants (pour les composants ajoutés par Claude). */
+export function referencesLibres(p: Projet): string[] {
+  const prises = new Set(p.composants.map((c) => c.ref));
+  return ["R", "C", "D", "Q", "U", "J", "K", "F"].map((x) => {
+    let n = 1;
+    while (prises.has(`${x}${n}`)) n++;
+    return `${x}${n}`;
+  });
+}
 
 export function construireInviteSchema(p: Projet): string {
   const b = p.besoins;
@@ -32,6 +42,7 @@ export function construireInviteSchema(p: Projet): string {
     "",
     "Règles :",
     "- Pars des composants ci-dessous et garde leurs références (R1, D1…). Une pièce en quantité 2 ou plus est un seul composant dans la liste : si le schéma en utilise plusieurs, ajoute les suivants dans « composants_ajoutes » avec une nouvelle référence.",
+    `- Un composant ajouté prend une référence qui n'est PAS dans la liste, par exemple : ${referencesLibres(p).join(", ")}.`,
     "- N'ajoute jamais un composant qui existe déjà dans la liste : réutilise sa référence. Les pièces mécaniques (boîtier, vis, entretoises, fil) ne sont pas dans le schéma.",
     "- Un porte-fusible ou un support de circuit intégré n'est pas un composant à relier : ne le mets dans aucun net, il sera dessiné en cadre autour du fusible ou du circuit qu'il tient.",
     "- Découplage : un seul condensateur de 100 nF entre l'alimentation et la masse, au plus près du circuit intégré qui consomme le plus. Un par circuit seulement pour un microcontrôleur ou un circuit logique rapide (74xx, CD40xx). Un module tout fait (Arduino, ESP, carte relais) a déjà le sien : n'en ajoute pas.",
@@ -135,12 +146,9 @@ export function memeDesignation(a: string, b: string): boolean {
   return [...ma].some((m) => mb.has(m) || [...mb].some((n) => m.length >= 5 && n.length >= 5 && (m.startsWith(n.slice(0, 5)) || n.startsWith(m.slice(0, 5)))));
 }
 
-/** Efface le schéma (liaisons et broches) en gardant la liste de pièces : pour repartir d'une base propre. */
+/** Efface le schéma (liaisons, broches, pièces ajoutées par le schéma) et ce qui en dépend, en gardant la liste de pièces. */
 export function effacerSchema(p: Projet, maintenant = new Date()): void {
-  p.netlist = { nets: [] };
-  for (const c of p.composants) delete c.broches;
-  p.verifications = p.verifications.filter((v) => v.etape !== "schema");
-  p.historique.push({ date: maintenant.toISOString(), etape: "schema", action: "Schéma effacé (liste de pièces gardée)", par: "membre" });
+  reinitialiserDepuis(p, "schema", maintenant);
 }
 
 export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
@@ -174,17 +182,36 @@ export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
     );
 
   const ajoutes: Composant[] = [];
+  const cites = new Set(broches.keys());
+  const renomme = new Map<string, string>();
   for (const x of Array.isArray(o.composants_ajoutes) ? o.composants_ajoutes.slice(0, 60) : []) {
     const c = (x ?? {}) as Record<string, unknown>;
     const designation = texte(c.designation, 200);
     const ref = texte(c.ref, 8).toUpperCase();
     if (!designation) continue;
+    let refFinale = ref;
     if (!REFERENCE.test(ref) || existants.has(ref)) {
-      erreurs.push(`Composant ajouté « ${designation} » : la référence « ${ref} » est invalide ou déjà prise. Redemande le schéma.`);
-      continue;
+      const deja = p.composants.find((k) => k.ref === ref);
+      // Claude « ajoute » une pièce qui est déjà dans la liste sous cette référence : on la réutilise
+      if (deja && !cites.has(ref) && memeDesignation(designation, deja.designation)) {
+        const bs = lireBroches(c.broches);
+        if (bs.length) broches.set(ref, bs);
+        continue;
+      }
+      // référence déjà prise par une autre pièce : nouvelle référence, si les liaisons ne peuvent viser que la pièce ajoutée
+      if (cites.has(ref) || renomme.has(ref)) {
+        erreurs.push(`Composant ajouté « ${designation} » : la référence « ${ref} » est déjà prise par une autre pièce que Claude relie aussi. Redemande le schéma.`);
+        continue;
+      }
+      const prefixe = (/^[A-Z]+/.exec(ref)?.[0] ?? "") || prefixeReference(designation);
+      let n = 1;
+      while (existants.has(`${prefixe}${n}`)) n++;
+      refFinale = `${prefixe}${n}`;
+      renomme.set(ref, refFinale);
+      avertissements.push(`Claude a donné à « ${designation} » la référence ${ref || "(vide)"}, ${ref && REFERENCE.test(ref) ? "déjà prise" : "invalide"} : elle devient ${refFinale}.`);
     }
-    existants.add(ref);
-    const comp: Composant = { ref, designation, quantite: 1, source: "a_definir" };
+    existants.add(refFinale);
+    const comp: Composant = { ref: refFinale, designation, quantite: 1, source: "a_definir", origine: "schema" };
     const valeur = texte(c.valeur, 60);
     if (valeur) comp.valeur = valeur;
     const bs = lireBroches(c.broches);
@@ -208,7 +235,8 @@ export function lireReponseSchema(texteBrut: string, p: Projet): LectureSchema {
     const vues = new Set<string>();
     for (const y of Array.isArray(n.connexions) ? n.connexions.slice(0, 200) : []) {
       const c = (y ?? {}) as Record<string, unknown>;
-      const ref = texte(c.ref, 8).toUpperCase();
+      const brute = texte(c.ref, 8).toUpperCase();
+      const ref = renomme.get(brute) ?? brute;
       const broche = texte(c.broche, 10);
       if (!ref || !broche || vues.has(`${ref}:${broche}`)) continue;
       if (!existants.has(ref)) {

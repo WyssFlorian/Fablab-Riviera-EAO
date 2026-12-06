@@ -1,6 +1,6 @@
 import "./styles.css";
 import { MODULES } from "./modules.ts";
-import { creerProjet, ecrireProjet, lireProjet, nomFichier, type Mode, type Projet } from "./lib/projet.ts";
+import { creerProjet, ecrireProjet, lireProjet, nomFichier, reinitialiserDepuis, type EtapeReinitialisable, type Mode, type Projet } from "./lib/projet.ts";
 import { lireEtatMoteur } from "./lib/relais.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { PreEtude, echapper } from "./pre-etude-ui.ts";
@@ -35,6 +35,48 @@ function $(selecteur: string): HTMLElement {
 }
 
 /** Encadré « Comment ça marche ? » d'une étape, replié par défaut. */
+/** Bouton « Réinitialiser » d'une étape (deux clics : le second confirme). */
+function boutonReinit(id: EtapeReinitialisable, n: number): string {
+  return `<div class="reinit"><button class="btn discret" type="button" data-reinit="${id}" data-n="${n}">Réinitialiser l'étape ${n} et les suivantes</button></div>`;
+}
+
+function brancherReinit(): void {
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-reinit]")) {
+    const libelle = b.textContent ?? "";
+    let minuterie = 0;
+    b.addEventListener("click", () => {
+      if (!projet) return afficherMessages(["Crée ou ouvre d'abord un projet."], []);
+      const n = b.dataset.n;
+      if (b.dataset.confirmer !== "1") {
+        // premier clic : le bouton demande confirmation, puis revient à son état après 8 s
+        b.dataset.confirmer = "1";
+        b.textContent = `Confirmer : effacer l'étape ${n} et les suivantes`;
+        b.classList.add("danger-btn");
+        minuterie = window.setTimeout(() => {
+          delete b.dataset.confirmer;
+          b.textContent = libelle;
+          b.classList.remove("danger-btn");
+        }, 8000);
+        return;
+      }
+      window.clearTimeout(minuterie);
+      delete b.dataset.confirmer;
+      b.textContent = libelle;
+      b.classList.remove("danger-btn");
+      reinitialiserDepuis(projet, b.dataset.reinit as EtapeReinitialisable);
+      preEtude?.oublier();
+      afficherProjet();
+      preEtude?.rendre();
+      pieces?.rendre();
+      schema?.rendre();
+      carte?.rendre();
+      cnc?.rendre();
+      afficherMessages([], [], `Étape ${n} et suivantes réinitialisées : tout ce qu'elles avaient produit est effacé du projet. Les étapes précédentes sont gardées.`);
+      document.getElementById(`titre-${b.dataset.reinit}`)?.scrollIntoView({ block: "start" });
+    });
+  }
+}
+
 function aide(id: string): string {
   const m = MODULES.find((x) => x.id === id);
   if (!m) return "";
@@ -113,6 +155,7 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-pre-etude">
       <h2 id="titre-pre-etude">Étape 1 · Pré-étude</h2>
+      ${boutonReinit("pre-etude", 1)}
       <p class="intro">Réponds aux questions avec tes mots. Tes réponses forment déjà le cahier des charges ; Claude peut ensuite le relire, te poser les questions qui manquent et le compléter.</p>
       ${aide("pre-etude")}
       <div id="pre-etude"></div>
@@ -120,6 +163,7 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-pieces">
       <h2 id="titre-pieces">Étape 2 · Recherche de pièces</h2>
+      ${boutonReinit("pieces", 2)}
       <p class="intro">D'abord ce qu'on a dans les tiroirs du Fablab, ensuite ce qu'il faut commander. Chaque pièce garde son tiroir pour que tu la retrouves.</p>
       ${aide("pieces")}
       <div id="pieces"></div>
@@ -127,6 +171,7 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-schema">
       <h2 id="titre-schema">Étape 3 · Schéma électronique</h2>
+      ${boutonReinit("schema", 3)}
       <p class="intro">Claude relie les pièces entre elles ; la page contrôle les liaisons et dessine le schéma. Rien n'est gravé tant que le schéma n'a pas été relu.</p>
       ${aide("schema")}
       <div id="schema"></div>
@@ -134,6 +179,7 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-carte">
       <h2 id="titre-carte">Étape 4 · Carte et Gerber</h2>
+      ${boutonReinit("carte", 4)}
       <p class="intro">La page place les composants, trace les pistes côté cuivre (en double face si besoin) et prépare les fichiers Gerber. Imprime la carte à l'échelle 1 avant de graver.</p>
       ${aide("carte")}
       <div id="carte"></div>
@@ -141,6 +187,7 @@ function gabarit(): string {
 
     <section class="bloc" aria-labelledby="titre-cnc">
       <h2 id="titre-cnc">Étape 5 · G-code pour la Wegstr</h2>
+      ${boutonReinit("cnc", 5)}
       <p class="intro">La page calcule le G-code de la fraiseuse avec les réglages déjà éprouvés à l'atelier : isolation, perçages (un fichier par foret), détourage. L'IA n'écrit jamais le G-code. Tu es guidé·e fichier par fichier.</p>
       ${aide("cnc")}
       <div id="cnc"></div>
@@ -331,6 +378,7 @@ function demarrer(): void {
   cnc.rendre();
   void verifierServices();
   $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
+  brancherReinit();
   guidePremiereVisite();
 }
 
