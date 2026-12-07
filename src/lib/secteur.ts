@@ -81,7 +81,7 @@ export function textePlan230(p: Projet, plan: Plan230): string[] {
     l.push(
       x.mode === "fil souple"
         ? `${x.net} : fil souple direct entre ${listeEt(x.points)} (${x.fils} fil${x.fils > 1 ? "s" : ""}, pas de carte).`
-        : `${x.net} : ${x.points.length} raccords, ajoute un bornier (ou une borne de connexion type Wago) au lieu d'une carte.`,
+        : `${x.net} : ${x.points.length} raccords, ajoute un bornier à vis au pas de 5 mm (ou une borne de connexion type Wago) au lieu d'une carte.`,
     );
   return l;
 }
@@ -94,7 +94,7 @@ export function blocPlan230(p: Projet): string {
   if (!plan) return "";
   return `<div class="plan230" data-r="plan230">
     <h4>Proposition 230 V : deux parties séparées</h4>
-    <p class="note">La partie secteur reste à part de la basse tension. Les appareils à bornes à vis (relais statique, prise, interrupteur de panneau…) se raccordent en fil souple quand une liaison ne relie que 2 ou 3 bornes ; dès 4 bornes, un bornier. Proposition calculée par la page, à confirmer avec un·e animateur·ice.</p>
+    <p class="note">La partie secteur reste à part de la basse tension. Les appareils à bornes à vis (relais statique, prise, interrupteur de panneau…) se raccordent en fil souple quand une liaison ne relie que 2 ou 3 bornes ; dès 4 bornes, un bornier au pas de 5 mm. Sur la carte 230 V, les pistes restent à 3 mm ou plus les unes des autres partout où c'est possible, et l'étape 5 propose un fraisage d'isolement : la fraise enlève le cuivre sur 3 mm autour des pistes du secteur, contre les courts-circuits. Proposition calculée par la page, à confirmer avec un·e animateur·ice.</p>
     <ul class="liste">${textePlan230(p, plan).map((l) => `<li>${echap(l)}</li>`).join("")}</ul>
   </div>`;
 }

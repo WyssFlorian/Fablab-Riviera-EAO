@@ -29,6 +29,8 @@ export interface ResultatRoutage {
   essais: number;
   /** Ordre des nets qui a donné ce résultat. */
   ordre?: string[];
+  /** Carte 230 V : toutes les pistes ont tenu l'écart secteur (3 mm), pas seulement celles du secteur. */
+  ecart_large?: boolean;
 }
 
 const DIRS: [number, number][] = [
@@ -437,6 +439,19 @@ export function routerCarte(p: Projet, options: { grille?: number; budgetMs?: nu
 
   const g = options.grille ?? 0.25;
   const budget = options.budgetMs ?? 4000;
+  // Carte 230 V (Florian, 6.12.2026) : pistes à au moins ecart_secteur_mm (3 mm) les unes des autres partout
+  // où c'est possible. On essaie d'abord avec cet écart pour toutes les pistes, et on ne garde l'écart normal
+  // pour la basse tension que s'il évite des ponts.
+  if (secteur.size && r.ecart_mm < r.ecart_secteur_mm) {
+    const large = essayerOrdres({ ...ctx, r: { ...r, ecart_mm: r.ecart_secteur_mm } }, [...ordres], parLongueur, g, budget / 2);
+    if (!large.ponts.length) return { ...large, ecart_large: true };
+    const normal = essayerOrdres(ctx, ordres, parLongueur, g, budget / 2);
+    return normal.ponts.length < large.ponts.length ? normal : { ...large, ecart_large: true };
+  }
+  return essayerOrdres(ctx, ordres, parLongueur, g, budget);
+}
+
+function essayerOrdres(ctx: Contexte, ordres: string[][], parLongueur: string[], g: number, budget: number): ResultatRoutage {
   const t0 = Date.now();
   let meilleur: ResultatRoutage | null = null;
   let essais = 0;

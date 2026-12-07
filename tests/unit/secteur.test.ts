@@ -89,3 +89,49 @@ test("projet basse tension : pas de proposition", () => {
   assert.equal(plan230(p), undefined);
   assert.equal(blocPlan230(p), "");
 });
+
+test("bornier 230 V : pas de 5 mm entre les bornes", async () => {
+  const { choisirEmpreinte } = await import("../../src/lib/empreintes.ts");
+  const b = (designation: string) => choisirEmpreinte(comp("J9", designation, [["1", "1"], ["2", "2"], ["3", "3"]]));
+  const e = b("Bornier à vis 3 points pas 5 mm");
+  assert.match(e.nom, /5 mm/);
+  assert.equal(Math.abs(e.pastilles[1]!.x - e.pastilles[0]!.x + (e.pastilles[1]!.y - e.pastilles[0]!.y)), 5);
+  assert.match(b("Bornier secteur 3 points").nom, /points 5 mm/);
+  assert.match(b("Bornier à vis 3 points").nom, /5,08 mm/);
+});
+
+test("carte 230 V : routage avec 3 mm entre toutes les pistes quand c'est possible", async () => {
+  const { placerEtRouter } = await import("../../src/lib/etape-carte.ts");
+  const p = tempereuse();
+  const b = placerEtRouter(p, undefined, new Date("2026-12-06T12:00:00Z"));
+  assert.equal(typeof b.ecartLarge, "boolean");
+  assert.match(p.historique.at(-1)!.action, /mm ou plus|écart normal/);
+});
+
+test("G-code 230 V : fraisage d'isolement autour du secteur, loin de la basse tension", async () => {
+  const { placerEtRouter } = await import("../../src/lib/etape-carte.ts");
+  const { fichiersCNC, verifierWegstr, REGLAGES_CNC } = await import("../../src/lib/gcode.ts");
+  const { composantsPlaces, netsSecteur } = await import("../../src/lib/carte.ts");
+  const p = tempereuse();
+  placerEtRouter(p, undefined, new Date("2026-12-06T12:00:00Z"));
+  const fs = fichiersCNC(p, "t");
+  const iso = fs.find((f) => /isolement-230V/.test(f.nom));
+  assert.ok(iso, fs.map((f) => f.nom).join(", "));
+  assert.equal(fs.indexOf(iso!), fs.findIndex((f) => /isolation/.test(f.nom)) + 1);
+  assert.deepEqual(verifierWegstr(iso!.contenu), []);
+  const W = p.carte.largeur_mm!;
+  const secteur = netsSecteur(p);
+  const bt = composantsPlaces(p).flatMap((c) => c.pastilles).filter((q) => !secteur.has(q.net ?? ""));
+  let min = Infinity;
+  let coupe = false;
+  for (const l of iso!.contenu.split("\n")) {
+    if (/^G1 Z-/.test(l)) coupe = true;
+    if (/^G0 Z/.test(l)) coupe = false;
+    const m = /^G1 X([-\d.]+) Y([-\d.]+)/.exec(l);
+    if (!m || !coupe) continue;
+    const x = W - Number(m[1]);
+    const y = Number(m[2]);
+    for (const q of bt) min = Math.min(min, Math.hypot(x - q.x, y - q.y) - q.diametre / 2);
+  }
+  assert.ok(min >= REGLAGES_CNC.fraise_detourage / 2 + 0.2, `fraise à ${min} mm d'une pastille basse tension`);
+});
