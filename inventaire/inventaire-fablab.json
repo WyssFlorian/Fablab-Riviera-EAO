@@ -1,5 +1,5 @@
 {
- "date": "2026-12-06",
+ "date": "2026-12-07",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -13823,6 +13823,82 @@
     "hauteur_mm": 8.6,
     "pas_mm": 2.54,
     "diametre_percage_mm": 0.8
+   }
+  },
+  {
+   "id": "cmd-joystick-ky-023",
+   "nom": "Module joystick 2 axes KY-023 / HW-504 (type PS2)",
+   "valeur": "3,3–5 V, 2 axes analogiques + bouton",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "KY-023",
+   "dimensions": {
+    "longueur_mm": 35,
+    "largeur_mm": 32,
+    "pas_mm": 2.54
+   }
+  },
+  {
+   "id": "cmd-cosse-pcb-4-8mm",
+   "nom": "Cosse à souder PCB (languette) 4,8 mm",
+   "valeur": "Languette 4,8 mm",
+   "famille": "Connecteurs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "100 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "dimensions": {
+    "longueur_mm": 13,
+    "largeur_mm": 5
+   }
+  },
+  {
+   "id": "cmd-cosse-pcb-6-3mm",
+   "nom": "Cosse à souder PCB (languette) 6,3 mm",
+   "valeur": "Languette 6,3 mm",
+   "famille": "Connecteurs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "100 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "dimensions": {
+    "longueur_mm": 13,
+    "largeur_mm": 6
+   }
+  },
+  {
+   "id": "cmd-jack-3-5-pj-322",
+   "nom": "Prise jack 3,5 mm femelle stéréo PJ-322 (PCB)",
+   "valeur": "Jack 3,5 mm stéréo, 5 broches",
+   "famille": "Connecteurs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "50 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "PJ-322",
+   "dimensions": {
+    "longueur_mm": 12.5,
+    "largeur_mm": 7,
+    "hauteur_mm": 6
+   }
+  },
+  {
+   "id": "cmd-embase-dc-005",
+   "nom": "Embase d'alimentation DC-005 5,5 × 2,1 mm (coudée, PCB)",
+   "valeur": "Jack DC 5,5 × 2,1 mm, coudé 90°",
+   "famille": "Connecteurs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "DC-005",
+   "dimensions": {
+    "longueur_mm": 14.2,
+    "largeur_mm": 9,
+    "hauteur_mm": 11
    }
   }
  ],
