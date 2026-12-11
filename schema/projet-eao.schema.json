@@ -74,6 +74,7 @@
           "ref": { "$ref": "#/definitions/reference" },
           "designation": { "type": "string", "minLength": 1, "maxLength": 200 },
           "origine": { "description": "« schema » : pièce ajoutée par le schéma (retirée quand on réinitialise le schéma).", "enum": ["schema"] },
+          "pose": { "description": "« fils » : pièce déportée, reliée à la carte par des fils et un bornier ; « carte » : soudée sur la carte. Absent : choix par défaut de la page.", "enum": ["carte", "fils"] },
           "valeur": { "type": "string", "maxLength": 60 },
           "empreinte": { "type": "string", "maxLength": 120 },
           "broches": {

@@ -152,6 +152,8 @@ details[open] summary { margin-bottom: 10px; }
 #invite { font: .8rem/1.45 var(--f-mono); }
 .sortie-ia { white-space: pre-wrap; background: var(--info-bg); border-left: 4px solid var(--info); border-radius: 6px; padding: 12px 14px; font-size: .95rem; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; }
 .reformulation { font-size: 1.05rem; border-left: 3px solid var(--accent); padding-left: 12px; }
+.liste-pose { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 4px; max-height: 18rem; overflow-y: auto; }
+.liste-pose label { display: inline-flex; gap: 4px; align-items: center; min-width: 6.5em; }
 .liste { margin: 0; padding-left: 1.2em; display: grid; gap: 3px; }
 .liste.a-verifier li::marker { content: "⚠ "; color: var(--warn); }
 .questions-ouvertes { display: grid; gap: 10px; background: var(--warn-bg); border-radius: 6px; padding: 12px; }

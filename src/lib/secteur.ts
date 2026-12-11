@@ -5,16 +5,11 @@
 // sous une même borne à vis), « triple » = 3 fils ou plus (4 points et plus). Confirmé par Florian le 7.12.2026 :
 // au plus 2 fils par borne à vis.
 import type { Composant, Projet } from "./projet.ts";
-import { netsSecteur } from "./carte.ts";
+import { aBornesAVis, netsSecteur } from "./carte.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { composantsSchema, estSupport } from "./schema.ts";
 
-/** Appareil 230 V à bornes à vis ou monté en façade : raccordé par des fils, pas soudé sur une carte. */
-const A_BORNES = /relais statique|\bSSR\b|contacteur|\bprise\b|\bfiche\b|interrupteur (à bascule|rond|de panneau|à levier secteur|lumineux)|porte-fusible de panneau|bornier de terre|\bwago\b|\blampe\b|\bampoule\b|\bplaque\b|r[ée]sistance chauffante|\bmoteur\b|ventilateur 230|transformateur (de|sur) (rail|panneau)|bo[iî]tier rail|disjoncteur|embase (secteur|IEC|C1[34])/i;
-
-export function aBornesAVis(c: Composant): boolean {
-  return A_BORNES.test(c.designation) && !/pour circuit imprim[ée]|\bCI\b|\bPCB\b/i.test(c.designation);
-}
+export { aBornesAVis };
 
 export interface Liaison230 {
   net: string;

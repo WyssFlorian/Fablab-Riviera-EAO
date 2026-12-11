@@ -96,6 +96,11 @@ export function arrondi(v: number, pas = 1e-4): number {
 export function indexNets(p: Projet): Map<string, Net> {
   const m = new Map<string, Net>();
   for (const n of p.netlist.nets) for (const x of n.connexions) m.set(`${x.ref}:${x.broche}`, n);
+  if (p.netlist.nets.length)
+    for (const x of raccordsFils(p).connexions) {
+      const n = p.netlist.nets.find((k) => k.nom === x.net);
+      if (n) m.set(`${x.ref}:${x.broche}`, n);
+    }
   return m;
 }
 
@@ -105,9 +110,162 @@ export function indexNets(p: Projet): Map<string, Net> {
  * prend la place du circuit, qui ne compte qu'une fois.
  */
 export function composantsCarte(p: Projet): Composant[] {
+  const r = raccordsFils(p);
+  return [...composantsAvecBroches(p).filter((c) => !r.deportes.has(c.ref)), ...r.borniers];
+}
+
+/** Pièces du schéma que la personne peut poser sur la carte ou relier par des fils (étape 4). */
+export function piecesAPoser(p: Projet): Composant[] {
+  const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((x) => x.ref)));
+  return composantsAvecBroches(p).filter((c) => relies.has(c.ref));
+}
+
+/** Change la pose d'une pièce ; le placement et le routage d'avant ne valent plus. */
+export function changerPose(p: Projet, ref: string, fils: boolean): boolean {
+  const c = p.composants.find((x) => x.ref === ref);
+  if (!c) return false;
+  c.pose = fils ? "fils" : "carte";
+  const avait = p.carte.placements.length > 0;
+  p.carte.placements = [];
+  p.carte.pistes = [];
+  p.carte.ponts = [];
+  return avait;
+}
+
+function composantsAvecBroches(p: Projet): Composant[] {
   const ecartes = new Set<string>();
   for (const [support, tenu] of supportsTenus(p)) ecartes.add(/fusible/i.test(tenu.designation) || /^F\d/.test(tenu.ref) ? tenu.ref : support);
   return p.composants.filter((c) => c.broches?.length && !ecartes.has(c.ref));
+}
+
+// ------------------------------------------------------------------ pièces déportées par fils
+// Retour d'un testeur (11.12.2026) : piles, LED WS2812, potentiomètre, boutons… ne vont pas toujours sur la carte.
+// Une pièce « par fils » n'a pas d'empreinte : la page met à sa place un bornier (repère X1, X2…) où arrivent ses fils,
+// sauf si le schéma a déjà un connecteur sur la carte pour ces liaisons.
+
+/** Appareil 230 V à bornes à vis ou monté en façade : raccordé par des fils, pas soudé sur une carte. */
+const A_BORNES = /relais statique|\bSSR\b|contacteur|\bprise\b|\bfiche\b|interrupteur (à bascule|rond|de panneau|à levier secteur|lumineux)|porte-fusible de panneau|bornier de terre|\bwago\b|\blampe\b|\bampoule\b|\bplaque\b|r[ée]sistance chauffante|\bmoteur\b|ventilateur 230|transformateur (de|sur) (rail|panneau)|bo[iî]tier rail|disjoncteur|embase (secteur|IEC|C1[34])/i;
+const POUR_CI = /pour circuit imprim[ée]|\bCI\b|\bPCB\b/i;
+
+export function aBornesAVis(c: Composant): boolean {
+  const nom = c.designation.replace(/\([^)]*\)/g, " ");
+  return A_BORNES.test(nom) && !POUR_CI.test(nom);
+}
+
+/** Pièces reliées par des fils sauf avis contraire : piles, moteurs, rubans de LED, haut-parleurs… */
+const DEPORTE = /\bpiles?\b|\bbatterie|\baccus?\b|\bLiPo\b|\bmoteur|haut-parleur|ventilateur|ruban|bande (de )?LED|anneau (de )?LED|matrice (de )?LED|WS281\d|SK6812|NeoPixel|\bsonde\b|panneau solaire|[ée]lectrovanne|\bpompe\b|\bservo/i;
+
+/** Choix par défaut quand la personne n'a rien choisi. */
+export function deporteParDefaut(c: Composant): boolean {
+  // le nom sans ses précisions entre parenthèses : « Diode 1N4007 (roue libre du ventilateur) » reste sur la carte
+  const nom = c.designation.replace(/\([^)]*\)/g, " ");
+  if (estConnecteur(c) || /^(clip|support|porte|diode|r[ée]sistance|condensateur|transistor|relais\b(?! statique))/i.test(nom.trim())) return aBornesAVis(c);
+  return aBornesAVis(c) || (DEPORTE.test(nom) && !POUR_CI.test(nom));
+}
+
+export function estDeporte(c: Composant): boolean {
+  return c.pose ? c.pose === "fils" : deporteParDefaut(c);
+}
+
+const CONNECTEUR = /connecteur|bornier|borne à vis|barrette|header|\bjack\b|wago|embase/i;
+const estConnecteur = (c: Composant) => /^(J|X)\d/.test(c.ref) || CONNECTEUR.test(c.designation);
+
+export interface GroupeFils {
+  /** Pièces déportées reliées entre elles (piles en série, par exemple). */
+  refs: string[];
+  /** Bornier ajouté par la page (X1…), s'il en faut un. */
+  bornier?: string;
+  /** Connecteurs du schéma déjà sur la carte, où arrivent les autres fils. */
+  connecteurs: string[];
+  /** Liaisons qui partent de la carte vers ces pièces. */
+  nets: string[];
+}
+
+export interface RaccordsFils {
+  deportes: Set<string>;
+  borniers: Composant[];
+  /** Broches des borniers ajoutés, avec leur net. */
+  connexions: { ref: string; broche: string; net: string }[];
+  groupes: GroupeFils[];
+}
+
+export function raccordsFils(p: Projet): RaccordsFils {
+  const base = composantsAvecBroches(p);
+  const deportes = new Set(base.filter(estDeporte).map((c) => c.ref));
+  const res: RaccordsFils = { deportes, borniers: [], connexions: [], groupes: [] };
+  if (!deportes.size) return res;
+  const parRef = new Map(base.map((c) => [c.ref, c]));
+  const surCarte = (ref: string) => parRef.has(ref) && !deportes.has(ref);
+  const netsDe = new Map<string, Set<string>>();
+  for (const n of p.netlist.nets) for (const x of n.connexions) netsDe.set(x.ref, (netsDe.get(x.ref) ?? new Set()).add(n.nom));
+  // groupes : pièces déportées reliées entre elles par une liaison qui ne passe pas par la carte (piles en série)
+  const parent = new Map([...deportes].map((r) => [r, r]));
+  const racine = (r: string): string => (parent.get(r) === r ? r : racine(parent.get(r)!));
+  for (const n of p.netlist.nets) {
+    if (n.connexions.some((x) => surCarte(x.ref))) continue;
+    const ds = [...new Set(n.connexions.map((x) => x.ref).filter((r) => deportes.has(r)))];
+    for (const d of ds.slice(1)) parent.set(racine(d), racine(ds[0]!));
+  }
+  const groupes = new Map<string, string[]>();
+  for (const r of deportes) groupes.set(racine(r), [...(groupes.get(racine(r)) ?? []), r]);
+  const pris = new Set(p.composants.map((c) => c.ref));
+  let numero = 1;
+  const secteur = netsSecteur(p);
+  const liste = [...groupes.values()].map((refs) => {
+    refs.sort((a, b) => a.localeCompare(b, "fr", { numeric: true }));
+    const netsGroupe = new Set(refs.flatMap((r) => [...(netsDe.get(r) ?? [])]));
+    // liaisons qui vont jusqu'à la carte (une liaison entre pièces déportées seulement reste un fil, hors carte)
+    const nets = p.netlist.nets.filter((n) => netsGroupe.has(n.nom) && n.connexions.some((x) => surCarte(x.ref))).map((n) => n.nom);
+    return { refs, nets };
+  });
+  // Un connecteur du schéma déjà sur la carte sert au groupe dont il couvre le mieux les liaisons
+  // (bornier des piles : il couvre toutes celles des piles, mais pas le signal de la LED).
+  const connecteurDe = new Map<string, number>();
+  for (const k of base.filter((c) => surCarte(c.ref) && estConnecteur(c))) {
+    const nk = netsDe.get(k.ref) ?? new Set<string>();
+    let meilleur = -1;
+    let score = 0;
+    liste.forEach((g, i) => {
+      const communs = g.nets.filter((n) => nk.has(n)).length;
+      if (!communs) return;
+      const mots = g.refs.flatMap((r) => [r, (parRef.get(r)!.designation.match(/^\p{L}+/u)?.[0] ?? "").slice(0, 4)]).filter((m) => m.length > 1);
+      const nomme = mots.some((m) => new RegExp(`\\b${m}`, "i").test(k.designation)) ? 1 : 0;
+      const sc = communs / g.nets.length + nomme;
+      if (sc > score) [meilleur, score] = [i, sc];
+    });
+    if (meilleur >= 0) connecteurDe.set(k.ref, meilleur);
+  }
+  liste.forEach(({ refs, nets }, i) => {
+    const connecteurs = [...connecteurDe].filter(([, g]) => g === i).map(([k]) => k);
+    const couverts = new Set(connecteurs.flatMap((k) => [...(netsDe.get(k) ?? [])]));
+    const g: GroupeFils = { refs, connecteurs, nets };
+    const broches = nets.filter((n) => !couverts.has(n));
+    if (broches.length) {
+      while (pris.has(`X${numero}`)) numero++;
+      const ref = `X${numero++}`;
+      g.bornier = ref;
+      const pas5 = broches.some((n) => secteur.has(n)) ? ", pas 5 mm" : "";
+      res.borniers.push({
+        ref,
+        designation: `Bornier à vis ${broches.length} point${broches.length > 1 ? "s" : ""}${pas5} (fils vers ${refs.join(", ")})`,
+        quantite: 1,
+        source: "a_definir",
+        broches: broches.map((n, i) => ({ numero: String(i + 1), nom: n, type: "passive" })),
+      });
+      broches.forEach((n, i) => res.connexions.push({ ref, broche: String(i + 1), net: n }));
+    }
+    res.groupes.push(g);
+  });
+  return res;
+}
+
+/** Liaisons vues depuis la carte : sans les pièces déportées, avec les borniers ajoutés. */
+export function netsCarte(p: Projet): Net[] {
+  const r = raccordsFils(p);
+  return p.netlist.nets.map((n) => ({
+    ...n,
+    connexions: [...n.connexions.filter((x) => !r.deportes.has(x.ref)), ...r.connexions.filter((x) => x.net === n.nom).map(({ ref, broche }) => ({ ref, broche }))],
+  }));
 }
 
 /** Composants placés d'après p.carte.placements (ceux sans placement sont ignorés). */
@@ -200,9 +358,10 @@ export function placerAutomatiquement(p: Projet, r = regles(p)): ResultatPlaceme
   let W = fixe ? p.besoins.contraintes.largeur_max_mm! : Math.max(30, Math.sqrt((aire * 4) / 3));
   let H = fixe ? p.besoins.contraintes.hauteur_max_mm! : Math.max(24, W * 0.75);
 
-  const liens = (ref: string) => new Set(comps.filter((c) => c.ref !== ref).filter((c) => p.netlist.nets.some((n) => n.connexions.some((x) => x.ref === ref) && n.connexions.some((x) => x.ref === c.ref))).map((c) => c.ref));
+  const nets = netsCarte(p);
+  const liens = (ref: string) => new Set(comps.filter((c) => c.ref !== ref).filter((c) => nets.some((n) => n.connexions.some((x) => x.ref === ref) && n.connexions.some((x) => x.ref === c.ref))).map((c) => c.ref));
   const voisins = new Map(comps.map((c) => [c.ref, liens(c.ref)]));
-  const auBord = (c: Composant) => ["J", "BT", "F", "M"].includes(familleSymbole(c));
+  const auBord = (c: Composant) => ["J", "X", "BT", "F", "M"].includes(familleSymbole(c));
 
   for (let essai = 0; essai < 6; essai++) {
     const poses: ComposantPlace[] = [];

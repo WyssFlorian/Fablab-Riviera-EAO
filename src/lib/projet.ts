@@ -21,6 +21,8 @@ export interface Composant {
   designation: string;
   /** « schema » : ajoutée par l'étape schéma (retirée quand on réinitialise le schéma). */
   origine?: "schema";
+  /** Étape 4 : « fils » = pièce déportée, reliée à la carte par des fils (via un bornier) ; absent = choix par défaut de la page. */
+  pose?: "carte" | "fils";
   valeur?: string;
   empreinte?: string;
   broches?: Broche[];
