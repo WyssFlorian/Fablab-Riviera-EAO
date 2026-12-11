@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { creerProjet, type Composant, type Projet } from "../../src/lib/projet.ts";
-import { changerPose, composantsCarte, deporteParDefaut, indexNets, netsCarte, raccordsFils } from "../../src/lib/carte.ts";
+import { changerPose, composantsCarte, deporteParDefaut, estDeporte, indexNets, netsCarte, piecesAPoser, poseFilsPossible, raccordsFils } from "../../src/lib/carte.ts";
 import { placerEtRouter } from "../../src/lib/etape-carte.ts";
 import { controlerDRC } from "../../src/lib/drc.ts";
 import { construireInviteCarte, lireReponseCarte } from "../../src/lib/conseil-carte.ts";
@@ -98,4 +98,25 @@ test("liste de pièces : Claude peut dire « pose : fils »", () => {
   const l = lireReponsePieces('```json\n{"pieces":[{"designation":"Pile AA","quantite":2,"role":"alim","pose":"fils"},{"designation":"Potentiomètre","quantite":1,"role":"réglage","pose":"bof"}],"points_a_verifier":[]}\n```', []);
   assert.equal(l.liste!.pieces[0]!.pose, "fils");
   assert.equal(l.liste!.pieces[1]!.pose, undefined);
+});
+
+test("jamais par fils : résistance < 1 W, diode, circuit à plus de 4 pattes (Florian, 11.12.2026)", () => {
+  const ok = (d: string, n = 2) => poseFilsPossible(comp("Z1", d, n));
+  assert.ok(!ok("Résistance 330 Ω 1/4 W"));
+  assert.ok(!ok("Résistance 1 kΩ"));
+  assert.ok(!ok("Résistance 0,5 W"));
+  assert.ok(ok("Résistance de puissance 5 W"));
+  assert.ok(ok("Résistance chauffante 230 V"));
+  assert.ok(!ok("Diode 1N4007"));
+  assert.ok(!ok("1N4148"));
+  assert.ok(!ok("Pont de diodes 2 A", 4));
+  assert.ok(ok("LED rouge 5 mm"));
+  assert.ok(!ok("Microcontrôleur ATtiny85 (DIP-8)", 8));
+  assert.ok(ok("LED RGB adressable WS2812", 4));
+  const p = veilleuse();
+  const r1 = p.composants.find((c) => c.ref === "R1")!;
+  r1.pose = "fils";
+  assert.equal(estDeporte(r1), false);
+  const refs = piecesAPoser(p).map((c) => c.ref);
+  assert.ok(!refs.includes("R1") && !refs.includes("U1") && refs.includes("RV1") && refs.includes("D1"));
 });

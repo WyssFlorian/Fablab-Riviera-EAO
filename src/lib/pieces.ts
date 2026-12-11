@@ -638,7 +638,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     secteur
       ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), des borniers à vis au pas de 5 mm pour la partie 230 V (écris « pas 5 mm » dans la désignation), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
       : "",
-    "- « pose » : « fils » pour une pièce hors de la carte, reliée par des fils (piles, ruban ou LED déportée, moteur, haut-parleur, bouton ou potentiomètre en façade du boîtier), surtout si le cahier des charges le demande ; « carte » pour une pièce soudée sur la carte. La page met un bornier sur la carte pour ses fils.",
+    "- « pose » : « fils » pour une pièce hors de la carte, reliée par des fils (piles, ruban ou LED déportée, moteur, haut-parleur, bouton ou potentiomètre en façade du boîtier), surtout si le cahier des charges le demande ; « carte » pour une pièce soudée sur la carte. La page met un bornier sur la carte pour ses fils. Jamais « fils » pour une résistance de moins de 1 W, une diode ou un composant à plus de 4 pattes (circuit intégré…).",
     "- Si une information manque pour choisir, ne l'invente pas : mets la question dans « points_a_verifier ».",
     ...avertis.map((t) => `- Tiroir ${t.id} : ${t.avertissement} Si tu proposes une pièce de ce tiroir, ajoute ce rappel dans « points_a_verifier ».`),
     "- Règles d'atelier du Fablab :",
