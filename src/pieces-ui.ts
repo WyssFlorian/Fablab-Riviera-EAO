@@ -52,6 +52,7 @@ import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur
 import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { vignette } from "./lib/vignettes.ts";
+import { raccordsFils } from "./lib/carte.ts";
 import { noteStock, quantiteAffichee } from "./lib/pieces.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
@@ -362,6 +363,14 @@ export class Pieces {
       return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${note}${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
         <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(nomRefs)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(refs.join(","))}" aria-label="Retirer ${echapper(nomRefs)}">Retirer</button></span></li>`;
     });
+    // borniers ajoutés par l'étape 4 pour les pièces « par fils » (Florian, 11.12.2026)
+    const prives = (x: FicheInventaire) => /^P\d/.test(x.tiroir ?? "");
+    for (const b of raccordsFils(p).borniers) {
+      const grand = /pas 5 mm/.test(b.designation);
+      const f = this.fiches.find((x) => !prives(x) && (grand ? /borniers? à vis.*grands/i : /borniers? à vis pour circuit imprim/i).test(x.nom));
+      const ou = f ? `<span class="puce ok">${echapper(emplacement(f))}</span>` : `<span class="puce none">À définir</span>`;
+      lignes.push(`<li class="ajoute-fils"><span class="ref">${echapper(b.ref)}</span><div class="fiche"><b>${echapper(b.designation)}</b> × 1<span class="ou">${ou}</span><span class="note">Ajouté par l'étape 4 pour les pièces reliées par des fils. Pour le retirer, décoche « par fils » à l'étape 4.</span></div></li>`);
+    }
     const complements = complementsStock(p, this.fiches);
     zone.innerHTML = `
       <h3>Pièces de ta carte</h3>

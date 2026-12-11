@@ -92,5 +92,8 @@ test("une pièce cochée « par fils » quitte la carte et laisse un bornier", a
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");
   await expect(z.locator(".carte-svg svg")).toContainText("X1");
   await expect(z.locator('[data-pose="D1"]')).toBeChecked();
+  // le bornier rejoint la liste de pièces (étape 2)
+  await expect(page.locator("#liste-pieces li.ajoute-fils")).toContainText("X1");
+  await expect(page.locator("#liste-pieces li.ajoute-fils")).toContainText("fils vers D1");
   await sansDebord(page);
 });

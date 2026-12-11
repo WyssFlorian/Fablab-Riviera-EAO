@@ -152,8 +152,9 @@ export function aBornesAVis(c: Composant): boolean {
   return A_BORNES.test(nom) && !POUR_CI.test(nom);
 }
 
-/** Pièces reliées par des fils sauf avis contraire : piles, moteurs, rubans de LED, haut-parleurs… */
-const DEPORTE = /\bpiles?\b|\bbatterie|\baccus?\b|\bLiPo\b|\bmoteur|haut-parleur|ventilateur|ruban|bande (de )?LED|anneau (de )?LED|matrice (de )?LED|WS281\d|SK6812|NeoPixel|\bsonde\b|panneau solaire|[ée]lectrovanne|\bpompe\b|\bservo/i;
+/** Pièces reliées par des fils sauf avis contraire : moteurs, rubans de LED, haut-parleurs… */
+// Les piles ne sont pas cochées d'office (Florian, 11.12.2026) : un support de pile peut être soudé sur la carte.
+const DEPORTE = /\bmoteur|haut-parleur|ventilateur|ruban|bande (de )?LED|anneau (de )?LED|matrice (de )?LED|WS281\d|SK6812|NeoPixel|\bsonde\b|panneau solaire|[ée]lectrovanne|\bpompe\b|\bservo/i;
 
 /** Choix par défaut quand la personne n'a rien choisi. */
 export function deporteParDefaut(c: Composant): boolean {

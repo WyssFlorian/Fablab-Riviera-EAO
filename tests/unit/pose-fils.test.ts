@@ -25,6 +25,8 @@ function veilleuse(avecJ5 = true): Projet {
     comp("SW1", "Bouton poussoir 6 mm", 2),
   ];
   if (avecJ5) p.composants.push(comp("J5", "Bornier à vis 2 points (piles)", 2));
+  // piles : pas cochées d'office (Florian, 11.12.2026), ici la personne les a mises « par fils »
+  for (const c of p.composants) if (/^BT/.test(c.ref)) c.pose = "fils";
   const n = (nom: string, ...c: string[]) => ({ nom, classe: "signal" as const, connexions: c.map((x) => ({ ref: x.split(".")[0]!, broche: x.split(".")[1]! })) });
   p.netlist = {
     nets: [
@@ -40,11 +42,11 @@ function veilleuse(avecJ5 = true): Projet {
   return p;
 }
 
-test("par défaut : piles et WS2812 par fils ; potentiomètre, bouton et diode de roue libre sur la carte", () => {
+test("par défaut : WS2812 par fils ; piles, potentiomètre, bouton et diode de roue libre sur la carte", () => {
   const p = veilleuse();
   const d = (ref: string) => deporteParDefaut(p.composants.find((c) => c.ref === ref)!);
-  assert.ok(d("BT1") && d("BT2") && d("D1"));
-  assert.ok(!d("RV1") && !d("SW1") && !d("U1") && !d("J5"));
+  assert.ok(d("D1"));
+  assert.ok(!d("BT1") && !d("BT2") && !d("RV1") && !d("SW1") && !d("U1") && !d("J5"));
   assert.ok(!deporteParDefaut(comp("D9", "Diode 1N4007 (roue libre du ventilateur)", 2)));
   assert.ok(!deporteParDefaut(comp("J9", "Barrette mâle 3 broches (prise du ventilateur)", 3)));
   assert.ok(deporteParDefaut(comp("M1", "Ventilateur de PC 5 V", 2)));
