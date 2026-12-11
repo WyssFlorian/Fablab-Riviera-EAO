@@ -2,7 +2,8 @@
 // et de raccorder les appareils à bornes à vis en fil souple plutôt que par une carte.
 // Règle de Florian (6.12.2026) : liaison simple ou double → fil souple ; triple ou plus → bornier.
 // Une liaison relie des points ; « simple » = 1 fil (2 points), « double » = 2 fils (3 points, deux fils
-// sous une même borne à vis), « triple » = 3 fils ou plus (4 points et plus). Interprétation à confirmer.
+// sous une même borne à vis), « triple » = 3 fils ou plus (4 points et plus). Confirmé par Florian le 7.12.2026 :
+// au plus 2 fils par borne à vis.
 import type { Composant, Projet } from "./projet.ts";
 import { netsSecteur } from "./carte.ts";
 import { concerneSecteur } from "./pre-etude.ts";
@@ -80,7 +81,7 @@ export function textePlan230(p: Projet, plan: Plan230): string[] {
   for (const x of plan.liaisons)
     l.push(
       x.mode === "fil souple"
-        ? `${x.net} : fil souple direct entre ${listeEt(x.points)} (${x.fils} fil${x.fils > 1 ? "s" : ""}, pas de carte).`
+        ? `${x.net} : fil souple direct entre ${listeEt(x.points)} (${x.fils} fil${x.fils > 1 ? "s" : ""}, pas de carte, au plus 2 fils par borne).`
         : `${x.net} : ${x.points.length} raccords, ajoute un bornier à vis au pas de 5 mm (ou une borne de connexion type Wago) au lieu d'une carte.`,
     );
   return l;
@@ -94,7 +95,7 @@ export function blocPlan230(p: Projet): string {
   if (!plan) return "";
   return `<div class="plan230" data-r="plan230">
     <h4>Proposition 230 V : deux parties séparées</h4>
-    <p class="note">La partie secteur reste à part de la basse tension. Les appareils à bornes à vis (relais statique, prise, interrupteur de panneau…) se raccordent en fil souple quand une liaison ne relie que 2 ou 3 bornes ; dès 4 bornes, un bornier au pas de 5 mm. Sur la carte 230 V, les pistes restent à 3 mm ou plus les unes des autres partout où c'est possible, et l'étape 5 propose un fraisage d'isolement : la fraise enlève le cuivre sur 3 mm autour des pistes du secteur, contre les courts-circuits. Proposition calculée par la page, à confirmer avec un·e animateur·ice.</p>
+    <p class="note">La partie secteur reste à part de la basse tension. Les appareils à bornes à vis (relais statique, prise, interrupteur de panneau…) se raccordent en fil souple quand une liaison ne relie que 2 ou 3 bornes ; dès 4 bornes, un bornier au pas de 5 mm (jamais plus de 2 fils sous une borne à vis). Sur la carte 230 V, les pistes restent à 3 mm ou plus les unes des autres partout où c'est possible, et l'étape 5 propose un fraisage d'isolement : la fraise enlève le cuivre sur 3 mm autour des pistes du secteur, contre les courts-circuits. Proposition calculée par la page, à confirmer avec un·e animateur·ice.</p>
     <ul class="liste">${textePlan230(p, plan).map((l) => `<li>${echap(l)}</li>`).join("")}</ul>
   </div>`;
 }
