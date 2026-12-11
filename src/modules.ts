@@ -103,6 +103,8 @@ export const MODULES: ModuleEAO[] = [
       "Tu soudes dans l'ordre indiqué : des pièces les plus basses aux plus hautes.",
       "Avant de brancher, tu mesures au multimètre : pas de court-circuit entre alimentation et masse, sens des pièces polarisées.",
       "Première mise sous tension avec une alimentation limitée en courant si possible (à confirmer selon le matériel de l'atelier).",
+      "Sur le 230 V, un membre expérimenté refait les contrôles avec toi et inscrit son nom avant la première mise sous tension.",
+      "À la fin, tu confirmes les pièces prises dans les tiroirs : le Fablab sait quoi racheter.",
     ],
     phase: "Phase 3d",
   },

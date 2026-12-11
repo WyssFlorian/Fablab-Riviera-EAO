@@ -344,7 +344,7 @@ export function nomFichier(p: Projet): string {
 // Réinitialisation d'une étape et des suivantes
 
 /** Étapes dans l'ordre du parcours (celles qui ont des données dans le projet). */
-export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc"] as const;
+export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc", "montage"] as const;
 export type EtapeReinitialisable = (typeof ORDRE_ETAPES)[number];
 
 /**
