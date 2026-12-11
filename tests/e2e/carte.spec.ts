@@ -77,3 +77,20 @@ test("trop de ponts : passage en double face puis retour en simple face", async 
   await expect(z.getByRole("button", { name: "Passer en double face" })).toBeVisible({ timeout: 30_000 });
   await expect(z.getByRole("button", { name: /F_Cu\.gbr$/ })).toHaveCount(0);
 });
+
+test("une pièce cochée « par fils » quitte la carte et laisse un bornier", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  const z = page.locator("#carte");
+  await z.getByRole("button", { name: "Placer et router" }).click();
+  await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");
+  const pose = z.locator("#pose");
+  await expect(pose).toContainText("Sur la carte ou reliée par des fils ?");
+  await pose.locator('[data-pose="D1"]').check();
+  await expect(z.locator('[data-r="msg-pose"]')).toContainText("relance « Placer et router »");
+  await expect(z.locator("#pose")).toContainText(/D1 : fils jusqu'à X1/);
+  await z.getByRole("button", { name: "Placer et router" }).click();
+  await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");
+  await expect(z.locator(".carte-svg svg")).toContainText("X1");
+  await expect(z.locator('[data-pose="D1"]')).toBeChecked();
+  await sansDebord(page);
+});

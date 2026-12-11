@@ -1,12 +1,23 @@
 // Claude conseille le placement : il voit la carte (composants, liaisons, problèmes) et propose
 // une position pour chaque composant. La page re-route ensuite et recontrôle : Claude ne trace jamais les pistes.
 import type { Projet } from "./projet.ts";
-import { composantsCarte, composantsPlaces, indexNets, netsSecteur, placerComposant, regles, arrondi } from "./carte.ts";
+import { composantsCarte, composantsPlaces, indexNets, netsCarte, netsSecteur, raccordsFils, placerComposant, regles, arrondi } from "./carte.ts";
 import { choisirEmpreinte } from "./empreintes.ts";
 import { controlerDRC } from "./drc.ts";
 import { extraireJSON } from "./pieces.ts";
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
+
+/** Pièces déportées par fils : à dire à Claude pour qu'il ne les place pas sur la carte. */
+function texteFils(p: Projet): string[] {
+  const r = raccordsFils(p);
+  if (!r.groupes.length) return [];
+  return [
+    "",
+    "Pièces reliées par des fils, HORS de la carte (choix de la personne) : ne les place pas. Leurs fils arrivent sur un bornier au bord de la carte :",
+    ...r.groupes.map((g) => `- ${g.refs.join(", ")} → ${[g.bornier, ...g.connecteurs].filter(Boolean).join(", ") || "aucune liaison vers la carte"}`),
+  ];
+}
 
 export function construireInviteCarte(p: Projet): string {
   const r = regles(p);
@@ -46,7 +57,8 @@ export function construireInviteCarte(p: Projet): string {
     JSON.stringify(composants),
     "",
     "Liaisons (nets) :",
-    p.netlist.nets.map((n) => `${n.nom} (${n.classe ?? "signal"}) : ${n.connexions.map((x) => `${x.ref}.${x.broche}`).join(" ")}`).join("\n"),
+    netsCarte(p).filter((n) => n.connexions.length).map((n) => `${n.nom} (${n.classe ?? "signal"}) : ${n.connexions.map((x) => `${x.ref}.${x.broche}`).join(" ")}`).join("\n"),
+    ...texteFils(p),
     "",
     problemes.length ? `Problèmes du placement actuel :\n- ${problemes.slice(0, 20).join("\n- ")}` : "Le placement actuel n'a pas de problème signalé.",
     "",

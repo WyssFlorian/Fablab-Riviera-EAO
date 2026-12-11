@@ -605,6 +605,8 @@ export interface PieceProposee {
   role: string;
   inventaire_id?: string;
   recherche_web?: string;
+  /** « fils » : pièce hors de la carte, reliée par des fils (piles, LED déportée, bouton en façade…). */
+  pose?: "carte" | "fils";
 }
 
 export interface ListePieces {
@@ -636,6 +638,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     secteur
       ? "- Ce projet touche au secteur 230 V : inclus obligatoirement un porte-fusible et un fusible sur la phase, un bornier de terre (mise à la terre), des borniers à vis au pas de 5 mm pour la partie 230 V (écris « pas 5 mm » dans la désignation), et signale le danger dans « points_a_verifier », avec le contrôle obligatoire par un membre expérimenté avant la première mise sous tension."
       : "",
+    "- « pose » : « fils » pour une pièce hors de la carte, reliée par des fils (piles, ruban ou LED déportée, moteur, haut-parleur, bouton ou potentiomètre en façade du boîtier), surtout si le cahier des charges le demande ; « carte » pour une pièce soudée sur la carte. La page met un bornier sur la carte pour ses fils.",
     "- Si une information manque pour choisir, ne l'invente pas : mets la question dans « points_a_verifier ».",
     ...avertis.map((t) => `- Tiroir ${t.id} : ${t.avertissement} Si tu proposes une pièce de ce tiroir, ajoute ce rappel dans « points_a_verifier ».`),
     "- Règles d'atelier du Fablab :",
@@ -655,7 +658,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     "```json",
     JSON.stringify(
       {
-        pieces: [{ designation: "Résistance", valeur: "680 Ω", quantite: 1, role: "Limite le courant de la LED", inventaire_id: "identifiant ou vide", recherche_web: "mots à chercher si absente" }],
+        pieces: [{ designation: "Résistance", valeur: "680 Ω", quantite: 1, role: "Limite le courant de la LED", inventaire_id: "identifiant ou vide", recherche_web: "mots à chercher si absente", pose: "carte" }],
         points_a_verifier: ["Point à vérifier avec un·e animateur·ice"],
       },
       null,
@@ -722,6 +725,7 @@ export function lireReponsePieces(texte: string, inv: FicheInventaire[]): Lectur
       else avertissements.push(`« ${piece.designation} » : identifiant d'inventaire inconnu, à chercher à la main.`);
     }
     if (typeof q.recherche_web === "string" && q.recherche_web.trim()) piece.recherche_web = q.recherche_web.trim().slice(0, 200);
+    if (q.pose === "fils" || q.pose === "carte") piece.pose = q.pose;
     pieces.push(piece);
   }
   if (!pieces.length) return { ok: false, explication: r.explication, erreurs: ["La liste de pièces est vide."] };
@@ -782,6 +786,7 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
       k.quantite = i === reprises.length - 1 ? reste : 1;
       reste -= k.quantite;
       k.source = f ? "inventaire" : x.recherche_web ? "web" : "a_definir";
+      if (x.pose) k.pose = x.pose;
       if (f) {
         k.inventaire_id = f.id;
         if (f.fiche_technique) k.fiche_technique = f.fiche_technique;
@@ -797,6 +802,7 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
       source: f ? "inventaire" : x.recherche_web ? "web" : "a_definir",
     };
     if (x.valeur) c.valeur = x.valeur;
+    if (x.pose) c.pose = x.pose;
     if (f) {
       c.inventaire_id = f.id;
       if (f.fiche_technique) c.fiche_technique = f.fiche_technique;

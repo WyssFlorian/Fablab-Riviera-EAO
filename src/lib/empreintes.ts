@@ -182,6 +182,7 @@ function empreinteStandard(c: Composant): Empreinte {
     case "SW":
       return n === 4 ? poussoir() : approx(enLigne(n, 5.08, 1.0, "Interrupteur", 3));
     case "J":
+    case "X":
       if (/jack\s*dc|dc\s*jack|jack.*(5,5|5\.5)|coaxial/i.test(t) && n === 3) return jackDC();
       if (/bornier|wago|vis/i.test(t))
         // bornier 230 V (Florian, 6.12.2026) : pas de 5 mm entre les bornes

@@ -3,7 +3,7 @@ import { blocPlan230 } from "./lib/secteur.ts";
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
-import { composantsCarte, regles, type Regles } from "./lib/carte.ts";
+import { changerPose, composantsCarte, estDeporte, piecesAPoser, raccordsFils, regles, type Regles } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
 import { dessinerCarte, dessinerCarteEchelle1 } from "./lib/dessin-carte.ts";
 import { fichiersFabrication } from "./lib/gerber.ts";
@@ -44,6 +44,26 @@ export class Carte {
     private readonly lien: LienCarte,
   ) {}
 
+  /** Étape 4 : chaque pièce sur la carte ou reliée par des fils (bornier ajouté par la page). */
+  private panneauPose(p: Projet): string {
+    const pieces = piecesAPoser(p);
+    if (!pieces.length) return "";
+    const r = raccordsFils(p);
+    const groupes = r.groupes.map((g) => {
+      const vers = [g.bornier ? `${g.bornier} (${echapper(r.borniers.find((b) => b.ref === g.bornier)!.designation.replace(/ \(fils vers.*$/, ""))}, ajouté par la page)` : "", ...g.connecteurs.map((k) => `${k} (déjà au schéma)`)].filter(Boolean);
+      return `<li>${g.refs.join(", ")} : ${vers.length ? `fils jusqu'à ${vers.join(" et ")}` : "pas de liaison vers la carte"}.</li>`;
+    });
+    return `<div class="panneau" id="pose">
+        <h3>Sur la carte ou reliée par des fils ?</h3>
+        <p class="astuce"><b>Astuce :</b> coche « par fils » pour une pièce qui reste hors de la carte : piles, LED ou ruban déporté, bouton ou potentiomètre en façade du boîtier, moteur… La page met à sa place un bornier au bord de la carte, où arrivent ses fils. La carte devient plus petite.</p>
+        <ul class="liste-pose">${pieces
+          .map((c) => `<li><label><input type="checkbox" data-pose="${echapper(c.ref)}" ${estDeporte(c) ? "checked" : ""}> par fils</label> <b>${echapper(c.ref)}</b> ${echapper(c.designation)}</li>`)
+          .join("")}</ul>
+        ${groupes.length ? `<p class="note">Raccords :</p><ul class="liste">${groupes.join("")}</ul>` : ""}
+        <div class="messages" data-r="msg-pose" aria-live="polite"></div>
+      </div>`;
+  }
+
   rendre(): void {
     const p = this.lien.projet();
     if (!p) {
@@ -54,6 +74,7 @@ export class Carte {
     const secteur = concerneSecteur(p);
     this.racine.innerHTML = `
       ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte. À l'étape 5, un fraisage d'isolement enlève le cuivre autour des pistes du secteur.</div>${blocPlan230(p) ? `<div class="panneau">${blocPlan230(p)}</div>` : ""}` : ""}
+      ${this.panneauPose(p)}
       <div class="panneau" id="routage">
         <h3>Placer et router</h3>
         <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. S'il y a trop de ponts, la page te propose la double face. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>
@@ -72,6 +93,15 @@ export class Carte {
       <div class="panneau" id="dialogue-carte"></div>
       <div class="panneau" id="controles-carte"></div>`;
 
+    this.racine.querySelectorAll<HTMLInputElement>("[data-pose]").forEach((i) =>
+      i.addEventListener("change", () => {
+        const avait = changerPose(p, i.dataset.pose!, i.checked);
+        this.lien.modifie();
+        this.rendre();
+        const z = this.racine.querySelector('[data-r="msg-pose"]');
+        if (z) z.innerHTML = `<div class="message">${avait ? "Choix changé : le placement est effacé, relance « Placer et router »." : "Choix enregistré."}</div>`;
+      }),
+    );
     const lireRegles = (): Partial<Regles> => {
       const res: Partial<Regles> = {};
       this.racine.querySelectorAll<HTMLInputElement>("[data-regle]").forEach((i) => {
@@ -89,7 +119,7 @@ export class Carte {
           const b = fn();
           this.lien.modifie();
           this.rendre();
-          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : agrandis-la dans la pré-étude.` : "";
+          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : agrandis-la dans la pré-étude, ou coche « par fils » pour les pièces qui restent hors de la carte.` : "";
           const large = b.ecartLarge === undefined ? "" : b.ecartLarge ? ` Toutes les pistes sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus les unes des autres.` : ` Les pistes du secteur sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus ; la basse tension garde l'écart normal, sinon il faudrait plus de ponts.`;
           const dessus = p.carte.faces === 2 ? ` dont ${b.dessus} côté composants (double face)` : "";
           this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${large}${echapper(hors)}</div>`;
