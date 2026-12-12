@@ -336,3 +336,7 @@ table.sortie input { width: 4.5em; }
 #soudure .dessin-piece .code-piece { flex: 1 1 auto; min-width: 0; }
 #soudure .dessin-piece .vignette { flex: 0 0 72px; width: 72px; height: 32px; display: inline-flex; color: var(--muted, #6b6b6b); }
 #soudure .dessin-piece .vignette svg { width: 72px; height: 32px; display: block; }
+textarea.code { width: 100%; box-sizing: border-box; font: .82rem/1.45 var(--f-mono, ui-monospace, monospace); white-space: pre; overflow: auto; tab-size: 2; }
+table.broches-prog code { font: .82rem var(--f-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
+table.broches-prog td { overflow-wrap: anywhere; }
+#programmation .btn { overflow-wrap: anywhere; max-width: 100%; }

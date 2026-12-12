@@ -1,0 +1,1657 @@
+{
+  "format": "fablab-riviera-eao",
+  "version": "0.1.0",
+  "meta": {
+    "id": "exemple-reveil-lever-de-soleil-0003",
+    "titre": "Réveil lever de soleil (exemple Arduino Nano)",
+    "auteur": "Fablab-Riviera",
+    "cree_le": "2026-12-05T08:00:00Z",
+    "modifie_le": "2026-12-05T08:00:00Z",
+    "mode": "debutant",
+    "moteur": "navigateur"
+  },
+  "besoins": {
+    "description": "Une horloge réveil avec un Arduino Nano. L'heure s'affiche sur un afficheur 4 chiffres. Avant l'heure du réveil, un ruban de LED adressables s'allume progressivement en imitant un lever de soleil (rouge sombre, orange, puis blanc chaud). À l'heure du réveil, un buzzer sonne, arrêté par un bouton. Un module horloge à pile garde l'heure quand la prise est débranchée. Alimentation 5 V 2 A par jack coaxial.",
+    "fonctions": [
+      "Afficher l'heure (heures et minutes) sur l'afficheur 4 chiffres, deux-points qui clignotent",
+      "Garder l'heure sans courant grâce au module horloge DS3231 à pile",
+      "Régler l'heure et l'heure du réveil avec les boutons « réglage » et « plus »",
+      "30 minutes avant le réveil, allumer progressivement le ruban LED en lever de soleil (rouge, orange, blanc chaud)",
+      "À l'heure du réveil, faire sonner le buzzer ; le bouton « arrêt » coupe la sonnerie et éteint le ruban",
+      "Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm"
+    ],
+    "contraintes": {
+      "alimentation": "Bloc secteur 5 V 2 A, fiche coaxiale 5,5 × 2,1 mm (centre +)",
+      "tension_v": 5,
+      "largeur_max_mm": 80,
+      "hauteur_max_mm": 60,
+      "faces": 1
+    },
+    "questions_reponses": [
+      {
+        "question": "Combien de LED sur le ruban ?",
+        "reponse": "30 LED (environ 50 cm à 60 LED/m), luminosité limitée dans le programme pour rester sous 2 A (à confirmer)."
+      },
+      {
+        "question": "Durée du lever de soleil ?",
+        "reponse": "30 minutes avant l'heure du réveil, réglable dans le programme."
+      },
+      {
+        "question": "Où vont l'afficheur et les boutons ?",
+        "reponse": "Sur la face avant du boîtier, reliés à la carte par des fils."
+      },
+      {
+        "question": "Microcontrôleur ?",
+        "reponse": "Un Arduino Nano du tiroir T1, enfiché sur des barrettes femelles."
+      }
+    ]
+  },
+  "composants": [
+    {
+      "ref": "U1",
+      "designation": "Arduino Nano (clone ATmega328P)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t1-030",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "D1/TX",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "2",
+          "nom": "D0/RX",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "3",
+          "nom": "RESET",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "4",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "5",
+          "nom": "D2",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "6",
+          "nom": "D3",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "7",
+          "nom": "D4",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "8",
+          "nom": "D5",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "9",
+          "nom": "D6",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "10",
+          "nom": "D7",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "11",
+          "nom": "D8",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "12",
+          "nom": "D9",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "13",
+          "nom": "D10",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "14",
+          "nom": "D11",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "15",
+          "nom": "D12",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "16",
+          "nom": "D13",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "17",
+          "nom": "3V3",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "18",
+          "nom": "AREF",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "19",
+          "nom": "A0",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "20",
+          "nom": "A1",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "21",
+          "nom": "A2",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "22",
+          "nom": "A3",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "23",
+          "nom": "A4",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "24",
+          "nom": "A5",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "25",
+          "nom": "A6",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "26",
+          "nom": "A7",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "27",
+          "nom": "5V",
+          "type": "alimentation"
+        },
+        {
+          "numero": "28",
+          "nom": "RESET",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "29",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "30",
+          "nom": "VIN",
+          "type": "non_connectee"
+        }
+      ]
+    },
+    {
+      "ref": "XS1",
+      "designation": "Barrettes femelles 2,54 mm, 2 × 15 broches (support du circuit Arduino Nano, à couper dans des barrettes de 20)",
+      "quantite": 2,
+      "source": "inventaire",
+      "inventaire_id": "t4-barrettes-femelles-ci-20-contacts-20261203"
+    },
+    {
+      "ref": "U2",
+      "designation": "Module horloge temps réel DS3231 (I2C, avec pile CR2032)",
+      "valeur": "DS3231",
+      "quantite": 1,
+      "source": "web",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "32K",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "2",
+          "nom": "SQW",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "3",
+          "nom": "SCL",
+          "type": "entree"
+        },
+        {
+          "numero": "4",
+          "nom": "SDA",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "5",
+          "nom": "VCC",
+          "type": "alimentation"
+        },
+        {
+          "numero": "6",
+          "nom": "GND",
+          "type": "masse"
+        }
+      ],
+      "fiche_technique": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf"
+    },
+    {
+      "ref": "U3",
+      "designation": "Module afficheur 7 segments 4 chiffres TM1637 (horloge, deux-points)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t1-033",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "CLK",
+          "type": "entree"
+        },
+        {
+          "numero": "2",
+          "nom": "DIO",
+          "type": "bidirectionnelle"
+        },
+        {
+          "numero": "3",
+          "nom": "VCC",
+          "type": "alimentation"
+        },
+        {
+          "numero": "4",
+          "nom": "GND",
+          "type": "masse"
+        }
+      ],
+      "pose": "fils"
+    },
+    {
+      "ref": "J1",
+      "designation": "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t3-157",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+5V",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "3",
+          "nom": "SW",
+          "type": "non_connectee"
+        }
+      ]
+    },
+    {
+      "ref": "C1",
+      "designation": "Condensateur électrolytique 470 µF 16 V (réserve du ruban)",
+      "valeur": "470 µF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-048",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "-",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "C2",
+      "designation": "Condensateur céramique",
+      "valeur": "100 nF",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-145",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "designation": "Résistance 1/4 W (série sur DIN du ruban)",
+      "valeur": "330 Ω",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t2-084",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D1",
+      "designation": "Ruban LED adressable WS2812B 5 V, 30 LED (lever de soleil)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at3-037-rubans-led-rgb-adressables-ws2",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+5V",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "DIN",
+          "type": "entree"
+        },
+        {
+          "numero": "3",
+          "nom": "GND",
+          "type": "masse"
+        }
+      ]
+    },
+    {
+      "ref": "SW1",
+      "designation": "Bouton poussoir (réglage)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-124-boutons-poussoirs-rouge-noir-g",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ],
+      "pose": "fils"
+    },
+    {
+      "ref": "SW2",
+      "designation": "Bouton poussoir (plus)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-124-boutons-poussoirs-rouge-noir-g",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ],
+      "pose": "fils"
+    },
+    {
+      "ref": "SW3",
+      "designation": "Bouton poussoir (arrêt du réveil)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "at-124-boutons-poussoirs-rouge-noir-g",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ],
+      "pose": "fils"
+    },
+    {
+      "ref": "BZ1",
+      "designation": "Buzzer piézo passif (sonnerie)",
+      "quantite": 1,
+      "source": "inventaire",
+      "inventaire_id": "v2-t1-034",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "-",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "U4",
+      "designation": "Boîtier imprimé en 3D (diffuseur pour le ruban)",
+      "quantite": 1,
+      "source": "a_definir"
+    }
+  ],
+  "netlist": {
+    "nets": [
+      {
+        "nom": "+5V",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "J1",
+            "broche": "1"
+          },
+          {
+            "ref": "U1",
+            "broche": "27"
+          },
+          {
+            "ref": "U2",
+            "broche": "5"
+          },
+          {
+            "ref": "U3",
+            "broche": "3"
+          },
+          {
+            "ref": "D1",
+            "broche": "1"
+          },
+          {
+            "ref": "C1",
+            "broche": "1"
+          },
+          {
+            "ref": "C2",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "GND",
+        "classe": "masse",
+        "connexions": [
+          {
+            "ref": "J1",
+            "broche": "2"
+          },
+          {
+            "ref": "U1",
+            "broche": "4"
+          },
+          {
+            "ref": "U1",
+            "broche": "29"
+          },
+          {
+            "ref": "U2",
+            "broche": "6"
+          },
+          {
+            "ref": "U3",
+            "broche": "4"
+          },
+          {
+            "ref": "D1",
+            "broche": "3"
+          },
+          {
+            "ref": "C1",
+            "broche": "2"
+          },
+          {
+            "ref": "C2",
+            "broche": "2"
+          },
+          {
+            "ref": "SW1",
+            "broche": "2"
+          },
+          {
+            "ref": "SW2",
+            "broche": "2"
+          },
+          {
+            "ref": "SW3",
+            "broche": "2"
+          },
+          {
+            "ref": "BZ1",
+            "broche": "2"
+          }
+        ]
+      },
+      {
+        "nom": "SDA",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "23"
+          },
+          {
+            "ref": "U2",
+            "broche": "4"
+          }
+        ]
+      },
+      {
+        "nom": "SCL",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "24"
+          },
+          {
+            "ref": "U2",
+            "broche": "3"
+          }
+        ]
+      },
+      {
+        "nom": "AFF_CLK",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "5"
+          },
+          {
+            "ref": "U3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "AFF_DIO",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "6"
+          },
+          {
+            "ref": "U3",
+            "broche": "2"
+          }
+        ]
+      },
+      {
+        "nom": "BTN_REGLAGE",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "7"
+          },
+          {
+            "ref": "SW1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "BTN_PLUS",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "8"
+          },
+          {
+            "ref": "SW2",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "BTN_STOP",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "10"
+          },
+          {
+            "ref": "SW3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "RUBAN",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "9"
+          },
+          {
+            "ref": "R1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "RUBAN_DIN",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "R1",
+            "broche": "2"
+          },
+          {
+            "ref": "D1",
+            "broche": "2"
+          }
+        ]
+      },
+      {
+        "nom": "BUZZER",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "12"
+          },
+          {
+            "ref": "BZ1",
+            "broche": "1"
+          }
+        ]
+      }
+    ]
+  },
+  "carte": {
+    "faces": 1,
+    "largeur_mm": 80,
+    "hauteur_mm": 60,
+    "placements": [
+      {
+        "ref": "U1",
+        "x": 22.28,
+        "y": 22.55,
+        "rotation": 90
+      },
+      {
+        "ref": "U2",
+        "x": 41.300000000000004,
+        "y": 48.64,
+        "rotation": 180
+      },
+      {
+        "ref": "X1",
+        "x": 22.45,
+        "y": 13.620000000000001,
+        "rotation": 0
+      },
+      {
+        "ref": "J1",
+        "x": 17.12,
+        "y": 12.5,
+        "rotation": 180
+      },
+      {
+        "ref": "X2",
+        "x": 23.72,
+        "y": 49.18,
+        "rotation": 180
+      },
+      {
+        "ref": "BZ1",
+        "x": 51.17,
+        "y": 11.81,
+        "rotation": 180
+      },
+      {
+        "ref": "C1",
+        "x": 14.040000000000001,
+        "y": 24.2,
+        "rotation": 180
+      },
+      {
+        "ref": "C2",
+        "x": 14.38,
+        "y": 32.44,
+        "rotation": 180
+      },
+      {
+        "ref": "X3",
+        "x": 60.61,
+        "y": 11.02,
+        "rotation": 90
+      },
+      {
+        "ref": "X4",
+        "x": 72.04,
+        "y": 11.02,
+        "rotation": 90
+      },
+      {
+        "ref": "X5",
+        "x": 71.98,
+        "y": 23.78,
+        "rotation": 180
+      },
+      {
+        "ref": "R1",
+        "x": 7.41,
+        "y": 38.51,
+        "rotation": 90
+      }
+    ],
+    "pistes": [
+      {
+        "net": "RUBAN_DIN",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            13.56,
+            49.18
+          ],
+          [
+            12.25,
+            48.75
+          ],
+          [
+            8.25,
+            48.75
+          ],
+          [
+            7.41,
+            48.67
+          ]
+        ]
+      },
+      {
+        "net": "AFF_CLK",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            32.44,
+            22.55
+          ],
+          [
+            32.5,
+            21.75
+          ],
+          [
+            32.5,
+            15
+          ],
+          [
+            32.61,
+            13.62
+          ]
+        ]
+      },
+      {
+        "net": "AFF_DIO",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            34.98,
+            22.55
+          ],
+          [
+            35.25,
+            21.75
+          ],
+          [
+            37.5,
+            19.5
+          ],
+          [
+            37.5,
+            15
+          ],
+          [
+            37.69,
+            13.62
+          ]
+        ]
+      },
+      {
+        "net": "BUZZER",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            50.22,
+            22.55
+          ],
+          [
+            50.5,
+            21.75
+          ],
+          [
+            51.25,
+            21
+          ],
+          [
+            51.25,
+            12.75
+          ],
+          [
+            51.17,
+            11.81
+          ]
+        ]
+      },
+      {
+        "net": "SCL",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            37.52,
+            37.79
+          ],
+          [
+            37,
+            38.5
+          ],
+          [
+            37,
+            48
+          ],
+          [
+            36.22,
+            48.64
+          ]
+        ]
+      },
+      {
+        "net": "SDA",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            40.06,
+            37.79
+          ],
+          [
+            40.25,
+            38.5
+          ],
+          [
+            43.5,
+            41.75
+          ],
+          [
+            43.5,
+            49.5
+          ],
+          [
+            42.25,
+            50.75
+          ],
+          [
+            35.25,
+            50.75
+          ],
+          [
+            34,
+            49.5
+          ],
+          [
+            33.68,
+            48.64
+          ]
+        ]
+      },
+      {
+        "net": "BTN_STOP",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            45.14,
+            22.55
+          ],
+          [
+            45.5,
+            23.25
+          ],
+          [
+            46.75,
+            24.5
+          ],
+          [
+            65.75,
+            24.5
+          ],
+          [
+            66.9,
+            23.78
+          ]
+        ]
+      },
+      {
+        "net": "BTN_REGLAGE",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            37.52,
+            22.55
+          ],
+          [
+            38,
+            21.75
+          ],
+          [
+            50,
+            9.75
+          ],
+          [
+            54,
+            9.75
+          ],
+          [
+            59.5,
+            15.25
+          ],
+          [
+            60.61,
+            16.1
+          ]
+        ]
+      },
+      {
+        "net": "BTN_PLUS",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            40.06,
+            22.55
+          ],
+          [
+            40.25,
+            23.25
+          ],
+          [
+            43.25,
+            26.25
+          ],
+          [
+            68,
+            26.25
+          ],
+          [
+            69.5,
+            24.75
+          ],
+          [
+            69.5,
+            19
+          ],
+          [
+            71.25,
+            17.25
+          ],
+          [
+            72.04,
+            16.1
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            29.9,
+            37.79
+          ],
+          [
+            30.5,
+            38.5
+          ],
+          [
+            30.5,
+            47.25
+          ],
+          [
+            31,
+            47.75
+          ],
+          [
+            31.14,
+            48.64
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            30.5,
+            46.5
+          ],
+          [
+            27.25,
+            46.5
+          ],
+          [
+            25,
+            48.75
+          ],
+          [
+            23.72,
+            49.18
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            29.9,
+            37.79
+          ],
+          [
+            29.75,
+            37
+          ],
+          [
+            25.5,
+            32.75
+          ],
+          [
+            15.25,
+            32.75
+          ],
+          [
+            14.38,
+            32.44
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            14.38,
+            32.44
+          ],
+          [
+            14.25,
+            31.5
+          ],
+          [
+            14.25,
+            25
+          ],
+          [
+            14.04,
+            24.2
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            14.04,
+            24.2
+          ],
+          [
+            14.5,
+            23.5
+          ],
+          [
+            16.75,
+            21.25
+          ],
+          [
+            16.75,
+            13.75
+          ],
+          [
+            17.12,
+            12.5
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            17.12,
+            12.5
+          ],
+          [
+            18.25,
+            13.25
+          ],
+          [
+            21.25,
+            13.25
+          ],
+          [
+            22.45,
+            13.62
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            29.9,
+            22.55
+          ],
+          [
+            29.5,
+            21.75
+          ],
+          [
+            29.5,
+            16.75
+          ],
+          [
+            27.75,
+            15
+          ],
+          [
+            27.53,
+            13.62
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            27.53,
+            13.62
+          ],
+          [
+            28.75,
+            13
+          ],
+          [
+            30.75,
+            11
+          ],
+          [
+            42.25,
+            11
+          ],
+          [
+            42.75,
+            11.5
+          ],
+          [
+            43.57,
+            11.81
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            27.53,
+            13.62
+          ],
+          [
+            26.25,
+            13.25
+          ],
+          [
+            23,
+            10
+          ],
+          [
+            14,
+            10
+          ],
+          [
+            12.25,
+            11.75
+          ],
+          [
+            11.12,
+            12.5
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            11.12,
+            12.5
+          ],
+          [
+            11.5,
+            13.75
+          ],
+          [
+            11.5,
+            24.2
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            11.5,
+            24.2
+          ],
+          [
+            11,
+            25
+          ],
+          [
+            11,
+            29.75
+          ],
+          [
+            9.25,
+            31.5
+          ],
+          [
+            9.3,
+            32.44
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            9.3,
+            32.44
+          ],
+          [
+            10,
+            33
+          ],
+          [
+            12.25,
+            35.25
+          ],
+          [
+            23,
+            35.25
+          ],
+          [
+            24.75,
+            37
+          ],
+          [
+            24.82,
+            37.79
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            24.82,
+            37.79
+          ],
+          [
+            24.25,
+            38.5
+          ],
+          [
+            24.25,
+            43
+          ],
+          [
+            19.25,
+            48
+          ],
+          [
+            18.64,
+            49.18
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            18.64,
+            49.18
+          ],
+          [
+            20,
+            49.5
+          ],
+          [
+            22.25,
+            51.75
+          ],
+          [
+            25,
+            51.75
+          ],
+          [
+            27.75,
+            49
+          ],
+          [
+            28.6,
+            48.64
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            43.57,
+            11.81
+          ],
+          [
+            44.5,
+            11.75
+          ],
+          [
+            48,
+            8.25
+          ],
+          [
+            57.5,
+            8.25
+          ],
+          [
+            59.5,
+            10.25
+          ],
+          [
+            60.61,
+            11.02
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            60.61,
+            11.02
+          ],
+          [
+            62,
+            11
+          ],
+          [
+            70.75,
+            11
+          ],
+          [
+            72.04,
+            11.02
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1.2,
+        "face": "dessous",
+        "points": [
+          [
+            72.04,
+            11.02
+          ],
+          [
+            72.5,
+            12.25
+          ],
+          [
+            74.5,
+            14.25
+          ],
+          [
+            74.5,
+            20.5
+          ],
+          [
+            72.5,
+            22.5
+          ],
+          [
+            71.98,
+            23.78
+          ]
+        ]
+      },
+      {
+        "net": "RUBAN",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            42.6,
+            22.55
+          ],
+          [
+            42.75,
+            21.5
+          ],
+          [
+            42.75,
+            19.75
+          ]
+        ]
+      },
+      {
+        "net": "RUBAN",
+        "largeur_mm": 0.8,
+        "face": "dessous",
+        "points": [
+          [
+            7.41,
+            38.510000000000005
+          ],
+          [
+            8,
+            37.5
+          ],
+          [
+            9.25,
+            36.25
+          ]
+        ]
+      }
+    ],
+    "ponts": [
+      {
+        "net": "RUBAN",
+        "de": [
+          42.75,
+          19.75
+        ],
+        "a": [
+          9.25,
+          36.25
+        ],
+        "trou_de": true,
+        "trou_a": true
+      }
+    ]
+  },
+  "fabrication": {
+    "fichiers": []
+  },
+  "verifications": [
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Module horloge DS3231 : pas dans l'inventaire public, à commander (bouton « Pièce commandée »)."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Afficheur 4 chiffres du tiroir T1 : vérifier que c'est bien un module TM1637 (4 broches CLK, DIO, VCC, GND)."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Ruban WS2812B : 30 LED à pleine puissance blanche ≈ 1,8 A. Bloc 5 V 2 A et luminosité limitée dans le programme (à confirmer)."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Module DS3231 type ZS-042 : son circuit de charge n'est pas prévu pour une pile CR2032 non rechargeable (à confirmer sur le module)."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Buzzer piézo passif branché directement sur D9 (tone) : vérifier qu'il consomme peu (à confirmer avec la pièce du tiroir)."
+    },
+    {
+      "etape": "carte",
+      "statut": "ok",
+      "message": "Carte imprimée à l'échelle 1, composants posés dessus"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Plaque collée à plat sur la martyre, cuivre en haut"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Premier fichier essayé dans l'air (Z0 pris 10 mm au-dessus de la plaque)"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Relevé de surface fait avant chaque isolation"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines"
+    }
+  ],
+  "historique": [
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "pre-etude",
+      "action": "Projet d'exemple créé",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "pieces",
+      "action": "Liste de pièces de l'exemple",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "schema",
+      "action": "Schéma de l'exemple",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 28 pistes, 1 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "carte",
+      "action": "Carte imprimée à l'échelle 1 et contrôlée (exemple)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "cnc",
+      "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
+      "par": "membre"
+    }
+  ]
+}

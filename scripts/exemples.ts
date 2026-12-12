@@ -1,6 +1,6 @@
 // Construit les projets d'exemple de la page d'accueil, remplis jusqu'à l'étape 6 « Montage et tests »
 // (pré-étude, pièces, schéma, carte placée et routée, contrôles des étapes 4 et 5 cochés) pour tester sans tout ressaisir.
-// Usage : node scripts/exemples.ts  (écrit exemples/exemple-1-*.json et exemples/exemple-2-*.json)
+// Usage : node scripts/exemples.ts  (écrit exemples/exemple-1-*.json, exemple-2-*.json et exemple-3-*.json)
 // Demandes de Florian, 5.12.2026 et 12.12.2026 (« jusqu'à la phase montage »).
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Broche, Composant, Net, Projet } from "../src/lib/projet.ts";
@@ -135,6 +135,93 @@ function thermostat(): Projet {
   return p;
 }
 
+/** Arduino Nano : 30 broches, numérotées comme dans bornes.ts (barrette gauche 1 à 15, droite 16 à 30). */
+function nano(ref: string, utilisees: string[]): Composant {
+  const noms: [string, T][] = [["D1/TX", "bidirectionnelle"], ["D0/RX", "bidirectionnelle"], ["RESET", "entree"], ["GND", "masse"],
+    ...[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((k): [string, T] => [`D${k}`, "bidirectionnelle"]),
+    ["3V3", "sortie"], ["AREF", "entree"], ...[0, 1, 2, 3, 4, 5, 6, 7].map((k): [string, T] => [`A${k}`, "bidirectionnelle"]),
+    ["5V", "alimentation"], ["RESET", "entree"], ["GND", "masse"], ["VIN", "alimentation"]];
+  const br = noms.map(([nom, type], i) => b(String(i + 1), nom, utilisees.includes(String(i + 1)) || type === "masse" || nom === "5V" ? type : "non_connectee"));
+  return stock(ref, "Arduino Nano (clone ATmega328P)", "v2-t1-030", br);
+}
+
+function reveil(): Projet {
+  // broches du Nano : D2 = 5, D3 = 6, D4 = 7, D5 = 8, D6 = 9, D7 = 10, D9 = 12, A4 = 23, A5 = 24, 5V = 27, GND = 4 et 29
+  const composants: Composant[] = [
+    nano("U1", ["5", "6", "7", "8", "9", "10", "12", "23", "24"]),
+    { ...stock("XS1", "Barrettes femelles 2,54 mm, 2 × 15 broches (support du circuit Arduino Nano, à couper dans des barrettes de 20)", "t4-barrettes-femelles-ci-20-contacts-20261203", [], undefined, 2), broches: undefined },
+    { ...web("U2", "Module horloge temps réel DS3231 (I2C, avec pile CR2032)", [b("1", "32K", "non_connectee"), b("2", "SQW", "non_connectee"), b("3", "SCL", "entree"), b("4", "SDA", "bidirectionnelle"), b("5", "VCC", "alimentation"), b("6", "GND", "masse")], "DS3231"), fiche_technique: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" },
+    { ...stock("U3", "Module afficheur 7 segments 4 chiffres TM1637 (horloge, deux-points)", "v2-t1-033", [b("1", "CLK", "entree"), b("2", "DIO", "bidirectionnelle"), b("3", "VCC", "alimentation"), b("4", "GND", "masse")]), pose: "fils" },
+    stock("J1", "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé", "v2-t3-157", [b("1", "+5V", "alimentation"), b("2", "GND", "masse"), b("3", "SW", "non_connectee")]),
+    stock("C1", "Condensateur électrolytique 470 µF 16 V (réserve du ruban)", "v2-t2-048", [b("1", "+"), b("2", "-")], "470 µF"),
+    stock("C2", "Condensateur céramique", "v2-t2-145", deux(), "100 nF"),
+    stock("R1", "Résistance 1/4 W (série sur DIN du ruban)", "v2-t2-084", deux(), "330 Ω"),
+    stock("D1", "Ruban LED adressable WS2812B 5 V, 30 LED (lever de soleil)", "at3-037-rubans-led-rgb-adressables-ws2", [b("1", "+5V", "alimentation"), b("2", "DIN", "entree"), b("3", "GND", "masse")]),
+    { ...stock("SW1", "Bouton poussoir (réglage)", "at-124-boutons-poussoirs-rouge-noir-g", deux()), pose: "fils" },
+    { ...stock("SW2", "Bouton poussoir (plus)", "at-124-boutons-poussoirs-rouge-noir-g", deux()), pose: "fils" },
+    { ...stock("SW3", "Bouton poussoir (arrêt du réveil)", "at-124-boutons-poussoirs-rouge-noir-g", deux()), pose: "fils" },
+    stock("BZ1", "Buzzer piézo passif (sonnerie)", "v2-t1-034", [b("1", "+"), b("2", "-")]),
+    { ref: "U4", designation: "Boîtier imprimé en 3D (diffuseur pour le ruban)", quantite: 1, source: "a_definir" },
+  ];
+  for (const c of composants) if (c.broches === undefined) delete c.broches;
+  const n = (nom: string, classe: Net["classe"], ...x: string[]): Net => ({
+    nom, classe, connexions: x.map((s) => { const [ref, broche] = s.split("."); return { ref: ref!, broche: broche! }; }),
+  });
+  const nets: Net[] = [
+    n("+5V", "alimentation", "J1.1", "U1.27", "U2.5", "U3.3", "D1.1", "C1.1", "C2.1"),
+    n("GND", "masse", "J1.2", "U1.4", "U1.29", "U2.6", "U3.4", "D1.3", "C1.2", "C2.2", "SW1.2", "SW2.2", "SW3.2", "BZ1.2"),
+    n("SDA", "signal", "U1.23", "U2.4"),
+    n("SCL", "signal", "U1.24", "U2.3"),
+    n("AFF_CLK", "signal", "U1.5", "U3.1"),
+    n("AFF_DIO", "signal", "U1.6", "U3.2"),
+    n("BTN_REGLAGE", "signal", "U1.7", "SW1.1"),
+    n("BTN_PLUS", "signal", "U1.8", "SW2.1"),
+    n("BTN_STOP", "signal", "U1.10", "SW3.1"),
+    n("RUBAN", "signal", "U1.9", "R1.1"),
+    n("RUBAN_DIN", "signal", "R1.2", "D1.2"),
+    n("BUZZER", "signal", "U1.12", "BZ1.1"),
+  ];
+  return {
+    format: "fablab-riviera-eao",
+    version: "0.1.0",
+    meta: { id: "exemple-reveil-lever-de-soleil-0003", titre: "Réveil lever de soleil (exemple Arduino Nano)", auteur: "Fablab-Riviera", cree_le: DATE, modifie_le: DATE, mode: "debutant", moteur: "navigateur" },
+    besoins: {
+      description: "Une horloge réveil avec un Arduino Nano. L'heure s'affiche sur un afficheur 4 chiffres. Avant l'heure du réveil, un ruban de LED adressables s'allume progressivement en imitant un lever de soleil (rouge sombre, orange, puis blanc chaud). À l'heure du réveil, un buzzer sonne, arrêté par un bouton. Un module horloge à pile garde l'heure quand la prise est débranchée. Alimentation 5 V 2 A par jack coaxial.",
+      fonctions: [
+        "Afficher l'heure (heures et minutes) sur l'afficheur 4 chiffres, deux-points qui clignotent",
+        "Garder l'heure sans courant grâce au module horloge DS3231 à pile",
+        "Régler l'heure et l'heure du réveil avec les boutons « réglage » et « plus »",
+        "30 minutes avant le réveil, allumer progressivement le ruban LED en lever de soleil (rouge, orange, blanc chaud)",
+        "À l'heure du réveil, faire sonner le buzzer ; le bouton « arrêt » coupe la sonnerie et éteint le ruban",
+        "Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm",
+      ],
+      contraintes: { alimentation: "Bloc secteur 5 V 2 A, fiche coaxiale 5,5 × 2,1 mm (centre +)", tension_v: 5, largeur_max_mm: 80, hauteur_max_mm: 60, faces: 1 },
+      questions_reponses: [
+        { question: "Combien de LED sur le ruban ?", reponse: "30 LED (environ 50 cm à 60 LED/m), luminosité limitée dans le programme pour rester sous 2 A (à confirmer)." },
+        { question: "Durée du lever de soleil ?", reponse: "30 minutes avant l'heure du réveil, réglable dans le programme." },
+        { question: "Où vont l'afficheur et les boutons ?", reponse: "Sur la face avant du boîtier, reliés à la carte par des fils." },
+        { question: "Microcontrôleur ?", reponse: "Un Arduino Nano du tiroir T1, enfiché sur des barrettes femelles." },
+      ],
+    },
+    composants,
+    netlist: { nets },
+    carte: { faces: 1, largeur_mm: 80, hauteur_mm: 60, placements: [], pistes: [] },
+    fabrication: { fichiers: [] },
+    verifications: [
+      { etape: "pieces", statut: "a_verifier", message: "Module horloge DS3231 : pas dans l'inventaire public, à commander (bouton « Pièce commandée »)." },
+      { etape: "pieces", statut: "a_verifier", message: "Afficheur 4 chiffres du tiroir T1 : vérifier que c'est bien un module TM1637 (4 broches CLK, DIO, VCC, GND)." },
+      { etape: "schema", statut: "a_verifier", message: "Ruban WS2812B : 30 LED à pleine puissance blanche ≈ 1,8 A. Bloc 5 V 2 A et luminosité limitée dans le programme (à confirmer)." },
+      { etape: "schema", statut: "a_verifier", message: "Module DS3231 type ZS-042 : son circuit de charge n'est pas prévu pour une pile CR2032 non rechargeable (à confirmer sur le module)." },
+      { etape: "schema", statut: "a_verifier", message: "Buzzer piézo passif branché directement sur D9 (tone) : vérifier qu'il consomme peu (à confirmer avec la pièce du tiroir)." },
+    ],
+    historique: [
+      { date: DATE, etape: "pre-etude", action: "Projet d'exemple créé", par: "membre" },
+      { date: DATE, etape: "pieces", action: "Liste de pièces de l'exemple", par: "membre" },
+      { date: DATE, etape: "schema", action: "Schéma de l'exemple", par: "membre" },
+    ],
+  };
+}
+
 function temoin(): Projet {
   const p = JSON.parse(readFileSync(ici("projet-exemple.json"), "utf8")) as Projet;
   p.meta.titre = "Témoin LED sur pile 9 V (exemple simple)";
@@ -142,7 +229,7 @@ function temoin(): Projet {
 }
 
 let erreurs = 0;
-for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2-thermostat-ventilateur.json", thermostat()]] as const) {
+for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2-thermostat-ventilateur.json", thermostat()], ["exemple-3-reveil-lever-de-soleil.json", reveil()]] as const) {
   placerEtRouter(p, undefined, new Date(DATE));
   // trop de ponts à souder : la page propose la double face, l'exemple la prend
   if (doubleFaceConseillee(p)) changerFaces(p, 2, new Date(DATE));
