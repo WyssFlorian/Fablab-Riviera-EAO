@@ -309,6 +309,19 @@
         "remarques": { "type": "string", "maxLength": 2000 }
       }
     },
+    "programme": {
+      "description": "Programme de la carte (étape 7), broches reprises du schéma.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["carte", "code", "bibliotheques", "par", "date"],
+      "properties": {
+        "carte": { "type": "string", "maxLength": 120 },
+        "code": { "type": "string", "maxLength": 200000 },
+        "bibliotheques": { "type": "array", "maxItems": 20, "items": { "type": "string", "maxLength": 120 } },
+        "par": { "enum": ["ia", "membre"] },
+        "date": { "$ref": "#/definitions/horodatage" }
+      }
+    },
     "retraits_stock": {
       "description": "Pièces retirées du stock du Fablab (confirmées à l'étape 2 ou 6), pour ne pas les compter deux fois.",
       "type": "array",

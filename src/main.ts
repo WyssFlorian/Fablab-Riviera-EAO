@@ -9,6 +9,7 @@ import { Schema } from "./schema-ui.ts";
 import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
 import { Montage } from "./montage-ui.ts";
+import { Programmation } from "./programmation-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
@@ -17,9 +18,10 @@ import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
 import exemple1 from "../exemples/exemple-1-temoin-led.json?raw";
 import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
+import exemple3 from "../exemples/exemple-3-reveil-lever-de-soleil.json?raw";
 
 const VERSION = __VERSION_EAO__;
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage"]);
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
@@ -29,6 +31,7 @@ let schema: Schema | null = null;
 let carte: Carte | null = null;
 let cnc: CNC | null = null;
 let montage: Montage | null = null;
+let programmation: Programmation | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -74,6 +77,7 @@ function brancherReinit(): void {
       carte?.rendre();
       cnc?.rendre();
   montage?.rendre();
+  programmation?.rendre();
       afficherMessages([], [], `Étape ${n} et suivantes réinitialisées : tout ce qu'elles avaient produit est effacé du projet. Les étapes précédentes sont gardées.`);
       document.getElementById(`titre-${b.dataset.reinit}`)?.scrollIntoView({ block: "start" });
     });
@@ -149,6 +153,7 @@ function gabarit(): string {
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un fichier</span><input type="file" id="ouvrir" accept="application/json,.json" aria-label="Ouvrir un fichier de projet" /></span>
           <button class="btn discret" type="button" id="exemple-1" title="Pile 9 V, résistance, LED : rempli jusqu'à l'étape 6 Montage et tests">Exemple simple : témoin LED</button>
           <button class="btn discret" type="button" id="exemple-2" title="NTC, barres de LED, seuil réglable, ventilateur 5 V : rempli jusqu'à l'étape 6 Montage et tests">Exemple intermédiaire : thermostat</button>
+          <button class="btn discret" type="button" id="exemple-3" title="Arduino Nano, horloge DS3231, afficheur 4 chiffres, ruban LED WS2812B, boutons et buzzer : rempli jusqu'à l'étape 6, à programmer à l'étape 7">Exemple Arduino : réveil lever de soleil</button>
           <button class="btn discret" type="button" id="enregistrer" disabled>Enregistrer</button>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
@@ -204,6 +209,14 @@ function gabarit(): string {
       <div id="montage"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-programmation">
+      <h2 id="titre-programmation">Étape 7 · Programmation</h2>
+      ${boutonReinit("programmation", 7)}
+      <p class="intro">La page lit les broches de ta carte sur le schéma et te donne un premier programme de test. Claude écrit ensuite le programme complet à partir de ta pré-étude ; tu le téléverses avec l'IDE Arduino et tu testes les fonctions une par une.</p>
+      ${aide("programmation")}
+      <div id="programmation"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -230,6 +243,7 @@ function appliquerMode(m: Mode): void {
   carte?.rendre();
   cnc?.rendre();
   montage?.rendre();
+  programmation?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -273,6 +287,7 @@ function afficherProjet(): void {
   carte?.rafraichir();
   cnc?.rafraichir();
   montage?.rafraichir();
+  programmation?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -336,6 +351,7 @@ function demarrer(): void {
     carte?.rendre();
     cnc?.rendre();
   montage?.rendre();
+  programmation?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -361,10 +377,12 @@ function demarrer(): void {
     carte?.rendre();
     cnc?.rendre();
   montage?.rendre();
+  programmation?.rendre();
   });
 
   $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
   $("#exemple-2").addEventListener("click", () => ouvrirTexte(exemple2, "Exemple"));
+  $("#exemple-3").addEventListener("click", () => ouvrirTexte(exemple3, "Exemple"));
   $("#enregistrer").addEventListener("click", () => void telecharger());
 
   const brouillon = lireBrouillon();
@@ -382,18 +400,21 @@ function demarrer(): void {
   carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
   montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();
     carte?.rendre();
     cnc?.rendre();
   montage?.rendre();
+  programmation?.rendre();
   });
   pieces.rendre();
   schema.rendre();
   carte.rendre();
   cnc.rendre();
   montage.rendre();
+  programmation.rendre();
   void verifierServices();
   $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
   brancherReinit();

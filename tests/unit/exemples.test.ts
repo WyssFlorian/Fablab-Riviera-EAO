@@ -6,7 +6,7 @@ import { controlerERC, supportsTenus } from "../../src/lib/schema.ts";
 import { controlerDRC } from "../../src/lib/drc.ts";
 
 const lire = (f: string): Projet => JSON.parse(readFileSync(new URL(`../../exemples/${f}`, import.meta.url), "utf8")) as Projet;
-const EXEMPLES = ["exemple-1-temoin-led.json", "exemple-2-thermostat-ventilateur.json"];
+const EXEMPLES = ["exemple-1-temoin-led.json", "exemple-2-thermostat-ventilateur.json", "exemple-3-reveil-lever-de-soleil.json"];
 
 for (const f of EXEMPLES) {
   test(`${f} : valide, schéma sans erreur, carte routée sans erreur DRC`, () => {

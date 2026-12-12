@@ -243,7 +243,9 @@ export function raccordsFils(p: Projet): RaccordsFils {
   // Un connecteur du schéma déjà sur la carte sert au groupe dont il couvre le mieux les liaisons
   // (bornier des piles : il couvre toutes celles des piles, mais pas le signal de la LED).
   const connecteurDe = new Map<string, number>();
-  for (const k of base.filter((c) => surCarte(c.ref) && estConnecteur(c))) {
+  // une prise d'alimentation (jack, USB, prise secteur) n'accueille pas de fils : elle n'est jamais un raccord
+  const entreeAlim = (c: Composant) => /\bjack\b|embase (dc|d'alimentation)|coaxial|\busb\b|\biec\b|prise secteur/i.test(c.designation);
+  for (const k of base.filter((c) => surCarte(c.ref) && estConnecteur(c) && !entreeAlim(c))) {
     const nk = netsDe.get(k.ref) ?? new Set<string>();
     let meilleur = -1;
     let score = 0;

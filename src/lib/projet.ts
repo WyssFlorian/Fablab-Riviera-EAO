@@ -153,6 +153,8 @@ export interface Projet {
     materiau?: string;
     remarques?: string;
   };
+  /** Programme de la carte (étape 7) : écrit par Claude ou par le membre, broches reprises du schéma. */
+  programme?: { carte: string; code: string; bibliotheques: string[]; par: "ia" | "membre"; date: string };
   /** Pièces retirées du stock du Fablab (confirmées à l'étape 2 ou 6), pour ne pas les compter deux fois. */
   retraits_stock?: { date: string; etape: "pieces" | "montage"; lignes: { inventaire_id: string; quantite: number }[] }[];
   verifications: Verification[];
@@ -290,7 +292,8 @@ function controlerCoherence(p: Projet): { erreurs: string[]; avertissements: str
   }
 
   for (const pl of p.carte.placements) {
-    if (!refs.has(pl.ref)) erreurs.push(`Carte : ${pl.ref} est placé mais absent de la liste des composants.`);
+    // X1, X2… : borniers ajoutés par la page pour les pièces reliées par des fils (étape 4), pas dans la liste
+    if (!refs.has(pl.ref) && !/^X\d+$/.test(pl.ref)) erreurs.push(`Carte : ${pl.ref} est placé mais absent de la liste des composants.`);
   }
   for (const piste of p.carte.pistes) {
     if (!nomsNets.has(piste.net)) erreurs.push(`Carte : une piste appartient au net ${piste.net}, absent de la netlist.`);
@@ -346,7 +349,7 @@ export function nomFichier(p: Projet): string {
 // Réinitialisation d'une étape et des suivantes
 
 /** Étapes dans l'ordre du parcours (celles qui ont des données dans le projet). */
-export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc", "montage"] as const;
+export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation"] as const;
 export type EtapeReinitialisable = (typeof ORDRE_ETAPES)[number];
 
 /**
@@ -373,6 +376,7 @@ export function reinitialiserDepuis(p: Projet, etape: EtapeReinitialisable, date
   if (touchees.has("pieces")) p.composants = [];
   if (touchees.has("pre-etude")) p.besoins = { description: "", fonctions: [], contraintes: {}, questions_reponses: [] };
   delete p.boitier; // le boîtier (étape 8) se calcule d'après la carte
+  delete p.programme; // le programme (étape 7) suit les broches du schéma
   // les étapes à venir (montage, programmation, boîtier) dépendent de tout ce qui précède
   for (const e of ["montage", "programmation", "boitier"] as Etape[]) touchees.add(e);
   p.verifications = p.verifications.filter((v) => !touchees.has(v.etape));
