@@ -245,6 +245,31 @@
       "etape": "schema",
       "statut": "a_verifier",
       "message": "Vérifier le sens de la LED (méplat côté cathode)."
+    },
+    {
+      "etape": "carte",
+      "statut": "ok",
+      "message": "Carte imprimée à l'échelle 1, composants posés dessus"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Plaque collée à plat sur la martyre, cuivre en haut"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Premier fichier essayé dans l'air (Z0 pris 10 mm au-dessus de la plaque)"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Relevé de surface fait avant chaque isolation"
+    },
+    {
+      "etape": "cnc",
+      "statut": "ok",
+      "message": "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines"
     }
   ],
   "historique": [
@@ -259,6 +284,18 @@
       "etape": "carte",
       "action": "Placement automatique et routage : 3 pistes, 0 ponts",
       "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "carte",
+      "action": "Carte imprimée à l'échelle 1 et contrôlée (exemple)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "cnc",
+      "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
+      "par": "membre"
     }
   ]
 }
