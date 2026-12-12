@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { lireProjet, creerProjet, validerProjet, type Projet } from "../../src/lib/projet.ts";
+import { lireProjet, creerProjet, validerProjet, reinitialiserDepuis, type Projet } from "../../src/lib/projet.ts";
 import { placerEtRouter } from "../../src/lib/etape-carte.ts";
 import { cocher } from "../../src/lib/schema.ts";
 import {
@@ -107,7 +107,29 @@ test("sortie de stock : regroupée par fiche, jamais de tiroir privé ni de lien
   assert.ok(c.every((x) => x.inventaire_id && Number.isInteger(x.sortie) && x.sortie! >= 1 && !x.lien_commande));
   assert.equal(c[0]!.saisi_le, "2026-12-11");
   enregistrerSortie(p, lignes);
-  assert.ok(p.verifications.some((v) => v.etape === "montage" && v.message === "Sortie de stock confirmée"));
+  assert.ok(p.verifications.some((v) => v.etape === "montage" && v.message === "Retrait des pièces du stock confirmé"));
+  assert.equal(validerProjet(p).valide, true);
+});
+
+test("retrait du stock confirmé à l'étape 2 puis 6 : rien n'est compté deux fois", () => {
+  const p = exemple("exemple-2-thermostat-ventilateur.json");
+  const avant = sortieDeStock(p, inv);
+  // étape 2 : on confirme tout sauf une pièce de la première fiche
+  const premiere = avant[0]!;
+  enregistrerSortie(p, avant.map((l, i) => (i === 0 ? { ...l, quantite: l.quantite - 1 } : l)), "pieces", new Date("2026-12-12T10:00:00Z"));
+  assert.ok(p.verifications.some((v) => v.etape === "pieces" && v.message === "Retrait des pièces du stock confirmé"));
+  assert.equal(p.retraits_stock?.length, 1);
+  assert.equal(validerProjet(p).valide, true);
+  // étape 6 : il ne reste que la pièce oubliée
+  const apres = sortieDeStock(p, inv);
+  assert.deepEqual(apres.filter((l) => l.quantite > 0).map((l) => [l.inventaire_id, l.quantite]), [[premiere.inventaire_id, 1]]);
+  assert.equal(apres[0]!.deja, premiere.quantite - 1);
+  assert.equal(complementsSortie(p, apres).length, 1);
+  enregistrerSortie(p, apres, "montage");
+  assert.ok(sortieDeStock(p, inv).every((l) => l.quantite === 0 && l.deja === l.besoin));
+  // une réinitialisation d'étape ne fait pas oublier ce qui est sorti des tiroirs
+  reinitialiserDepuis(p, "carte");
+  assert.equal(p.retraits_stock?.length, 2);
   assert.equal(validerProjet(p).valide, true);
 });
 

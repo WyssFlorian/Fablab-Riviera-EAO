@@ -23,11 +23,22 @@ test("étape 6 : ordre de soudure, contrôles, mise sous tension débloquée, so
   for (let i = 0; i < n; i++) await page.locator("#montage #controles-montage input[type=checkbox]").nth(i).check();
   await expect(m.locator("#tension")).toContainText("tu peux passer à la mise sous tension");
   await expect(m.locator("#tension input[type=checkbox]").first()).toBeEnabled();
-  // sortie de stock : la page n'a pas de relais en test, on télécharge le fichier
-  await expect(m.locator("#sortie-stock")).toContainText("Sortie de stock");
   // dépannage : la demande à Claude contient le symptôme
   await m.locator('[data-r="symptome"]').fill("La LED ne s'allume pas");
   await m.locator("#depannage").getByText("Voir l'invite").click();
   await expect(m.locator('#depannage [data-r="invite"]')).toHaveValue(/La LED ne s'allume pas/);
+  await sansDebord(page);
+});
+
+test("retrait des pièces du stock : bouton après la recherche de pièces et après le montage", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  for (const id of ["#retrait-pieces", "#retrait-montage"]) {
+    const r = page.locator(id);
+    await expect(r).toContainText("Retrait des pièces du stock");
+    await expect(r.getByRole("button", { name: "Confirmer le retrait des pièces du stock" })).toBeVisible();
+    await expect(r.locator("input[data-sortie]").first()).toHaveValue(/^[1-9]/);
+  }
+  // les deux panneaux suivent la liste de l'étape 2 : même nombre de lignes
+  await expect(page.locator("#retrait-montage input[data-sortie]")).toHaveCount(await page.locator("#retrait-pieces input[data-sortie]").count());
   await sansDebord(page);
 });

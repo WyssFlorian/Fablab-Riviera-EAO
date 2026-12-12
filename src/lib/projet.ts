@@ -153,6 +153,8 @@ export interface Projet {
     materiau?: string;
     remarques?: string;
   };
+  /** Pièces retirées du stock du Fablab (confirmées à l'étape 2 ou 6), pour ne pas les compter deux fois. */
+  retraits_stock?: { date: string; etape: "pieces" | "montage"; lignes: { inventaire_id: string; quantite: number }[] }[];
   verifications: Verification[];
   historique: {
     date: string;

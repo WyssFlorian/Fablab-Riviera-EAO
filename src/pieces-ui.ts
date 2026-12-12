@@ -54,6 +54,7 @@ import { enregistrerFichier } from "./lib/telechargement.ts";
 import { vignette } from "./lib/vignettes.ts";
 import { raccordsFils } from "./lib/carte.ts";
 import { ficheBornier } from "./lib/assemblage.ts";
+import { brancherRetrait, panneauRetrait } from "./retrait-ui.ts";
 import { noteStock, quantiteAffichee } from "./lib/pieces.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
@@ -232,7 +233,8 @@ export class Pieces {
         <div data-r="web"></div>
       </div>
       <div class="panneau" id="dialogue-pieces"></div>
-      <div class="panneau" id="liste-pieces"></div>`;
+      <div class="panneau" id="liste-pieces"></div>
+      <div data-r="retrait"></div>`;
     this.racine.querySelector("#ajout-manuel")!.addEventListener("click", () => this.ouvrirAjoutManuel());
     const champ = this.racine.querySelector<HTMLInputElement>("#recherche-inventaire")!;
     champ.addEventListener("input", () => this.rendreResultats(champ.value));
@@ -415,6 +417,16 @@ export class Pieces {
         this.rendreListe();
       }),
     );
+    this.rendreRetrait();
+  }
+
+  /** « Confirmer le retrait des pièces du stock » après la liste (Florian, 12.12.2026). */
+  private rendreRetrait(): void {
+    const p = this.lien.projet();
+    const zone = this.racine.querySelector<HTMLElement>('[data-r="retrait"]');
+    if (!p || !zone) return;
+    zone.innerHTML = panneauRetrait(p, this.fiches, "pieces");
+    brancherRetrait(zone, p, this.fiches, "pieces", () => this.lien.modifie());
   }
 
   /**

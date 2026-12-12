@@ -147,8 +147,8 @@ function gabarit(): string {
         <label class="case"><input type="checkbox" id="pc-atelier" /> <span>Calculer sur le PC de l'atelier quand il répond (mode robuste : contrôle exact, G-code Wegstr). Sinon, tout se fait dans cette page.</span></label>
         <div class="ligne">
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un fichier</span><input type="file" id="ouvrir" accept="application/json,.json" aria-label="Ouvrir un fichier de projet" /></span>
-          <button class="btn discret" type="button" id="exemple-1" title="Pile 9 V, résistance, LED : rempli jusqu'à la carte routée">Exemple simple : témoin LED</button>
-          <button class="btn discret" type="button" id="exemple-2" title="NTC, barres de LED, seuil réglable, ventilateur 5 V : rempli jusqu'à la carte routée">Exemple intermédiaire : thermostat</button>
+          <button class="btn discret" type="button" id="exemple-1" title="Pile 9 V, résistance, LED : rempli jusqu'à l'étape 6 Montage et tests">Exemple simple : témoin LED</button>
+          <button class="btn discret" type="button" id="exemple-2" title="NTC, barres de LED, seuil réglable, ventilateur 5 V : rempli jusqu'à l'étape 6 Montage et tests">Exemple intermédiaire : thermostat</button>
           <button class="btn discret" type="button" id="enregistrer" disabled>Enregistrer</button>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
