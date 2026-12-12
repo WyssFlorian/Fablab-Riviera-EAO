@@ -325,3 +325,5 @@ table.sortie { width: 100%; border-collapse: collapse; margin: 8px 0; font-size:
 table.sortie th, table.sortie td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
 table.sortie input { width: 4.5em; }
 @media (max-width: 600px) { table.sortie th:nth-child(3), table.sortie td:nth-child(3) { display: none; } }
+.retrait-stock .btn { white-space: normal; line-height: 1.25; text-align: left; max-width: 100%; }
+.retrait-stock table.sortie td { overflow-wrap: anywhere; }

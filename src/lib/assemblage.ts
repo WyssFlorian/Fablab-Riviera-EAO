@@ -228,15 +228,23 @@ export function etapesMiseSousTension(p: Projet): Controle[] {
   return res;
 }
 
-// ------------------------------------------------------------------ sortie de stock
+// ------------------------------------------------------------------ retrait des pièces du stock
 // Florian (5.12.2026) : l'étape montage inclut la confirmation de sortie de stock (pièces prélevées),
 // envoyée à la file privée des compléments ; le projet Inventaire la reprend après validation.
+// Florian (12.12.2026) : bouton « Confirmer le retrait des pièces du stock » après la recherche de pièces
+// (étape 2) et après le montage et les tests (étape 6). Les retraits déjà confirmés sont gardés dans le
+// projet (retraits_stock) : la seconde confirmation ne propose que ce qui n'a pas encore été retiré.
 
 export interface LigneSortie {
   inventaire_id: string;
   nom: string;
   tiroir?: string;
   refs: string[];
+  /** Pièces que le projet demande (pièces par fils et borniers ajoutés compris). */
+  besoin: number;
+  /** Déjà retiré du stock par une confirmation précédente. */
+  deja: number;
+  /** Proposé à retirer maintenant : ce qui manque encore (modifiable par le membre). */
   quantite: number;
 }
 
@@ -248,14 +256,24 @@ export function ficheBornier(designation: string, fiches: FicheInventaire[]): Fi
   return fiches.find((x) => !prive(x) && (grand ? /borniers? à vis.*grands/i : /borniers? à vis pour circuit imprim/i).test(x.nom));
 }
 
-/** Pièces prises dans le stock pour ce projet, regroupées par fiche (pièces par fils et borniers ajoutés compris). */
+/** Quantités déjà retirées du stock pour ce projet, par fiche d'inventaire. */
+export function dejaRetire(p: Projet): Map<string, number> {
+  const m = new Map<string, number>();
+  for (const r of p.retraits_stock ?? []) for (const l of r.lignes) m.set(l.inventaire_id, (m.get(l.inventaire_id) ?? 0) + l.quantite);
+  return m;
+}
+
+/** Pièces prises dans le stock pour ce projet, regroupées par fiche, avec ce qui reste à retirer. */
 export function sortieDeStock(p: Projet, fiches: FicheInventaire[]): LigneSortie[] {
   const parId = new Map(fiches.map((f) => [f.id, f]));
+  const deja = dejaRetire(p);
   const lignes = new Map<string, LigneSortie>();
   const ajouter = (f: FicheInventaire, ref: string, q: number) => {
-    const l = lignes.get(f.id) ?? { inventaire_id: f.id, nom: f.nom, ...(f.tiroir ? { tiroir: f.tiroir } : {}), refs: [], quantite: 0 };
+    const d = deja.get(f.id) ?? 0;
+    const l = lignes.get(f.id) ?? { inventaire_id: f.id, nom: f.nom, ...(f.tiroir ? { tiroir: f.tiroir } : {}), refs: [], besoin: 0, deja: d, quantite: 0 };
     l.refs.push(ref);
-    l.quantite += q;
+    l.besoin += q;
+    l.quantite = Math.max(0, l.besoin - l.deja);
     lignes.set(f.id, l);
   };
   for (const c of p.composants) {
@@ -270,9 +288,10 @@ export function sortieDeStock(p: Projet, fiches: FicheInventaire[]): LigneSortie
   return [...lignes.values()];
 }
 
-export const MESSAGE_SORTIE = "Sortie de stock confirmée";
+export const MESSAGE_SORTIE = "Retrait des pièces du stock confirmé";
+export type EtapeRetrait = "pieces" | "montage";
 
-/** Compléments à envoyer à la file privée : une ligne par fiche, avec la quantité prélevée. */
+/** Compléments à envoyer à la file privée : une ligne par fiche, avec la quantité retirée. */
 export function complementsSortie(p: Projet, lignes: LigneSortie[], maintenant = new Date()): ComplementStock[] {
   return lignes
     .filter((l) => l.quantite > 0)
@@ -287,10 +306,13 @@ export function complementsSortie(p: Projet, lignes: LigneSortie[], maintenant =
     }));
 }
 
-export function enregistrerSortie(p: Projet, lignes: LigneSortie[], date = new Date()): void {
-  const total = lignes.reduce((t, l) => t + l.quantite, 0);
-  cocher(p, MESSAGE_SORTIE, true, "montage");
-  p.historique.push({ date: date.toISOString(), etape: "montage", action: `${MESSAGE_SORTIE} : ${total} pièce${total > 1 ? "s" : ""} sur ${lignes.length} fiche${lignes.length > 1 ? "s" : ""}`, par: "membre" });
+/** Garde le retrait dans le projet (pour ne pas le compter deux fois), coche l'étape et l'écrit à l'historique. */
+export function enregistrerSortie(p: Projet, lignes: LigneSortie[], etape: EtapeRetrait = "montage", date = new Date()): void {
+  const pris = lignes.filter((l) => l.quantite > 0).map((l) => ({ inventaire_id: l.inventaire_id, quantite: Math.min(10000, Math.round(l.quantite)) }));
+  const total = pris.reduce((t, l) => t + l.quantite, 0);
+  if (pris.length) (p.retraits_stock ??= []).push({ date: date.toISOString(), etape, lignes: pris });
+  cocher(p, MESSAGE_SORTIE, true, etape);
+  p.historique.push({ date: date.toISOString(), etape, action: `${MESSAGE_SORTIE} : ${total} pièce${total > 1 ? "s" : ""} sur ${pris.length} fiche${pris.length > 1 ? "s" : ""}`, par: "membre" });
 }
 
 // ------------------------------------------------------------------ aide au dépannage

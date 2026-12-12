@@ -307,6 +307,33 @@
         "remarques": { "type": "string", "maxLength": 2000 }
       }
     },
+    "retraits_stock": {
+      "description": "Pièces retirées du stock du Fablab (confirmées à l'étape 2 ou 6), pour ne pas les compter deux fois.",
+      "type": "array",
+      "maxItems": 200,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["date", "etape", "lignes"],
+        "properties": {
+          "date": { "$ref": "#/definitions/horodatage" },
+          "etape": { "enum": ["pieces", "montage"] },
+          "lignes": {
+            "type": "array",
+            "maxItems": 500,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["inventaire_id", "quantite"],
+              "properties": {
+                "inventaire_id": { "type": "string", "minLength": 1, "maxLength": 120 },
+                "quantite": { "type": "integer", "minimum": 1, "maximum": 10000 }
+              }
+            }
+          }
+        }
+      }
+    },
     "verifications": {
       "type": "array",
       "items": {

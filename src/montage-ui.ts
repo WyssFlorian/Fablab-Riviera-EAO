@@ -1,5 +1,5 @@
 // Interface de l'étape 6 : montage (ordre de soudure, fils), contrôles avant tension, validation 230 V,
-// première mise sous tension et tests, aide au dépannage, sortie de stock.
+// première mise sous tension et tests, aide au dépannage, retrait des pièces du stock.
 import type { Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import type { FicheInventaire } from "./lib/pieces.ts";
@@ -7,23 +7,18 @@ import { composantsCarte } from "./lib/carte.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
 import { cocher, estCoche } from "./lib/schema.ts";
 import {
-  MESSAGE_SORTIE,
   cablageFils,
-  complementsSortie,
   construireInviteDepannage,
   controlesAvantTension,
-  enregistrerSortie,
   enregistrerValidation230,
   etapesMiseSousTension,
   ordreSoudure,
   pretPourTension,
-  sortieDeStock,
   validation230,
   type Controle,
 } from "./lib/assemblage.ts";
-import { deposerComplements } from "./lib/relais.ts";
-import { enregistrerFichier } from "./lib/telechargement.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
+import { brancherRetrait, panneauRetrait } from "./retrait-ui.ts";
 
 export interface LienMontage {
   projet(): Projet | null;
@@ -70,8 +65,6 @@ export class Montage {
     const fils = cablageFils(p);
     const pret = pretPourTension(p);
     const valide = validation230(p);
-    const lignes = sortieDeStock(p, this.fiches);
-    const sortieFaite = estCoche(p, MESSAGE_SORTIE, ETAPE);
 
     this.racine.innerHTML = `
       ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Rien n'est branché sur le secteur avant le contrôle et la validation d'un membre expérimenté (plus bas). Tous les contrôles se font carte débranchée.</div>` : ""}
@@ -131,20 +124,7 @@ export class Montage {
         <label class="champ large"><span>Un test ne marche pas ? Décris ce que tu observes (tensions mesurées, ce qui chauffe, ce qui ne s'allume pas)</span><textarea data-r="symptome" rows="3">${echapper(this.symptome)}</textarea></label>
         <div data-r="dialogue-depannage"></div>
       </div>
-      <div class="panneau" id="sortie-stock">
-        <h3>Sortie de stock</h3>
-        <p class="astuce"><b>Astuce :</b> confirme les pièces que tu as vraiment prises dans les tiroirs. Le Fablab sait alors quoi racheter. L'envoi part dans une file privée, reprise par un·e animateur·ice.</p>
-        ${
-          lignes.length
-            ? `<table class="sortie"><thead><tr><th>Pièce</th><th>Tiroir</th><th>Pour</th><th>Prises</th></tr></thead><tbody>${lignes
-                .map((l, i) => `<tr><td>${echapper(l.nom)}</td><td>${echapper(l.tiroir ?? "")}</td><td>${echapper(l.refs.join(", "))}</td><td><input type="number" min="0" max="999" step="1" inputmode="numeric" data-sortie="${i}" value="${l.quantite}" aria-label="Quantité prise : ${echapper(l.nom)}"></td></tr>`)
-                .join("")}</tbody></table>
-          ${sortieFaite ? `<p class="message succes">Sortie de stock déjà confirmée. Tu peux la renvoyer si tu as pris d'autres pièces.</p>` : ""}
-          <div class="ligne"><button class="btn" type="button" data-r="envoyer-sortie">Confirmer la sortie de stock</button><button class="btn discret" type="button" data-r="telecharger-sortie">Télécharger le fichier</button></div>
-          <p class="note" data-r="etat-sortie" aria-live="polite"></p>`
-            : `<p class="note">Aucune pièce du stock du Fablab dans ce projet.</p>`
-        }
-      </div>`;
+      ${panneauRetrait(p, this.fiches, "montage")}`;
 
     this.racine.querySelectorAll<HTMLInputElement>("[data-coche]").forEach((i) =>
       i.addEventListener("change", () => {
@@ -177,27 +157,6 @@ export class Montage {
     });
     this.dialogue.rendre();
 
-    const quantites = () =>
-      lignes.map((l, i) => {
-        const v = Number((this.racine.querySelector<HTMLInputElement>(`[data-sortie="${i}"]`)?.value ?? "").replace(",", "."));
-        return { ...l, quantite: Number.isFinite(v) && v >= 0 ? Math.round(v) : l.quantite };
-      });
-    const etat = this.racine.querySelector<HTMLElement>('[data-r="etat-sortie"]');
-    this.racine.querySelector('[data-r="envoyer-sortie"]')?.addEventListener("click", async () => {
-      const ls = quantites().filter((l) => l.quantite > 0);
-      if (!ls.length) return void (etat!.textContent = "Aucune pièce prise.");
-      etat!.textContent = "Envoi…";
-      const err = await deposerComplements(complementsSortie(p, ls));
-      if (err) return void (etat!.textContent = err);
-      enregistrerSortie(p, ls);
-      this.lien.modifie();
-      const e = this.racine.querySelector<HTMLElement>('[data-r="etat-sortie"]');
-      if (e) e.textContent = `Envoyé : ${ls.length} ligne${ls.length > 1 ? "s" : ""}. Merci !`;
-    });
-    this.racine.querySelector('[data-r="telecharger-sortie"]')?.addEventListener("click", async () => {
-      const ls = quantites().filter((l) => l.quantite > 0);
-      const err = await enregistrerFichier(`Fablab-Riviera-sortie-stock-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ complements: complementsSortie(p, ls) }, null, 2), "application/json");
-      if (err) etat!.textContent = err;
-    });
+    brancherRetrait(this.racine, p, this.fiches, "montage", () => this.lien.modifie());
   }
 }
