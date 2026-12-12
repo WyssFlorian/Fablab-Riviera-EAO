@@ -89,6 +89,45 @@ export function ordreSoudure(p: Projet): EtapeSoudure[] {
   return res;
 }
 
+export interface NumeroMontage {
+  n: number;
+  ref: string;
+  designation: string;
+  sens?: string;
+  /** Pièce placée sur la carte où elle se pose (le circuit tenu pour un support). */
+  place?: string;
+  /** Index du pont dans p.carte.ponts. */
+  pont?: number;
+  /** Enfichée après le premier test de tension (circuit sur support, fusible). */
+  enfiche?: boolean;
+}
+
+/** Numéros dans l'ordre de montage : ponts, pièces des plus basses aux plus hautes, puis pièces à enficher. */
+export function numerosMontage(p: Projet): NumeroMontage[] {
+  const tenus = supportsTenus(p);
+  const res: NumeroMontage[] = [];
+  let pont = 0;
+  for (const e of ordreSoudure(p))
+    for (const x of e.pieces) {
+      const base = { n: res.length + 1, ref: x.ref, designation: x.designation, ...(x.sens ? { sens: x.sens } : {}) };
+      if (/^Pont \d+$/.test(x.ref)) res.push({ ...base, pont: pont++ });
+      else res.push({ ...base, place: tenus.get(x.ref)?.ref ?? x.ref });
+    }
+  for (const x of piecesAEnficher(p)) res.push({ n: res.length + 1, ref: x.ref, designation: x.designation, ...(x.sens ? { sens: x.sens } : {}), place: x.ref, enfiche: true });
+  return res;
+}
+
+/** Étiquettes du schéma d'implantation numéroté : « 5 » ou « 5/18 » (support soudé en 5, circuit enfiché en 18). */
+export function etiquettesMontage(p: Projet): { numeros: Map<string, string>; numerosPonts: string[] } {
+  const numeros = new Map<string, string>();
+  const numerosPonts: string[] = [];
+  for (const x of numerosMontage(p)) {
+    if (x.pont !== undefined) numerosPonts[x.pont] = String(x.n);
+    else if (x.place) numeros.set(x.place, numeros.has(x.place) ? `${numeros.get(x.place)}/${x.n}` : String(x.n));
+  }
+  return { numeros, numerosPonts };
+}
+
 /** Pièces à enficher après le premier test de tension (circuits sur support, fusibles). */
 export function piecesAEnficher(p: Projet): PieceASouder[] {
   return [...supportsTenus(p)].map(([, t]) => ({ ref: t.ref, designation: t.designation, ...(sensDeMontage(t) ? { sens: sensDeMontage(t)! } : {}) }));

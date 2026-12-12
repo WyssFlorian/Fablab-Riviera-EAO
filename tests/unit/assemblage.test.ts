@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 import { lireProjet, creerProjet, validerProjet, reinitialiserDepuis, type Projet } from "../../src/lib/projet.ts";
 import { placerEtRouter } from "../../src/lib/etape-carte.ts";
 import { cocher } from "../../src/lib/schema.ts";
+import { dessinerImplantation } from "../../src/lib/dessin-carte.ts";
 import {
   cablageFils,
   complementsSortie,
@@ -18,6 +19,8 @@ import {
   piecesAEnficher,
   pretPourTension,
   sortieDeStock,
+  numerosMontage,
+  etiquettesMontage,
   tensionAttendue,
   validation230,
 } from "../../src/lib/assemblage.ts";
@@ -140,4 +143,25 @@ test("dépannage : l'invite contient le symptôme, les contrôles et la règle d
   assert.match(t, /\[ \] Pas de court-circuit entre \+5V et GND/);
   assert.match(t, /230 V/);
   assert.match(t, /Q1 : Transistor BC337/);
+});
+
+test("schéma d'implantation : chaque pièce de la carte numérotée une fois dans l'ordre de montage", () => {
+  const p = exemple("exemple-2-thermostat-ventilateur.json");
+  const nums = numerosMontage(p);
+  assert.deepEqual(nums.map((x) => x.n), nums.map((_, i) => i + 1));
+  // les ponts d'abord, puis les pièces ; les circuits tenus par un support à la fin
+  const premierePiece = nums.findIndex((x) => x.pont === undefined);
+  assert.ok(nums.slice(0, premierePiece).every((x) => x.pont !== undefined));
+  assert.equal(premierePiece, (p.carte.ponts ?? []).length);
+  const { numeros, numerosPonts } = etiquettesMontage(p);
+  assert.equal(numerosPonts.length, (p.carte.ponts ?? []).length);
+  for (const pl of p.carte.placements) assert.ok(numeros.has(pl.ref), `${pl.ref} sans numéro`);
+  const svg = dessinerImplantation(p, { numeros, numerosPonts });
+  assert.match(svg, /^<svg[^>]*aria-label="Schéma d'implantation/);
+  assert.equal((svg.match(/class="piece-impl"/g) ?? []).length, p.carte.placements.length);
+  assert.match(svg, /numéros = ordre de montage/);
+  // sans numéros (étape 5) : mêmes pièces, aucune pastille numérotée
+  const brut = dessinerImplantation(p);
+  assert.equal((brut.match(/class="piece-impl"/g) ?? []).length, p.carte.placements.length);
+  assert.doesNotMatch(brut, /fill="#1f4e8c"/);
 });

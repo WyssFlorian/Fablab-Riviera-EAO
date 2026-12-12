@@ -327,3 +327,6 @@ table.sortie input { width: 4.5em; }
 @media (max-width: 600px) { table.sortie th:nth-child(3), table.sortie td:nth-child(3) { display: none; } }
 .retrait-stock .btn { white-space: normal; line-height: 1.25; text-align: left; max-width: 100%; }
 .retrait-stock table.sortie td { overflow-wrap: anywhere; }
+.num-montage { display: inline-grid; place-items: center; min-width: 1.6em; height: 1.6em; padding: 0 .3em; border-radius: 999px; background: #1f4e8c; color: #fff; font: 700 .8rem/1 var(--f-body); }
+.num-montage:empty { display: none; }
+@media (max-width: 600px) { .btn { white-space: normal; line-height: 1.25; } }

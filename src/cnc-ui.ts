@@ -6,6 +6,7 @@ import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, fichiersCNC, REGLAGES_CNC, reg
 import { cocher, estCoche } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
+import { dessinerImplantation, echelle1 } from "./lib/dessin-carte.ts";
 
 export interface LienCNC {
   projet(): Projet | null;
@@ -154,6 +155,13 @@ export class CNC {
         <div class="carte-svg" tabindex="0" aria-label="Trajets de la fraise (fais défiler si besoin)">${dessinerTrajets(p, f, COULEURS[this.choisi % COULEURS.length])}</div>
         <p class="note">Vue de dessus de la machine, telle que la plaque est posée : ${/dessus|detourage/.test(f.nom) && double ? "côté composants en haut" : "côté cuivre du dessous en haut, donc la carte apparaît en miroir"}. Point noir : X0 Y0.</p>
       </div>
+      <div class="panneau" id="implantation-cnc">
+        <h3>Schéma d'implantation</h3>
+        <p class="astuce"><b>Astuce :</b> imprime-le à l'échelle 1 et garde-le à côté de la carte gravée : il montre où va chaque pièce, côté composants, avec les repères + / − et la broche 1 (carré).</p>
+        <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation (fais défiler si besoin)">${dessinerImplantation(p)}</div>
+        <div class="ligne"><button class="btn discret" type="button" data-r="implantation-svg">Télécharger le schéma (échelle 1)</button></div>
+        <p class="note">Les numéros dans l'ordre de montage sont à l'étape 6.</p>
+      </div>
       <div class="panneau">
         <h3>Contrôles à la machine</h3>
         <ul class="verifs">${controles
@@ -161,6 +169,9 @@ export class CNC {
           .join("")}</ul>
       </div>`;
 
+    this.racine.querySelector('[data-r="implantation-svg"]')?.addEventListener("click", async () => {
+      msg(await enregistrerFichier(`${nomFichier(p).replace(/\.json$/, "")}-implantation.svg`, echelle1(dessinerImplantation(p)), "image/svg+xml"));
+    });
     const msg = (m: string | null) => {
       const z = this.racine.querySelector('[data-r="msg-cnc"]');
       if (z) z.innerHTML = m ? `<div class="message erreur">${echapper(m)}</div>` : "";

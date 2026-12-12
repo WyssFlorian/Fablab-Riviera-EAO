@@ -42,3 +42,18 @@ test("retrait des pièces du stock : bouton après la recherche de pièces et ap
   await expect(page.locator("#retrait-montage input[data-sortie]")).toHaveCount(await page.locator("#retrait-pieces input[data-sortie]").count());
   await sansDebord(page);
 });
+
+test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de montage à l'étape 6", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const cnc = page.locator("#implantation-cnc");
+  await expect(cnc.locator("svg .piece-impl").first()).toBeVisible();
+  await expect(cnc.locator('svg circle[fill="#1f4e8c"]')).toHaveCount(0);
+  await expect(cnc.getByRole("button", { name: /Télécharger le schéma/ })).toBeVisible();
+  const m = page.locator("#montage #soudure");
+  await expect(m).toContainText("Schéma d'implantation numéroté");
+  const n = await m.locator("svg .piece-impl").count();
+  expect(n).toBeGreaterThan(5);
+  await expect(m.locator('svg circle[fill="#1f4e8c"]')).toHaveCount(n);
+  await expect(m.locator(".num-montage").first()).toHaveText(/^\d+$/);
+  await sansDebord(page);
+});
