@@ -340,3 +340,28 @@ textarea.code { width: 100%; box-sizing: border-box; font: .82rem/1.45 var(--f-m
 table.broches-prog code { font: .82rem var(--f-mono, ui-monospace, monospace); overflow-wrap: anywhere; }
 table.broches-prog td { overflow-wrap: anywhere; }
 #programmation .btn { overflow-wrap: anywhere; max-width: 100%; }
+
+/* Étape 8 : boîtier */
+.faces-boitier { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.face-boitier { margin: 0; min-width: 0; }
+.face-boitier figcaption { font-size: .82rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
+.face-boitier svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
+.face-fond { fill: #eef3f7; stroke: #4a6a85; stroke-width: .5; }
+.face-paroi { fill: none; stroke: #9db3c6; stroke-width: .3; stroke-dasharray: 1.5 1; }
+.face-carte { fill: none; stroke: #3a8a4a; stroke-width: .4; stroke-dasharray: 2 1.2; }
+.face-vis { fill: #c9d0d6; stroke: #6b7780; stroke-width: .3; }
+.face-interdit { fill: rgba(160, 70, 60, .12); }
+.ouverture-boitier { cursor: grab; }
+.ouverture-boitier polygon { fill: #1f2a33; }
+.ouverture-boitier .poignee { fill: rgba(240, 180, 60, .18); stroke: #d08a1a; stroke-width: .4; }
+.ouverture-boitier .module { fill: none; stroke: #7a5ab0; stroke-width: .35; stroke-dasharray: 1 .8; }
+.ouverture-boitier text { font: 600 3.2px/1 var(--f-body, sans-serif); fill: #1f2a33; pointer-events: none; }
+.ouverture-boitier.refusee polygon { fill: #c0392b; opacity: .55; }
+.ouverture-boitier.choisie .poignee, .ouverture-boitier:focus-visible .poignee { stroke: var(--accent); stroke-width: .8; }
+.ouverture-boitier:focus { outline: none; }
+.defile-tableau { overflow-x: auto; max-width: 100%; }
+table.ouvertures-boitier input, table.ouvertures-boitier select { width: 100%; min-width: 4.2rem; box-sizing: border-box; }
+table.ouvertures-boitier td:first-child input { min-width: 10rem; }
+table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
+.apercu-3d svg { width: 100%; height: auto; max-height: 460px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.liste-simple { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }

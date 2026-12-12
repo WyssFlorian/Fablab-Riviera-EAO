@@ -10,6 +10,7 @@ import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
 import { Montage } from "./montage-ui.ts";
 import { Programmation } from "./programmation-ui.ts";
+import { BoitierUI } from "./boitier-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
@@ -21,7 +22,7 @@ import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 import exemple3 from "../exemples/exemple-3-reveil-lever-de-soleil.json?raw";
 
 const VERSION = __VERSION_EAO__;
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation"]);
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation", "boitier"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
@@ -32,6 +33,7 @@ let carte: Carte | null = null;
 let cnc: CNC | null = null;
 let montage: Montage | null = null;
 let programmation: Programmation | null = null;
+let boitier: BoitierUI | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -78,6 +80,7 @@ function brancherReinit(): void {
       cnc?.rendre();
   montage?.rendre();
   programmation?.rendre();
+      boitier?.rendre();
       afficherMessages([], [], `Étape ${n} et suivantes réinitialisées : tout ce qu'elles avaient produit est effacé du projet. Les étapes précédentes sont gardées.`);
       document.getElementById(`titre-${b.dataset.reinit}`)?.scrollIntoView({ block: "start" });
     });
@@ -217,6 +220,14 @@ function gabarit(): string {
       <div id="programmation"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-boitier">
+      <h2 id="titre-boitier">Étape 8 · Boîtier</h2>
+      ${boutonReinit("boitier", 8)}
+      <p class="intro">Tu choisis : imprimer un boîtier en 3D ou en acheter un. Pour l'impression, tu mesures d'abord ta carte montée ; la page dessine ensuite un boîtier simple aux angles arrondis, tu places écran, boutons et prises sur l'esquisse, et la page calcule le fichier 3MF (fond et couvercle vissé sur inserts laiton).</p>
+      ${aide("boitier")}
+      <div id="boitier"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -244,6 +255,7 @@ function appliquerMode(m: Mode): void {
   cnc?.rendre();
   montage?.rendre();
   programmation?.rendre();
+  boitier?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -288,6 +300,7 @@ function afficherProjet(): void {
   cnc?.rafraichir();
   montage?.rafraichir();
   programmation?.rafraichir();
+  boitier?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -352,6 +365,7 @@ function demarrer(): void {
     cnc?.rendre();
   montage?.rendre();
   programmation?.rendre();
+  boitier?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -378,6 +392,7 @@ function demarrer(): void {
     cnc?.rendre();
   montage?.rendre();
   programmation?.rendre();
+  boitier?.rendre();
   });
 
   $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
@@ -401,6 +416,7 @@ function demarrer(): void {
   cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
   montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
+  boitier = new BoitierUI($("#boitier"), { projet: () => projet, modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();
@@ -408,6 +424,7 @@ function demarrer(): void {
     cnc?.rendre();
   montage?.rendre();
   programmation?.rendre();
+  boitier?.rendre();
   });
   pieces.rendre();
   schema.rendre();
@@ -415,6 +432,7 @@ function demarrer(): void {
   cnc.rendre();
   montage.rendre();
   programmation.rendre();
+  boitier.rendre();
   void verifierServices();
   $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
   brancherReinit();

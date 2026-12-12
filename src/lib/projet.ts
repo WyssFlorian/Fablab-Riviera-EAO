@@ -133,22 +133,38 @@ export interface Projet {
     /** Réglages d'usinage Wegstr modifiés par le membre ; les absents reprennent les valeurs éprouvées. */
     reglages_cnc?: Partial<Record<"v_largeur" | "iso_z" | "iso_passes" | "avance_xy" | "avance_z" | "z_securite" | "percage_z" | "fraise_detourage" | "detourage_z" | "detourage_passe" | "attache_largeur" | "attache_z" | "repere_marge" | "repere_diametre" | "repere_z", number>>;
   };
-  /** Boîtier imprimé en 3D (facultatif). */
+  /** Boîtier (étape 8) : imprimé en 3D d'après la carte montée, ou du commerce. */
   boitier?: {
+    choix?: "imprime" | "commerce";
+    /** Carte montée, mesurée par le membre (mm) ; confirme = mesures prises au pied à coulisse. */
+    mesures?: { longueur_mm: number; largeur_mm: number; epaisseur_mm: number; dessus_mm: number; dessous_mm: number; confirme: boolean };
+    forme?: "simple" | "particuliere";
+    forme_demandee?: string;
+    rayon_mm?: number;
     objet?: "carte" | "appareil";
     interieur?: { largeur_mm?: number; profondeur_mm?: number; hauteur_mm?: number };
+    hauteur_interieure_mm?: number;
     paroi_mm?: number;
     jeu_mm?: number;
     couvercle?: "emboite" | "visse" | "clipse" | "aucun";
-    fixation_carte?: "entretoises" | "glissieres" | "colle" | "aucune";
+    fixation_carte?: "appuis" | "entretoises" | "glissieres" | "colle" | "aucune";
+    insert?: { vis: "M2" | "M2.5" | "M3"; trou_mm?: number; profondeur_mm?: number };
+    pieds?: "patins" | "aucun";
+    commerce?: { reference?: string; lien?: string };
+    /** Ouvertures, centre (x, y) en mm sur la face vue de l'extérieur, depuis son coin bas gauche. */
     ouvertures?: {
       nom: string;
+      ref?: string;
       face: "avant" | "arriere" | "gauche" | "droite" | "dessus" | "dessous";
-      forme: "rectangle" | "rond";
+      forme: "rectangle" | "rond" | "grille";
       largeur_mm: number;
       hauteur_mm: number;
       x_mm: number;
       y_mm: number;
+      /** Encombrement de la pièce sous la face (mm). */
+      profondeur_mm?: number;
+      /** Fixation d'un module (écran) sous le couvercle : 4 vis autotaraudeuses. */
+      fixations?: { entraxe_x_mm: number; entraxe_y_mm: number; trou_mm: number };
     }[];
     materiau?: string;
     remarques?: string;
@@ -349,7 +365,7 @@ export function nomFichier(p: Projet): string {
 // Réinitialisation d'une étape et des suivantes
 
 /** Étapes dans l'ordre du parcours (celles qui ont des données dans le projet). */
-export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation"] as const;
+export const ORDRE_ETAPES = ["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation", "boitier"] as const;
 export type EtapeReinitialisable = (typeof ORDRE_ETAPES)[number];
 
 /**
