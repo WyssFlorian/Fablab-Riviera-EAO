@@ -269,10 +269,27 @@
       }
     },
     "boitier": {
-      "description": "Boîtier imprimé en 3D (facultatif). Claude propose ces paramètres ; le fichier 3MF est calculé à partir d'eux.",
+      "description": "Boîtier (étape 8) : imprimé en 3D d'après la carte montée (fichier 3MF calculé par la page), ou du commerce.",
       "type": "object",
       "additionalProperties": false,
       "properties": {
+        "choix": { "enum": ["imprime", "commerce"] },
+        "mesures": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["longueur_mm", "largeur_mm", "epaisseur_mm", "dessus_mm", "dessous_mm", "confirme"],
+          "properties": {
+            "longueur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "epaisseur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+            "dessus_mm": { "type": "number", "minimum": 0, "maximum": 300 },
+            "dessous_mm": { "type": "number", "minimum": 0, "maximum": 50 },
+            "confirme": { "type": "boolean" }
+          }
+        },
+        "forme": { "enum": ["simple", "particuliere"] },
+        "forme_demandee": { "type": "string", "maxLength": 1000 },
+        "rayon_mm": { "type": "number", "minimum": 0, "maximum": 50 },
         "objet": { "enum": ["carte", "appareil"] },
         "interieur": {
           "type": "object",
@@ -283,10 +300,30 @@
             "hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
           }
         },
+        "hauteur_interieure_mm": { "type": "number", "minimum": 0, "maximum": 500 },
         "paroi_mm": { "type": "number", "minimum": 0.8, "maximum": 10 },
         "jeu_mm": { "type": "number", "minimum": 0, "maximum": 5 },
         "couvercle": { "enum": ["emboite", "visse", "clipse", "aucun"] },
-        "fixation_carte": { "enum": ["entretoises", "glissieres", "colle", "aucune"] },
+        "fixation_carte": { "enum": ["appuis", "entretoises", "glissieres", "colle", "aucune"] },
+        "insert": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["vis"],
+          "properties": {
+            "vis": { "enum": ["M2", "M2.5", "M3"] },
+            "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+            "profondeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 20 }
+          }
+        },
+        "pieds": { "enum": ["patins", "aucun"] },
+        "commerce": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "reference": { "type": "string", "maxLength": 120 },
+            "lien": { "type": "string", "pattern": "^https?://", "maxLength": 500 }
+          }
+        },
         "ouvertures": {
           "type": "array",
           "maxItems": 40,
@@ -296,12 +333,24 @@
             "required": ["nom", "face", "forme", "largeur_mm", "hauteur_mm", "x_mm", "y_mm"],
             "properties": {
               "nom": { "type": "string", "maxLength": 120 },
+              "ref": { "type": "string", "maxLength": 20 },
               "face": { "enum": ["avant", "arriere", "gauche", "droite", "dessus", "dessous"] },
-              "forme": { "enum": ["rectangle", "rond"] },
+              "forme": { "enum": ["rectangle", "rond", "grille"] },
               "largeur_mm": { "type": "number", "exclusiveMinimum": 0 },
               "hauteur_mm": { "type": "number", "exclusiveMinimum": 0 },
               "x_mm": { "type": "number" },
-              "y_mm": { "type": "number" }
+              "y_mm": { "type": "number" },
+              "profondeur_mm": { "type": "number", "minimum": 0, "maximum": 200 },
+              "fixations": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["entraxe_x_mm", "entraxe_y_mm", "trou_mm"],
+                "properties": {
+                  "entraxe_x_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+                  "entraxe_y_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+                  "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+                }
+              }
             }
           }
         },

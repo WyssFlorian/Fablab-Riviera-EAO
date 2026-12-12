@@ -3,10 +3,10 @@
 import { dansArtefact } from "./ia.ts";
 
 /** Rend null si tout s'est bien passé (ou si la personne a refusé), sinon un message d'erreur. */
-export async function enregistrerFichier(nom: string, contenu: string, type: string): Promise<string | null> {
+export async function enregistrerFichier(nom: string, contenu: string | Uint8Array, type: string): Promise<string | null> {
   if (dansArtefact()) {
     const claude = (globalThis as { claude?: { use(n: string): Promise<unknown> } }).claude;
-    const dl = (await claude?.use("downloads").catch(() => null)) as { save?: (r: { filename: string; data: string }) => Promise<unknown> } | null;
+    const dl = (await claude?.use("downloads").catch(() => null)) as { save?: (r: { filename: string; data: string | Uint8Array }) => Promise<unknown> } | null;
     if (dl?.save) {
       try {
         await dl.save({ filename: nom, data: contenu });
@@ -17,7 +17,7 @@ export async function enregistrerFichier(nom: string, contenu: string, type: str
       return null;
     }
   }
-  const url = URL.createObjectURL(new Blob([contenu], { type }));
+  const url = URL.createObjectURL(new Blob([contenu as BlobPart], { type }));
   const a = document.createElement("a");
   a.href = url;
   a.download = nom;
