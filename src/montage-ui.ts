@@ -23,6 +23,7 @@ import {
 } from "./lib/assemblage.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 import { brancherRetrait, panneauRetrait } from "./retrait-ui.ts";
+import { vignette } from "./lib/vignettes.ts";
 
 export interface LienMontage {
   projet(): Projet | null;
@@ -52,6 +53,19 @@ export class Montage {
         (c) => `<li><label><input type="checkbox" data-coche="${echapper(c.libelle)}" ${estCoche(p, c.libelle, ETAPE) ? "checked" : ""} ${actif ? "" : "disabled"}> ${echapper(c.libelle)}</label>${c.detail ? `<span class="note">${echapper(c.detail)}</span>` : ""}</li>`,
       )
       .join("")}</ul>`;
+  }
+
+  /** Valeur de la pièce et son dessin (bagues de couleur, marquage, boîtier), comme dans la liste de pièces. */
+  private valeurEtDessin(p: Projet, ref: string, designation: string): string {
+    const c = p.composants.find((x) => x.ref === ref);
+    if (!c) return "";
+    const v = c.valeur?.trim();
+    const valeur = v && !designation.toLowerCase().includes(v.toLowerCase()) ? ` <span class="valeur">${echapper(v)}</span>` : "";
+    const vig = vignette(c, c.inventaire_id ? this.fiches.find((f) => f.id === c.inventaire_id) : undefined);
+    const dessin = vig
+      ? `<span class="dessin-piece"><span class="vignette" role="img" aria-label="${echapper(vig.texte)}" title="${echapper(vig.texte)}">${vig.svg}</span><span class="note code-piece">${echapper(vig.texte)}</span></span>`
+      : "";
+    return `${valeur}${dessin}`;
   }
 
   rendre(): void {
@@ -90,7 +104,7 @@ export class Montage {
           <ul class="verifs montage">${e.pieces
             .map((x) => {
               const lib = `Soudé : ${x.ref}`;
-              return `<li><label><input type="checkbox" data-coche="${echapper(lib)}" ${estCoche(p, lib, ETAPE) ? "checked" : ""}> <span class="num-montage">${numSoude.get(x.ref) ?? ""}</span> <b>${echapper(x.ref)}</b> ${echapper(x.designation)}</label>${x.sens ? `<span class="note sens">Sens : ${echapper(x.sens)}</span>` : ""}</li>`;
+              return `<li><label><input type="checkbox" data-coche="${echapper(lib)}" ${estCoche(p, lib, ETAPE) ? "checked" : ""}> <span class="num-montage">${numSoude.get(x.ref) ?? ""}</span> <span class="texte-piece"><b>${echapper(x.ref)}</b> ${echapper(x.designation)}${this.valeurEtDessin(p, x.ref, x.designation)}</span></label>${x.sens ? `<span class="note sens">Sens : ${echapper(x.sens)}</span>` : ""}</li>`;
             })
             .join("")}</ul>`,
           )

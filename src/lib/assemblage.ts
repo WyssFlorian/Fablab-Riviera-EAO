@@ -3,7 +3,7 @@
 // avant la première mise sous tension, validation obligatoire par un membre expérimenté pour le 230 V,
 // première mise sous tension, tests des fonctions, sortie de stock confirmée (file privée → projet Inventaire).
 import type { Composant, Projet } from "./projet.ts";
-import { composantsCarte, estAlim, estDeporte, netsSecteur, raccordsFils } from "./carte.ts";
+import { composantsCarte, composantsPlaces, estAlim, estDeporte, netsSecteur, raccordsFils, type PastillePlacee } from "./carte.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { cocher, estCoche, estSupport, familleSymbole, supportsTenus } from "./schema.ts";
 import type { FicheInventaire } from "./pieces.ts";
@@ -70,11 +70,7 @@ export function ordreSoudure(p: Projet): EtapeSoudure[] {
     res.push({
       titre: "Ponts (fils à souder côté composants)",
       conseil: "Fil rigide isolé, bien tendu, avant toute autre pièce. Quand la page a trouvé la place, chaque bout du fil a son propre trou, à côté de la patte du composant : il se soude seul et ne gêne pas la pièce posée ensuite.",
-      pieces: ponts.map((x, i) => {
-        const pt = (v: [number, number]) => `(${v.map((k) => Math.round(k * 10) / 10).join(" ; ")})`;
-        const trous = x.trou_de && x.trou_a ? ", dans ses deux trous" : x.trou_de || x.trou_a ? ", un bout dans son trou, l'autre dans la pastille de la patte" : ", dans les pastilles des pattes (pas de place pour un trou à part)";
-        return { ref: `Pont ${i + 1}`, designation: `liaison ${x.net}, de ${pt(x.de)} à ${pt(x.a)} mm${trous}` };
-      }),
+      pieces: ponts.map((x, i) => ({ ref: `Pont ${i + 1}`, designation: `liaison ${x.net} : ${texteBoutDePont(p, x.de, !!x.trou_de, "de")} ${texteBoutDePont(p, x.a, !!x.trou_a, "à")}` })),
     });
   const tenus = supportsTenus(p);
   const surCarte = composantsCarte(p);
@@ -132,6 +128,35 @@ export function etiquettesMontage(p: Projet): { numeros: Map<string, string>; nu
   return { numeros, numerosPonts };
 }
 
+/**
+ * Patte de composant d'un bout de pont (Florian, 12.12.2026 : le composant et le numéro de borne plutôt que
+ * la position X, Y). Pour un bout dans son propre trou : la patte au départ du petit bout de piste.
+ */
+export function patteDePont(p: Projet, pt: [number, number], trou: boolean): PastillePlacee | undefined {
+  const pads = composantsPlaces(p).flatMap((q) => q.pastilles);
+  const proche = (q: [number, number]) => pads.find((x) => Math.hypot(x.x - q[0], x.y - q[1]) < 1e-3);
+  if (!trou) return proche(pt);
+  for (const t of p.carte.pistes) {
+    const a = t.points[0]!;
+    const b = t.points[t.points.length - 1]!;
+    if (Math.hypot(b[0] - pt[0], b[1] - pt[1]) < 1e-3 && proche(a)) return proche(a);
+    if (Math.hypot(a[0] - pt[0], a[1] - pt[1]) < 1e-3 && proche(b)) return proche(b);
+  }
+  return undefined;
+}
+
+/** « de U2 broche 5 (SIG) », « au trou à côté de U2 broche 5 (SIG) » (bout soudé dans son propre trou). */
+export function texteBoutDePont(p: Projet, pt: [number, number], trou: boolean, sens: "de" | "à"): string {
+  const pad = patteDePont(p, pt, trou);
+  const vers = sens === "de" ? { trou: "du trou", patte: "de" } : { trou: "au trou", patte: "à" };
+  if (!pad) return `${trou ? vers.trou : `${vers.patte} la pastille`} indiqué${trou ? "" : "e"} sur le schéma d'implantation`;
+  const c = p.composants.find((x) => x.ref === pad.ref);
+  const numero = pad.broche ?? String(pad.n);
+  const nom = c?.broches?.find((b) => b.numero === numero)?.nom?.trim();
+  const patte = `${pad.ref} broche ${numero}${nom && nom !== numero ? ` (${nom})` : ""}`;
+  return trou ? `${vers.trou} à côté de ${patte}` : `${vers.patte} ${patte}`;
+}
+
 /** Pièces à enficher après le premier test de tension (circuits sur support, fusibles). */
 export function piecesAEnficher(p: Projet): PieceASouder[] {
   return [...supportsTenus(p)].map(([, t]) => ({ ref: t.ref, designation: t.designation, ...(sensDeMontage(t) ? { sens: sensDeMontage(t)! } : {}) }));
@@ -152,7 +177,8 @@ export function cablageFils(p: Projet): Fil[] {
   const nomBroche = (ref: string, b: string) => {
     const c = p.composants.find((x) => x.ref === ref);
     const n = c?.broches?.find((x) => x.numero === b)?.nom;
-    return n && n !== b ? `${ref}.${b} (${n})` : `${ref}.${b}`;
+    const mot = /^(X|J|P|XT|TB|CN)\d/.test(ref) ? "borne" : "broche";
+    return n && n !== b ? `${ref} ${mot} ${b} (${n})` : `${ref} ${mot} ${b}`;
   };
   for (const g of r.groupes) {
     const dans = new Set(g.refs);
@@ -162,7 +188,7 @@ export function cablageFils(p: Projet): Fil[] {
       // arrivée sur la carte : borne du bornier ajouté, sinon le connecteur du schéma qui porte ce net
       const borne = r.connexions.find((x) => x.ref === g.bornier && x.net === n.nom);
       const conn = n.connexions.find((x) => g.connecteurs.includes(x.ref));
-      const arrivee = borne ? `${borne.ref}.${borne.broche}` : conn ? `${conn.ref}.${conn.broche}` : undefined;
+      const arrivee = borne ? nomBroche(borne.ref, borne.broche) : conn ? nomBroche(conn.ref, conn.broche) : undefined;
       if (arrivee) for (const x of pieces) res.push({ de: arrivee, a: nomBroche(x.ref, x.broche), net: n.nom, secteur: secteur.has(n.nom) });
       else for (let i = 1; i < pieces.length; i++) res.push({ de: nomBroche(pieces[i - 1]!.ref, pieces[i - 1]!.broche), a: nomBroche(pieces[i]!.ref, pieces[i]!.broche), net: n.nom, secteur: secteur.has(n.nom) });
     }
