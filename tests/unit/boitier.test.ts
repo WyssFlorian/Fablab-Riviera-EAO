@@ -53,3 +53,17 @@ test("ouverture qui chevauche : signalée et non découpée ; piles par fils log
   reinitialiserDepuis(p, "boitier");
   assert.equal(p.boitier, undefined);
 });
+
+test("thermostat : barres de LED, potentiomètre, interrupteur et sonde soudés sur la carte, ventilateur sur le couvercle", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  const b = initialiserBoitier(p);
+  const parRef = new Map(b.ouvertures!.map((o) => [o.ref, o]));
+  for (const r of ["D2", "D3", "RV1", "SW1", "TH1", "M1"]) assert.equal(parRef.get(r)?.face, "dessus", r);
+  assert.equal(parRef.get("J1")?.face, "arriere");
+  for (const r of ["U1", "U2", "U3"]) assert.equal(parRef.has(r), false, `${r} pilote l'affichage, pas d'ouverture`);
+  assert.equal(parRef.get("M1")?.fixations?.traversantes, true);
+  assert.ok(alertesBoitier(p).some((a) => /RV1 est soudé sur la carte : son axe/.test(a)));
+  for (const f of ["dessus", "arriere"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length, f);
+  for (const m of geometrie(p).couvercle) assert.ok(estFerme(m), m.nom);
+  assert.equal(validerProjet(p).valide, true);
+});

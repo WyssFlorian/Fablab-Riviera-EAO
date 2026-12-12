@@ -322,7 +322,8 @@ function modeleFacade(c: Composant): Modele | undefined {
   if (/haut-parleur/i.test(t)) return { forme: "grille", l: 30, h: 30, profondeur: 15, ou: "dessus", quoi: "grille du haut-parleur" };
   if (/ventilateur/i.test(t)) {
     const d = Number(/(\d{2})\s*mm/.exec(t)?.[1] ?? 40);
-    return { forme: "grille", l: d - 4, h: d - 4, ou: "arriere", quoi: "grille du ventilateur" };
+    const e = d >= 80 ? 71.5 : d >= 60 ? 50 : d >= 50 ? 40 : d >= 40 ? 32 : d >= 30 ? 24 : d - 8;
+    return { forme: "grille", l: d - 4, h: d - 4, ou: "arriere", quoi: "grille du ventilateur", fixations: { entraxe_x_mm: e, entraxe_y_mm: e, trou_mm: 3.4, traversantes: true } };
   }
   if (/iec|c14|prise secteur|embase secteur/i.test(t)) return { forme: "rectangle", l: 27.5, h: 20, ou: "arriere", quoi: "découpe de l'embase secteur" };
   if (/\bled\b/i.test(t) && !/ruban|bande|strip|ws28/i.test(t)) return { forme: "rond", l: 5.2, h: 5.2, profondeur: 8, ou: "dessus", quoi: "trou de la LED" };
@@ -357,9 +358,35 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
     else if (/usb/i.test(t)) {
       const [l, h] = /micro/i.test(t) ? [10, 5] : /type[- ]?c/i.test(t) ? [10, 4.5] : /mini/i.test(t) ? [9, 5] : /type[- ]?b/i.test(t) ? [13, 12] : [12, 8];
       surMur(q, k.bz + k.e + h / 2 + 1, "rectangle", l + 1, h + 1, `Prise USB ${q.c.ref}`);
-    } else if (/buzzer|piezo|piézo/i.test(t)) {
+    } else {
+      // pièces soudées sur la carte qu'on regarde ou qu'on manipule à travers le couvercle
       const [x, y] = versBoite(k, (q.boite.x0 + q.boite.x1) / 2, (q.boite.y0 + q.boite.y1) / 2);
-      res.push({ nom: `Grille du buzzer ${q.c.ref}`, ref: q.c.ref, face: "dessus", forme: "grille", largeur_mm: 12, hauteur_mm: 12, x_mm: r1(x), y_mm: r1(y) });
+      const dessus = (nom: string, forme: Ouverture["forme"], l: number, h: number) =>
+        res.push({ nom: `${nom} ${q.c.ref}`, ref: q.c.ref, face: "dessus", forme, largeur_mm: r1(l), hauteur_mm: r1(h), x_mm: r1(x), y_mm: r1(y) });
+      const atteint = (quoi: string, plus: number) => {
+        const manque = k.Hfond + k.tc - (k.bz + k.e);
+        alertes.push(`${q.c.ref} est soudé sur la carte : ${quoi} doit dépasser de la carte d'au moins ${Math.ceil(manque + plus)} mm pour sortir du couvercle (axe long, rallonge ou capuchon, à confirmer).`);
+      };
+      const corps: P2 = [q.boite.x1 - q.boite.x0, q.boite.y1 - q.boite.y0];
+      if (/pilote|driver|lm391\d|max72\d\d|uln2003|ampli/i.test(t)) continue; // circuit qui commande l'affichage, pas l'affichage
+      if (/buzzer|piezo|piézo/i.test(t)) dessus("Grille du buzzer", "grille", 12, 12);
+      else if (/bargraph|barre de \d* ?led|afficheur|7 segments|[ée]cran|lcd|oled/i.test(t)) dessus("Fenêtre de l'affichage", "rectangle", Math.max(6, corps[0] - 2), Math.max(4, corps[1] - 2));
+      else if (/potentiom/i.test(t) && !/ajustable|trimmer/i.test(t)) {
+        dessus("Trou de l'axe du potentiomètre", "rond", 7.2, 7.2);
+        atteint("son axe", 8);
+      } else if (/interrupteur|inverseur/i.test(t)) {
+        if (/levier|toggle|mts/i.test(t)) {
+          dessus("Trou du levier de l'interrupteur", "rond", 6.2, 6.2);
+          atteint("le levier", 5);
+        } else {
+          dessus("Découpe de l'interrupteur", "rectangle", Math.max(6, corps[0] + 0.5), Math.max(4, corps[1] + 0.5));
+          atteint("l'interrupteur", 3);
+        }
+      } else if (/bouton|poussoir/i.test(t)) {
+        dessus("Trou du bouton", "rond", 6, 6);
+        atteint("le bouton (capuchon ou poussoir prolongé)", 2);
+      } else if (/ntc|thermistance|capteur de temp|dht\d|ds18b20|lm35(?!\d)|bme\d|sht\d/i.test(t)) dessus("Aération au-dessus de la sonde", "grille", 14, 14);
+      else if (/\bled\b/i.test(t) && !/ruban|bande|strip|ws28/i.test(t)) dessus("Trou de la LED", "rond", 5.2, 5.2);
     }
   }
   // prise USB de la carte programmable (Arduino Nano…) : seulement si elle arrive au bord
@@ -390,8 +417,12 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   }
   // pièces posées par fils : sur le couvercle ou à l'arrière
   const surCarte = new Set(places.map((q) => q.c.ref));
-  const facade = p.composants.filter((c) => !estMecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
+  // « (prise 3 fils) » ne fait pas d'un ventilateur une pièce mécanique : on juge le nom sans ses précisions
+  const mecanique = (c: Composant) => estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") });
+  const facade = p.composants.filter((c) => !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
   const modeles = facade.map((c) => ({ c, m: modeleFacade(c) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
+  // trop haut pour la paroi (ventilateur de 40 mm dans un boîtier bas) : sur le couvercle
+  for (const x of modeles) if (x.m.ou === "arriere" && x.m.h > k.Hfond - k.tf - REBORD_H - 4) x.m = { ...x.m, ou: "dessus", profondeur: x.m.profondeur ?? 12 };
   const ecrans = modeles.filter((x) => x.m.ou === "dessus" && x.m.fixations);
   const autres = modeles.filter((x) => x.m.ou === "dessus" && !x.m.fixations);
   const arriere = modeles.filter((x) => x.m.ou === "arriere");
@@ -436,6 +467,7 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
           }
         }
       if (best) [o.x_mm, o.y_mm] = best;
+      else alertes.push(`Pas de place pour « ${o.nom} » sur ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()} : change-la de face, réduis-la ou augmente la hauteur intérieure.`);
     }
     placees.push(o);
   }
@@ -506,6 +538,15 @@ export function encombrement(o: Ouverture): P2 {
 
 /** Contour(s) d'une ouverture dans le repère de sa face (u, v). */
 export function contoursOuverture(o: Ouverture, u = o.x_mm, v = o.y_mm): P2[][] {
+  const vis: P2[][] = [];
+  if (o.fixations?.traversantes) {
+    const { entraxe_x_mm: ex, entraxe_y_mm: ey, trou_mm } = o.fixations;
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) vis.push(cercle(u + (sx! * ex) / 2, v + (sy! * ey) / 2, trou_mm / 2, 20));
+  }
+  return [...contourSeul(o, u, v), ...vis];
+}
+
+function contourSeul(o: Ouverture, u: number, v: number): P2[][] {
   const l = o.largeur_mm;
   const h = o.hauteur_mm;
   if (o.forme === "rond") return [cercle(u, v, l / 2, 32)];
@@ -603,7 +644,7 @@ export function geometrie(p: Projet): Geometrie {
   for (const [x, y] of presseurs(p, k)) couvercle.push(tube("Presseur de la carte", x, y, 2.5, 0, k.bz + k.e + 0.3, Hfond + 0.01, 20));
   // fixations des écrans sous le couvercle (vis autotaraudeuses)
   for (const o of b.ouvertures ?? []) {
-    if (o.face !== "dessus" || !o.fixations) continue;
+    if (o.face !== "dessus" || !o.fixations || o.fixations.traversantes) continue;
     const { entraxe_x_mm: ex, entraxe_y_mm: ey, trou_mm } = o.fixations;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
       couvercle.push(tube(`Fixation de ${o.ref ?? "l'écran"}`, o.x_mm + (sx! * ex) / 2, o.y_mm + (sy! * ey) / 2, 2.6, trou_mm / 2, Hfond - 5, Hfond + 0.01, 20));
@@ -651,7 +692,8 @@ export function materielBoitier(p: Projet): string[] {
     `4 vis ${v} × ${Math.max(6, Math.round(k.tc + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
   ];
   if (b.pieds !== "aucun") res.push("4 patins caoutchouc adhésifs Ø 10 mm (logements de 1 mm sous le fond)");
-  const ecrans = (b.ouvertures ?? []).filter((o) => o.fixations);
+  const ecrans = (b.ouvertures ?? []).filter((o) => o.fixations && !o.fixations.traversantes);
+  for (const o of (b.ouvertures ?? []).filter((x) => x.fixations?.traversantes)) res.push(`4 vis pour fixer ${o.ref ?? "la pièce"} à travers la paroi (vis de ventilateur ou M3, longueur à confirmer)`);
   if (ecrans.length) res.push(`${ecrans.length * 4} vis autotaraudeuses M2 × 5 pour ${ecrans.length > 1 ? "les écrans" : "l'écran"} (entraxe à mesurer sur le module, à confirmer)`);
   for (const { pile } of k.piles) res.push(`Logement pour ${pile.nom} (${pile.ref}) derrière la carte, tenu par le couvercle`);
   return res;
