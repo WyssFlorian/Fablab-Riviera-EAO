@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validerProjet, type Composant, type Projet } from "../../src/lib/projet.ts";
 import { brochesVersPastilles, choisirEmpreinte, dip } from "../../src/lib/empreintes.ts";
-import { composantsPlaces, netsSecteur, placerAutomatiquement } from "../../src/lib/carte.ts";
+import { composantsPlaces, netsSecteur, pastillesPonts, placerAutomatiquement } from "../../src/lib/carte.ts";
 import { simplifier } from "../../src/lib/routage.ts";
 import { controlerDRC, distSegments } from "../../src/lib/drc.ts";
 import { excellon, fichiersFabrication, gerberContour, gerberCuivre } from "../../src/lib/gerber.ts";
@@ -185,4 +185,27 @@ test("double face : moins de ponts, pistes du dessus contrôlées, Gerber F_Cu, 
   changerFaces(p, 1);
   assert.equal(p.carte.pistes.some((x) => x.face === "dessus"), false);
   assert.ok(p.carte.ponts!.length > b.ponts);
+});
+
+test("ponts : leurs bouts se soudent dans des trous à part, hors des corps, percés et sans erreur DRC", () => {
+  const p = JSON.parse(readFileSync(new URL("../../exemples/exemple-2-thermostat-ventilateur.json", import.meta.url), "utf8")) as Projet;
+  const ponts = p.carte.ponts ?? [];
+  assert.ok(ponts.length > 0);
+  const trous = pastillesPonts(p);
+  assert.ok(trous.length >= 6, `${trous.length} trous de pont seulement`);
+  const places = composantsPlaces(p);
+  const pattes = places.flatMap((q) => q.pastilles);
+  for (const t of trous) {
+    // jamais sous un corps de composant, jamais sur une patte
+    assert.ok(!places.some((q) => t.x > q.boite.x0 && t.x < q.boite.x1 && t.y > q.boite.y0 && t.y < q.boite.y1), `${t.ref}.${t.n} sous un composant`);
+    assert.ok(pattes.every((q) => Math.hypot(q.x - t.x, q.y - t.y) > (q.diametre + t.diametre) / 2), `${t.ref}.${t.n} sur une patte`);
+  }
+  // un bout sans trou à lui reste sur la pastille d'une patte
+  for (const [i, x] of ponts.entries())
+    for (const [bout, a] of [[x.de, x.trou_de], [x.a, x.trou_a]] as const)
+      if (!a) assert.ok(pattes.some((q) => Math.hypot(q.x - bout[0], q.y - bout[1]) < 1e-6), `pont ${i + 1}`);
+  assert.deepEqual(controlerDRC(p).filter((d) => d.niveau === "erreur"), []);
+  const nbTrous = (excellon(p).match(/^X/gm) ?? []).length;
+  assert.equal(nbTrous, pattes.length + trous.length);
+  assert.equal(validerProjet(p).valide, true);
 });

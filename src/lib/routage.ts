@@ -4,7 +4,7 @@
 // de pastille traversante à pastille traversante (pas de via : les trous ne sont pas métallisés au Fablab).
 // Le résultat est ensuite vérifié par le contrôle DRC exact : la grille n'est qu'une aide au tracé.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, largeurNet, netsSecteur, regles, type PastillePlacee, type Regles } from "./carte.ts";
+import { composantsPlaces, largeurNet, netsSecteur, PASTILLE_PONT, regles, type PastillePlacee, type Rect, type Regles } from "./carte.ts";
 
 export type Face = "dessous" | "dessus";
 
@@ -20,6 +20,9 @@ export interface Pont {
   net: string;
   de: [number, number];
   a: [number, number];
+  /** Extrémité soudée dans son propre trou, relié à la pastille du composant par un bout de piste. */
+  trou_de?: boolean;
+  trou_a?: boolean;
 }
 
 export interface ResultatRoutage {
@@ -203,6 +206,8 @@ interface Contexte {
   largeurs: Map<string, number>;
   secteur: Set<string>;
   faces: 1 | 2;
+  /** Corps des composants : un trou de pont ne va pas dessous. */
+  boites: Rect[];
 }
 
 /** Recherche A* depuis les cases de `arbre` vers une pastille pas encore reliée ; rend les cases du chemin ou null. */
@@ -266,6 +271,87 @@ function chercher(G: Grille, libre: Uint8Array, padDe: Int32Array, arbre: Uint8A
   const cellules: number[] = [];
   for (let s = fin; s >= 0; s = prec[s]!) cellules.push(s >> 3);
   return { cellules: cellules.reverse(), cout: cout[fin]! };
+}
+
+/**
+ * Point de soudure d'un pont à côté d'une pastille de composant : hors du corps des composants, avec la place
+ * pour un trou et un petit bout de piste côté cuivre (cherché autour des obstacles, 12 mm au plus). Rend null
+ * s'il n'y a pas la place (le fil se soude alors dans la pastille de la patte, comme avant).
+ */
+function pointDeSoudure(ctx: Contexte, grilles: Grille[], val: number, w: number, ecart: number, estSecteur: boolean[], depuis: PastillePlacee, vers: [number, number], eviter?: [number, number]): { pt: [number, number]; chemin: [number, number][] } | null {
+  const { nx, ny, g } = grilles[0]!;
+  // le trou traverse : il doit être libre sur chaque face ; le bout de piste est dessous (grille 0)
+  const champs = grilles.map((G) => ({
+    D: champDistance(G, (v) => v !== 0 && v !== val),
+    Ds: estSecteur[val - 1] ? null : champDistance(G, (v) => v > 0 && v !== val && estSecteur[v - 1]!),
+  }));
+  const R = PASTILLE_PONT.diametre / 2;
+  const libreA = (c: number, r: number, toutes: boolean) =>
+    (toutes ? champs : champs.slice(0, 1)).every(({ D, Ds }) => D[c]! >= r + ecart + g && (!Ds || Ds[c]! >= r + ctx.r.ecart_secteur_mm + g));
+  const bordPiste = ctx.r.marge_bord_mm + w / 2;
+  const bordTrou = ctx.r.marge_bord_mm + R;
+  const MAX = 12;
+  const cout = new Float32Array(nx * ny).fill(Infinity);
+  const prec = new Int32Array(nx * ny).fill(-1);
+  const tas = new Tas();
+  const dansPad = (c: number) => Math.hypot((c % nx) * g - depuis.x, Math.floor(c / nx) * g - depuis.y) <= depuis.diametre / 2;
+  const i0 = Math.round(depuis.x / g);
+  const j0 = Math.round(depuis.y / g);
+  const rp = Math.ceil(depuis.diametre / 2 / g);
+  for (let j = Math.max(0, j0 - rp); j <= Math.min(ny - 1, j0 + rp); j++)
+    for (let i = Math.max(0, i0 - rp); i <= Math.min(nx - 1, i0 + rp); i++) {
+      const c = j * nx + i;
+      if (dansPad(c)) {
+        cout[c] = 0;
+        tas.pousser(c, 0);
+      }
+    }
+  const passe = (c: number) => {
+    const x = (c % nx) * g;
+    const y = Math.floor(c / nx) * g;
+    if (x < bordPiste || y < bordPiste || x > ctx.W - bordPiste || y > ctx.H - bordPiste) return false;
+    return dansPad(c) || libreA(c, w / 2, false);
+  };
+  let meilleur: { c: number; score: number } | null = null;
+  while (tas.taille) {
+    const c = tas.tirer();
+    const cs = cout[c]!;
+    if (cs > MAX) break;
+    const x = (c % nx) * g;
+    const y = Math.floor(c / nx) * g;
+    const d = Math.hypot(x - depuis.x, y - depuis.y);
+    if (
+      d >= 2.2 &&
+      x >= bordTrou && y >= bordTrou && x <= ctx.W - bordTrou && y <= ctx.H - bordTrou &&
+      !ctx.boites.some((b) => x > b.x0 - R - 0.3 && x < b.x1 + R + 0.3 && y > b.y0 - R - 0.3 && y < b.y1 + R + 0.3) &&
+      !(eviter && Math.hypot(x - eviter[0], y - eviter[1]) < 2 * R + ecart) &&
+      libreA(c, R, true)
+    ) {
+      const score = cs + 0.6 * Math.hypot(x - vers[0], y - vers[1]);
+      if (!meilleur || score < meilleur.score) meilleur = { c, score };
+    }
+    const i = c % nx;
+    const j = (c - i) / nx;
+    for (const [dx, dy] of DIRS) {
+      const ni = i + dx;
+      const nj = j + dy;
+      if (ni < 0 || nj < 0 || ni >= nx || nj >= ny) continue;
+      const nc = nj * nx + ni;
+      if (!passe(nc)) continue;
+      if (dx && dy && (!passe(j * nx + ni) || !passe(nj * nx + i))) continue;
+      const nouveau = cs + (dx && dy ? Math.SQRT2 : 1) * g;
+      if (nouveau < cout[nc]!) {
+        cout[nc] = nouveau;
+        prec[nc] = c;
+        tas.pousser(nc, nouveau);
+      }
+    }
+  }
+  if (!meilleur) return null;
+  const cellules: number[] = [];
+  for (let c = meilleur.c; c >= 0 && !dansPad(c); c = prec[c]!) cellules.push(c);
+  const pts: [number, number][] = [[depuis.x, depuis.y], ...cellules.reverse().map((c): [number, number] => [Math.round((c % nx) * g * 1e4) / 1e4, Math.round(Math.floor(c / nx) * g * 1e4) / 1e4])];
+  return { pt: pts[pts.length - 1]!, chemin: simplifier(pts) };
 }
 
 /** Une piste du dessus coûte plus cher (soudure des deux côtés) : elle n'est prise que si elle raccourcit nettement. */
@@ -382,6 +468,49 @@ function routerUneFois(ctx: Contexte, ordre: string[], g: number): ResultatRouta
   return { pistes, ponts, longueur, essais: 1 };
 }
 
+/**
+ * Après le routage (Florian, 12.12.2026) : chaque extrémité de pont reçoit, quand la place le permet, son propre
+ * trou relié à la patte du composant par un bout de piste dessous. Fait sur le résultat final, pour ne jamais
+ * ajouter de pont : là où il n'y a pas la place, le fil se soude dans la pastille de la patte.
+ */
+function ajouterTrousPonts(ctx: Contexte, res: ResultatRoutage, g: number): ResultatRoutage {
+  if (!res.ponts.length) return res;
+  const faces: Face[] = ctx.faces === 2 ? ["dessous", "dessus"] : ["dessous"];
+  const grilles = faces.map(() => nouvelleGrille(ctx.W, ctx.H, g));
+  const idx = new Map(ctx.nets.map((n, i) => [n, i]));
+  const estSecteur = ctx.nets.map((n) => ctx.secteur.has(n));
+  for (const G of grilles) for (const q of ctx.pads) marquerDisque(G, q.x, q.y, q.diametre / 2, q.net ? idx.get(q.net)! + 1 : -1);
+  for (const t of res.pistes) {
+    const G = grilles[faces.indexOf(t.face)]!;
+    for (let i = 1; i < t.points.length; i++) marquerSegment(G, t.points[i - 1]!, t.points[i]!, t.largeur_mm / 2, idx.get(t.net)! + 1);
+  }
+  const pistes = [...res.pistes];
+  let longueur = res.longueur;
+  const padEn = (pt: [number, number]) => ctx.pads.find((q) => Math.hypot(q.x - pt[0], q.y - pt[1]) < 1e-6);
+  const ponts = res.ponts.map((pt) => {
+    const val = idx.get(pt.net)! + 1;
+    const w = ctx.largeurs.get(pt.net)!;
+    const ecart = estSecteur[val - 1] ? ctx.r.ecart_secteur_mm : ctx.r.ecart_mm;
+    const pDe = padEn(pt.de);
+    const pA = padEn(pt.a);
+    const marquer = (r: { pt: [number, number]; chemin: [number, number][] } | null) => {
+      if (!r) return;
+      pistes.push({ net: pt.net, largeur_mm: w, face: "dessous", points: r.chemin });
+      for (let i = 1; i < r.chemin.length; i++) {
+        marquerSegment(grilles[0]!, r.chemin[i - 1]!, r.chemin[i]!, w / 2, val);
+        longueur += Math.hypot(r.chemin[i]![0] - r.chemin[i - 1]![0], r.chemin[i]![1] - r.chemin[i - 1]![1]);
+      }
+      for (const G of grilles) marquerDisque(G, r.pt[0], r.pt[1], PASTILLE_PONT.diametre / 2, val);
+    };
+    const sDe = pDe ? pointDeSoudure(ctx, grilles, val, w, ecart, estSecteur, pDe, pt.a) : null;
+    marquer(sDe);
+    const sA = pA ? pointDeSoudure(ctx, grilles, val, w, ecart, estSecteur, pA, sDe?.pt ?? pt.de, sDe?.pt) : null;
+    marquer(sA);
+    return { net: pt.net, de: sDe?.pt ?? pt.de, a: sA?.pt ?? pt.a, ...(sDe ? { trou_de: true } : {}), ...(sA ? { trou_a: true } : {}) };
+  });
+  return { ...res, pistes, ponts, longueur };
+}
+
 function longueurEstimee(pads: PastillePlacee[]): number {
   if (pads.length < 2) return 0;
   // arbre couvrant minimal (Prim), distance de Manhattan
@@ -420,11 +549,13 @@ export function routerCarte(p: Projet, options: { grille?: number; budgetMs?: nu
   const W = p.carte.largeur_mm ?? 0;
   const H = p.carte.hauteur_mm ?? 0;
   if (!W || !H) throw new Error("Dimensions de la carte inconnues : place d'abord les composants.");
-  const pads = composantsPlaces(p).flatMap((c) => c.pastilles);
+  const places = composantsPlaces(p);
+  const pads = places.flatMap((c) => c.pastilles);
   const secteur = netsSecteur(p);
   const nets = [...new Set(pads.filter((x) => x.net).map((x) => x.net!))];
   const largeurs = new Map(nets.map((n) => [n, largeurNet(n, p, r, secteur)]));
-  const ctx: Contexte = { W, H, r, pads, nets, largeurs, secteur, faces: options.faces ?? p.carte.faces ?? 1 };
+  const boites = places.map((q) => q.boite);
+  const ctx: Contexte = { W, H, r, pads, nets, largeurs, secteur, faces: options.faces ?? p.carte.faces ?? 1, boites };
   const lg = new Map(nets.map((n) => [n, longueurEstimee(pads.filter((x) => x.net === n))]));
   const parLongueur = [...nets].sort((a, b) => lg.get(a)! - lg.get(b)!);
   const ordres: string[][] = [
@@ -474,5 +605,5 @@ function essayerOrdres(ctx: Contexte, ordres: string[][], parLongueur: string[],
     if (meilleur.ponts.length === 0 && essais >= 2) break;
     if (Date.now() - t0 > budget) break;
   }
-  return { ...meilleur!, essais };
+  return { ...ajouterTrousPonts(ctx, meilleur!, g), essais };
 }

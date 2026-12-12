@@ -205,7 +205,9 @@
             "properties": {
               "net": { "type": "string", "minLength": 1, "maxLength": 40 },
               "de": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
-              "a": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 }
+              "a": { "type": "array", "items": { "type": "number" }, "minItems": 2, "maxItems": 2 },
+              "trou_de": { "description": "Le départ du fil a son propre trou (relié par un bout de piste), à l'écart des pattes de composants.", "type": "boolean" },
+              "trou_a": { "description": "L'arrivée du fil a son propre trou (relié par un bout de piste), à l'écart des pattes de composants.", "type": "boolean" }
             }
           }
         },

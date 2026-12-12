@@ -12,7 +12,7 @@
 // ni G21, ni G90, ni G17, ni S, ni T. Chaque fichier commence par « G0 Z2.00 » / « M3 »
 // et finit par « G0 Z2.00 » / « M5 » / « G0 X0 Y0 » / « M30 ». Avance jamais au-delà de 170 mm/min.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, netsSecteur, regles, type PastillePlacee } from "./carte.ts";
+import { composantsPlaces, toutesPastilles, netsSecteur, regles, type PastillePlacee } from "./carte.ts";
 
 export interface ReglagesCNC {
   /** Largeur de coupe de la fraise V à la profondeur choisie (mm). */
@@ -130,7 +130,7 @@ export type FaceCuivre = "dessous" | "dessus";
 
 /** Cuivre d'une face : toutes les pastilles (traversantes) et les pistes de cette face. */
 function cuivreFace(p: Projet, face: FaceCuivre, garder: (net: string | undefined) => boolean = () => true): { disques: Disque[]; capsules: Capsule[] } {
-  const pads = composantsPlaces(p).flatMap((c) => c.pastilles).filter((q) => garder(q.net));
+  const pads = toutesPastilles(p).filter((q) => garder(q.net));
   const disques = pads.map((q) => ({ x: q.x, y: q.y, r: q.diametre / 2 }));
   const capsules: Capsule[] = [];
   for (const t of p.carte.pistes) {
@@ -371,7 +371,7 @@ export function isolement230(p: Projet, r: ReglagesCNC, face: FaceCuivre = "dess
   return rien ? undefined : g.fin();
 }
 
-const pastilles = (p: Projet): PastillePlacee[] => composantsPlaces(p).flatMap((c) => c.pastilles);
+const pastilles = (p: Projet): PastillePlacee[] => toutesPastilles(p);
 const cleForet = (d: number) => Math.round(d * 100) / 100;
 
 /** Un fichier par foret, trous en serpentin par rangées de 2,54 mm (vus côté dessous, comme l'isolation du dessous). */
