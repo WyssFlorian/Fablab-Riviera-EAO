@@ -2,7 +2,7 @@
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import { composantsCarte } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
-import { AVANCE_MAX, dureeMinutes, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
+import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
 import { cocher, estCoche } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
@@ -21,13 +21,7 @@ const CHAMPS: { cle: keyof ReglagesCNC; libelle: string; pas: number; min: numbe
   { cle: "detourage_z", libelle: "Profondeur de détourage (mm)", pas: 0.1, min: -3, max: -1 },
 ];
 
-export const CONTROLES_CNC = {
-  plaque: "Plaque collée à plat sur la martyre, cuivre en haut",
-  air: "Premier fichier essayé dans l'air (Z0 pris 10 mm au-dessus de la plaque)",
-  surface: "Relevé de surface fait avant chaque isolation",
-  goupilles: "Double face : plaque retournée sur les deux goupilles, X0 Y0 inchangés",
-  multimetre: "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines",
-};
+export { CONTROLES_CNC };
 
 const f1 = (v: number) => v.toLocaleString("fr-CH", { maximumFractionDigits: 2 });
 const COULEURS = ["#b3261e", "#1f6f43", "#2f6f9f", "#7a4b00", "#6b3fa0", "#1d1d1b"];

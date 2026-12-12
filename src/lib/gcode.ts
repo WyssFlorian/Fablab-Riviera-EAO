@@ -60,6 +60,15 @@ export const REGLAGES_CNC: ReglagesCNC = {
   repere_z: -2.5,
 };
 
+/** Contrôles manuels de l'étape 5 (cases à cocher). */
+export const CONTROLES_CNC = {
+  plaque: "Plaque collée à plat sur la martyre, cuivre en haut",
+  air: "Premier fichier essayé dans l'air (Z0 pris 10 mm au-dessus de la plaque)",
+  surface: "Relevé de surface fait avant chaque isolation",
+  goupilles: "Double face : plaque retournée sur les deux goupilles, X0 Y0 inchangés",
+  multimetre: "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines",
+};
+
 export const AVANCE_MAX = 170;
 export const INSTRUCTIONS_WEGSTR = new Set(["G0", "G1", "G2", "G3", "G4", "G73", "G81", "G82", "G83", "M0", "M2", "M3", "M5", "M6", "M30"]);
 

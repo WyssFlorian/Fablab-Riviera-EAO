@@ -1,12 +1,14 @@
-// Construit les projets d'exemple de la page d'accueil, remplis jusqu'aux modules en cours d'essai
-// (pré-étude, pièces, schéma, carte placée et routée) pour tester sans tout ressaisir.
+// Construit les projets d'exemple de la page d'accueil, remplis jusqu'à l'étape 6 « Montage et tests »
+// (pré-étude, pièces, schéma, carte placée et routée, contrôles des étapes 4 et 5 cochés) pour tester sans tout ressaisir.
 // Usage : node scripts/exemples.ts  (écrit exemples/exemple-1-*.json et exemples/exemple-2-*.json)
-// Demande de Florian, 5.12.2026.
+// Demandes de Florian, 5.12.2026 et 12.12.2026 (« jusqu'à la phase montage »).
 import { readFileSync, writeFileSync } from "node:fs";
 import type { Broche, Composant, Net, Projet } from "../src/lib/projet.ts";
 import { validerProjet } from "../src/lib/projet.ts";
-import { placerEtRouter } from "../src/lib/etape-carte.ts";
-import { controlerERC } from "../src/lib/schema.ts";
+import { IMPRESSION, ISOLEMENT_SECTEUR, changerFaces, doubleFaceConseillee, placerEtRouter } from "../src/lib/etape-carte.ts";
+import { cocher, controlerERC } from "../src/lib/schema.ts";
+import { concerneSecteur } from "../src/lib/pre-etude.ts";
+import { CONTROLES_CNC } from "../src/lib/gcode.ts";
 import { controlerDRC } from "../src/lib/drc.ts";
 
 const DATE = "2026-12-05T08:00:00Z";
@@ -142,10 +144,20 @@ function temoin(): Projet {
 let erreurs = 0;
 for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2-thermostat-ventilateur.json", thermostat()]] as const) {
   placerEtRouter(p, undefined, new Date(DATE));
+  // trop de ponts à souder : la page propose la double face, l'exemple la prend
+  if (doubleFaceConseillee(p)) changerFaces(p, 2, new Date(DATE));
+  // étapes 4 et 5 faites : carte imprimée à l'échelle 1, fraisage contrôlé ; l'étape 6 reste à faire
+  cocher(p, IMPRESSION, true, "carte");
+  if (concerneSecteur(p)) cocher(p, ISOLEMENT_SECTEUR, true, "carte");
+  for (const [cle, libelle] of Object.entries(CONTROLES_CNC)) if (cle !== "goupilles" || p.carte.faces === 2) cocher(p, libelle, true, "cnc");
+  p.historique.push(
+    { date: DATE, etape: "carte", action: "Carte imprimée à l'échelle 1 et contrôlée (exemple)", par: "membre" },
+    { date: DATE, etape: "cnc", action: "Carte gravée, percée et détourée sur la Wegstr (exemple)", par: "membre" },
+  );
   const v = validerProjet(p);
   const erc = controlerERC(p);
   const drc = controlerDRC(p);
-  console.log(`${fichier} : ${p.composants.length} composants, ${p.netlist.nets.length} nets, carte ${p.carte.largeur_mm} × ${p.carte.hauteur_mm} mm, ${p.carte.pistes.length} pistes`);
+  console.log(`${fichier} : ${p.composants.length} composants, ${p.netlist.nets.length} nets, carte ${p.carte.largeur_mm} × ${p.carte.hauteur_mm} mm, ${p.carte.pistes.length} pistes, ${p.carte.ponts?.length ?? 0} ponts, ${p.carte.faces} face(s)`);
   for (const e of v.erreurs) console.log(`  schéma JSON : ${e}`);
   for (const e of erc) console.log(`  ERC ${e.niveau} : ${e.message}`);
   for (const e of drc.filter((x) => x.niveau === "erreur")) console.log(`  DRC : ${e.message}`);

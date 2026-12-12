@@ -151,6 +151,9 @@ test("outils géométriques et aperçu SVG", () => {
 
 test("double face : moins de ponts, pistes du dessus contrôlées, Gerber F_Cu, retour en simple face", () => {
   const p = lire("../../exemples/exemple-2-thermostat-ventilateur.json");
+  // l'exemple est enregistré en double face (prêt pour le montage) : on repart de la simple face
+  assert.equal(p.carte.faces, 2);
+  changerFaces(p, 1);
   const simple = p.carte.ponts?.length ?? 0;
   assert.ok(simple > SEUIL_PONTS_DOUBLE_FACE);
   assert.equal(doubleFaceConseillee(p), true);

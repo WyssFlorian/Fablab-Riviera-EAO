@@ -63,7 +63,10 @@ test("trop de ponts : passage en double face puis retour en simple face", async 
   test.setTimeout(60_000);
   await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
   const z = page.locator("#carte");
-  await expect(z.locator('[data-r="faces"]')).toContainText("c'est beaucoup");
+  // l'exemple est enregistré en double face (prêt pour le montage) : retour en simple face d'abord
+  await expect(z.locator('[data-r="faces"]')).toContainText("des deux côtés");
+  await z.getByRole("button", { name: "Revenir en simple face" }).click();
+  await expect(z.locator('[data-r="faces"]')).toContainText("c'est beaucoup", { timeout: 30_000 });
   await z.getByRole("button", { name: "Passer en double face" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("côté composants (double face)", { timeout: 30_000 });
   await expect(z.locator(".carte-svg svg .piste[data-face=dessus]").first()).toBeAttached();

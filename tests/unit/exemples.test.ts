@@ -32,3 +32,15 @@ test("DRC : une broche reliée sans pastille (empreinte trop petite) est une err
   assert.equal(manque.length, 1);
   assert.match(manque[0]!.message, /J1\.9 \(net VIN\)/);
 });
+
+test("exemples prêts pour l'étape 6 : carte imprimée et fraisage contrôlé, montage pas encore commencé", async () => {
+  const { IMPRESSION } = await import("../../src/lib/etape-carte.ts");
+  const { CONTROLES_CNC } = await import("../../src/lib/gcode.ts");
+  const { estCoche } = await import("../../src/lib/schema.ts");
+  for (const f of EXEMPLES) {
+    const p = lire(f);
+    assert.ok(estCoche(p, IMPRESSION, "carte"), f);
+    assert.ok(estCoche(p, CONTROLES_CNC.multimetre, "cnc"), f);
+    assert.ok(!p.verifications.some((v) => v.etape === "montage"), f);
+  }
+});
