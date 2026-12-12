@@ -57,3 +57,16 @@ test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de mont
   await expect(m.locator(".num-montage").first()).toHaveText(/^\d+$/);
   await sansDebord(page);
 });
+
+test("ordre de soudure : valeur et dessin de chaque pièce, ponts décrits par composant et broche", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  const s = page.locator("#montage #soudure");
+  const r1 = s.locator("li", { hasText: "R1 Résistance" }).first();
+  await expect(r1.locator(".valeur")).toHaveText("2,2 kΩ");
+  await expect(r1.locator(".dessin-piece .vignette svg")).toBeVisible();
+  await expect(r1).toContainText("Bagues : rouge, rouge, rouge");
+  const pont = s.locator("li", { hasText: "Pont 1 " }).first();
+  await expect(pont).toContainText(/broche \S+/);
+  await expect(pont).not.toContainText(/\(\d+(\.\d+)? ; /);
+  await sansDebord(page);
+});

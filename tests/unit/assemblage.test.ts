@@ -94,7 +94,7 @@ test("pièces par fils : fils entre le bornier de la carte et la pièce", () => 
   const fils = cablageFils(p);
   assert.ok(fils.length >= 2);
   // la cathode rejoint la masse sur le connecteur J1 déjà au schéma, l'anode arrive sur le bornier X1
-  assert.deepEqual(fils.map((f) => [f.de, f.a.split(" ")[0]]), [["X1.1", "D1.A"], ["J1.2", "D1.K"]]);
+  assert.deepEqual(fils.map((f) => [f.de, f.a]), [["X1 borne 1", "D1 broche A (Anode)"], ["J1 borne 2 (GND)", "D1 broche K (Cathode)"]]);
   assert.ok(ordreSoudure(p).flatMap((e) => e.pieces).some((x) => x.ref === "X1"));
   assert.ok(controlesAvantTension(p).some((c) => /pièces déportées/.test(c.libelle)));
 });
@@ -164,4 +164,14 @@ test("schéma d'implantation : chaque pièce de la carte numérotée une fois da
   const brut = dessinerImplantation(p);
   assert.equal((brut.match(/class="piece-impl"/g) ?? []).length, p.carte.placements.length);
   assert.doesNotMatch(brut, /fill="#1f4e8c"/);
+});
+
+test("ponts : chaque bout décrit par le composant et sa broche, jamais par des coordonnées", () => {
+  const p = exemple("exemple-2-thermostat-ventilateur.json");
+  const ponts = ordreSoudure(p)[0]!;
+  assert.match(ponts.titre, /Ponts/);
+  for (const x of ponts.pieces) {
+    assert.match(x.designation, /^liaison \S+ : (de|du trou à côté de) [A-Z]+\d+ broche \S+.* (à|au trou à côté de) [A-Z]+\d+ broche /, x.designation);
+    assert.doesNotMatch(x.designation, /\(\d+(\.\d+)? ; \d/);
+  }
 });
