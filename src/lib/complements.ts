@@ -111,16 +111,16 @@ export const LIBELLES_MANQUES: Record<InfoManquante, string> = {
   emplacement: "emplacement (tiroir et case)",
 };
 
-/** Pièces courantes dont la valeur suffit (pas besoin d'un numéro d'article). */
+/** Pièces standards (résistances, condensateurs, bobines, diodes, LED) : la valeur suffit, ni numéro d'article ni fiche technique requis. */
 function valeurSuffit(c: Composant): boolean {
-  return ["R", "C", "L"].includes(familleSymbole(c)) || /\bled\b/i.test(c.designation);
+  return ["R", "C", "L", "D"].includes(familleSymbole(c)) || /\bled\b/i.test(c.designation);
 }
 
 /** Informations à compléter pour une pièce du stock (fiche + ce que la personne a déjà saisi). */
 export function informationsManquantes(c: Composant, f?: FicheInventaire): InfoManquante[] {
   if (c.source !== "inventaire" && !c.commande) return [];
   const m: InfoManquante[] = [];
-  if (!c.fiche_technique && !f?.fiche_technique) m.push("fiche_technique");
+  if (!c.fiche_technique && !f?.fiche_technique && !valeurSuffit(c)) m.push("fiche_technique");
   const dims = dimensionsAuto(c, f);
   if (!dims && (c.broches?.length ?? 0) > 0 && choisirEmpreinte(c).approx) m.push("dimensions");
   if (!c.reference && !f?.reference && !valeurSuffit(c)) m.push("reference");
