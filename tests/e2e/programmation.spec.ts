@@ -32,3 +32,16 @@ test("étape 7 : rien à programmer sans microcontrôleur", async ({ page }) => 
   await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
   await expect(page.locator("#programmation")).toContainText("rien à programmer");
 });
+
+test("étape 7 : programme copié seul dans la zone de réponse, puis copier-coller replié", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  const prog = page.locator("#programmation");
+  await prog.locator('[data-r="collee"]').fill("// Bibliothèques : RTClib\nconst uint8_t PIN_RUBAN = 6;\nvoid setup() {}\nvoid loop() {}");
+  await prog.getByRole("button", { name: "Lire la réponse" }).click();
+  await expect(prog.locator('[data-r="code-complet"]')).toHaveValue(/PIN_RUBAN = 6/);
+  await expect(prog).toContainText("Programme reçu");
+  await prog.locator('[data-r="code-complet"]').fill("const uint8_t PIN_RUBAN = 6;\nvoid setup() {}\nvoid loop() {}");
+  await prog.locator('[data-r="code-complet"]').blur();
+  await expect(prog.locator("details.redemander")).not.toHaveAttribute("open", "");
+  await expect(prog.getByText("Redemander le programme à Claude")).toBeVisible();
+});

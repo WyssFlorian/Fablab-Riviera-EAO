@@ -215,7 +215,7 @@
     },
     {
       "ref": "U2",
-      "designation": "Module horloge temps réel DS3231 (I2C, avec pile CR2032)",
+      "designation": "Module horloge temps réel DS3231 type ZS-042 (I2C, 6 broches : 32K, SQW, SCL, SDA, VCC, GND ; support de pile CR2032)",
       "valeur": "DS3231",
       "quantite": 1,
       "source": "web",

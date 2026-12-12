@@ -150,7 +150,7 @@ function reveil(): Projet {
   const composants: Composant[] = [
     nano("U1", ["5", "6", "7", "8", "9", "10", "12", "23", "24"]),
     { ...stock("XS1", "Barrettes femelles 2,54 mm, 2 × 15 broches (support du circuit Arduino Nano, à couper dans des barrettes de 20)", "t4-barrettes-femelles-ci-20-contacts-20261203", [], undefined, 2), broches: undefined },
-    { ...web("U2", "Module horloge temps réel DS3231 (I2C, avec pile CR2032)", [b("1", "32K", "non_connectee"), b("2", "SQW", "non_connectee"), b("3", "SCL", "entree"), b("4", "SDA", "bidirectionnelle"), b("5", "VCC", "alimentation"), b("6", "GND", "masse")], "DS3231"), fiche_technique: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" },
+    { ...web("U2", "Module horloge temps réel DS3231 type ZS-042 (I2C, 6 broches : 32K, SQW, SCL, SDA, VCC, GND ; support de pile CR2032)", [b("1", "32K", "non_connectee"), b("2", "SQW", "non_connectee"), b("3", "SCL", "entree"), b("4", "SDA", "bidirectionnelle"), b("5", "VCC", "alimentation"), b("6", "GND", "masse")], "DS3231"), fiche_technique: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" },
     { ...stock("U3", "Module afficheur 7 segments 4 chiffres TM1637 (horloge, deux-points)", "v2-t1-033", [b("1", "CLK", "entree"), b("2", "DIO", "bidirectionnelle"), b("3", "VCC", "alimentation"), b("4", "GND", "masse")]), pose: "fils" },
     stock("J1", "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé", "v2-t3-157", [b("1", "+5V", "alimentation"), b("2", "GND", "masse"), b("3", "SW", "non_connectee")]),
     stock("C1", "Condensateur électrolytique 470 µF 16 V (réserve du ruban)", "v2-t2-048", [b("1", "+"), b("2", "-")], "470 µF"),
