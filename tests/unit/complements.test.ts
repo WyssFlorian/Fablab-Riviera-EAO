@@ -85,8 +85,8 @@ test("pièce du stock : liste des informations à compléter, puis plus rien une
   assert.deepEqual(informationsManquantes(c2, inv[0]), []);
 });
 
-test("une résistance du stock n'a pas besoin de numéro d'article", () => {
-  const f: FicheInventaire = { id: "r", nom: "Résistance 1/4 W", valeur: "1k", famille: "Résistances", tiroir: "T1", emplacement: "T1-3", quantite: "50", statut: "vérifié sur place", fiche_technique: "https://x.org/r.pdf" };
+test("une résistance du stock n'a besoin ni de numéro d'article ni de fiche technique", () => {
+  const f: FicheInventaire = { id: "r", nom: "Résistance 1/4 W", valeur: "1k", famille: "Résistances", tiroir: "T1", emplacement: "T1-3", quantite: "50", statut: "vérifié sur place" };
   const c: Composant = { ref: "R1", designation: "Résistance 1/4 W", valeur: "1k", quantite: 1, source: "inventaire", inventaire_id: "r", broches: broches(2) };
   assert.deepEqual(informationsManquantes(c, f), []);
 });
