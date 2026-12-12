@@ -163,8 +163,12 @@ export interface Projet {
       y_mm: number;
       /** Encombrement de la pièce sous la face (mm). */
       profondeur_mm?: number;
-      /** Fixation d'un module (écran) sous le couvercle : 4 vis autotaraudeuses. */
-      fixations?: { entraxe_x_mm: number; entraxe_y_mm: number; trou_mm: number };
+      /** Fixation d'un module : 4 colonnes sous le couvercle (écran, vis autotaraudeuses) ou 4 trous traversants (ventilateur). */
+      fixations?: { entraxe_x_mm: number; entraxe_y_mm: number; trou_mm: number; traversantes?: boolean };
+      /** Câble qui sort du boîtier (sonde, moteur, ruban, alimentation) : presse-étoupe, connecteur à visser ou encoche serrée par le couvercle. */
+      sortie?: "presse_etoupe" | "connecteur" | "encoche";
+      /** Diamètre du câble (mm), pour choisir le presse-étoupe ou l'encoche. */
+      cable_mm?: number;
     }[];
     materiau?: string;
     remarques?: string;

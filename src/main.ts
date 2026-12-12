@@ -1,4 +1,5 @@
 import "./styles.css";
+import { refDuLien } from "./lib/a-verifier.ts";
 import { MODULES } from "./modules.ts";
 import { creerProjet, ecrireProjet, lireProjet, nomFichier, reinitialiserDepuis, type EtapeReinitialisable, type Mode, type Projet } from "./lib/projet.ts";
 import { lireEtatMoteur } from "./lib/relais.ts";
@@ -399,6 +400,14 @@ function demarrer(): void {
   $("#exemple-2").addEventListener("click", () => ouvrirTexte(exemple2, "Exemple"));
   $("#exemple-3").addEventListener("click", () => ouvrirTexte(exemple3, "Exemple"));
   $("#enregistrer").addEventListener("click", () => void telecharger());
+  // liens « Compléter la fiche » des cotes à vérifier (dessins d'implantation, boîtier) : fenêtre de l'étape 2
+  document.addEventListener("click", (e) => {
+    const a = (e.target as Element | null)?.closest?.("a[href^='#completer-']");
+    const ref = a && refDuLien(a.getAttribute("href") ?? "");
+    if (!ref) return;
+    e.preventDefault();
+    pieces?.ouvrirComplement(ref);
+  });
 
   const brouillon = lireBrouillon();
   if (brouillon) {

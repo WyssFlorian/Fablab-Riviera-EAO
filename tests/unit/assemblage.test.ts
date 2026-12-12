@@ -1,4 +1,5 @@
 // Étape 6 « Montage et tests » (phase 3d, « go » de Florian le 11.12.2026).
+import { empreintesAVerifier } from "../../src/lib/a-verifier.ts";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
@@ -158,11 +159,13 @@ test("schéma d'implantation : chaque pièce de la carte numérotée une fois da
   for (const pl of p.carte.placements) assert.ok(numeros.has(pl.ref), `${pl.ref} sans numéro`);
   const svg = dessinerImplantation(p, { numeros, numerosPonts });
   assert.match(svg, /^<svg[^>]*aria-label="Schéma d'implantation/);
-  assert.equal((svg.match(/class="piece-impl"/g) ?? []).length, p.carte.placements.length);
+  assert.equal((svg.match(/class="piece-impl[ "]/g) ?? []).length, p.carte.placements.length);
+  const approx = empreintesAVerifier(p);
+  assert.equal((svg.match(/href="#completer-/g) ?? []).length, approx.length, "chaque empreinte supposée en orange avec son lien");
   assert.match(svg, /numéros = ordre de montage/);
   // sans numéros (étape 5) : mêmes pièces, aucune pastille numérotée
   const brut = dessinerImplantation(p);
-  assert.equal((brut.match(/class="piece-impl"/g) ?? []).length, p.carte.placements.length);
+  assert.equal((brut.match(/class="piece-impl[ "]/g) ?? []).length, p.carte.placements.length);
   assert.doesNotMatch(brut, /fill="#1f4e8c"/);
 });
 

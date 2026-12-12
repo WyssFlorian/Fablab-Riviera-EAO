@@ -433,7 +433,7 @@ export class Pieces {
    * Fenêtre « Compléter » : lien de la pièce commandée ou de la fiche technique, lu par Claude
    * (dimensions, référence, quantité du lot), puis saisie à la main de ce qui manque encore.
    */
-  private ouvrirComplement(ref: string): void {
+  ouvrirComplement(ref: string): void {
     const p = this.lien.projet();
     const c = p?.composants.find((x) => x.ref === ref);
     if (!p || !c) return;

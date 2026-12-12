@@ -57,7 +57,7 @@ const TITRES_RANG: Record<number, { titre: string; conseil?: string }> = {
   1: { titre: "Résistances et diodes (couchées contre la carte)", conseil: "Plie les pattes au pas des trous, soude, puis coupe les pattes au ras de la soudure." },
   2: { titre: "Supports de circuits intégrés et circuits sans support", conseil: "Soude deux coins opposés, vérifie que le support est bien à plat, puis le reste." },
   3: { titre: "Petits condensateurs, quartz, thermistances et boutons poussoirs" },
-  4: { titre: "LED et transistors", conseil: "Laisse 2 à 3 mm de patte sous le boîtier pour ne pas le chauffer." },
+  4: { titre: "LED et transistors", conseil: "Laisse 2 à 3 mm de patte sous le boîtier pour ne pas le chauffer. Si la carte va dans un boîtier, les LED doivent ressortir du couvercle : regarde d'abord à l'étape 8 à quelle hauteur les souder (pattes longues, entretoise ou barrette en rallonge), ou pose-les par fils." },
   5: { titre: "Condensateurs chimiques, régulateurs, potentiomètres et interrupteurs" },
   6: { titre: "Connecteurs, borniers, relais et grosses pièces", conseil: "Les pièces les plus hautes en dernier. Un bornier se soude ouvertures vers le bord de la carte." },
 };

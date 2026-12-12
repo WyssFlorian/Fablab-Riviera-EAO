@@ -2,6 +2,7 @@
 import type { Projet } from "./projet.ts";
 import { composantsPlaces, pastillesPonts } from "./carte.ts";
 import type { PointDRC } from "./drc.ts";
+import { lienCompleter, ORANGE } from "./a-verifier.ts";
 
 function esc(t: string): string {
   return t.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
@@ -48,8 +49,8 @@ export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
     for (const q of places) {
       const b = q.boite;
       parts.push(
-        `<g class="empreinte" data-ref="${esc(q.c.ref)}"><rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.4" fill="none" stroke="${C.serigraphie}" stroke-width="0.15" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>` +
-          `<text x="${n((X(b.x0) + X(b.x1)) / 2)}" y="${n(Y(b.y1) - 0.6)}" font-size="1.6" text-anchor="middle" fill="${C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(q.c.ref)}</text></g>`,
+        `${q.empreinte.approx ? `<a href="${lienCompleter(q.c.ref)}" class="a-verifier">` : ""}<g class="empreinte" data-ref="${esc(q.c.ref)}"><rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.4" fill="none" stroke="${q.empreinte.approx ? ORANGE : C.serigraphie}" stroke-width="${q.empreinte.approx ? 0.3 : 0.15}" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>` +
+          `<text x="${n((X(b.x0) + X(b.x1)) / 2)}" y="${n(Y(b.y1) - 0.6)}" font-size="1.6" text-anchor="middle" fill="${q.empreinte.approx ? ORANGE : C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(q.c.ref)}${q.empreinte.approx ? " ?" : ""}</text>${q.empreinte.approx ? `<title>${esc(q.c.ref)} : cotes à vérifier, compléter la fiche</title>` : ""}</g>${q.empreinte.approx ? "</a>" : ""}`,
       );
       const p1 = q.pastilles.find((x) => x.n === 1);
       if (p1 && q.pastilles.length > 2) parts.push(`<circle cx="${X(p1.x)}" cy="${Y(p1.y)}" r="${n(p1.diametre / 2 + 0.35)}" fill="none" stroke="${C.serigraphie}" stroke-width="0.15"/>`);
@@ -129,7 +130,7 @@ export function dessinerImplantation(p: Projet, o: OptionsImplantation = {}): st
     const lib = valeur && valeur.length <= 12 ? `${q.c.ref} ${valeur}` : q.c.ref;
     const num = o.numeros?.get(q.c.ref);
     const g: string[] = [];
-    g.push(`<rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.5" fill="#ffffff" fill-opacity="0.55" stroke="${C.serigraphie}" stroke-width="0.2" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>`);
+    g.push(`<rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.5" fill="#ffffff" fill-opacity="0.55" stroke="${q.empreinte.approx ? ORANGE : C.serigraphie}" stroke-width="${q.empreinte.approx ? 0.35 : 0.2}" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>`);
     // broche 1 des circuits et connecteurs ; + / − / A / K des pièces polarisées (noms du schéma)
     const p1 = q.pastilles.find((x) => x.n === 1);
     if (p1 && q.pastilles.length > 2) g.push(`<rect x="${n(X(p1.x) - p1.diametre / 2 - 0.3)}" y="${n(Y(p1.y) - p1.diametre / 2 - 0.3)}" width="${n(p1.diametre + 0.6)}" height="${n(p1.diametre + 0.6)}" fill="none" stroke="${C.serigraphie}" stroke-width="0.2"/>`);
@@ -140,12 +141,14 @@ export function dessinerImplantation(p: Projet, o: OptionsImplantation = {}): st
         g.push(`<text x="${n(X(pad.x) + pad.diametre / 2 + 0.2)}" y="${n(Y(pad.y) - pad.diametre / 2 - 0.1)}" font-size="1.3" fill="${C.pont}" font-family="system-ui, sans-serif" font-weight="700">${court}</text>`);
       }
     }
-    g.push(`<text x="${cx}" y="${n(Y(b.y1) - 0.5)}" font-size="1.4" text-anchor="middle" fill="${C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(lib)}</text>`);
+    g.push(`<text x="${cx}" y="${n(Y(b.y1) - 0.5)}" font-size="1.4" text-anchor="middle" fill="${q.empreinte.approx ? ORANGE : C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(lib)}${q.empreinte.approx ? " ?" : ""}</text>`);
     if (num) g.push(`<circle cx="${cx}" cy="${cy}" r="${num.length > 2 ? 1.7 : 1.3}" fill="#1f4e8c"/><text x="${cx}" y="${n(cy + 0.5)}" font-size="${num.length > 2 ? 1.1 : 1.4}" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-weight="700">${esc(num)}</text>`);
-    parts.push(`<g class="piece-impl" data-ref="${esc(q.c.ref)}">${g.join("")}<title>${esc(`${q.c.ref} · ${q.c.designation}${num ? ` · n° ${num}` : ""}`)}</title></g>`);
+    const titre = `<title>${esc(`${q.c.ref} · ${q.c.designation}${num ? ` · n° ${num}` : ""}${q.empreinte.approx ? " · cotes à vérifier : compléter la fiche" : ""}`)}</title>`;
+    const piece = `<g class="piece-impl${q.empreinte.approx ? " a-verifier" : ""}" data-ref="${esc(q.c.ref)}">${g.join("")}${titre}</g>`;
+    parts.push(q.empreinte.approx ? `<a href="${lienCompleter(q.c.ref)}">${piece}</a>` : piece);
   }
   parts.push(...dessus);
-  const texte = `Implantation · ${W} × ${H} mm · côté composants${o.numeros ? " · numéros = ordre de montage" : ""}`;
+  const texte = `Implantation · ${W} × ${H} mm · côté composants${o.numeros ? " · numéros = ordre de montage" : ""}${places.some((q) => q.empreinte.approx) ? " · en orange : cotes à vérifier" : ""}`;
   const taille = n(Math.min(1.2, (W + 2 * m) / (texte.length * 0.6)));
   const legende = `<text x="${-m + 0.5}" y="${n(H + 2.4)}" font-size="${taille}" fill="#6b6b66" font-family="system-ui, sans-serif">${esc(texte)}</text>`;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${n(W + 2 * m)} ${n(H + 2 * m + 1.5)}" width="${n((W + 2 * m) * 4)}mm" height="${n((H + 2 * m + 1.5) * 4)}mm" role="img" aria-label="Schéma d'implantation de ${esc(p.meta.titre)}">` +

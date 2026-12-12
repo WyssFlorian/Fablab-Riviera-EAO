@@ -42,11 +42,13 @@ function veilleuse(avecJ5 = true): Projet {
   return p;
 }
 
-test("par défaut : WS2812 par fils ; piles, potentiomètre, bouton et diode de roue libre sur la carte", () => {
+test("par défaut : WS2812, potentiomètre et interrupteur par fils ; piles, bouton et diode de roue libre sur la carte", () => {
   const p = veilleuse();
   const d = (ref: string) => deporteParDefaut(p.composants.find((c) => c.ref === ref)!);
-  assert.ok(d("D1"));
-  assert.ok(!d("BT1") && !d("BT2") && !d("RV1") && !d("SW1") && !d("U1") && !d("J5"));
+  assert.ok(d("D1") && d("RV1"));
+  assert.ok(!d("BT1") && !d("BT2") && !d("U1") && !d("J5"));
+  assert.ok(!deporteParDefaut(comp("RV9", "Potentiomètre ajustable 10 kΩ", 3)));
+  assert.ok(deporteParDefaut(comp("SW9", "Interrupteur à levier ON-OFF", 2)));
   assert.ok(!deporteParDefaut(comp("D9", "Diode 1N4007 (roue libre du ventilateur)", 2)));
   assert.ok(!deporteParDefaut(comp("J9", "Barrette mâle 3 broches (prise du ventilateur)", 3)));
   assert.ok(deporteParDefaut(comp("M1", "Ventilateur de PC 5 V", 2)));
@@ -63,7 +65,7 @@ test("piles déjà sur un bornier du schéma : pas de bornier en plus ; WS2812 :
   assert.equal(led.bornier, "X1");
   assert.match(r.borniers[0]!.designation, /Bornier à vis 3 points \(fils vers D1\)/);
   const refs = composantsCarte(p).map((c) => c.ref);
-  assert.ok(!refs.includes("BT1") && !refs.includes("D1") && refs.includes("X1") && refs.includes("RV1"));
+  assert.ok(!refs.includes("BT1") && !refs.includes("D1") && refs.includes("X1") && !refs.includes("RV1"));
   assert.equal(indexNets(p).get("X1:3")?.nom, "DIN_LED");
   assert.ok(!netsCarte(p).some((n) => n.connexions.some((x) => x.ref === "BT1")));
 });

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { reinitialiserDepuis, validerProjet, type Projet } from "../../src/lib/projet.ts";
-import { alertesBoitier, cotes, fichierBoitier, geometrie, hauteurPiece, initialiserBoitier, materielBoitier, ouverturesDecoupees, pilesALoger } from "../../src/lib/boitier.ts";
+import { alertesBoitier, appliquerSortie, chicane, cotes, ouverturesAVerifier, reperesAVerifier, gabaritSortie, surelevations, fichierBoitier, geometrie, hauteurPiece, initialiserBoitier, materielBoitier, ouverturesDecoupees, pilesALoger } from "../../src/lib/boitier.ts";
 import { estFerme, volume } from "../../src/lib/maillage.ts";
 
 const lire = (n: string): Projet => JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8"));
@@ -52,4 +52,67 @@ test("ouverture qui chevauche : signalée et non découpée ; piles par fils log
   assert.equal(hauteurPiece({ ref: "C1", designation: "Condensateur électrolytique", valeur: "470 µF", quantite: 1, source: "inventaire" }), 17);
   reinitialiserDepuis(p, "boitier");
   assert.equal(p.boitier, undefined);
+});
+
+test("thermostat : barres de LED et sonde soudées sur la carte ; potentiomètre, interrupteur et ventilateur par fils sur le couvercle", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  const b = initialiserBoitier(p);
+  const parRef = new Map(b.ouvertures!.map((o) => [o.ref, o]));
+  for (const r of ["D2", "D3", "RV1", "SW1", "TH1", "M1"]) assert.equal(parRef.get(r)?.face, "dessus", r);
+  assert.notEqual(parRef.get("J1")?.face, "dessus");
+  for (const r of ["U1", "U2", "U3"]) assert.equal(parRef.has(r), false, `${r} pilote l'affichage, pas d'ouverture`);
+  assert.equal(parRef.get("M1")?.fixations?.traversantes, true);
+  assert.ok(!alertesBoitier(p).some((a) => /RV1 est soudé/.test(a)));
+  for (const f of ["dessus", "arriere"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length, f);
+  for (const m of geometrie(p).couvercle) assert.ok(estFerme(m), m.nom);
+  assert.equal(validerProjet(p).valide, true);
+});
+
+test("sorties de câble : presse-étoupe par défaut, encoche serrée par une languette du couvercle et passage en S", () => {
+  const p = lire(REVEIL);
+  const b = initialiserBoitier(p);
+  const ruban = b.ouvertures!.find((o) => o.ref === "D1")!;
+  assert.equal(ruban.sortie, "presse_etoupe");
+  assert.equal(ruban.largeur_mm, 12.5);
+  assert.deepEqual([gabaritSortie("presse_etoupe", 7.5).l, gabaritSortie("connecteur", 4).l], [15.2, 12.2]);
+  ruban.sortie = "encoche";
+  ruban.cable_mm = 4;
+  const k = cotes(p);
+  appliquerSortie(ruban, k);
+  assert.equal(ruban.y_mm, k.Hfond - ruban.hauteur_mm / 2, "l'encoche reste en haut de la paroi");
+  assert.equal(ouverturesDecoupees(p, "arriere").length, 1);
+  const g = geometrie(p);
+  for (const m of [...g.fond, ...g.couvercle]) assert.ok(estFerme(m), m.nom);
+  assert.ok(g.couvercle.some((m) => /Languette serre-câble/.test(m.nom)));
+  assert.equal(g.couvercle.filter((m) => /Passage en S/.test(m.nom)).length, chicane(p, k, ruban).length);
+  assert.ok(materielBoitier(p).some((x) => /encoche de 4,6 mm/.test(x)));
+  ruban.face = "dessus";
+  assert.ok(alertesBoitier(p).some((a) => /encoche se fait en haut d'une paroi/.test(a)));
+  assert.equal(validerProjet(p).valide, true);
+});
+
+test("LED de la carte : trou du support de LED (tiroir T1), hauteur pour ressortir du couvercle, bornier = sortie de câble", () => {
+  const p = lire("exemple-1-temoin-led.json");
+  const b = initialiserBoitier(p);
+  const led = b.ouvertures!.find((o) => o.ref === "D1")!;
+  assert.equal(led.largeur_mm, 6.2);
+  const s = surelevations(p);
+  assert.equal(s.length, 1);
+  assert.ok(s[0]!.mm > 3 && s[0]!.mm < 20);
+  assert.ok(alertesBoitier(p).some((a) => /D1 \(LED\) : pour qu'elle ressorte du couvercle/.test(a)));
+  assert.ok(materielBoitier(p).some((x) => /support de LED 5 mm.*tiroir T1, à droite des LED en vrac/.test(x)));
+  assert.equal(b.ouvertures!.find((o) => o.ref === "J1")?.sortie, "presse_etoupe");
+  assert.equal(b.mesures!.dessus_mm, 10, "le bornier fixe la hauteur, pas la LED");
+});
+
+test("cotes à vérifier : ouvertures de pièces pas mesurées signalées, cadres orange dans l'aperçu seulement", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  initialiserBoitier(p);
+  const v = ouverturesAVerifier(p);
+  assert.ok(v.some((x) => x.ref === "M1") && v.some((x) => x.ref === "D2"));
+  const r = reperesAVerifier(p);
+  assert.equal(r.fond.length + r.couvercle.length, v.length);
+  assert.ok(!geometrie(p).couvercle.some((m) => m.nom === "À vérifier"), "pas dans le fichier à imprimer");
+  p.composants.find((c) => c.ref === "M1")!.dimensions = { longueur_mm: 40, largeur_mm: 40, hauteur_mm: 10 };
+  assert.ok(!ouverturesAVerifier(p).some((x) => x.ref === "M1"));
 });

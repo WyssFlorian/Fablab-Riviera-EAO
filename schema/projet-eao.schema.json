@@ -348,9 +348,12 @@
                 "properties": {
                   "entraxe_x_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
                   "entraxe_y_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
-                  "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 }
+                  "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
+                  "traversantes": { "type": "boolean" }
                 }
-              }
+              },
+              "sortie": { "enum": ["presse_etoupe", "connecteur", "encoche"] },
+              "cable_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 }
             }
           }
         },
