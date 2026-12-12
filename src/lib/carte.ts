@@ -117,7 +117,7 @@ export function composantsCarte(p: Projet): Composant[] {
 /** Pièces du schéma que la personne peut poser sur la carte ou relier par des fils (étape 4). */
 export function piecesAPoser(p: Projet): Composant[] {
   const relies = new Set(p.netlist.nets.flatMap((n) => n.connexions.map((x) => x.ref)));
-  return composantsAvecBroches(p).filter((c) => relies.has(c.ref));
+  return composantsAvecBroches(p).filter((c) => relies.has(c.ref) && poseFilsPossible(c));
 }
 
 /** Change la pose d'une pièce ; le placement et le routage d'avant ne valent plus. */
@@ -164,7 +164,28 @@ export function deporteParDefaut(c: Composant): boolean {
   return aBornesAVis(c) || (DEPORTE.test(nom) && !POUR_CI.test(nom));
 }
 
+/** Puissance lue dans le nom (« 1/4 W », « 0,5 W », « 2 W »), en watts. */
+function puissanceW(t: string): number | undefined {
+  const f = /(\d+)\s*\/\s*(\d+)\s*W\b/i.exec(t);
+  if (f) return Number(f[1]) / Number(f[2]);
+  const m = /(\d+(?:[.,]\d+)?)\s*W\b/i.exec(t);
+  return m ? Number(m[1]!.replace(",", ".")) : undefined;
+}
+
+/**
+ * Florian (11.12.2026) : pas de montage par fils pour les résistances de moins de 1 W, les diodes
+ * et les composants à plus de 4 pattes (circuits intégrés…). Les LED restent possibles (témoin en façade).
+ */
+export function poseFilsPossible(c: Composant): boolean {
+  const nom = c.designation.replace(/\([^)]*\)/g, " ").trim();
+  if ((c.broches?.length ?? 0) > 4) return false;
+  if (/^diode|^\d?N\d{4}|^zener|^schottky|pont de diodes/i.test(nom) && !/\bLED\b/i.test(nom)) return false;
+  if (/^r[ée]sistance/i.test(nom) && !/chauffante/i.test(nom) && (puissanceW(`${nom} ${c.valeur ?? ""}`) ?? 0.25) < 1) return false;
+  return true;
+}
+
 export function estDeporte(c: Composant): boolean {
+  if (!poseFilsPossible(c)) return false;
   return c.pose ? c.pose === "fils" : deporteParDefaut(c);
 }
 

@@ -286,3 +286,13 @@ test("code Inventaire : accepté aussi en Authorization Bearer ou x-code-membre 
     assert.equal((await relais.fetch(compl("GET", "/complements", undefined, h), e)).status, 401);
   }
 });
+
+test("compléments : sortie de stock (étape 6) seulement sur une fiche existante", async () => {
+  const { lireComplement } = await import("../src/index.ts");
+  const ok = lireComplement({ inventaire_id: "v2-t4-205", nom: "Borniers à vis", sortie: 2, remarque: "Prélevé pour X1, J2", projet: "Veilleuse", saisi_le: "2026-12-11" });
+  assert.equal(typeof ok, "object");
+  assert.equal((ok as Record<string, unknown>).sortie, 2);
+  assert.equal(typeof lireComplement({ nom: "Pièce", sortie: 1 }), "string");
+  assert.equal(typeof lireComplement({ inventaire_id: "x", nom: "Pièce", sortie: 0 }), "string");
+  assert.equal(typeof lireComplement({ inventaire_id: "x", nom: "Pièce", sortie: 1.5 }), "string");
+});

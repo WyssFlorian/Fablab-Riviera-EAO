@@ -241,6 +241,8 @@ export interface ComplementStock {
   statut?: string;
   /** Lien de la commande : privé, jamais dans la copie publique. */
   lien_commande?: string;
+  /** Étape 6 : pièces prélevées dans le stock pour le projet (à retirer de la quantité). */
+  sortie?: number;
   /** Pièces commandées qui restent après le projet (ajoutées au stock). */
   reste_en_stock?: number;
   /** Signalé : la pièce n'est pas à l'emplacement indiqué. */

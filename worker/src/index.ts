@@ -216,6 +216,11 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
     if (typeof o[k] !== "string" || !/^https?:\/\/\S+$/.test(o[k] as string) || (o[k] as string).length > 500) return `Lien « ${k} » invalide.`;
     x[k] = o[k];
   }
+  if (o.sortie !== undefined) {
+    if (!Number.isInteger(o.sortie) || (o.sortie as number) < 1 || (o.sortie as number) > 10000) return "Quantité prélevée invalide.";
+    if (typeof x.inventaire_id !== "string") return "Une sortie de stock vise une fiche de l'inventaire.";
+    x.sortie = o.sortie;
+  }
   if (o.reste_en_stock !== undefined) {
     if (!Number.isInteger(o.reste_en_stock) || (o.reste_en_stock as number) < 0 || (o.reste_en_stock as number) > 10000) return "Quantité restante invalide.";
     x.reste_en_stock = o.reste_en_stock;

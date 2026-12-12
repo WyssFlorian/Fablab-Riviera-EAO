@@ -313,3 +313,15 @@ details.aide ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; font-
 }
 .suggestions-valeur h4 { margin: 12px 0 6px; }
 .suggestions-valeur .case { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0 4px; }
+
+/* Étape 6 : montage et tests */
+.verifs.montage li { display: grid; gap: 2px; }
+.verifs.montage label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; }
+.verifs.montage .note { padding-left: 26px; }
+.verifs.montage .note.sens { color: var(--warn); }
+.validation-230 { margin-top: 12px; display: grid; gap: 8px; }
+.validation-230 p { margin: 0; }
+table.sortie { width: 100%; border-collapse: collapse; margin: 8px 0; font-size: .95rem; }
+table.sortie th, table.sortie td { text-align: left; padding: 4px 6px; border-bottom: 1px solid var(--line); vertical-align: top; }
+table.sortie input { width: 4.5em; }
+@media (max-width: 600px) { table.sortie th:nth-child(3), table.sortie td:nth-child(3) { display: none; } }

@@ -8,6 +8,7 @@ import { Pieces } from "./pieces-ui.ts";
 import { Schema } from "./schema-ui.ts";
 import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
+import { Montage } from "./montage-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
@@ -18,7 +19,7 @@ import exemple1 from "../exemples/exemple-1-temoin-led.json?raw";
 import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 
 const VERSION = __VERSION_EAO__;
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc"]);
+const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
@@ -27,6 +28,7 @@ let pieces: Pieces | null = null;
 let schema: Schema | null = null;
 let carte: Carte | null = null;
 let cnc: CNC | null = null;
+let montage: Montage | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -71,6 +73,7 @@ function brancherReinit(): void {
       schema?.rendre();
       carte?.rendre();
       cnc?.rendre();
+  montage?.rendre();
       afficherMessages([], [], `Étape ${n} et suivantes réinitialisées : tout ce qu'elles avaient produit est effacé du projet. Les étapes précédentes sont gardées.`);
       document.getElementById(`titre-${b.dataset.reinit}`)?.scrollIntoView({ block: "start" });
     });
@@ -193,6 +196,14 @@ function gabarit(): string {
       <div id="cnc"></div>
     </section>
 
+    <section class="bloc" aria-labelledby="titre-montage">
+      <h2 id="titre-montage">Étape 6 · Montage et tests</h2>
+      ${boutonReinit("montage", 6)}
+      <p class="intro">La page te donne l'ordre de soudure, les fils à câbler, les contrôles au multimètre avant de brancher, puis les tests de ta carte. Pour le 230 V, un membre expérimenté valide le contrôle avant la première mise sous tension.</p>
+      ${aide("montage")}
+      <div id="montage"></div>
+    </section>
+
     <section class="bloc" aria-labelledby="titre-etapes">
       <h2 id="titre-etapes">Les étapes</h2>
       <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
@@ -218,6 +229,7 @@ function appliquerMode(m: Mode): void {
   schema?.rendre();
   carte?.rendre();
   cnc?.rendre();
+  montage?.rendre();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
@@ -260,6 +272,7 @@ function afficherProjet(): void {
   schema?.rafraichir();
   carte?.rafraichir();
   cnc?.rafraichir();
+  montage?.rafraichir();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
@@ -322,6 +335,7 @@ function demarrer(): void {
     schema?.rendre();
     carte?.rendre();
     cnc?.rendre();
+  montage?.rendre();
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -346,6 +360,7 @@ function demarrer(): void {
     afficherProjet();
     carte?.rendre();
     cnc?.rendre();
+  montage?.rendre();
   });
 
   $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
@@ -366,16 +381,19 @@ function demarrer(): void {
   schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
+  montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();
     carte?.rendre();
     cnc?.rendre();
+  montage?.rendre();
   });
   pieces.rendre();
   schema.rendre();
   carte.rendre();
   cnc.rendre();
+  montage.rendre();
   void verifierServices();
   $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
   brancherReinit();

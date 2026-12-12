@@ -55,7 +55,7 @@ export class Carte {
     });
     return `<div class="panneau" id="pose">
         <h3>Sur la carte ou reliée par des fils ?</h3>
-        <p class="astuce"><b>Astuce :</b> coche « par fils » pour une pièce qui reste hors de la carte : piles, LED ou ruban déporté, bouton ou potentiomètre en façade du boîtier, moteur… La page met à sa place un bornier au bord de la carte, où arrivent ses fils. La carte devient plus petite.</p>
+        <p class="astuce"><b>Astuce :</b> coche « par fils » pour une pièce qui reste hors de la carte : piles, LED ou ruban déporté, bouton ou potentiomètre en façade du boîtier, moteur… La page met à sa place un bornier au bord de la carte, où arrivent ses fils. La carte devient plus petite. Les résistances de moins de 1 W, les diodes et les circuits à plus de 4 pattes restent toujours sur la carte.</p>
         <ul class="liste-pose">${pieces
           .map((c) => `<li><label><input type="checkbox" data-pose="${echapper(c.ref)}" ${estDeporte(c) ? "checked" : ""}> par fils</label> <b>${echapper(c.ref)}</b> ${echapper(c.designation)}</li>`)
           .join("")}</ul>
