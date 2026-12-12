@@ -134,6 +134,9 @@ export function ajusterAuxDimensions(base: Empreinte, d: Dimensions): Empreinte 
     // pas connu sans écart entre rangées : une seule rangée de broches
     pastilles = pastilles.map((q, i) => pad(q.n, i * pas, 0, percage));
   }
+  // pastilles serrées au pas donné : diamètre réduit pour garder l'écart minimal entre deux pastilles
+  const pasReel = pas ?? (d.entraxe_rangees_mm ? PAS : 0);
+  if (pasReel) pastilles = pastilles.map((q) => ({ ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.8, pasReel - 0.5)) }));
   let corps = encadrer(pastilles, 1.2);
   if (d.longueur_mm && d.largeur_mm) {
     const cx = (corps.x0 + corps.x1) / 2;

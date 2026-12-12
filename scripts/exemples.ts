@@ -150,7 +150,13 @@ function reveil(): Projet {
   const composants: Composant[] = [
     nano("U1", ["5", "6", "7", "8", "9", "10", "12", "23", "24"]),
     { ...stock("XS1", "Barrettes femelles 2,54 mm, 2 × 15 broches (support du circuit Arduino Nano, à couper dans des barrettes de 20)", "t4-barrettes-femelles-ci-20-contacts-20261203", [], undefined, 2), broches: undefined },
-    { ...web("U2", "Module horloge temps réel DS3231 type ZS-042 (I2C, 6 broches : 32K, SQW, SCL, SDA, VCC, GND ; support de pile CR2032)", [b("1", "32K", "non_connectee"), b("2", "SQW", "non_connectee"), b("3", "SCL", "entree"), b("4", "SDA", "bidirectionnelle"), b("5", "VCC", "alimentation"), b("6", "GND", "masse")], "DS3231"), fiche_technique: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf" },
+    { ...stock("XS2", "Barrette mâle 2,54 mm, 1 × 5 broches (support du module horloge DS3231, à couper dans une barrette 1 × 40)", "nl-178-barrettes-de-broches-males-140", [], undefined, 1), broches: undefined },
+    {
+      ...web("U2", "Module horloge temps réel DS3231 compact 13,4 × 13,4 mm (I2C, pile soudée, connecteur femelle 5 broches : +, D, C, NC, −)", [b("1", "+ (VCC)", "alimentation"), b("2", "D (SDA)", "bidirectionnelle"), b("3", "C (SCL)", "entree"), b("4", "NC", "non_connectee"), b("5", "− (GND)", "masse")], "DS3231"),
+      fiche_technique: "https://www.analog.com/media/en/technical-documentation/data-sheets/DS3231.pdf",
+      dimensions: { longueur_mm: 13.4, largeur_mm: 13.4, pas_mm: 2.54 },
+      commande: { quantite_commandee: 1, statut: "commande en cours, emplacement à confirmer" },
+    },
     { ...stock("U3", "Module afficheur 7 segments 4 chiffres TM1637 (horloge, deux-points)", "v2-t1-033", [b("1", "CLK", "entree"), b("2", "DIO", "bidirectionnelle"), b("3", "VCC", "alimentation"), b("4", "GND", "masse")]), pose: "fils" },
     stock("J1", "Embase jack DC 5,5 × 2,1 mm pour circuit imprimé", "v2-t3-157", [b("1", "+5V", "alimentation"), b("2", "GND", "masse"), b("3", "SW", "non_connectee")]),
     stock("C1", "Condensateur électrolytique 470 µF 16 V (réserve du ruban)", "v2-t2-048", [b("1", "+"), b("2", "-")], "470 µF"),
@@ -168,9 +174,9 @@ function reveil(): Projet {
     nom, classe, connexions: x.map((s) => { const [ref, broche] = s.split("."); return { ref: ref!, broche: broche! }; }),
   });
   const nets: Net[] = [
-    n("+5V", "alimentation", "J1.1", "U1.27", "U2.5", "U3.3", "D1.1", "C1.1", "C2.1"),
-    n("GND", "masse", "J1.2", "U1.4", "U1.29", "U2.6", "U3.4", "D1.3", "C1.2", "C2.2", "SW1.2", "SW2.2", "SW3.2", "BZ1.2"),
-    n("SDA", "signal", "U1.23", "U2.4"),
+    n("+5V", "alimentation", "J1.1", "U1.27", "U2.1", "U3.3", "D1.1", "C1.1", "C2.1"),
+    n("GND", "masse", "J1.2", "U1.4", "U1.29", "U2.5", "U3.4", "D1.3", "C1.2", "C2.2", "SW1.2", "SW2.2", "SW3.2", "BZ1.2"),
+    n("SDA", "signal", "U1.23", "U2.2"),
     n("SCL", "signal", "U1.24", "U2.3"),
     n("AFF_CLK", "signal", "U1.5", "U3.1"),
     n("AFF_DIO", "signal", "U1.6", "U3.2"),
@@ -208,10 +214,10 @@ function reveil(): Projet {
     carte: { faces: 1, largeur_mm: 80, hauteur_mm: 60, placements: [], pistes: [] },
     fabrication: { fichiers: [] },
     verifications: [
-      { etape: "pieces", statut: "a_verifier", message: "Module horloge DS3231 : pas dans l'inventaire public, à commander (bouton « Pièce commandée »)." },
+      { etape: "pieces", statut: "a_verifier", message: "Module horloge DS3231 compact : commandé par Florian, pas encore dans l'inventaire (emplacement à confirmer à la réception)." },
       { etape: "pieces", statut: "a_verifier", message: "Afficheur 4 chiffres du tiroir T1 : vérifier que c'est bien un module TM1637 (4 broches CLK, DIO, VCC, GND)." },
       { etape: "schema", statut: "a_verifier", message: "Ruban WS2812B : 30 LED à pleine puissance blanche ≈ 1,8 A. Bloc 5 V 2 A et luminosité limitée dans le programme (à confirmer)." },
-      { etape: "schema", statut: "a_verifier", message: "Module DS3231 type ZS-042 : son circuit de charge n'est pas prévu pour une pile CR2032 non rechargeable (à confirmer sur le module)." },
+      { etape: "schema", statut: "a_verifier", message: "Module DS3231 compact : ordre des broches lu sur la sérigraphie (+, D, C, NC, −) et pile soudée. Vérifier à la réception l'ordre des broches et si la pile est rechargeable (LIR) ou non (CR) avant d'alimenter en 5 V (à confirmer)." },
       { etape: "schema", statut: "a_verifier", message: "Buzzer piézo passif branché directement sur D9 (tone) : vérifier qu'il consomme peu (à confirmer avec la pièce du tiroir)." },
     ],
     historique: [
