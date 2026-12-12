@@ -1,7 +1,7 @@
 // Fichiers de fabrication calculés depuis la géométrie de la carte (jamais par l'IA) :
 // cuivre du dessous et contour en Gerber RS-274X, perçages en Excellon.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces } from "./carte.ts";
+import { composantsPlaces, toutesPastilles } from "./carte.ts";
 
 const LOGICIEL = `Fablab-Riviera,EAO,${typeof __VERSION_EAO__ === "string" ? __VERSION_EAO__ : "V.1.dev"}`;
 
@@ -51,11 +51,10 @@ export function gerberCuivre(p: Projet, face: "dessous" | "dessus" = "dessous"):
     corps.push(`D${ap.code(t.largeur_mm)}*`);
     t.points.forEach((pt, i) => corps.push(`X${c(pt[0])}Y${c(pt[1])}${i ? "D01" : "D02"}*`));
   }
-  for (const q of composantsPlaces(p))
-    for (const pad of q.pastilles) {
-      corps.push(`D${ap.code(pad.diametre)}*`);
-      corps.push(`X${c(pad.x)}Y${c(pad.y)}D03*`);
-    }
+  for (const pad of toutesPastilles(p)) {
+    corps.push(`D${ap.code(pad.diametre)}*`);
+    corps.push(`X${c(pad.x)}Y${c(pad.y)}D03*`);
+  }
   const couche = p.carte.faces === 2 ? (face === "dessus" ? "Copper,L1,Top" : "Copper,L2,Bot") : "Copper,L1,Bot";
   return [...entete(couche, ["%TF.FilePolarity,Positive*%"]), ...ap.definitions(), ...corps, "M02*", ""].join("\n");
 }
@@ -81,7 +80,7 @@ export function gerberContour(p: Projet): string {
 
 /** Perçages (Excellon, mm), un outil par diamètre. */
 export function excellon(p: Projet): string {
-  const trous = composantsPlaces(p).flatMap((q) => q.pastilles);
+  const trous = toutesPastilles(p);
   const diametres = [...new Set(trous.map((t) => t.percage.toFixed(3)))].sort((a, b) => Number(a) - Number(b));
   const lignes = ["M48", "; Fablab-Riviera EAO : percages calcules par la page, a verifier", "; FORMAT={-:-/ absolute / metric / decimal}", "FMAT,2", "METRIC,TZ"];
   diametres.forEach((d, i) => lignes.push(`T${i + 1}C${d}`));

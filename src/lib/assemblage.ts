@@ -69,8 +69,12 @@ export function ordreSoudure(p: Projet): EtapeSoudure[] {
   if (ponts.length)
     res.push({
       titre: "Ponts (fils à souder côté composants)",
-      conseil: "Fil rigide dénudé ou isolé, bien tendu, avant toute autre pièce : il passe sous les composants.",
-      pieces: ponts.map((x, i) => ({ ref: `Pont ${i + 1}`, designation: `liaison ${x.net}, de (${x.de.map((v) => Math.round(v * 10) / 10).join(" ; ")}) à (${x.a.map((v) => Math.round(v * 10) / 10).join(" ; ")}) mm` })),
+      conseil: "Fil rigide isolé, bien tendu, avant toute autre pièce. Quand la page a trouvé la place, chaque bout du fil a son propre trou, à côté de la patte du composant : il se soude seul et ne gêne pas la pièce posée ensuite.",
+      pieces: ponts.map((x, i) => {
+        const pt = (v: [number, number]) => `(${v.map((k) => Math.round(k * 10) / 10).join(" ; ")})`;
+        const trous = x.trou_de && x.trou_a ? ", dans ses deux trous" : x.trou_de || x.trou_a ? ", un bout dans son trou, l'autre dans la pastille de la patte" : ", dans les pastilles des pattes (pas de place pour un trou à part)";
+        return { ref: `Pont ${i + 1}`, designation: `liaison ${x.net}, de ${pt(x.de)} à ${pt(x.a)} mm${trous}` };
+      }),
     });
   const tenus = supportsTenus(p);
   const surCarte = composantsCarte(p);

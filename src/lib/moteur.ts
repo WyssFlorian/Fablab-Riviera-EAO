@@ -1,7 +1,7 @@
 // Client du moteur robuste (Python sur le PC de l'atelier, joint par le relais puis Cloudflare Tunnel).
 // La page ne dépend jamais de lui : si le moteur ne répond pas, on garde le calcul du navigateur.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, netsSecteur } from "./carte.ts";
+import { toutesPastilles, netsSecteur } from "./carte.ts";
 import { adresseRelais, ErreurRelais } from "./relais.ts";
 import type { PointDRC } from "./drc.ts";
 
@@ -13,7 +13,7 @@ export interface GeometrieCarte {
 
 export function geometrieCarte(p: Projet): GeometrieCarte {
   return {
-    pastilles: composantsPlaces(p).flatMap((q) => q.pastilles.map((x) => ({ ...x }))),
+    pastilles: toutesPastilles(p).map((x) => ({ ...x })),
     nets_secteur: [...netsSecteur(p)],
   };
 }
