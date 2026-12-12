@@ -71,5 +71,84 @@ export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
 
 /** Même dessin à l'échelle 1 (pour imprimer la carte et poser les composants dessus). */
 export function dessinerCarteEchelle1(p: Projet): string {
-  return dessinerCarte(p).replace(/width="[\d.]+mm" height="[\d.]+mm"/, (s) => s.replace(/([\d.]+)mm/g, (_, v) => `${Number((Number(v) / 4).toFixed(3))}mm`));
+  return echelle1(dessinerCarte(p));
+}
+
+/** Ramène un dessin de carte (agrandi 4 fois à l'écran) à l'échelle 1 pour l'impression. */
+export function echelle1(svg: string): string {
+  return svg.replace(/width="[\d.]+mm" height="[\d.]+mm"/, (s) => s.replace(/([\d.]+)mm/g, (_, v) => `${Number((Number(v) / 4).toFixed(3))}mm`));
+}
+
+// ------------------------------------------------------------------ schéma d'implantation
+// Florian (12.12.2026) : schéma d'implantation à l'étape 5 (gravure), puis de nouveau à l'étape 6 avec les
+// composants numérotés dans l'ordre de montage.
+
+export interface OptionsImplantation {
+  /** Numéro (ou « 5/18 ») à afficher sur chaque pièce placée, par référence. */
+  numeros?: Map<string, string>;
+  /** Numéro de chaque pont, dans l'ordre de p.carte.ponts. */
+  numerosPonts?: string[];
+}
+
+const POLARITE = /^(\+|-|−|A|K|ANODE|CATHODE|V\+|V-)$/i;
+
+/** Vue côté composants pour poser les pièces : contour, corps, références et valeurs, repères de polarité, ponts. */
+export function dessinerImplantation(p: Projet, o: OptionsImplantation = {}): string {
+  const W = p.carte.largeur_mm ?? 0;
+  const H = p.carte.hauteur_mm ?? 0;
+  if (!W || !H) return "";
+  const places = composantsPlaces(p);
+  const m = 3;
+  const X = (x: number) => n(x);
+  const Y = (y: number) => n(H - y);
+  const parts: string[] = [];
+  parts.push(`<rect x="0" y="0" width="${n(W)}" height="${n(H)}" fill="#f4efe1" stroke="${C.bord}" stroke-width="0.3"/>`);
+  // pistes en transparence (gravées dessous) : elles aident à se repérer sans charger le dessin
+  for (const t of p.carte.pistes) {
+    const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");
+    parts.push(`<path d="${d}" fill="none" stroke="#c9b48a" stroke-opacity="0.5" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"/>`);
+  }
+  for (const q of places)
+    for (const pad of q.pastilles) parts.push(`<circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="#d9a066"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="#ffffff"/>`);
+  const dessus: string[] = [];
+  (p.carte.ponts ?? []).forEach((pt, i) => {
+    const num = o.numerosPonts?.[i];
+    const mx = n((X(pt.de[0]) + X(pt.a[0])) / 2);
+    const my = n((Y(pt.de[1]) + Y(pt.a[1])) / 2);
+    parts.push(
+      `<g class="pont-impl"><line x1="${X(pt.de[0])}" y1="${Y(pt.de[1])}" x2="${X(pt.a[0])}" y2="${Y(pt.a[1])}" stroke="${C.pont}" stroke-width="0.6" stroke-linecap="round"/>` +
+        `<title>Pont ${i + 1} · ${esc(pt.net)}</title></g>`,
+    );
+    // numéros des ponts par-dessus les pièces, pour rester lisibles
+    if (num) dessus.push(`<g class="num-pont"><circle cx="${mx}" cy="${my}" r="1.3" fill="${C.pont}" stroke="#fff" stroke-width="0.2"/><text x="${mx}" y="${n(my + 0.5)}" font-size="1.4" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-weight="700">${esc(num)}</text><title>Pont ${i + 1} · ${esc(pt.net)}</title></g>`);
+  });
+  for (const q of places) {
+    const b = q.boite;
+    const cx = n((X(b.x0) + X(b.x1)) / 2);
+    const cy = n((Y(b.y0) + Y(b.y1)) / 2);
+    const valeur = (q.c.valeur ?? "").trim();
+    const lib = valeur && valeur.length <= 12 ? `${q.c.ref} ${valeur}` : q.c.ref;
+    const num = o.numeros?.get(q.c.ref);
+    const g: string[] = [];
+    g.push(`<rect x="${X(b.x0)}" y="${Y(b.y1)}" width="${n(b.x1 - b.x0)}" height="${n(b.y1 - b.y0)}" rx="0.5" fill="#ffffff" fill-opacity="0.55" stroke="${C.serigraphie}" stroke-width="0.2" stroke-dasharray="${q.empreinte.approx ? "0.8 0.5" : "none"}"/>`);
+    // broche 1 des circuits et connecteurs ; + / − / A / K des pièces polarisées (noms du schéma)
+    const p1 = q.pastilles.find((x) => x.n === 1);
+    if (p1 && q.pastilles.length > 2) g.push(`<rect x="${n(X(p1.x) - p1.diametre / 2 - 0.3)}" y="${n(Y(p1.y) - p1.diametre / 2 - 0.3)}" width="${n(p1.diametre + 0.6)}" height="${n(p1.diametre + 0.6)}" fill="none" stroke="${C.serigraphie}" stroke-width="0.2"/>`);
+    for (const pad of q.pastilles) {
+      const nom = q.c.broches?.find((x) => x.numero === pad.broche)?.nom?.trim() ?? "";
+      if (q.pastilles.length <= 3 && POLARITE.test(nom)) {
+        const court = /^a(node)?$/i.test(nom) ? "A" : /^k|^cathode/i.test(nom) ? "K" : /-|−/.test(nom) ? "−" : "+";
+        g.push(`<text x="${n(X(pad.x) + pad.diametre / 2 + 0.2)}" y="${n(Y(pad.y) - pad.diametre / 2 - 0.1)}" font-size="1.3" fill="${C.pont}" font-family="system-ui, sans-serif" font-weight="700">${court}</text>`);
+      }
+    }
+    g.push(`<text x="${cx}" y="${n(Y(b.y1) - 0.5)}" font-size="1.4" text-anchor="middle" fill="${C.serigraphie}" font-family="system-ui, sans-serif" font-weight="600">${esc(lib)}</text>`);
+    if (num) g.push(`<circle cx="${cx}" cy="${cy}" r="${num.length > 2 ? 1.7 : 1.3}" fill="#1f4e8c"/><text x="${cx}" y="${n(cy + 0.5)}" font-size="${num.length > 2 ? 1.1 : 1.4}" text-anchor="middle" fill="#fff" font-family="system-ui, sans-serif" font-weight="700">${esc(num)}</text>`);
+    parts.push(`<g class="piece-impl" data-ref="${esc(q.c.ref)}">${g.join("")}<title>${esc(`${q.c.ref} · ${q.c.designation}${num ? ` · n° ${num}` : ""}`)}</title></g>`);
+  }
+  parts.push(...dessus);
+  const texte = `Implantation · ${W} × ${H} mm · côté composants${o.numeros ? " · numéros = ordre de montage" : ""}`;
+  const taille = n(Math.min(1.2, (W + 2 * m) / (texte.length * 0.6)));
+  const legende = `<text x="${-m + 0.5}" y="${n(H + 2.4)}" font-size="${taille}" fill="#6b6b66" font-family="system-ui, sans-serif">${esc(texte)}</text>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${-m} ${-m} ${n(W + 2 * m)} ${n(H + 2 * m + 1.5)}" width="${n((W + 2 * m) * 4)}mm" height="${n((H + 2 * m + 1.5) * 4)}mm" role="img" aria-label="Schéma d'implantation de ${esc(p.meta.titre)}">` +
+    `<rect x="${-m}" y="${-m}" width="${n(W + 2 * m)}" height="${n(H + 2 * m + 1.5)}" fill="#ffffff"/>${parts.join("")}${legende}</svg>`;
 }

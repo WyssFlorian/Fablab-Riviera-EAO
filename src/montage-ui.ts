@@ -1,6 +1,8 @@
 // Interface de l'étape 6 : montage (ordre de soudure, fils), contrôles avant tension, validation 230 V,
 // première mise sous tension et tests, aide au dépannage, retrait des pièces du stock.
-import type { Projet } from "./lib/projet.ts";
+import { nomFichier, type Projet } from "./lib/projet.ts";
+import { dessinerImplantation, echelle1 } from "./lib/dessin-carte.ts";
+import { enregistrerFichier } from "./lib/telechargement.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import type { FicheInventaire } from "./lib/pieces.ts";
 import { composantsCarte } from "./lib/carte.ts";
@@ -13,6 +15,8 @@ import {
   enregistrerValidation230,
   etapesMiseSousTension,
   ordreSoudure,
+  numerosMontage,
+  etiquettesMontage,
   pretPourTension,
   validation230,
   type Controle,
@@ -65,19 +69,28 @@ export class Montage {
     const fils = cablageFils(p);
     const pret = pretPourTension(p);
     const valide = validation230(p);
+    const numeros = numerosMontage(p);
+    const numSoude = new Map(numeros.filter((x) => !x.enfiche).map((x) => [x.ref, x.n]));
+    const enfiches = numeros.filter((x) => x.enfiche);
+    const etiquettes = etiquettesMontage(p);
 
     this.racine.innerHTML = `
       ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Rien n'est branché sur le secteur avant le contrôle et la validation d'un membre expérimenté (plus bas). Tous les contrôles se font carte débranchée.</div>` : ""}
       <div class="panneau" id="soudure">
         <h3>1. Ordre de soudure</h3>
         <p class="astuce"><b>Astuce :</b> on soude des pièces les plus basses aux plus hautes : posée à l'envers sur la table, la carte tient la pièce toute seule. Fer vers 330 °C (à confirmer selon la soudure de l'atelier), 2 à 3 secondes par point.</p>
+        <h4>Schéma d'implantation numéroté</h4>
+        <p class="note">Chaque pièce porte son numéro dans l'ordre de montage (pastille bleue, ponts en rouge).${enfiches.length ? ` Deux numéros sur une pièce (« ${echapper(etiquettes.numeros.get(enfiches[0]!.place!) ?? "")} ») : le support se soude au premier, la pièce s'enfiche au second, après le premier test de tension (${enfiches.map((x) => `${x.n} ${echapper(x.ref)}`).join(", ")}).` : ""}</p>
+        <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation numéroté (fais défiler si besoin)">${dessinerImplantation(p, etiquettes)}</div>
+        <div class="ligne"><button class="btn discret" type="button" data-r="implantation-num">Télécharger le schéma numéroté (échelle 1)</button></div>
+        <p class="note" data-r="etat-implantation" aria-live="polite"></p>
         ${ordre
           .map(
             (e) => `<h4>${echapper(e.titre)}</h4>${e.conseil ? `<p class="note">${echapper(e.conseil)}</p>` : ""}
           <ul class="verifs montage">${e.pieces
             .map((x) => {
               const lib = `Soudé : ${x.ref}`;
-              return `<li><label><input type="checkbox" data-coche="${echapper(lib)}" ${estCoche(p, lib, ETAPE) ? "checked" : ""}> <b>${echapper(x.ref)}</b> ${echapper(x.designation)}</label>${x.sens ? `<span class="note sens">Sens : ${echapper(x.sens)}</span>` : ""}</li>`;
+              return `<li><label><input type="checkbox" data-coche="${echapper(lib)}" ${estCoche(p, lib, ETAPE) ? "checked" : ""}> <span class="num-montage">${numSoude.get(x.ref) ?? ""}</span> <b>${echapper(x.ref)}</b> ${echapper(x.designation)}</label>${x.sens ? `<span class="note sens">Sens : ${echapper(x.sens)}</span>` : ""}</li>`;
             })
             .join("")}</ul>`,
           )
@@ -157,6 +170,11 @@ export class Montage {
     });
     this.dialogue.rendre();
 
+    this.racine.querySelector('[data-r="implantation-num"]')?.addEventListener("click", async () => {
+      const err = await enregistrerFichier(`${nomFichier(p).replace(/\.json$/, "")}-implantation-numerotee.svg`, echelle1(dessinerImplantation(p, etiquettesMontage(p))), "image/svg+xml");
+      const e = this.racine.querySelector<HTMLElement>('[data-r="etat-implantation"]');
+      if (e) e.textContent = err ?? "";
+    });
     brancherRetrait(this.racine, p, this.fiches, "montage", () => this.lien.modifie());
   }
 }
