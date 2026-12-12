@@ -69,3 +69,14 @@ test("invite et réponse de Claude : code gardé, bibliothèques lues, broche fa
   reinitialiserDepuis(p, "programmation");
   assert.equal(p.programme, undefined);
 });
+
+test("programme copié seul (sans la réponse autour) : accepté, bibliothèques lues dans le commentaire", () => {
+  const p = lire(REVEIL);
+  const code = "/*\n  Réveil\n  Bibliothèques à installer : Adafruit NeoPixel, RTClib\n*/\nconst uint8_t PIN_RUBAN = 6;\nvoid setup() {}\nvoid loop() {}";
+  const r = lireReponseProgramme(p, code);
+  assert.equal(r.ok, true);
+  assert.equal(r.code, code);
+  assert.deepEqual(r.bibliotheques, ["Adafruit NeoPixel", "RTClib"]);
+  assert.equal(r.conseils, "");
+  assert.equal(lireReponseProgramme(p, "Voici le programme.").ok, false);
+});

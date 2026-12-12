@@ -30,6 +30,8 @@ const ETAPE = "programmation" as const;
 export class Programmation {
   private dialogue: DialogueIA | null = null;
   private avertissements: string[] = [];
+  /** Vrai pendant l'enregistrement d'une réponse de Claude : l'étape n'est pas redessinée, l'explication reste visible. */
+  private garderAffichage = false;
 
   constructor(
     private readonly racine: HTMLElement,
@@ -37,6 +39,7 @@ export class Programmation {
   ) {}
 
   rafraichir(): void {
+    if (this.garderAffichage) return;
     this.rendre();
   }
 
@@ -92,7 +95,7 @@ export class Programmation {
         <h3>4. Programme complet</h3>
         <p class="note">Claude écrit le programme à partir des fonctions de ta pré-étude et des broches ci-dessus. Tu peux aussi coller ou corriger le programme toi-même : il est gardé dans le projet.</p>
         ${libs.length ? `<p class="note"><b>Bibliothèques probables</b> (Croquis → Inclure une bibliothèque → Gérer les bibliothèques, puis chercher le nom ; nom exact à confirmer) : ${libs.map((b) => `${echapper(b.nom)} pour ${echapper(b.pour)}`).join(" ; ")}.</p>` : ""}
-        <div data-r="dialogue-prog"></div>
+        ${p.programme ? `<details class="redemander"><summary>Redemander le programme à Claude</summary><div data-r="dialogue-prog"></div></details>` : `<div data-r="dialogue-prog"></div>`}
         <label class="champ large"><span>Programme (.ino)</span><textarea class="code" rows="16" data-r="code-complet" spellcheck="false" placeholder="Le programme de Claude arrive ici. Tu peux aussi coller le tien.">${echapper(code)}</textarea></label>
         ${p.programme?.bibliotheques.length ? `<p class="note"><b>À installer :</b> ${p.programme.bibliotheques.map(echapper).join(", ")}.</p>` : ""}
         <div class="messages" data-r="msg-prog" aria-live="polite">${this.avertissements.map((a) => `<div class="message avertissement">${echapper(a)}</div>`).join("")}</div>
@@ -129,14 +132,16 @@ export class Programmation {
       }
     });
     const zoneCode = this.racine.querySelector<HTMLTextAreaElement>('[data-r="code-complet"]')!;
+    // programme collé ou modifié à la main : l'ancien message du copier-coller (« Invite copiée… ») n'a plus lieu d'être
+    zoneCode.addEventListener("input", () => this.dialogue?.message("succes", ""));
     zoneCode.addEventListener("change", () => {
       const v = zoneCode.value.trim();
       if (!v) {
         delete p.programme;
       } else {
-        const r = lireReponseProgramme(p, "```cpp\n" + v + "\n```");
+        const r = lireReponseProgramme(p, v);
         this.avertissements = [...r.erreurs, ...r.avertissements];
-        enregistrerProgramme(p, v, p.programme?.bibliotheques ?? [], "membre");
+        enregistrerProgramme(p, v, r.bibliotheques.length ? r.bibliotheques : (p.programme?.bibliotheques ?? []), "membre");
       }
       this.lien.modifie();
       this.rendre();
@@ -149,6 +154,7 @@ export class Programmation {
     this.dialogue = new DialogueIA(this.racine.querySelector('[data-r="dialogue-prog"]')!, this.lien.etatIA, {
       tache: "programmation",
       titre: "Demander le programme à Claude",
+      libelleCollee: "Colle ici toute la réponse de Claude, ou seulement le programme",
       intro: "Claude voit ta pré-étude, les broches de ton schéma et les pièces, et écrit un programme commenté en français.",
       invite: () => construireInviteProgramme(this.lien.projet()!),
       avant: () => (brochesProgramme(this.lien.projet()!).length ? null : "Aucune broche de la carte n'est reliée au schéma : termine d'abord le schéma."),
@@ -157,7 +163,12 @@ export class Programmation {
         if (!r.ok || !r.code) throw new Error(r.erreurs.join(" "));
         enregistrerProgramme(p, r.code, r.bibliotheques, "ia");
         this.avertissements = r.avertissements;
-        this.lien.modifie();
+        this.garderAffichage = true;
+        try {
+          this.lien.modifie();
+        } finally {
+          this.garderAffichage = false;
+        }
         // sans redessiner l'étape : la réponse de Claude (comment tester) reste affichée
         zoneCode.value = r.code;
         const tel = this.racine.querySelector<HTMLButtonElement>('[data-r="telecharger-complet"]');

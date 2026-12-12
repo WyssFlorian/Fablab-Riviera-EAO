@@ -18,6 +18,8 @@ export interface ConfigDialogue {
   images?(): Blob[];
   /** Traite la réponse ; rend le message de succès ou lève une Error avec un message pour la personne. */
   traiter(texte: string, voie: string): { message: string; explication: string };
+  /** Libellé de la zone où coller la réponse (défaut : « Colle ici toute la réponse de Claude »). */
+  libelleCollee?: string;
 }
 
 export class DialogueIA {
@@ -37,7 +39,7 @@ export class DialogueIA {
           <a class="btn discret" href="${ADRESSE_CLAUDE}" target="_blank" rel="noopener">Ouvrir claude.ai</a></div>
           <p class="note">Colle l'invite dans une nouvelle conversation claude.ai (ton propre compte).</p>
           <details><summary>Voir l'invite</summary><textarea data-r="invite" rows="10" readonly aria-label="Invite pour Claude"></textarea></details></li>
-        <li><label class="champ large"><span>Colle ici toute la réponse de Claude</span><textarea data-r="collee" rows="6"></textarea></label>
+        <li><label class="champ large"><span>${echapper(this.c.libelleCollee ?? "Colle ici toute la réponse de Claude")}</span><textarea data-r="collee" rows="6"></textarea></label>
           <div class="ligne"><button class="btn" type="button" data-r="lire">Lire la réponse</button></div></li>
       </ol>`;
     const direct =

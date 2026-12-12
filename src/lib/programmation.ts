@@ -253,7 +253,7 @@ export function construireInviteProgramme(p: Projet): string {
     "- Ne touche pas aux broches D0 et D1 (liaison série USB).",
     "",
     "Réponds avec :",
-    "1. Le programme complet dans un seul bloc ```cpp ... ```.",
+    "1. Le programme complet dans un seul bloc ```cpp ... ```, écrit directement dans ta réponse (pas de fichier à télécharger).",
     "2. Une ligne « Bibliothèques : » avec les noms exacts à installer depuis le gestionnaire de bibliothèques (ou « aucune »).",
     "3. Trois à six lignes « Comment tester : » pour vérifier chaque fonction une par une.",
   ]
@@ -273,10 +273,12 @@ export interface ReponseProgramme {
 /** Lit la réponse de Claude : code, bibliothèques, et vérifie les broches utilisées. */
 export function lireReponseProgramme(p: Projet, texte: string): ReponseProgramme {
   const bloc = /```(?:cpp|c\+\+|arduino|ino|c)?\s*\n([\s\S]*?)```/i.exec(texte);
-  const code = bloc?.[1]?.trim();
+  // Programme copié seul (bouton « copier » d'un bloc de code ou d'un fichier sur claude.ai) : accepté tel quel.
+  const seul = !bloc && /\bvoid\s+setup\s*\(/.test(texte) && /\bvoid\s+loop\s*\(/.test(texte);
+  const code = seul ? texte.trim() : bloc?.[1]?.trim();
   const erreurs: string[] = [];
   const avertissements: string[] = [];
-  if (!code) erreurs.push("Pas de bloc de code ```cpp dans la réponse.");
+  if (!code) erreurs.push("Pas de programme dans la réponse : colle toute la réponse de Claude, ou seulement le programme (avec setup() et loop()).");
   else {
     if (!/\bvoid\s+setup\s*\(/.test(code) || !/\bvoid\s+loop\s*\(/.test(code)) erreurs.push("Le programme n'a pas de setup() et loop().");
     const br = brochesProgramme(p);
@@ -290,9 +292,11 @@ export function lireReponseProgramme(p: Projet, texte: string): ReponseProgramme
     const litteraux = [...code.matchAll(/\b(?:pinMode|digitalWrite|digitalRead|analogRead|analogWrite|tone)\s*\(\s*(A?\d+)\b/g)].map((m) => m[1]!.toUpperCase()).filter((x) => !permis.has(x) && x !== "13");
     if (litteraux.length) avertissements.push(`Broches écrites en chiffres qui ne sont pas au schéma : ${[...new Set(litteraux)].join(", ")}.`);
   }
-  const ligne = /biblioth[èe]ques?\s*:\s*(.+)/i.exec(texte.replace(/```[\s\S]*?```/g, ""))?.[1] ?? "";
+  const horsCode = seul ? "" : texte.replace(/```[\s\S]*?```/g, "");
+  // la ligne « Bibliothèques : » hors du code, sinon celle d'un commentaire du programme
+  const ligne = (/biblioth[èe]ques?\s*:\s*(.+)/i.exec(horsCode) ?? /biblioth[èe]ques?[^:\n]*:\s*(.+)/i.exec(code ?? ""))?.[1]?.replace(/\*\/.*$/, "").replace(/\.\s.*$/, "").replace(/\.$/, "") ?? "";
   const bibliotheques = /^\s*aucune/i.test(ligne) ? [] : ligne.split(/[;,]| et /).map((x) => x.replace(/[*`_]/g, "").trim()).filter((x) => x && x.length < 80);
-  const conseils = texte.replace(/```[\s\S]*?```/g, "").trim();
+  const conseils = horsCode.trim();
   return { ok: !erreurs.length, ...(code ? { code } : {}), bibliotheques, conseils, erreurs, avertissements };
 }
 

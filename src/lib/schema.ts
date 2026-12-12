@@ -497,7 +497,7 @@ export function estMecanique(c: Composant): boolean {
 }
 
 /** Porte-fusible, support de circuit intégré : dessiné en cadre trait-point-trait autour de la pièce qu'il tient. */
-const SUPPORT = /porte[- ]?fusible|\bsupport\b.*\b(ci|circuit|dip|ic|tulipe)\b|\bsupport (dip|tulipe)|\bsocket\b/i;
+const SUPPORT = /porte[- ]?fusible|\bsupport\b.*\b(ci|circuit|dip|ic|tulipe|module)\b|\bsupport (dip|tulipe)|\bsocket\b/i;
 export function estSupport(c: Composant): boolean {
   return SUPPORT.test(c.designation) && !/\bembase\b/i.test(c.designation);
 }
