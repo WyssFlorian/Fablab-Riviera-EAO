@@ -1,6 +1,6 @@
 // Contrôle des règles de conception (DRC), calculé exactement sur la géométrie de la carte.
 import type { Projet } from "./projet.ts";
-import { composantsCarte, composantsPlaces, largeurNet, netsSecteur, regles } from "./carte.ts";
+import { composantsCarte, composantsPlaces, largeurNet, pastillesPonts, netsSecteur, regles } from "./carte.ts";
 
 export interface PointDRC {
   niveau: "erreur" | "avertissement";
@@ -53,7 +53,7 @@ export function controlerDRC(p: Projet): PointDRC[] {
   const W = p.carte.largeur_mm ?? 0;
   const H = p.carte.hauteur_mm ?? 0;
   const places = composantsPlaces(p);
-  const pads = places.flatMap((c) => c.pastilles);
+  const pads = [...places.flatMap((c) => c.pastilles), ...pastillesPonts(p)];
   const secteur = netsSecteur(p);
   const ecart = (a?: string, b?: string) => (secteur.has(a ?? "") || secteur.has(b ?? "") ? r.ecart_secteur_mm : r.ecart_mm);
   const segs: Segment[] = p.carte.pistes.flatMap((t) => t.points.slice(1).map((pt, i) => ({ net: t.net, face: t.face ?? "dessous", w: t.largeur_mm, a: t.points[i] as P, b: pt as P })));

@@ -1,6 +1,6 @@
 // Aperçu de la carte en SVG (vue de dessus côté composants, ou vue de dessous côté cuivre, en miroir).
 import type { Projet } from "./projet.ts";
-import { composantsPlaces } from "./carte.ts";
+import { composantsPlaces, pastillesPonts } from "./carte.ts";
 import type { PointDRC } from "./drc.ts";
 
 function esc(t: string): string {
@@ -38,10 +38,10 @@ export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
     const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");
     parts.push(`<path class="piste" data-net="${esc(t.net)}" data-face="${face}" d="${d}" fill="none" stroke="${couleur}" stroke-opacity="${opacite}" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(t.net)}${face === "dessus" ? " (dessus)" : ""}</title></path>`);
   }
-  for (const q of places)
+  for (const q of [...places, { c: { ref: "" }, pastilles: pastillesPonts(p) }])
     for (const pad of q.pastilles)
       parts.push(
-        `<g class="pastille"><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="${C.cuivre}" fill-opacity="${dessous ? 1 : 0.85}"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="${C.trou}"/><title>${esc(`${q.c.ref}.${pad.broche ?? pad.n}${pad.net ? ` · ${pad.net}` : ""}`)}</title></g>`,
+        `<g class="pastille"><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="${C.cuivre}" fill-opacity="${dessous ? 1 : 0.85}"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="${C.trou}"/><title>${esc(`${q.c.ref || pad.ref}.${pad.broche ?? pad.n}${pad.net ? ` · ${pad.net}` : ""}`)}</title></g>`,
       );
 
   if (!dessous) {
@@ -108,8 +108,7 @@ export function dessinerImplantation(p: Projet, o: OptionsImplantation = {}): st
     const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");
     parts.push(`<path d="${d}" fill="none" stroke="#c9b48a" stroke-opacity="0.5" stroke-width="${n(t.largeur_mm)}" stroke-linecap="round" stroke-linejoin="round"/>`);
   }
-  for (const q of places)
-    for (const pad of q.pastilles) parts.push(`<circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="#d9a066"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="#ffffff"/>`);
+  for (const pad of [...places.flatMap((q) => q.pastilles), ...pastillesPonts(p)]) parts.push(`<circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.diametre / 2)}" fill="#d9a066"/><circle cx="${X(pad.x)}" cy="${Y(pad.y)}" r="${n(pad.percage / 2)}" fill="#ffffff"/>`);
   const dessus: string[] = [];
   (p.carte.ponts ?? []).forEach((pt, i) => {
     const num = o.numerosPonts?.[i];

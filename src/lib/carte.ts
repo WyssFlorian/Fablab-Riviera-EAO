@@ -302,6 +302,26 @@ export function composantsPlaces(p: Projet): ComposantPlace[] {
   return res;
 }
 
+// Florian (12.12.2026) : le fil d'un pont ne se soude pas dans la pastille d'une patte de composant. La page
+// ajoute, quand elle trouve la place, un trou à lui et un petit bout de piste ; le fil se soude seul et ne gêne
+// pas la pose des composants soudés ensuite.
+export const PASTILLE_PONT = { diametre: 1.9, percage: 0.8 } as const;
+
+/** Pastilles propres aux ponts (« Pont 1 », extrémités 1 et 2). */
+export function pastillesPonts(p: Projet): PastillePlacee[] {
+  const res: PastillePlacee[] = [];
+  (p.carte.ponts ?? []).forEach((pt, i) => {
+    if (pt.trou_de) res.push({ ref: `Pont ${i + 1}`, n: 1, net: pt.net, x: pt.de[0], y: pt.de[1], ...PASTILLE_PONT });
+    if (pt.trou_a) res.push({ ref: `Pont ${i + 1}`, n: 2, net: pt.net, x: pt.a[0], y: pt.a[1], ...PASTILLE_PONT });
+  });
+  return res;
+}
+
+/** Toutes les pastilles percées de la carte : pattes des composants et trous des ponts. */
+export function toutesPastilles(p: Projet): PastillePlacee[] {
+  return [...composantsPlaces(p).flatMap((c) => c.pastilles), ...pastillesPonts(p)];
+}
+
 /** Nets du secteur 230 V : par leur nom, ou reliés à un fusible. */
 export function netsSecteur(p: Projet): Set<string> {
   const res = new Set<string>();

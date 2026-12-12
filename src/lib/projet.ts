@@ -125,7 +125,7 @@ export interface Projet {
     placements: { ref: string; x: number; y: number; rotation?: number; face?: "dessus" | "dessous" }[];
     pistes: { net: string; largeur_mm: number; face?: "dessus" | "dessous"; points: [number, number][] }[];
     /** Fils (straps) à souder quand une liaison ne passe pas en simple face. */
-    ponts?: { net: string; de: [number, number]; a: [number, number] }[];
+    ponts?: { net: string; de: [number, number]; a: [number, number]; trou_de?: boolean; trou_a?: boolean }[];
     regles?: { piste_mm?: number; piste_alim_mm?: number; ecart_mm?: number; ecart_secteur_mm?: number; marge_bord_mm?: number };
   };
   fabrication: {
