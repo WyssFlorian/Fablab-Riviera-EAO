@@ -353,12 +353,20 @@ table.broches-prog td { overflow-wrap: anywhere; }
 .face-interdit { fill: rgba(160, 70, 60, .12); }
 .ouverture-boitier { cursor: grab; }
 .ouverture-boitier polygon { fill: #1f2a33; }
-.ouverture-boitier .poignee { fill: rgba(240, 180, 60, .18); stroke: #d08a1a; stroke-width: .4; }
+.ouverture-boitier .poignee { fill: rgba(60, 120, 180, .12); stroke: #4a7ab0; stroke-width: .4; }
 .ouverture-boitier .module { fill: none; stroke: #7a5ab0; stroke-width: .35; stroke-dasharray: 1 .8; }
 .ouverture-boitier text { font: 600 3.2px/1 var(--f-body, sans-serif); fill: #1f2a33; pointer-events: none; }
 .ouverture-boitier.refusee polygon { fill: #c0392b; opacity: .55; }
 .ouverture-boitier.choisie .poignee, .ouverture-boitier:focus-visible .poignee { stroke: var(--accent); stroke-width: .8; }
 .ouverture-boitier:focus { outline: none; }
+.ouverture-boitier.a-verifier .poignee { fill: rgba(217, 115, 13, .16); stroke: #d9730d; stroke-width: .7; stroke-dasharray: 1.4 .8; }
+.ouverture-boitier.a-verifier text { fill: #b35c00; }
+.a-verifier-liste { border-left: 4px solid #d9730d; background: rgba(217, 115, 13, .08); padding: .5rem .75rem; margin: .75rem 0; border-radius: 4px; }
+.a-verifier-liste p { margin: 0 0 .35rem; }
+.a-verifier-liste ul { margin: 0; padding-left: 1.1rem; }
+.lien-completer { color: #b35c00; font-weight: 600; overflow-wrap: anywhere; }
+tr.a-verifier td:first-child { box-shadow: inset 3px 0 0 #d9730d; }
+tr.a-verifier .lien-completer { display: block; font-size: .8rem; margin-top: .2rem; }
 .defile-tableau { overflow-x: auto; max-width: 100%; }
 table.ouvertures-boitier input, table.ouvertures-boitier select { width: 100%; min-width: 4.2rem; box-sizing: border-box; }
 table.ouvertures-boitier td:first-child input { min-width: 10rem; }

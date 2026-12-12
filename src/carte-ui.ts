@@ -1,5 +1,7 @@
 // Interface de l'étape 4 : placement, routage simple ou double face, contrôle DRC, aperçu et fichiers Gerber.
 import { blocPlan230 } from "./lib/secteur.ts";
+import { listeAVerifier } from "./a-verifier-ui.ts";
+import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
@@ -223,6 +225,7 @@ export class Carte {
           <button class="btn ${this.vue === "dessous" ? "" : "discret"}" type="button" data-vue="dessous" aria-pressed="${this.vue === "dessous"}">Côté cuivre (miroir)</button>
         </div>
         <div class="carte-svg" tabindex="0" aria-label="Aperçu de la carte (fais défiler si besoin)">${dessinerCarte(p, { vue: this.vue, drc })}</div>
+        ${listeAVerifier(empreintesAVerifier(p))}
         <p class="note">${p.carte.faces === 2 ? "Cuivre orange : pistes du dessous ; bleu : pistes du dessus (côté composants). " : ""}${p.carte.ponts?.length ? "Trait rouge pointillé : pont à souder côté composants. " : ""}Cercle rouge : erreur du contrôle DRC. Contour pointillé : empreinte supposée, à vérifier.</p>
         <h4>Fichiers pour la fabrication</h4>
         <ul class="fichiers">

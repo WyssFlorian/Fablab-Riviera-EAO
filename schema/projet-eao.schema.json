@@ -351,7 +351,9 @@
                   "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
                   "traversantes": { "type": "boolean" }
                 }
-              }
+              },
+              "sortie": { "enum": ["presse_etoupe", "connecteur", "encoche"] },
+              "cable_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 }
             }
           }
         },

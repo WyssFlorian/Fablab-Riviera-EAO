@@ -1,6 +1,8 @@
 // Interface de l'étape 6 : montage (ordre de soudure, fils), contrôles avant tension, validation 230 V,
 // première mise sous tension et tests, aide au dépannage, retrait des pièces du stock.
 import { nomFichier, type Projet } from "./lib/projet.ts";
+import { listeAVerifier } from "./a-verifier-ui.ts";
+import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { dessinerImplantation, echelle1 } from "./lib/dessin-carte.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import type { EtatIA } from "./lib/ia.ts";
@@ -96,6 +98,7 @@ export class Montage {
         <h4>Schéma d'implantation numéroté</h4>
         <p class="note">Chaque pièce porte son numéro dans l'ordre de montage (pastille bleue, ponts en rouge).${enfiches.length ? ` Deux numéros sur une pièce (« ${echapper(etiquettes.numeros.get(enfiches[0]!.place!) ?? "")} ») : le support se soude au premier, la pièce s'enfiche au second, après le premier test de tension (${enfiches.map((x) => `${x.n} ${echapper(x.ref)}`).join(", ")}).` : ""}</p>
         <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation numéroté (fais défiler si besoin)">${dessinerImplantation(p, etiquettes)}</div>
+        ${listeAVerifier(empreintesAVerifier(p))}
         <div class="ligne"><button class="btn discret" type="button" data-r="implantation-num">Télécharger le schéma numéroté (échelle 1)</button></div>
         <p class="note" data-r="etat-implantation" aria-live="polite"></p>
         ${ordre

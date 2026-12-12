@@ -84,12 +84,14 @@ test("réinitialiser l'étape 3 (deux clics) garde les pièces et efface schéma
   await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
   const z = page.locator("#schema");
   await expect(z.locator(".schema-svg svg")).toBeVisible();
-  const n = await page.locator("#liste-pieces li .ref").count();
+  // les borniers X… ajoutés par la page pour les pièces posées par fils suivent le schéma : ils partent avec lui
+  const refs = page.locator("#liste-pieces li .ref").filter({ hasNotText: /^X\d/ });
+  const n = await refs.count();
   await page.getByRole("button", { name: "Réinitialiser l'étape 3 et les suivantes" }).click();
   await expect(z.locator(".schema-svg svg")).toBeVisible();
   await page.getByRole("button", { name: "Confirmer : effacer l'étape 3 et les suivantes" }).click();
   await expect(z.locator("#erc")).toContainText("Pas encore de liaisons");
-  await expect(page.locator("#liste-pieces li .ref")).toHaveCount(n);
+  await expect(refs).toHaveCount(n);
   await expect(page.locator("#resume-projet")).toContainText("Connexions0");
   await page.getByRole("button", { name: "Réinitialiser l'étape 2 et les suivantes" }).click();
   await page.getByRole("button", { name: "Confirmer : effacer l'étape 2 et les suivantes" }).click();

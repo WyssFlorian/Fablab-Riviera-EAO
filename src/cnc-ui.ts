@@ -1,5 +1,7 @@
 // Interface de l'étape 5 : G-code pour la CNC Wegstr, calculé par la page avec les réglages éprouvés.
 import { nomFichier, type Projet } from "./lib/projet.ts";
+import { listeAVerifier } from "./a-verifier-ui.ts";
+import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { composantsCarte } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
 import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
@@ -159,6 +161,7 @@ export class CNC {
         <h3>Schéma d'implantation</h3>
         <p class="astuce"><b>Astuce :</b> imprime-le à l'échelle 1 et garde-le à côté de la carte gravée : il montre où va chaque pièce, côté composants, avec les repères + / − et la broche 1 (carré).</p>
         <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation (fais défiler si besoin)">${dessinerImplantation(p)}</div>
+        ${listeAVerifier(empreintesAVerifier(p))}
         <div class="ligne"><button class="btn discret" type="button" data-r="implantation-svg">Télécharger le schéma (échelle 1)</button></div>
         <p class="note">Les numéros dans l'ordre de montage sont à l'étape 6.</p>
       </div>

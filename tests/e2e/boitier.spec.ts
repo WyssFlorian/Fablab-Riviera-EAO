@@ -54,3 +54,22 @@ test("étape 8 : boîtier du commerce, dimensions intérieures à chercher", asy
   await expect(b.locator("#boitier-commerce")).toContainText("Ouvertures à percer");
   await sansDebord(page);
 });
+
+test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec lien vers la fiche", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  const b = page.locator("#boitier");
+  await b.getByLabel("Imprimer en 3D").check();
+  await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
+  const ligne = b.locator("tr[data-ligne]").filter({ has: page.locator('select[data-cle="sortie"] option[selected][value="presse_etoupe"]') });
+  await expect(ligne).toHaveCount(1);
+  await ligne.locator('select[data-cle="sortie"]').selectOption("encoche");
+  await expect(b.locator("#boitier-apercu")).toContainText("encoche de 5,6 mm");
+  await expect(b.locator(".ouverture-boitier.a-verifier").first()).toBeVisible();
+  await expect(b.locator("#boitier-esquisse .a-verifier-liste")).toContainText("Compléter la fiche de U3");
+  await b.locator("#boitier-esquisse .a-verifier-liste").getByRole("link", { name: "Compléter la fiche de U3" }).click();
+  await expect(page.locator("dialog.fenetre-complement")).toBeVisible();
+  await expect(page.locator("dialog.fenetre-complement")).toContainText("Compléter U3");
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#montage .a-verifier-liste")).toContainText("Compléter la fiche de");
+  await sansDebord(page);
+});

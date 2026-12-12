@@ -4,6 +4,8 @@ import { estCoche } from "./lib/schema.ts";
 import {
   alertesBoitier,
   APERCU_OK,
+  appliquerSortie,
+  CABLE_DEFAUT,
   cocherBoitier,
   contoursOuverture,
   controlesBoitier,
@@ -20,8 +22,11 @@ import {
   MESURES_OK,
   mesuresParDefaut,
   nomFichierBoitier,
+  ouverturesAVerifier,
   ouverturesDecoupees,
+  reperesAVerifier,
   reproposerOuvertures,
+  SORTIES,
   tailleFace,
   versBoite,
   zonePermise,
@@ -29,12 +34,15 @@ import {
   type Cotes,
   type FaceBoitier,
   type Ouverture,
+  type Sortie,
 } from "./lib/boitier.ts";
 import { apercuSvg } from "./lib/apercu3d.ts";
 import { zip } from "./lib/maillage.ts";
 import { dansArtefact } from "./lib/ia.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
+import { listeAVerifier } from "./a-verifier-ui.ts";
+import { lienCompleter } from "./lib/a-verifier.ts";
 
 export interface LienBoitier {
   projet(): Projet | null;
@@ -104,7 +112,7 @@ export class BoitierUI {
           ${this.champ("Longueur (mm)", "longueur_mm", m.longueur_mm)}
           ${this.champ("Largeur (mm)", "largeur_mm", m.largeur_mm)}
           ${this.champ("Épaisseur de la plaque (mm)", "epaisseur_mm", m.epaisseur_mm)}
-          ${this.champ("Plus haute pièce au-dessus (mm)", "dessus_mm", m.dessus_mm)}
+          ${this.champ("Plus haute pièce au-dessus, sans les LED (mm)", "dessus_mm", m.dessus_mm)}
           ${this.champ("Dépasse dessous (mm)", "dessous_mm", m.dessous_mm)}
         </div>
         ${m.confirme ? "" : `<p class="note">Valeurs proposées d'après la carte de l'étape 4 et des hauteurs courantes (à confirmer) : remplace-les par tes mesures.</p>`}
@@ -145,7 +153,7 @@ export class BoitierUI {
           <label class="champ"><span>Référence du boîtier</span><input type="text" data-commerce="reference" value="${echapper(b.commerce?.reference ?? "")}" maxlength="120" /></label>
           <label class="champ"><span>Lien de l'article</span><input type="url" data-commerce="lien" value="${echapper(b.commerce?.lien ?? "")}" placeholder="https://" /></label>
         </div>
-        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}, ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
+        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}${o.sortie ? ` (${o.sortie === "presse_etoupe" ? "presse-étoupe" : o.sortie === "connecteur" ? "connecteur à visser" : "encoche en haut de la paroi"})` : ""}, ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
       </div>`;
   }
 
@@ -179,6 +187,8 @@ export class BoitierUI {
     const alertes = alertesBoitier(p);
     const ouv = b.ouvertures ?? [];
     const faces = FACES.filter((f) => f.id !== "dessous" || ouv.some((o) => o.face === "dessous"));
+    const verifs = ouverturesAVerifier(p);
+    const aVerifier = new Set(verifs.map((x) => x.index));
     return `
       <div class="panneau" id="boitier-esquisse">
         <h3>4. Esquisse : place les ouvertures</h3>
@@ -186,25 +196,28 @@ export class BoitierUI {
         <p class="note">Fais glisser une ouverture avec la souris ou le doigt, ou change ses cotes dans le tableau (centre de l'ouverture, mm, face vue de l'extérieur depuis son coin bas gauche). Pointillés : la carte ; ronds gris : les vis du couvercle ; zone hachurée : interdite.</p>
         <div class="faces-boitier">${faces.map((f) => this.dessinFace(p, k, b, f.id, f.nom)).join("")}</div>
         <div class="defile-tableau"><table class="sortie ouvertures-boitier">
-          <thead><tr><th>Ouverture</th><th>Face</th><th>Forme</th><th>Largeur</th><th>Hauteur</th><th>X</th><th>Y</th><th></th></tr></thead>
-          <tbody>${ouv.map((o, i) => this.ligneOuverture(o, i)).join("")}</tbody>
+          <thead><tr><th>Ouverture</th><th>Face</th><th>Forme</th><th>Sortie de câble</th><th>Câble Ø</th><th>Largeur</th><th>Hauteur</th><th>X</th><th>Y</th><th></th></tr></thead>
+          <tbody>${ouv.map((o, i) => this.ligneOuverture(o, i, aVerifier.has(i))).join("")}</tbody>
         </table></div>
         <div class="ligne">
           <button class="btn discret" type="button" data-r="ajouter-ouverture">Ajouter une ouverture</button>
           <button class="btn discret" type="button" data-r="reproposer">Reproposer les ouvertures</button>
         </div>
+        ${listeAVerifier(verifs)}
         <div class="messages">${alertes.map((a) => `<div class="message avertissement">${echapper(a)}</div>`).join("")}</div>
         <ul class="verifs montage">${this.caseCoche(p, ESQUISSE_OK)}</ul>
       </div>`;
   }
 
-  private ligneOuverture(o: Ouverture, i: number): string {
+  private ligneOuverture(o: Ouverture, i: number, aVerifier = false): string {
     const sel = (cle: string, options: [string, string][], v: string) => `<select data-ouv="${i}" data-cle="${cle}" aria-label="${cle}">${options.map(([id, nom]) => `<option value="${id}" ${id === v ? "selected" : ""}>${nom}</option>`).join("")}</select>`;
     const num = (cle: keyof Ouverture, v: number) => `<input type="number" inputmode="decimal" step="0.5" data-ouv="${i}" data-cle="${cle}" value="${v}" aria-label="${cle}" />`;
-    return `<tr data-ligne="${i}" class="${this.choisie === i ? "choisie" : ""}">
-      <td><input type="text" data-ouv="${i}" data-cle="nom" value="${echapper(o.nom)}" maxlength="120" aria-label="Nom" /></td>
+    return `<tr data-ligne="${i}" class="${this.choisie === i ? "choisie" : ""}${aVerifier ? " a-verifier" : ""}">
+      <td><input type="text" data-ouv="${i}" data-cle="nom" value="${echapper(o.nom)}" maxlength="120" aria-label="Nom" />${aVerifier && o.ref ? `<a href="${lienCompleter(o.ref)}" class="lien-completer">cotes à vérifier : compléter la fiche de ${echapper(o.ref)}</a>` : ""}</td>
       <td>${sel("face", FACES.map((f) => [f.id, f.nom]), o.face)}</td>
       <td>${sel("forme", [["rond", "Rond"], ["rectangle", "Rectangle"], ["grille", "Grille"]], o.forme)}</td>
+      <td>${sel("sortie", [["", "Aucune"], ...SORTIES.map((x): [string, string] => [x.id, x.nom])], o.sortie ?? "")}</td>
+      <td>${o.sortie ? num("cable_mm", o.cable_mm ?? CABLE_DEFAUT) : ""}</td>
       <td>${num("largeur_mm", o.largeur_mm)}</td>
       <td>${num("hauteur_mm", o.hauteur_mm)}</td>
       <td>${num("x_mm", o.x_mm)}</td>
@@ -233,11 +246,12 @@ export class BoitierUI {
       el.push(`<line x1="0" x2="${U}" y1="${Y(k.bz + k.e)}" y2="${Y(k.bz + k.e)}" class="face-carte"/>`);
     }
     const coupees = new Set(ouverturesDecoupees(p, f, k));
+    const aVerifier = new Set(ouverturesAVerifier(p).map((x) => x.index));
     (b.ouvertures ?? []).forEach((o, i) => {
       if (o.face !== f) return;
       const formes = contoursOuverture(o).map((c) => `<polygon points="${c.map(([u, v]) => `${u.toFixed(2)},${Y(v).toFixed(2)}`).join(" ")}"/>`).join("");
       const [l, h] = encombrement(o);
-      el.push(`<g class="ouverture-boitier ${coupees.has(o) ? "" : "refusee"} ${this.choisie === i ? "choisie" : ""}" data-glisser="${i}" tabindex="0" role="button" aria-label="${echapper(o.nom)}">
+      el.push(`<g class="ouverture-boitier ${coupees.has(o) ? "" : "refusee"} ${this.choisie === i ? "choisie" : ""} ${aVerifier.has(i) ? "a-verifier" : ""}" data-glisser="${i}" tabindex="0" role="button" aria-label="${echapper(o.nom)}">
         <rect x="${o.x_mm - l / 2 - 1}" y="${Y(o.y_mm) - h / 2 - 1}" width="${l + 2}" height="${h + 2}" class="poignee"/>
         ${o.fixations ? `<rect x="${o.x_mm - l / 2}" y="${Y(o.y_mm) - h / 2}" width="${l}" height="${h}" class="module"/>` : ""}
         ${formes}
@@ -250,10 +264,14 @@ export class BoitierUI {
 
   private partieApercu(p: Projet, b: Boitier): string {
     const g = geometrie(p);
+    const reperes = reperesAVerifier(p, g.cotes);
+    const dz = this.eclate ? g.cotes.Hfond * 0.9 + 10 : 0;
     const svg = apercuSvg(
       [
         { volumes: g.fond, couleur: [96, 160, 210] },
-        { volumes: g.couvercle, couleur: [235, 170, 70], dz: this.eclate ? g.cotes.Hfond * 0.9 + 10 : 0 },
+        { volumes: g.couvercle, couleur: [190, 200, 210], dz },
+        { volumes: reperes.fond, couleur: [217, 115, 13] },
+        { volumes: reperes.couvercle, couleur: [217, 115, 13], dz },
       ],
       this.azimut,
       28,
@@ -262,6 +280,7 @@ export class BoitierUI {
       <div class="panneau" id="boitier-apercu">
         <h3>5. Aperçu 3D et fichier à imprimer</h3>
         <div class="apercu-3d">${svg}</div>
+        ${listeAVerifier(ouverturesAVerifier(p))}
         <div class="ligne">
           <button class="btn discret" type="button" data-r="tourner-g" aria-label="Tourner à gauche">↺ Tourner</button>
           <button class="btn discret" type="button" data-r="tourner-d" aria-label="Tourner à droite">Tourner ↻</button>
@@ -374,14 +393,27 @@ export class BoitierUI {
         const cle = i.dataset.cle!;
         if (cle === "nom") o.nom = i.value.trim().slice(0, 120) || o.nom;
         else if (cle === "face") o.face = i.value as FaceBoitier;
-        else if (cle === "forme") o.forme = i.value as Ouverture["forme"];
-        else {
+        else if (cle === "forme") {
+          o.forme = i.value as Ouverture["forme"];
+          delete o.sortie;
+        } else if (cle === "sortie") {
+          if (i.value) {
+            o.sortie = i.value as Sortie;
+            o.cable_mm ??= CABLE_DEFAUT;
+          } else {
+            delete o.sortie;
+            delete o.cable_mm;
+          }
+        } else {
           const v = Number(i.value.replace(",", "."));
           if (!Number.isFinite(v)) return;
           if ((cle === "largeur_mm" || cle === "hauteur_mm") && v <= 0) return;
           (o as unknown as Record<string, number>)[cle] = Math.round(v * 10) / 10;
           if (o.forme === "rond" && cle === "largeur_mm") o.hauteur_mm = o.largeur_mm;
+          if ((cle === "largeur_mm" || cle === "hauteur_mm") && o.sortie) delete o.sortie;
         }
+        if (o.sortie === "encoche" && cle === "face" && o.face === "dessus") o.sortie = "presse_etoupe";
+        appliquerSortie(o, cotes(p));
         this.choisie = Number(i.dataset.ouv);
         this.modifie();
       }),
@@ -396,7 +428,10 @@ export class BoitierUI {
     q('[data-r="ajouter-ouverture"]')?.addEventListener("click", () => {
       const b = initialiserBoitier(p);
       const k = cotes(p);
-      b.ouvertures!.push({ nom: "Passage de câble", face: "arriere", forme: "rond", largeur_mm: 6, hauteur_mm: 6, x_mm: Math.round(k.Lo / 4), y_mm: Math.round(k.Hfond / 2) });
+      const o: Ouverture = { nom: "Sortie de câble", face: "arriere", forme: "rond", largeur_mm: 12.5, hauteur_mm: 12.5, x_mm: Math.round(k.Lo / 4), y_mm: Math.round(k.Hfond / 2), sortie: "presse_etoupe", cable_mm: CABLE_DEFAUT };
+      if (k.Hfond - k.tf - 6 < 12.5) o.sortie = "encoche";
+      appliquerSortie(o, k);
+      b.ouvertures!.push(o);
       this.choisie = b.ouvertures!.length - 1;
       this.modifie();
     });

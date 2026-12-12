@@ -161,8 +161,13 @@ export function deporteParDefaut(c: Composant): boolean {
   // le nom sans ses précisions entre parenthèses : « Diode 1N4007 (roue libre du ventilateur) » reste sur la carte
   const nom = c.designation.replace(/\([^)]*\)/g, " ");
   if (estConnecteur(c) || /^(clip|support|porte|diode|r[ée]sistance|condensateur|transistor|relais\b(?! statique))/i.test(nom.trim())) return aBornesAVis(c);
+  if (COMMANDE.test(nom) && !REGLAGE_CARTE.test(`${nom} ${c.valeur ?? ""}`)) return true;
   return aBornesAVis(c) || (DEPORTE.test(nom) && !POUR_CI.test(nom));
 }
+
+// Florian (12.12.2026) : interrupteurs et potentiomètres se montent par fils par défaut, sur la façade du boîtier.
+const COMMANDE = /^(interrupteur|inverseur|commutateur|potentiom[eè]tre)/i;
+const REGLAGE_CARTE = /ajustable|trimmer|multitours|dip|pour circuit imprim[ée]|CI|PCB|SMD/i;
 
 /** Puissance lue dans le nom (« 1/4 W », « 0,5 W », « 2 W »), en watts. */
 function puissanceW(t: string): number | undefined {
