@@ -165,8 +165,8 @@ export interface Projet {
       profondeur_mm?: number;
       /** Fixation d'un module : 4 colonnes sous le couvercle (écran, vis autotaraudeuses) ou 4 trous traversants (ventilateur). */
       fixations?: { entraxe_x_mm: number; entraxe_y_mm: number; trou_mm: number; traversantes?: boolean };
-      /** Câble qui sort du boîtier (sonde, moteur, ruban, alimentation) : presse-étoupe, connecteur à visser ou encoche serrée par le couvercle. */
-      sortie?: "presse_etoupe" | "connecteur" | "encoche";
+      /** Câble qui sort du boîtier (sonde, moteur, ruban, alimentation) : presse-étoupe, connecteur à visser, encoche serrée par le couvercle, ou prise 230 V (mâle en entrée, avec ou sans porte-fusible ; femelle en sortie). */
+      sortie?: "presse_etoupe" | "connecteur" | "encoche" | "prise_male" | "prise_male_fusible" | "prise_femelle";
       /** Diamètre du câble (mm), pour choisir le presse-étoupe ou l'encoche. */
       cable_mm?: number;
     }[];

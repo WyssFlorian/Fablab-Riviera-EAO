@@ -116,3 +116,23 @@ test("cotes à vérifier : ouvertures de pièces pas mesurées signalées, cadre
   p.composants.find((c) => c.ref === "M1")!.dimensions = { longueur_mm: 40, largeur_mm: 40, hauteur_mm: 10 };
   assert.ok(!ouverturesAVerifier(p).some((x) => x.ref === "M1"));
 });
+
+test("230 V : prise mâle avec porte-fusible en entrée, prise femelle en sortie, paroi rehaussée", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  p.composants.push({ ref: "J9", designation: "Embase secteur IEC C14 avec porte-fusible", quantite: 1, source: "web", pose: "fils" } as Projet["composants"][number]);
+  const b = initialiserBoitier(p);
+  const e = b.ouvertures!.find((o) => o.ref === "J9")!;
+  assert.equal(e.sortie, "prise_male_fusible");
+  assert.deepEqual([e.largeur_mm, e.hauteur_mm, e.face], [27.5, 31, "arriere"]);
+  const k = cotes(p);
+  assert.match(k.hauteurPar, /prise secteur J9/);
+  assert.ok(ouverturesDecoupees(p, "arriere").includes(e), "l'embase est découpée");
+  assert.ok(materielBoitier(p).some((x) => /IEC C14 avec porte-fusible/.test(x)));
+  assert.ok(alertesBoitier(p).some((a) => /terre de l'embase reliée au PE/.test(a)));
+  e.sortie = "prise_femelle";
+  appliquerSortie(e, k);
+  assert.equal(e.hauteur_mm, 20);
+  assert.ok(materielBoitier(p).some((x) => /femelle IEC C13/.test(x)));
+  for (const m of geometrie(p).fond) assert.ok(estFerme(m), m.nom);
+  assert.equal(validerProjet(p).valide, true);
+});

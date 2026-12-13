@@ -84,7 +84,13 @@ export const SORTIES: { id: Sortie; nom: string }[] = [
   { id: "presse_etoupe", nom: "Presse-étoupe" },
   { id: "connecteur", nom: "Connecteur à visser" },
   { id: "encoche", nom: "Encoche serrée par le couvercle" },
+  { id: "prise_male", nom: "Prise mâle 230 V (entrée)" },
+  { id: "prise_male_fusible", nom: "Prise mâle 230 V avec porte-fusible (entrée)" },
+  { id: "prise_femelle", nom: "Prise femelle 230 V (sortie)" },
 ];
+/** Sorties permises pour un câble 230 V (Florian, 13.12.2026) : presse-étoupe ou prise secteur. */
+export const SORTIES_230V: Sortie[] = ["presse_etoupe", "prise_male", "prise_male_fusible", "prise_femelle"];
+export const estPrise = (s?: Sortie) => !!s && s.startsWith("prise_");
 export const CABLE_DEFAUT = 5;
 const PAROIS: FaceBoitier[] = ["avant", "arriere", "gauche", "droite"];
 const estEncoche = (o: Ouverture) => o.sortie === "encoche" && PAROIS.includes(o.face);
@@ -95,6 +101,10 @@ export function gabaritSortie(s: Sortie, cable = CABLE_DEFAUT): { forme: Ouvertu
     const [nom, d, plage] = cable <= 6.5 ? ["PG7", 12.5, "3 à 6,5"] : cable <= 8 ? ["PG9", 15.2, "4 à 8"] : cable <= 10 ? ["PG11", 18.6, "5 à 10"] : ["PG13,5", 20.4, "6 à 12"];
     return { forme: "rond", l: d, h: d, piece: `presse-étoupe ${nom} (câble de ${plage} mm, trou Ø ${String(d).replace(".", ",")} mm)` };
   }
+  // embases secteur à clipser, avec terre (cotes courantes, à confirmer sur l'embase achetée)
+  if (s === "prise_male") return { forme: "rectangle", l: 27.5, h: 20, piece: "embase secteur mâle IEC C14 à clipser, avec terre (cordon C13), découpe 27,5 × 20 mm" };
+  if (s === "prise_male_fusible") return { forme: "rectangle", l: 27.5, h: 31, piece: "embase secteur mâle IEC C14 avec porte-fusible 5 × 20 (et interrupteur selon le modèle), découpe 27,5 × 31 mm ; fusible au calibre du schéma" };
+  if (s === "prise_femelle") return { forme: "rectangle", l: 27.5, h: 20, piece: "embase secteur femelle IEC C13 à clipser, avec terre, pour l'appareil branché en sortie, découpe 27,5 × 20 mm" };
   if (s === "connecteur") {
     const d = cable <= 5 ? 12.2 : 16.2;
     return { forme: "rond", l: d, h: d, piece: `connecteur rond à visser ${d < 13 ? "GX12" : "GX16"} (embase et fiche, trou Ø ${String(d).replace(".", ",")} mm)` };
@@ -110,6 +120,7 @@ export function appliquerSortie(o: Ouverture, k: Cotes): void {
   o.largeur_mm = g.l;
   o.hauteur_mm = g.h;
   if (estEncoche(o)) o.y_mm = k.Hfond - g.h / 2;
+  else if (estPrise(o.sortie) && PAROIS.includes(o.face)) o.y_mm = r1(k.tf + 1.5 + g.h / 2); // en bas de la paroi, qui est rehaussée pour elle
 }
 
 // ---------- hauteurs des pièces ----------
@@ -297,6 +308,18 @@ export function cotes(p: Projet): Cotes {
       base.hauteurPar = `${o.ref ?? o.nom} (${o.profondeur_mm} mm sous le couvercle) au-dessus des pièces de la carte`;
     }
   }
+  // prises secteur sur une paroi (embase à clipser) : la paroi doit être assez haute
+  const prises = [
+    ...(b.ouvertures ?? []).filter((o) => PAROIS.includes(o.face) && estPrise(o.sortie)).map((o) => ({ h: o.hauteur_mm, qui: o.ref ?? o.nom })),
+    ...p.composants.map((c) => ({ c, m: modeleFacade(c) })).filter((x) => x.m && x.m.ou === "arriere" && estPrise(x.m.sortie)).map((x) => ({ h: x.m!.h, qui: x.c.ref })),
+  ];
+  for (const x of prises) {
+    const besoin = x.h + 1 + REBORD_H + 1.5 + 0.5;
+    if (besoin > Hi + 0.01) {
+      Hi = besoin;
+      base.hauteurPar = `la prise secteur ${x.qui} sur la paroi`;
+    }
+  }
   if (b.hauteur_interieure_mm && b.hauteur_interieure_mm > Hi) {
     Hi = b.hauteur_interieure_mm;
     base.hauteurPar = "la hauteur intérieure choisie";
@@ -386,7 +409,11 @@ function modeleFacade(c: Composant): Modele | undefined {
     const e = d >= 80 ? 71.5 : d >= 60 ? 50 : d >= 50 ? 40 : d >= 40 ? 32 : d >= 30 ? 24 : d - 8;
     return { forme: "grille", l: d - 4, h: d - 4, ou: "arriere", quoi: "grille du ventilateur", fixations: { entraxe_x_mm: e, entraxe_y_mm: e, trou_mm: 3.4, traversantes: true } };
   }
-  if (/iec|c14|prise secteur|embase secteur/i.test(t)) return { forme: "rectangle", l: 27.5, h: 20, ou: "arriere", quoi: "découpe de l'embase secteur" };
+  if (/iec|c1[34]|prise secteur|embase secteur/i.test(t)) {
+    const s: Sortie = /femelle|c13|sortie/i.test(t) ? "prise_femelle" : /fusible/i.test(t) ? "prise_male_fusible" : "prise_male";
+    const g = gabaritSortie(s);
+    return { forme: g.forme, l: g.l, h: g.h, ou: "arriere", quoi: "découpe de l'embase secteur", sortie: s };
+  }
   if (estLed(t)) return { forme: "rond", l: trouLed(c), h: trouLed(c), profondeur: led3mm(c) ? 6 : 8, ou: "dessus", quoi: "trou du support de LED" };
   // le reste (sonde, moteur, ruban…) est hors du boîtier : son câble sort par un presse-étoupe
   const g = gabaritSortie("presse_etoupe");
@@ -509,10 +536,11 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   // une sortie de câble trop grande pour la paroi devient une encoche en haut de la paroi
   for (const x of modeles)
     if (x.m.ou === "arriere" && x.m.h > k.Hfond - k.tf - REBORD_H - 4) {
-      if (x.m.sortie && !estSecteur(x.c)) {
+      if (x.m.sortie && !estPrise(x.m.sortie) && !estSecteur(x.c)) {
         const g = gabaritSortie("encoche");
         x.m = { ...x.m, forme: g.forme, l: g.l, h: g.h, sortie: "encoche", quoi: "sortie du câble (encoche serrée par le couvercle)" };
       } else if (!x.m.sortie) x.m = { ...x.m, ou: "dessus", profondeur: x.m.profondeur ?? 12 };
+      // une prise secteur reste sur la paroi : le boîtier est rehaussé pour elle (voir cotes)
     }
   const ecrans = modeles.filter((x) => x.m.ou === "dessus" && x.m.fixations);
   const autres = modeles.filter((x) => x.m.ou === "dessus" && !x.m.fixations);
@@ -666,7 +694,8 @@ export function alertesBoitier(p: Projet): string[] {
   for (const s of surelevations(p, k)) res.push(s.texte);
   for (const o of ouv) {
     if (o.sortie === "encoche" && !PAROIS.includes(o.face)) res.push(`« ${o.nom} » : une encoche se fait en haut d'une paroi ; choisis une face avant, arrière ou un côté.`);
-    if (o.sortie && o.sortie !== "presse_etoupe" && sortieSecteur(p, o)) res.push(`« ${o.nom} » : câble 230 V, mets un presse-étoupe (ni encoche, ni connecteur qui n'est pas prévu pour le secteur).`);
+    if (o.sortie && !SORTIES_230V.includes(o.sortie) && sortieSecteur(p, o)) res.push(`« ${o.nom} » : câble 230 V, mets un presse-étoupe ou une prise secteur (mâle en entrée, femelle en sortie), pas d'encoche ni de connecteur qui n'est pas prévu pour le secteur.`);
+    if (estPrise(o.sortie)) res.push(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un membre expérimenté avant la première mise sous tension.`);
     if (estEncoche(o) && !chicane(p, k, o).length) res.push(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
   }
   if (k.R > Math.min(k.Lo, k.Wo) / 3) res.push("Rayon des angles trop grand pour ce boîtier : réduis-le.");
@@ -954,6 +983,10 @@ export function materielBoitier(p: Projet): string[] {
     if (!o.sortie) continue;
     const g = gabaritSortie(o.sortie, o.cable_mm ?? CABLE_DEFAUT);
     const qui = o.ref ? `câble de ${o.ref}` : "câble";
+    if (estPrise(o.sortie)) {
+      res.push(`${o.ref ? `${o.ref} : ` : ""}${g.piece}, à confirmer selon l'embase achetée`);
+      continue;
+    }
     if (o.sortie === "encoche") res.push(`Sortie du ${qui} : ${g.piece}${chicane(p, k, o).length ? ", puis passage en S entre deux plots" : ""} (câble Ø ${n1(o.cable_mm ?? CABLE_DEFAUT)} mm, à confirmer)`);
     else res.push(`Sortie du ${qui} : ${g.piece}, à confirmer selon la pièce achetée`);
   }
