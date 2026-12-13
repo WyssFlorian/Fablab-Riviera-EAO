@@ -1,7 +1,7 @@
 import "./styles.css";
 import { refDuLien } from "./lib/a-verifier.ts";
 import { MODULES } from "./modules.ts";
-import { creerProjet, ecrireProjet, lireProjet, nomFichier, reinitialiserDepuis, type EtapeReinitialisable, type Mode, type Projet } from "./lib/projet.ts";
+import { creerProjet, ecrireProjet, lireProjet, nomFichier, reinitialiserDepuis, ORDRE_ETAPES, type Etape, type EtapeReinitialisable, type Mode, type Projet } from "./lib/projet.ts";
 import { lireEtatMoteur } from "./lib/relais.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { PreEtude, echapper } from "./pre-etude-ui.ts";
@@ -15,6 +15,10 @@ import { BoitierUI } from "./boitier-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
 import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
+import { etatsEtapes, etapeCourante, LIBELLES_ETAT, type EtatEtape } from "./lib/etapes.ts";
+import { cocher, estCoche } from "./lib/schema.ts";
+import { brancherAgrandir } from "./zoom-ui.ts";
+import { LEXIQUE } from "./lexique.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
@@ -23,7 +27,6 @@ import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 import exemple3 from "../exemples/exemple-3-reveil-lever-de-soleil.json?raw";
 
 const VERSION = __VERSION_EAO__;
-const DISPONIBLES = new Set(["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "programmation", "boitier"]);
 
 let projet: Projet | null = null;
 let mode: Mode = lireMode();
@@ -35,6 +38,9 @@ let cnc: CNC | null = null;
 let montage: Montage | null = null;
 let programmation: Programmation | null = null;
 let boitier: BoitierUI | null = null;
+/** Étapes repliées en une ligne (décidé à l'ouverture d'un projet, puis par la personne seulement). */
+const repliees = new Set<Etape>();
+let etats: Record<Etape, EtatEtape> | null = null;
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -42,10 +48,9 @@ function $(selecteur: string): HTMLElement {
   return el;
 }
 
-/** Encadré « Comment ça marche ? » d'une étape, replié par défaut. */
-/** Bouton « Réinitialiser » d'une étape (deux clics : le second confirme). */
+/** Bouton « Réinitialiser » d'une étape, en bas et discret (deux clics : le second confirme). */
 function boutonReinit(id: EtapeReinitialisable, n: number): string {
-  return `<div class="reinit"><button class="btn discret" type="button" data-reinit="${id}" data-n="${n}">Réinitialiser l'étape ${n} et les suivantes</button></div>`;
+  return `<button class="btn lien reinit" type="button" data-reinit="${id}" data-n="${n}">Réinitialiser l'étape ${n} et les suivantes</button>`;
 }
 
 function brancherReinit(): void {
@@ -75,15 +80,12 @@ function brancherReinit(): void {
       preEtude?.oublier();
       afficherProjet();
       preEtude?.rendre();
-      pieces?.rendre();
-      schema?.rendre();
-      carte?.rendre();
-      cnc?.rendre();
-  montage?.rendre();
-  programmation?.rendre();
-      boitier?.rendre();
+      rendreEtapes();
+      const id = b.dataset.reinit as Etape;
+      for (const e of ORDRE_ETAPES.slice(ORDRE_ETAPES.indexOf(id as EtapeReinitialisable))) repliees.delete(e);
+      appliquerRepli();
       afficherMessages([], [], `Étape ${n} et suivantes réinitialisées : tout ce qu'elles avaient produit est effacé du projet. Les étapes précédentes sont gardées.`);
-      document.getElementById(`titre-${b.dataset.reinit}`)?.scrollIntoView({ block: "start" });
+      allerA(id);
     });
   }
 }
@@ -93,26 +95,45 @@ function aide(id: string): string {
   if (!m) return "";
   return `
     <details class="aide" data-aide="${m.id}">
-      <summary>Comment ça marche ?</summary>
+      <summary><span class="ledo-mini" aria-hidden="true">${mascotte(POSES.explique)}</span>Comment ça marche ?</summary>
       <ol>${m.aide.map((a) => `<li>${echapper(a)}</li>`).join("")}</ol>
     </details>`;
 }
 
+/** Une étape : titre, état, intro, check-list (confirmé), aide (débutant), contenu, puis pied (suite, repli, réinitialisation). */
+function sectionEtape(m: (typeof MODULES)[number]): string {
+  const suivante = MODULES[m.numero];
+  return `
+    <section class="bloc etape-bloc" id="etape-${m.id}" data-etape="${m.id}" aria-labelledby="titre-${m.id}">
+      <div class="tete-etape">
+        <h2 id="titre-${m.id}">Étape ${m.numero} · ${echapper(m.titre)}</h2>
+        <span class="puce none etat-etape" data-etat="${m.id}"></span>
+      </div>
+      <div class="resume-etape" data-resume="${m.id}" hidden>
+        <p class="note">Étape repliée : son travail est gardé dans le projet.</p>
+        <button class="btn discret" type="button" data-ouvrir="${m.id}">Ouvrir l'étape ${m.numero}</button>
+      </div>
+      <div class="corps-etape" data-corps="${m.id}">
+        <p class="intro intro-etape">${echapper(m.intro)}</p>
+        <div class="astuce astuce-etape"><b>Astuce :</b> ${echapper(m.astuce)}</div>
+        <div class="panneau checklist-etape" data-checklist="${m.id}">
+          <h3>Check-list de l'étape ${m.numero}</h3>
+          <ul class="controles">${m.controles.map((c) => `<li><label><input type="checkbox" data-controle="${echapper(c)}" data-etape-controle="${m.id}" /> ${echapper(c)}</label></li>`).join("")}</ul>
+        </div>
+        ${aide(m.id)}
+        <div id="${m.id}"></div>
+        <div class="pied-etape">
+          ${suivante ? `<button class="btn" type="button" data-suivante="${suivante.id}">Étape suivante : ${echapper(suivante.titre)}</button>` : `<p class="note">C'est la dernière étape. Bravo pour ta carte !</p>`}
+          <button class="btn lien" type="button" data-replier="${m.id}">Replier l'étape</button>
+          ${boutonReinit(m.id, m.numero)}
+        </div>
+      </div>
+    </section>`;
+}
+
 function gabarit(): string {
-  const etapes = MODULES.map(
-    (m) => `
-      <li class="etape" data-etape="${m.id}">
-        <header>
-          <div class="titre"><span class="num" aria-hidden="true">${m.numero}</span><h3>${echapper(m.titre)}</h3></div>
-          ${DISPONIBLES.has(m.id) ? `<a class="puce ok" href="#titre-${m.id}">Disponible</a>` : `<span class="puce none" title="Livré par la ${echapper(m.phase)} du plan">À venir</span>`}
-        </header>
-        <p>${echapper(m.resume)}</p>
-        <div class="astuce"><b>Astuce :</b> ${echapper(m.astuce)}</div>
-        <ul class="controles" aria-label="Contrôles avant de passer à la suite">
-          ${m.controles.map((c) => `<li>${echapper(c)}</li>`).join("")}
-        </ul>
-        ${DISPONIBLES.has(m.id) ? "" : aide(m.id)}
-      </li>`,
+  const pastilles = MODULES.map(
+    (m) => `<li><a href="#etape-${m.id}" data-aller="${m.id}" class="pastille" data-pastille="${m.id}"><span class="num" aria-hidden="true">${m.numero}</span><span class="court">${echapper(m.court)}</span><span class="sr" data-etat-sr="${m.id}"></span></a></li>`,
   ).join("");
 
   return `
@@ -124,7 +145,7 @@ function gabarit(): string {
       </div>
       <h1>Créer une carte électronique</h1>
       <div class="hero-guide">
-        <p class="lead">Décris ce que ta carte doit faire avec tes mots. Le logiciel t'accompagne jusqu'au schéma, à la gravure sur la CNC du Fablab, à la soudure et au programme.</p>
+        <p class="lead">Décris ce que ta carte doit faire avec tes mots. Le logiciel t'accompagne jusqu'au schéma, à la gravure sur la CNC du Fablab, à la soudure, au programme et au boîtier.</p>
         <button class="btn discret revoir-guide" type="button" id="revoir-guide">${mascotte(POSES.salut)}<span>Revoir le guide</span></button>
       </div>
     </header>
@@ -141,8 +162,14 @@ function gabarit(): string {
     </div>
 
     <div class="bandeau" id="bandeau-moteur" role="status">
-      <div><b>Mode navigateur.</b> Tout fonctionne dans cette page. Les résultats sont fonctionnels mais <b>à vérifier</b> : une check-list t'accompagne à chaque étape.</div>
+      <div id="bandeau-texte"><b>Mode navigateur.</b> Tout fonctionne dans cette page. Les résultats sont fonctionnels mais <b>à vérifier</b> : une check-list t'accompagne à chaque étape.</div>
+      <label class="case"><input type="checkbox" id="pc-atelier" /> <span>Calculer sur le PC de l'atelier quand il répond (mode robuste : contrôle exact, G-code Wegstr).</span></label>
     </div>
+
+    <nav class="barre-etapes" id="barre-etapes" aria-label="Étapes du projet">
+      <p class="etape-actuelle" id="etape-actuelle" aria-live="polite"></p>
+      <ol>${pastilles}</ol>
+    </nav>
 
     <section class="bloc" aria-labelledby="titre-projet">
       <h2 id="titre-projet">Ton projet</h2>
@@ -152,87 +179,32 @@ function gabarit(): string {
           <label class="champ"><span>Nom de la carte</span><input type="text" id="titre" name="titre" maxlength="120" placeholder="Par exemple : veilleuse qui s'allume la nuit" autocomplete="off" /></label>
           <button class="btn" type="submit">Nouveau projet</button>
         </form>
-        <label class="case"><input type="checkbox" id="pc-atelier" /> <span>Calculer sur le PC de l'atelier quand il répond (mode robuste : contrôle exact, G-code Wegstr). Sinon, tout se fait dans cette page.</span></label>
         <div class="ligne">
           <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un fichier</span><input type="file" id="ouvrir" accept="application/json,.json" aria-label="Ouvrir un fichier de projet" /></span>
-          <button class="btn discret" type="button" id="exemple-1" title="Pile 9 V, résistance, LED : rempli jusqu'à l'étape 6 Montage et tests">Exemple simple : témoin LED</button>
-          <button class="btn discret" type="button" id="exemple-2" title="NTC, barres de LED, seuil réglable, ventilateur 5 V : rempli jusqu'à l'étape 6 Montage et tests">Exemple intermédiaire : thermostat</button>
-          <button class="btn discret" type="button" id="exemple-3" title="Arduino Nano, horloge DS3231, afficheur 4 chiffres, ruban LED WS2812B, boutons et buzzer : rempli jusqu'à l'étape 6, à programmer à l'étape 7">Exemple Arduino : réveil lever de soleil</button>
           <button class="btn discret" type="button" id="enregistrer" disabled>Enregistrer</button>
+        </div>
+        <div class="exemples">
+          <p class="note">Ou ouvre un exemple rempli jusqu'à l'étape 6 (montage et tests) :</p>
+          <ul>
+            <li><button class="btn discret" type="button" id="exemple-1">Exemple simple : témoin LED</button> <span class="note">pile 9 V, résistance, LED</span></li>
+            <li><button class="btn discret" type="button" id="exemple-2">Exemple intermédiaire : thermostat</button> <span class="note">sonde NTC, barres de LED, seuil réglable, ventilateur 5 V</span></li>
+            <li><button class="btn discret" type="button" id="exemple-3">Exemple Arduino : réveil lever de soleil</button> <span class="note">Arduino Nano, horloge, afficheur, ruban LED ; à programmer à l'étape 7</span></li>
+          </ul>
         </div>
         <div class="messages" id="messages" aria-live="polite"></div>
         <div id="resume"></div>
       </div>
     </section>
 
-    <section class="bloc" aria-labelledby="titre-pre-etude">
-      <h2 id="titre-pre-etude">Étape 1 · Pré-étude</h2>
-      ${boutonReinit("pre-etude", 1)}
-      <p class="intro">Réponds aux questions avec tes mots. Tes réponses forment déjà le cahier des charges ; Claude peut ensuite le relire, te poser les questions qui manquent et le compléter.</p>
-      ${aide("pre-etude")}
-      <div id="pre-etude"></div>
-    </section>
+    ${MODULES.map(sectionEtape).join("")}
 
-    <section class="bloc" aria-labelledby="titre-pieces">
-      <h2 id="titre-pieces">Étape 2 · Recherche de pièces</h2>
-      ${boutonReinit("pieces", 2)}
-      <p class="intro">D'abord ce qu'on a dans les tiroirs du Fablab, ensuite ce qu'il faut commander. Chaque pièce garde son tiroir pour que tu la retrouves.</p>
-      ${aide("pieces")}
-      <div id="pieces"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-schema">
-      <h2 id="titre-schema">Étape 3 · Schéma électronique</h2>
-      ${boutonReinit("schema", 3)}
-      <p class="intro">Claude relie les pièces entre elles ; la page contrôle les liaisons et dessine le schéma. Rien n'est gravé tant que le schéma n'a pas été relu.</p>
-      ${aide("schema")}
-      <div id="schema"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-carte">
-      <h2 id="titre-carte">Étape 4 · Carte et Gerber</h2>
-      ${boutonReinit("carte", 4)}
-      <p class="intro">La page place les composants, trace les pistes côté cuivre (en double face si besoin) et prépare les fichiers Gerber. Imprime la carte à l'échelle 1 avant de graver.</p>
-      ${aide("carte")}
-      <div id="carte"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-cnc">
-      <h2 id="titre-cnc">Étape 5 · G-code pour la Wegstr</h2>
-      ${boutonReinit("cnc", 5)}
-      <p class="intro">La page calcule le G-code de la fraiseuse avec les réglages déjà éprouvés à l'atelier : isolation, perçages (un fichier par foret), détourage. L'IA n'écrit jamais le G-code. Tu es guidé·e fichier par fichier.</p>
-      ${aide("cnc")}
-      <div id="cnc"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-montage">
-      <h2 id="titre-montage">Étape 6 · Montage et tests</h2>
-      ${boutonReinit("montage", 6)}
-      <p class="intro">La page te donne l'ordre de soudure, les fils à câbler, les contrôles au multimètre avant de brancher, puis les tests de ta carte. Pour le 230 V, un membre expérimenté valide le contrôle avant la première mise sous tension.</p>
-      ${aide("montage")}
-      <div id="montage"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-programmation">
-      <h2 id="titre-programmation">Étape 7 · Programmation</h2>
-      ${boutonReinit("programmation", 7)}
-      <p class="intro">La page lit les broches de ta carte sur le schéma et te donne un premier programme de test. Claude écrit ensuite le programme complet à partir de ta pré-étude ; tu le téléverses avec l'IDE Arduino et tu testes les fonctions une par une.</p>
-      ${aide("programmation")}
-      <div id="programmation"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-boitier">
-      <h2 id="titre-boitier">Étape 8 · Boîtier</h2>
-      ${boutonReinit("boitier", 8)}
-      <p class="intro">Tu choisis : imprimer un boîtier en 3D ou en acheter un. Pour l'impression, tu mesures d'abord ta carte montée ; la page dessine ensuite un boîtier simple aux angles arrondis, tu places écran, boutons et prises sur l'esquisse, et la page calcule le fichier 3MF (fond et couvercle vissé sur inserts laiton).</p>
-      ${aide("boitier")}
-      <div id="boitier"></div>
-    </section>
-
-    <section class="bloc" aria-labelledby="titre-etapes">
-      <h2 id="titre-etapes">Les étapes</h2>
-      <p class="intro">Chaque étape s'ouvrira au fil du développement. En mode confirmé, tu vois directement la check-list de contrôle.</p>
-      <ol class="etapes">${etapes}</ol>
+    <section class="bloc" aria-labelledby="titre-lexique">
+      <h2 id="titre-lexique">Les mots du métier</h2>
+      <p class="intro">Les termes techniques qu'on croise au fil des étapes, en une phrase.</p>
+      <details class="panneau lexique">
+        <summary>Ouvrir le lexique (${LEXIQUE.length} mots)</summary>
+        <dl>${LEXIQUE.map((x) => `<div><dt>${echapper(x.mot)}</dt><dd>${echapper(x.definition)}</dd></div>`).join("")}</dl>
+      </details>
     </section>
 
     <footer class="pied">
@@ -243,13 +215,8 @@ function gabarit(): string {
   </div>`;
 }
 
-function appliquerMode(m: Mode): void {
-  mode = m;
-  document.body.dataset.mode = m;
-  ecrireMode(m);
-  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === m;
-  if (projet) projet.meta.mode = m;
-  preEtude?.rendre();
+/** Redessine toutes les étapes (après un changement de projet ou de mode). */
+function rendreEtapes(): void {
   pieces?.rendre();
   schema?.rendre();
   carte?.rendre();
@@ -259,10 +226,98 @@ function appliquerMode(m: Mode): void {
   boitier?.rendre();
 }
 
-function afficherMessages(erreurs: string[], avertissements: string[], succes?: string): void {
+/** Met à jour la barre d'étapes, les puces d'état et les check-lists du mode confirmé. */
+function rendreEtat(): void {
+  etats = projet ? etatsEtapes(projet) : null;
+  const courante = etats ? etapeCourante(etats) : "pre-etude";
+  for (const m of MODULES) {
+    const etat = etats?.[m.id] ?? "a_faire";
+    const lien = document.querySelector<HTMLElement>(`[data-pastille="${m.id}"]`);
+    if (lien) {
+      lien.dataset.statut = etat;
+      if (m.id === courante) lien.setAttribute("aria-current", "step");
+      else lien.removeAttribute("aria-current");
+    }
+    const sr = document.querySelector(`[data-etat-sr="${m.id}"]`);
+    if (sr) sr.textContent = ` : ${LIBELLES_ETAT[etat]}${m.id === courante ? ", étape en cours" : ""}`;
+    const puce = document.querySelector<HTMLElement>(`[data-etat="${m.id}"]`);
+    if (puce) {
+      puce.hidden = !projet;
+      puce.textContent = m.id === courante && etat !== "faite" ? "En cours" : LIBELLES_ETAT[etat].replace(/^./, (c) => c.toUpperCase());
+      puce.className = `puce etat-etape ${etat === "faite" ? "ok" : etat === "sans_objet" ? "none" : m.id === courante ? "info" : "none"}`;
+    }
+    for (const c of document.querySelectorAll<HTMLInputElement>(`[data-etape-controle="${m.id}"]`)) {
+      c.disabled = !projet;
+      c.checked = Boolean(projet && estCoche(projet, `Check-list : ${c.dataset.controle}`, m.id));
+    }
+  }
+  const actuelle = document.getElementById("etape-actuelle");
+  const mc = MODULES.find((m) => m.id === courante)!;
+  if (actuelle) actuelle.textContent = projet ? `Étape ${mc.numero} sur ${MODULES.length} · ${mc.titre}` : "Crée ou ouvre un projet pour commencer";
+}
+
+/** Replie ou déplie chaque étape selon `repliees`. */
+function appliquerRepli(): void {
+  for (const m of MODULES) {
+    const replie = repliees.has(m.id);
+    const corps = document.querySelector<HTMLElement>(`[data-corps="${m.id}"]`);
+    const resume = document.querySelector<HTMLElement>(`[data-resume="${m.id}"]`);
+    if (corps) corps.hidden = replie;
+    if (resume) resume.hidden = !replie;
+    document.getElementById(`etape-${m.id}`)?.classList.toggle("repliee", replie);
+  }
+}
+
+/** À l'ouverture d'un projet : replie les étapes faites avant l'étape en cours, ouvre l'aide de l'étape en cours. */
+function replierAOuverture(): Etape {
+  repliees.clear();
+  if (!projet) {
+    appliquerRepli();
+    return "pre-etude";
+  }
+  const e = etatsEtapes(projet);
+  const courante = etapeCourante(e);
+  for (const id of ORDRE_ETAPES) {
+    if (id === courante) break;
+    if (e[id] === "faite" || e[id] === "sans_objet") repliees.add(id);
+  }
+  appliquerRepli();
+  for (const d of document.querySelectorAll<HTMLDetailsElement>("details.aide")) d.open = mode === "debutant" && d.dataset.aide === courante;
+  return courante;
+}
+
+/** Ouvre une étape (si repliée) et y amène la page. */
+function allerA(id: Etape): void {
+  if (repliees.delete(id)) appliquerRepli();
+  const titre = document.getElementById(`titre-${id}`);
+  titre?.scrollIntoView({ block: "start" });
+  titre?.setAttribute("tabindex", "-1");
+  titre?.focus({ preventScroll: true });
+}
+
+/** Message de reprise : où en est le projet, avec un bouton pour y aller. */
+function messageReprise(debut: string, courante: Etape): void {
+  const m = MODULES.find((x) => x.id === courante)!;
+  afficherMessages([], [], `${debut} Tu en es à l'étape ${m.numero} · ${m.titre}.`, { libelle: `Aller à l'étape ${m.numero}`, etape: courante });
+}
+
+function appliquerMode(m: Mode): void {
+  mode = m;
+  document.body.dataset.mode = m;
+  ecrireMode(m);
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === m;
+  if (projet) projet.meta.mode = m;
+  preEtude?.rendre();
+  rendreEtapes();
+}
+
+function afficherMessages(erreurs: string[], avertissements: string[], succes?: string, action?: { libelle: string; etape: Etape }): void {
   const zone = $("#messages");
   const blocs: string[] = [];
-  if (succes) blocs.push(`<div class="message succes">${echapper(succes)}</div>`);
+  if (succes)
+    blocs.push(
+      `<div class="message succes">${echapper(succes)}${action ? ` <button class="btn" type="button" data-aller="${action.etape}">${echapper(action.libelle)}</button>` : ""}</div>`,
+    );
   if (erreurs.length)
     blocs.push(
       `<div class="message erreur"><b>Ce fichier ne peut pas être ouvert :</b><ul>${erreurs.map((e) => `<li>${echapper(e)}</li>`).join("")}</ul></div>`,
@@ -278,6 +333,7 @@ function afficherProjet(): void {
   const zone = $("#resume");
   const bouton = $("#enregistrer") as HTMLButtonElement;
   bouton.disabled = !projet;
+  rendreEtat();
   if (!projet) {
     zone.innerHTML = "";
     return;
@@ -314,9 +370,11 @@ function ouvrirTexte(texte: string, origine: string): void {
   // les exigences secteur suivent la détection actuelle (un ancien fichier peut en garder à tort)
   appliquerSecuriteSecteur(projet);
   appliquerMode(mode);
-  afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
   afficherProjet();
   preEtude?.rendre();
+  const courante = replierAOuverture();
+  if (r.avertissements.length) afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
+  else messageReprise(`${origine} : « ${projet.meta.titre} » est ouvert.`, courante);
 }
 
 async function telecharger(): Promise<void> {
@@ -334,13 +392,39 @@ async function verifierServices(): Promise<void> {
     puceMoteur.className = "puce ok";
     puceMoteur.textContent = "Moteur robuste : disponible";
     bandeau.className = "bandeau robuste";
-    bandeau.innerHTML =
-      "<div><b>Mode robuste.</b> Le PC de l'atelier est connecté : contrôle exact de la carte, G-code Wegstr et netlist KiCad (SKiDL) y sont calculés.</div>";
+    $("#bandeau-texte").innerHTML =
+      "<b>Mode robuste.</b> Le PC de l'atelier est connecté : contrôle exact de la carte, G-code Wegstr et netlist KiCad (SKiDL) y sont calculés.";
   } else {
     puceMoteur.className = "puce info";
     puceMoteur.textContent = "Moteur : navigateur";
     puceMoteur.title = moteur.detail;
   }
+}
+
+/** Barre d'étapes, « Étape suivante », repli, check-lists du mode confirmé. */
+function brancherNavigation(): void {
+  document.addEventListener("click", (e) => {
+    const cible = (e.target as Element | null)?.closest?.<HTMLElement>("[data-aller], [data-suivante], [data-ouvrir], [data-replier]");
+    if (!cible) return;
+    const d = cible.dataset;
+    if (d.aller) {
+      e.preventDefault();
+      allerA(d.aller as Etape);
+    } else if (d.suivante) allerA(d.suivante as Etape);
+    else if (d.ouvrir) allerA(d.ouvrir as Etape);
+    else if (d.replier) {
+      repliees.add(d.replier as Etape);
+      appliquerRepli();
+      document.getElementById(`etape-${d.replier}`)?.scrollIntoView({ block: "start" });
+      document.querySelector<HTMLElement>(`[data-ouvrir="${d.replier}"]`)?.focus({ preventScroll: true });
+    }
+  });
+  document.addEventListener("change", (e) => {
+    const c = e.target as HTMLInputElement;
+    if (!c.dataset?.etapeControle || !projet) return;
+    cocher(projet, `Check-list : ${c.dataset.controle}`, c.checked, c.dataset.etapeControle as Etape);
+    afficherProjet();
+  });
 }
 
 function demarrer(): void {
@@ -357,16 +441,11 @@ function demarrer(): void {
     projet = creerProjet(champ.value, mode);
     if (($("#pc-atelier") as HTMLInputElement).checked) projet.meta.pc_atelier = true;
     champ.value = "";
-    afficherMessages([], [], `Projet « ${projet.meta.titre} » créé. Réponds maintenant aux questions de la pré-étude.`);
     afficherProjet();
     preEtude?.rendre();
-    pieces?.rendre();
-    schema?.rendre();
-    carte?.rendre();
-    cnc?.rendre();
-  montage?.rendre();
-  programmation?.rendre();
-  boitier?.rendre();
+    rendreEtapes();
+    replierAOuverture();
+    messageReprise(`Projet « ${projet.meta.titre} » créé.`, "pre-etude");
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -389,11 +468,7 @@ function demarrer(): void {
     if (casePc.checked) projet.meta.pc_atelier = true;
     else delete projet.meta.pc_atelier;
     afficherProjet();
-    carte?.rendre();
-    cnc?.rendre();
-  montage?.rendre();
-  programmation?.rendre();
-  boitier?.rendre();
+    rendreEtapes();
   });
 
   $("#exemple-1").addEventListener("click", () => ouvrirTexte(exemple1, "Exemple"));
@@ -426,22 +501,13 @@ function demarrer(): void {
   montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  void preEtude.demarrer().then(() => {
-    pieces?.rendre();
-    schema?.rendre();
-    carte?.rendre();
-    cnc?.rendre();
-  montage?.rendre();
-  programmation?.rendre();
-  boitier?.rendre();
-  });
-  pieces.rendre();
-  schema.rendre();
-  carte.rendre();
-  cnc.rendre();
-  montage.rendre();
-  programmation.rendre();
-  boitier.rendre();
+  void preEtude.demarrer().then(() => rendreEtapes());
+  rendreEtapes();
+  rendreEtat();
+  if (projet) messageReprise(`Projet « ${projet.meta.titre} » repris là où tu l'avais laissé.`, replierAOuverture());
+  else replierAOuverture();
+  brancherNavigation();
+  brancherAgrandir(document.body);
   void verifierServices();
   $("#revoir-guide").addEventListener("click", () => ouvrirGuide());
   brancherReinit();

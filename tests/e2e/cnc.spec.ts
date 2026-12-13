@@ -1,4 +1,5 @@
 import { test, expect } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 
 test.beforeEach(async ({ page }) => {
   // Le guide d'accueil s'ouvre à la première visite : on le considère comme déjà vu (testé dans guide.spec.ts).
@@ -10,7 +11,7 @@ test.beforeEach(async ({ page }) => {
 test("étape 5 : G-code Wegstr calculé, trajets affichés, fichiers téléchargés, réglages modifiables", async ({ page }) => {
   const z = page.locator("#cnc");
   await expect(z).toContainText("Crée ou ouvre un projet");
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   await expect(z.getByRole("button", { name: /-1-isolation\.nc$/ })).toBeVisible();
   await expect(z.getByRole("button", { name: /-3-detourage\.nc$/ })).toBeVisible();
   await expect(z.locator(".carte-svg svg path").first()).toBeAttached();

@@ -91,7 +91,7 @@ export class Montage {
     const etiquettes = etiquettesMontage(p);
 
     this.racine.innerHTML = `
-      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Rien n'est branché sur le secteur avant le contrôle et la validation d'un membre expérimenté (plus bas). Tous les contrôles se font carte débranchée.</div>` : ""}
+      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Rien n'est branché sur le secteur avant le contrôle et la validation d'un·e membre expérimenté·e (plus bas). Tous les contrôles se font carte débranchée.</div>` : ""}
       <div class="panneau" id="soudure">
         <h3>1. Ordre de soudure</h3>
         <p class="astuce"><b>Astuce :</b> on soude des pièces les plus basses aux plus hautes : posée à l'envers sur la table, la carte tient la pièce toute seule. Fer vers 330 °C (à confirmer selon la soudure de l'atelier), 2 à 3 secondes par point.</p>
@@ -129,12 +129,12 @@ export class Montage {
         ${
           secteur
             ? `<div class="danger validation-230">
-          <b>Contrôle du 230 V par un membre expérimenté (obligatoire).</b>
+          <b>Contrôle du 230 V par un·e membre expérimenté·e (obligatoire).</b>
           ${
             valide
               ? `<p>Validé : ${echapper(valide)}.</p><button class="btn discret" type="button" data-r="annuler-230">Annuler la validation</button>`
-              : `<p>Un membre expérimenté refait les contrôles 230 V avec toi, puis inscrit son nom. Sans cette validation, ne branche pas la carte sur le secteur.</p>
-          <div class="ligne"><label class="champ"><span>Nom du membre expérimenté</span><input type="text" data-r="membre-230" maxlength="80" autocomplete="off"></label>
+              : `<p>Un·e membre expérimenté·e refait les contrôles 230 V avec toi, puis inscrit son nom. Sans cette validation, ne branche pas la carte sur le secteur.</p>
+          <div class="ligne"><label class="champ"><span>Nom du ou de la membre expérimenté·e</span><input type="text" data-r="membre-230" maxlength="80" autocomplete="off"></label>
           <button class="btn" type="button" data-r="valider-230">Valider le contrôle 230 V</button></div>`
           }
         </div>`

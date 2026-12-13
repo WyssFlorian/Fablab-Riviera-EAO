@@ -218,7 +218,9 @@ export class Pieces {
       return;
     }
     const n = this.fiches.length;
-    this.racine.innerHTML = `
+    // Quand la liste existe déjà, le résultat passe en premier et la demande à Claude se replie (audit UX, 13.12.2026).
+    const fait = p.composants.length > 0;
+    const inventaire = `
       <div class="panneau" id="inventaire">
         <h3>Chercher dans l'inventaire du Fablab</h3>
         <p class="intro" data-r="etat-inventaire">${
@@ -233,9 +235,13 @@ export class Pieces {
         </div>
         <ul class="resultats" id="resultats-inventaire" aria-live="polite"></ul>
         <div data-r="web"></div>
-      </div>
-      <div class="panneau" id="dialogue-pieces"></div>
+      </div>`;
+    this.racine.innerHTML = `
+      ${fait ? "" : inventaire}
+      ${fait ? "" : `<div class="panneau" id="dialogue-pieces"></div>`}
       <div class="panneau" id="liste-pieces"></div>
+      ${fait ? inventaire : ""}
+      ${fait ? `<details class="panneau redemander"><summary>Redemander la liste de pièces à Claude</summary><div id="dialogue-pieces"></div></details>` : ""}
       <div data-r="retrait"></div>
       ${panneauInstructions(p, "pieces")}`;
     this.racine.querySelector("#ajout-manuel")!.addEventListener("click", () => this.ouvrirAjoutManuel());
@@ -322,7 +328,7 @@ export class Pieces {
       : `<li class="vide-liste">Rien dans l'inventaire pour « ${echapper(q)} ».</li>`;
     web.innerHTML = `<p class="note">Pas dans les tiroirs ? Chercher « ${echapper(q)} » chez un fournisseur (liste à confirmer) :
       ${liensRecherche(q)
-        .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
+        .map((l) => `<a class="lien-fournisseur" href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
         .join(" · ")}</p>`;
   }
 
@@ -344,7 +350,7 @@ export class Pieces {
           ? `<span class="puce ok">${echapper(f ? emplacement(f) : "Inventaire")}</span>`
           : c.source === "web"
             ? `<span class="puce warn">À commander</span> ${liensRecherche(`${c.designation} ${c.valeur ?? ""}`)
-                .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
+                .map((l) => `<a class="lien-fournisseur" href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
                 .join(" · ")}`
             : `<span class="puce none">À définir</span>`;
       const manques = informationsManquantes(c, f);
@@ -770,7 +776,7 @@ export class Pieces {
         <ul class="resultats">${aCommander
           .map(
             (v) => `<li><div class="fiche"><b>${echapper(formaterValeur(v, genre))}</b> <span class="puce ${Math.abs(v - cible) / cible < 0.005 ? "ok" : "warn"}">${pct((v - cible) / cible)}</span>
-            <span class="ou">${liensRecherche(texteCommande(v, genre, c.designation)).map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`).join(" · ")}</span></div>
+            <span class="ou">${liensRecherche(texteCommande(v, genre, c.designation)).map((l) => `<a class="lien-fournisseur" href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`).join(" · ")}</span></div>
             <span class="actions-piece"><button class="btn discret" type="button" data-acheter="${v}">À acheter</button></span></li>`,
           )
           .join("")}</ul>
@@ -851,7 +857,7 @@ export class Pieces {
         : `<li class="vide-liste">Aucune fiche avec ces filtres. Enlève un filtre ou essaie un autre mot.${
             champ("texte").value.trim()
               ? ` Pas au Fablab ? Chercher « ${echapper(champ("texte").value.trim())} » chez : ${liensRecherche(champ("texte").value)
-                  .map((l) => `<a href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
+                  .map((l) => `<a class="lien-fournisseur" href="${echapper(l.url)}" target="_blank" rel="noopener">${echapper(l.nom)}</a>`)
                   .join(" · ")}`
               : ""
           }</li>`;

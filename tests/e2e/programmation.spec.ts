@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("étape 7 : réveil Arduino Nano, broches du schéma, test de vie, programme collé gardé", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const prog = page.locator("#programmation");
   await expect(prog.locator("#prog-ide")).toContainText("Arduino Nano");
   await expect(prog.locator("#prog-broches tbody tr")).toHaveCount(9);
@@ -29,12 +30,12 @@ test("étape 7 : réveil Arduino Nano, broches du schéma, test de vie, programm
 });
 
 test("étape 7 : rien à programmer sans microcontrôleur", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   await expect(page.locator("#programmation")).toContainText("rien à programmer");
 });
 
 test("étape 7 : programme copié seul dans la zone de réponse, puis copier-coller replié", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const prog = page.locator("#programmation");
   await prog.locator('[data-r="collee"]').fill("// Bibliothèques : RTClib\nconst uint8_t PIN_RUBAN = 6;\nvoid setup() {}\nvoid loop() {}");
   await prog.getByRole("button", { name: "Lire la réponse" }).click();

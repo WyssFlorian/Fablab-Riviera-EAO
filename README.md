@@ -16,7 +16,7 @@ Adresse : **https://eao.fablab-riviera.ch**
 | 3c à 3f. Suite de la chaîne | G-code CNC, montage, programmation, boîtier imprimé en 3D (3MF) | À venir |
 | 4. Moteur robuste | KiCad, SKiDL, Freerouting sur le PC connecté | À venir |
 
-Le numéro de version affiché en haut à droite, « V.1.<n° de PR> », est calculé à la construction à partir du dernier commit de fusion (`scripts/version.mjs`) : il se met à jour seul à chaque fusion.
+Le numéro de version affiché en haut à droite, « V.2.<n> », est calculé à la construction à partir du dernier commit de fusion (`scripts/version.mjs`) : il se met à jour seul à chaque fusion. La version 2.0 (refonte de la navigation, audit UX du 13.12.2026) affiche V.2.0, les suivantes V.2.1, V.2.2…
 
 Le plan complet (étapes, coûts, besoins Cloudflare) est dans le document « Fablab-Riviera – Plan de réalisation du logiciel EAO ».
 

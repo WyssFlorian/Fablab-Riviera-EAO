@@ -1,10 +1,14 @@
-// Les sept étapes du logiciel, dans l'ordre où un·e membre les parcourt.
+// Les huit étapes du logiciel, dans l'ordre où un·e membre les parcourt.
 import type { Etape } from "./lib/projet.ts";
 
 export interface ModuleEAO {
   id: Etape;
   numero: number;
   titre: string;
+  /** Titre court de la barre d'étapes. */
+  court: string;
+  /** Texte d'introduction affiché en tête de l'étape (masqué en mode confirmé). */
+  intro: string;
   resume: string;
   /** Mode débutant : un conseil concret, au tutoiement. */
   astuce: string;
@@ -21,6 +25,8 @@ export const MODULES: ModuleEAO[] = [
     id: "pre-etude",
     numero: 1,
     titre: "Pré-étude",
+    court: "Pré-étude",
+    intro: "Réponds aux questions avec tes mots. Tes réponses forment déjà le cahier des charges ; Claude peut ensuite le relire, te poser les questions qui manquent et le compléter.",
     resume: "Tu décris ton besoin avec tes mots ; l'IA te pose les questions utiles et en tire un cahier des charges.",
     astuce: "Commence par ce que la carte doit faire (« allumer une LED quand il fait nuit »), pas par les composants.",
     controles: ["Alimentation et tension connues", "Dimensions maximales fixées", "Fonctions listées et validées"],
@@ -36,6 +42,8 @@ export const MODULES: ModuleEAO[] = [
     id: "pieces",
     numero: 2,
     titre: "Recherche de pièces",
+    court: "Pièces",
+    intro: "D'abord ce qu'on a dans les tiroirs du Fablab, ensuite ce qu'il faut commander. Chaque pièce garde son tiroir pour que tu la retrouves.",
     resume: "Le logiciel cherche d'abord dans le stock du Fablab, puis sur internet pour ce qui manque.",
     astuce: "Une pièce du stock est disponible tout de suite et ne coûte rien : accepte-la si elle convient.",
     controles: ["Chaque composant a une source", "Fiches techniques liées", "Pièces à commander listées"],
@@ -51,6 +59,8 @@ export const MODULES: ModuleEAO[] = [
     id: "schema",
     numero: 3,
     titre: "Schéma électronique",
+    court: "Schéma",
+    intro: "Claude relie les pièces entre elles ; la page contrôle les liaisons (contrôle électrique, ou ERC) et dessine le schéma. Rien n'est gravé tant que le schéma n'a pas été relu.",
     resume: "L'IA propose le schéma à partir des besoins et des fiches techniques ; des contrôles automatiques le vérifient.",
     astuce: "Vérifie que chaque masse (GND) est bien reliée : c'est l'oubli le plus fréquent.",
     controles: ["Toutes les broches déclarées, GND compris", "Aucun avertissement du contrôle", "Valeurs des résistances relues"],
@@ -58,7 +68,7 @@ export const MODULES: ModuleEAO[] = [
       "Claude propose les liaisons entre les pièces à partir du cahier des charges et des fiches techniques.",
       "La page contrôle chaque liaison (broches oubliées, masse, alimentation) et dessine le schéma.",
       "Corrige les avertissements, puis relis les valeurs (résistances, condensateurs) avant de passer à la carte.",
-      "En 230 V, fusible, terre et contrôle par un membre expérimenté sont ajoutés d'office.",
+      "En 230 V, fusible, terre et contrôle par un·e membre expérimenté·e sont ajoutés d'office.",
     ],
     phase: "Phase 3a",
   },
@@ -66,13 +76,15 @@ export const MODULES: ModuleEAO[] = [
     id: "carte",
     numero: 4,
     titre: "Carte et Gerber",
+    court: "Carte",
+    intro: "La page place les composants, trace les pistes côté cuivre (en double face si besoin) et prépare les fichiers Gerber, les plans de fabrication de la carte. Imprime la carte à l'échelle 1 avant de graver.",
     resume: "Placement des composants, routage simple face (double face si trop de ponts) et fichiers Gerber.",
     astuce: "Imprime la carte à l'échelle 1 et pose tes composants dessus avant de graver.",
-    controles: ["Écart entre pistes ≥ 0,4 mm", "Pistes de puissance ≥ 0,9 mm", "Contrôle DRC sans erreur"],
+    controles: ["Écart entre pistes ≥ 0,4 mm", "Pistes de puissance ≥ 0,9 mm", "Contrôle DRC (largeurs et écarts des pistes) sans erreur"],
     aide: [
       "La page place les composants puis trace les pistes côté cuivre ; un croisement impossible devient un pont (fil à souder).",
       "Au-delà de 3 ponts, elle propose la double face, avec deux trous de repère pour retourner la plaque.",
-      "Le contrôle DRC vérifie largeurs et écarts ; corrige jusqu'à zéro erreur.",
+      "Le contrôle DRC (Design Rule Check) vérifie largeurs et écarts des pistes ; corrige jusqu'à zéro erreur.",
       "Imprime la carte à l'échelle 1, pose tes composants dessus, puis télécharge les fichiers Gerber.",
     ],
     phase: "Phase 3b",
@@ -80,7 +92,9 @@ export const MODULES: ModuleEAO[] = [
   {
     id: "cnc",
     numero: 5,
-    titre: "Fraisage CNC",
+    titre: "G-code pour la Wegstr",
+    court: "Gravure",
+    intro: "La page calcule le G-code, la suite d'ordres que lit la fraiseuse, avec les réglages déjà éprouvés à l'atelier : isolation, perçages (un fichier par foret), détourage. L'IA n'écrit jamais le G-code. Tu es guidé·e fichier par fichier.",
     resume: "Le G-code est calculé par la page avec les réglages éprouvés de la Wegstr, puis tu es guidé·e fichier par fichier (double face : trous de repère et retournement).",
     astuce: "Refais le zéro Z au palpeur après chaque changement d'outil, sans toucher à X0 Y0.",
     controles: ["Plaque collée à plat, cuivre en haut", "Relevé de surface avant l'isolation", "Avance jamais au-delà de 170 mm/min"],
@@ -96,6 +110,8 @@ export const MODULES: ModuleEAO[] = [
     id: "montage",
     numero: 6,
     titre: "Montage et tests",
+    court: "Montage",
+    intro: "La page te donne l'ordre de soudure, les fils à câbler, les contrôles au multimètre avant de brancher, puis les tests de ta carte. Pour le 230 V, un·e membre expérimenté·e valide le contrôle avant la première mise sous tension.",
     resume: "Ordre de soudure, puis contrôles au multimètre des points critiques avant la première mise sous tension.",
     astuce: "Avant de brancher, mesure la résistance entre l'alimentation et la masse : elle ne doit pas être nulle.",
     controles: ["Pas de court-circuit alimentation-masse", "Sens des composants polarisés", "Continuité des masses"],
@@ -103,7 +119,7 @@ export const MODULES: ModuleEAO[] = [
       "Tu soudes dans l'ordre indiqué : des pièces les plus basses aux plus hautes.",
       "Avant de brancher, tu mesures au multimètre : pas de court-circuit entre alimentation et masse, sens des pièces polarisées.",
       "Première mise sous tension avec une alimentation limitée en courant si possible (à confirmer selon le matériel de l'atelier).",
-      "Sur le 230 V, un membre expérimenté refait les contrôles avec toi et inscrit son nom avant la première mise sous tension.",
+      "Sur le 230 V, un·e membre expérimenté·e refait les contrôles avec toi et inscrit son nom avant la première mise sous tension.",
       "À la fin, tu confirmes les pièces prises dans les tiroirs : le Fablab sait quoi racheter.",
     ],
     phase: "Phase 3d",
@@ -112,6 +128,8 @@ export const MODULES: ModuleEAO[] = [
     id: "programmation",
     numero: 7,
     titre: "Programmation",
+    court: "Programme",
+    intro: "La page lit les broches de ta carte sur le schéma et te donne un premier programme de test. Claude écrit ensuite le programme complet à partir de ta pré-étude ; tu le téléverses avec l'IDE Arduino et tu testes les fonctions une par une.",
     resume: "Le code de départ pour l'Arduino, l'ESP ou le PIC, adapté aux broches de ta carte.",
     astuce: "Téléverse d'abord un programme qui fait clignoter une LED : tu sais alors que la carte est vivante.",
     controles: ["Broches du code = broches du schéma", "Carte et port choisis dans l'IDE", "Premier test réussi"],
@@ -125,7 +143,9 @@ export const MODULES: ModuleEAO[] = [
   {
     id: "boitier",
     numero: 8,
-    titre: "Boîtier imprimé ou du commerce",
+    titre: "Boîtier",
+    court: "Boîtier",
+    intro: "Tu choisis : imprimer un boîtier en 3D ou en acheter un. Pour l'impression, tu mesures d'abord ta carte montée ; la page dessine ensuite un boîtier simple aux angles arrondis, tu places écran, boutons et prises sur l'esquisse, et la page calcule le fichier 3MF (fond et couvercle vissé sur inserts laiton).",
     resume: "Tu choisis : un boîtier imprimé en 3D, dessiné d'après ta carte montée (ouvertures pour l'écran, les boutons et les prises, couvercle vissé sur inserts laiton), dont la page calcule le fichier 3MF, ou un boîtier du commerce à commander.",
     astuce: "Mesure ta carte montée et tes prises au pied à coulisse : une ouverture trop juste ne laisse pas passer la fiche.",
     controles: [

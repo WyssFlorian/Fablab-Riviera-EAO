@@ -63,7 +63,7 @@ export const QUESTIONS: QuestionPreEtude[] = [
     id: "alimentation",
     titre: "L'alimentation",
     question: "Comment la carte sera-t-elle alimentée ?",
-    aide: "La tension décide de presque tous les composants. Si tu hésites, l'USB 5 V est le plus simple. Une carte branchée sur le secteur 230 V est possible, mais dangereuse : fusible, mise à la terre et contrôle par un membre expérimenté avant la première mise sous tension sont alors obligatoires.",
+    aide: "La tension décide de presque tous les composants. Si tu hésites, l'USB 5 V est le plus simple. Une carte branchée sur le secteur 230 V est possible, mais dangereuse : fusible, mise à la terre et contrôle par un·e membre expérimenté·e avant la première mise sous tension sont alors obligatoires.",
     type: "choix",
     options: [
       { valeur: "usb", libelle: "USB 5 V", tension_v: 5 },
@@ -233,7 +233,7 @@ export function controlerPreEtude(p: Projet): ControlePreEtude[] {
     { libelle: "Dimensions maximales fixées", ok: c.largeur_max_mm !== undefined && c.hauteur_max_mm !== undefined },
     { libelle: "Simple ou double face choisi", ok: c.faces !== undefined },
     ...(concerneSecteur(p)
-      ? [{ libelle: "Secteur 230 V : contrôle par un membre expérimenté prévu avant la première mise sous tension", ok: false }]
+      ? [{ libelle: "Secteur 230 V : contrôle par un·e membre expérimenté·e prévu avant la première mise sous tension", ok: false }]
       : []),
     { libelle: ouvertes ? `Questions de l'IA à répondre (${ouvertes})` : "Pas de question ouverte", ok: ouvertes === 0 },
   ];
@@ -266,7 +266,7 @@ export function construireInvite(p: Projet): string {
     "",
     "Règles du Fablab à respecter :",
     "- La carte est gravée sur la fraiseuse CNC du Fablab : la simple face est fortement conseillée ; pistes larges et composants traversants (faciles à souder) de préférence.",
-    "- Une carte branchée sur le secteur 230 V est autorisée, mais si le projet touche au secteur (ou à plus de 50 V), tu dois : le signaler clairement comme dangereux ; prévoir un fusible sur la phase et la mise à la terre des parties métalliques accessibles ; séparer nettement la partie secteur de la basse tension (distances d'isolement, valeurs à confirmer avec un·e animateur·ice) ; rappeler que le circuit doit être contrôlé par un membre expérimenté avant la première mise sous tension. Mets ces points dans « points_a_verifier ».",
+    "- Une carte branchée sur le secteur 230 V est autorisée, mais si le projet touche au secteur (ou à plus de 50 V), tu dois : le signaler clairement comme dangereux ; prévoir un fusible sur la phase et la mise à la terre des parties métalliques accessibles ; séparer nettement la partie secteur de la basse tension (distances d'isolement, valeurs à confirmer avec un·e animateur·ice) ; rappeler que le circuit doit être contrôlé par un·e membre expérimenté·e avant la première mise sous tension. Mets ces points dans « points_a_verifier ».",
     "- À cette étape, on ne choisit pas encore les composants précis et on ne dessine pas de schéma : on clarifie le besoin.",
     "- Si une information manque, ne l'invente pas : pose la question.",
     "",
@@ -408,7 +408,7 @@ export const EXIGENCES_SECTEUR = [
   "Fusible obligatoire sur la phase, à l'entrée de l'alimentation (calibre à confirmer avec un·e animateur·ice).",
   "Mise à la terre obligatoire des parties métalliques accessibles et du boîtier s'il est conducteur.",
   "Partie secteur nettement séparée de la basse tension (distances d'isolement à confirmer avec un·e animateur·ice).",
-  "Contrôle obligatoire du circuit par un membre expérimenté avant la première mise sous tension.",
+  "Contrôle obligatoire du circuit par un·e membre expérimenté·e avant la première mise sous tension.",
 ];
 
 const MOTS_SECTEUR = /\b(2[23]0\s?v(ac|olts?)?|secteur|prise (électrique|murale|de courant)|ampoule 230|phase et neutre)\b/gi;

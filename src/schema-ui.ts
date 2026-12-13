@@ -38,12 +38,15 @@ export class Schema {
       return;
     }
     const secteur = (this.secteur = concerneSecteur(p));
+    // Schéma déjà là : le résultat d'abord, la demande à Claude repliée en bas.
+    const fait = p.netlist.nets.length > 0;
     this.racine.innerHTML = `
-      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Le schéma doit contenir un fusible en série sur la phase et la mise à la terre (net PE). Un membre expérimenté contrôle le circuit avant la première mise sous tension.</div>` : ""}
-      <div class="panneau" id="dialogue-schema"></div>
+      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Le schéma doit contenir un fusible en série sur la phase et la mise à la terre (net PE). Un·e membre expérimenté·e contrôle le circuit avant la première mise sous tension.</div>` : ""}
+      ${fait ? "" : `<div class="panneau" id="dialogue-schema"></div>`}
       <div class="panneau" id="erc"></div>
       <div class="panneau" id="dessin-schema"></div>
       <div class="panneau" id="controles-schema"></div>
+      ${fait ? `<details class="panneau redemander"><summary>Redemander le schéma à Claude</summary><div id="dialogue-schema"></div></details>` : ""}
       ${panneauInstructions(p, "schema")}`;
     this.dialogue = new DialogueIA(this.racine.querySelector("#dialogue-schema")!, this.lien.etatIA, {
       tache: "schema",

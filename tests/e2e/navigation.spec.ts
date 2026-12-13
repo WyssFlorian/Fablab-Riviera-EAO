@@ -1,0 +1,65 @@
+import { test, expect } from "@playwright/test";
+
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("eao.guide-vu", "oui"));
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
+  await page.goto("/");
+});
+
+test("barre d'étapes : état lu dans le projet, étapes faites repliées, reprise à l'étape en cours", async ({ page }) => {
+  const barre = page.locator("#barre-etapes");
+  await expect(barre).toContainText("Crée ou ouvre un projet");
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  // pas d'Arduino : la programmation n'a rien à faire ; les étapes 1 à 4 sont faites
+  await expect(page.locator('[data-pastille="schema"]')).toHaveAttribute("data-statut", "faite");
+  await expect(page.locator('[data-pastille="programmation"]')).toHaveAttribute("data-statut", "sans_objet");
+  const courante = barre.locator('[aria-current="step"]');
+  await expect(courante).toHaveCount(1);
+  await expect(page.locator("#messages")).toContainText("Tu en es à l'étape");
+  // étapes faites repliées, l'étape en cours ouverte
+  await expect(page.locator('[data-corps="schema"]')).toBeHidden();
+  await expect(page.locator('[data-resume="schema"]')).toBeVisible();
+  // la barre ouvre une étape repliée et y amène la page
+  await page.locator('[data-pastille="schema"]').click();
+  await expect(page.locator('[data-corps="schema"]')).toBeVisible();
+  await expect(page.locator("#titre-schema")).toBeInViewport();
+  // le schéma existe : le résultat d'abord, la demande à Claude repliée en bas
+  await expect(page.locator("#schema details.redemander")).toHaveCount(1);
+  await expect(page.locator("#schema details.redemander")).not.toHaveAttribute("open", "");
+  // « Replier l'étape » puis « Étape suivante »
+  await page.locator('[data-replier="schema"]').click();
+  await expect(page.locator('[data-corps="schema"]')).toBeHidden();
+  await page.locator('[data-ouvrir="carte"]').click();
+  await page.locator('[data-suivante="cnc"]').click();
+  await expect(page.locator('[data-corps="cnc"]')).toBeVisible();
+  // libellé court des fichiers G-code, nom complet dessous
+  await expect(page.locator("#cnc").getByRole("button", { name: /^1 · Isolation/ })).toBeVisible();
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+});
+
+test("dessin agrandi en plein écran, avec zoom et fermeture", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await page.locator('[data-pastille="schema"]').click();
+  await page.locator("#schema").getByRole("button", { name: "Agrandir le dessin" }).click();
+  const fen = page.locator("dialog.fenetre-zoom");
+  await expect(fen).toBeVisible();
+  const avant = await fen.locator("svg").first().getAttribute("viewBox");
+  await fen.getByRole("button", { name: "Zoomer", exact: true }).click();
+  expect(await fen.locator("svg").first().getAttribute("viewBox")).not.toBe(avant);
+  await fen.getByRole("button", { name: "Tout voir" }).click();
+  expect(await fen.locator("svg").first().getAttribute("viewBox")).toBe(avant);
+  await fen.getByRole("button", { name: "Fermer" }).click();
+  await expect(fen).toHaveCount(0);
+});
+
+test("check-list du mode confirmé cochée et gardée dans le projet", async ({ page }) => {
+  await page.getByRole("radio", { name: "Confirmé" }).check();
+  await page.getByLabel("Nom de la carte").fill("Essai check-list");
+  await page.getByRole("button", { name: "Nouveau projet" }).click();
+  const c = page.locator('[data-checklist="pre-etude"]').getByLabel("Alimentation et tension connues");
+  await c.check();
+  await page.reload();
+  await expect(page.locator('[data-checklist="pre-etude"]').getByLabel("Alimentation et tension connues")).toBeChecked();
+  await expect(page.locator("#messages")).toContainText("repris là où tu l'avais laissé");
+});

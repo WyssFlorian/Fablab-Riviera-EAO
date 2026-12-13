@@ -5,7 +5,7 @@
   --bg: #f3f5f7; --panel: #ffffff; --ink: #18212b; --muted: #5b6875; --line: #d6dde4;
   --accent: #1f4fa3; --accent-ink: #ffffff; --code-bg: #e9eef3;
   --ok: #1d7a46; --ok-bg: #e2f3e8; --warn: #9a5b00; --warn-bg: #fdf0d9;
-  --info: #2f5fae; --info-bg: #e3ebf8; --none: #6b7480; --none-bg: #eceff2; --bad: #b0302a; --bad-bg: #fbe5e3;
+  --info: #2f5fae; --info-bg: #e3ebf8; --none: #59626d; --none-bg: #eceff2; --bad: #b0302a; --bad-bg: #fbe5e3;
   --f-display: "Barlow Semi Condensed", "Arial Narrow", system-ui, sans-serif;
   --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
@@ -86,7 +86,6 @@ input[type="text"], input[type="url"], input[type="number"], textarea { font: in
 .btn.discret { background: transparent; color: var(--accent); }
 .btn[disabled] { opacity: .5; cursor: default; }
 .btn.discret.danger-btn { color: var(--bad); border-color: var(--bad); }
-.reinit { display: flex; justify-content: flex-end; margin: 0 0 8px; }
 .fichier { position: relative; overflow: hidden; display: inline-block; }
 .fichier .btn { display: inline-block; }
 .fichier input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
@@ -114,8 +113,9 @@ dl.resume dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .astuce b { color: var(--info); }
 .controles { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: .93rem; }
 .controles li::before { content: "☐ "; color: var(--accent); }
-body[data-mode="debutant"] .controles { display: none; }
-body[data-mode="confirme"] .astuce, body[data-mode="confirme"] .etape p { display: none; }
+/* Modes : en débutant, intro, astuce et aide ; en confirmé, la check-list de l'étape et rien d'autre autour. */
+body[data-mode="debutant"] .checklist-etape { display: none; }
+body[data-mode="confirme"] .astuce, body[data-mode="confirme"] .intro-etape, body[data-mode="confirme"] details.aide { display: none; }
 
 a.puce { text-decoration: none; }
 textarea { resize: vertical; min-height: 2.6em; line-height: 1.45; }
@@ -392,3 +392,69 @@ table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
 .pastille-l.fil { background: linear-gradient(90deg, #c82828 33%, #1e1e1e 33% 66%, #e6b414 66%); }
 .reagencer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
 .reagencer .btn { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
+
+/* Barre d'étapes (version 2) */
+.barre-etapes { position: sticky; top: 0; z-index: 20; margin: 12px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
+.barre-etapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+.etape-actuelle { font: 600 .78rem/1.3 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.pastille { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 6px; border-radius: 6px; text-decoration: none; color: var(--ink); border: 1px solid transparent; min-width: 0; }
+.pastille .num { width: 28px; height: 28px; font-size: .9rem; border-width: 2px; border-color: var(--line); color: var(--muted); }
+.pastille .court { font: 600 .9rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pastille:hover { border-color: var(--line); background: var(--panel); }
+.pastille[data-statut="faite"] .num { background: var(--ok); border-color: var(--ok); color: var(--panel); }
+.pastille[data-statut="faite"] .num::after { content: ""; }
+.pastille[data-statut="en_cours"] .num { border-color: var(--accent); color: var(--accent); }
+.pastille[data-statut="sans_objet"] { opacity: .6; }
+.pastille[data-statut="sans_objet"] .num { border-style: dashed; }
+.pastille[aria-current="step"] { background: var(--info-bg); border-color: var(--accent); }
+.pastille[aria-current="step"] .num { border-color: var(--accent); color: var(--accent); }
+.pastille[aria-current="step"][data-statut="faite"] .num { color: var(--panel); }
+@media (max-width: 760px) {
+  .pastille { justify-content: center; padding: 2px; min-height: 44px; }
+  .pastille .court { display: none; }
+  .pastille .num { width: 32px; height: 32px; }
+}
+
+section.bloc { scroll-margin-top: 110px; }
+section.bloc h2 { scroll-margin-top: 110px; }
+.tete-etape { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
+.tete-etape h2:focus { outline: none; }
+.corps-etape { display: grid; gap: 16px; min-width: 0; }
+.corps-etape[hidden], .resume-etape[hidden] { display: none; }
+.resume-etape { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; padding: 12px 14px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); }
+.pied-etape { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; padding-top: 4px; }
+.btn.lien { background: none; border: 0; padding: 10px 4px; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; font-weight: 600; }
+.btn.lien:hover { color: var(--ink); }
+.btn.lien.reinit { margin-left: auto; }
+.btn.lien.danger-btn { color: var(--bad); }
+.checklist-etape .controles { gap: 2px; }
+.checklist-etape .controles li::before { content: none; }
+.checklist-etape label { display: flex; gap: 10px; align-items: center; min-height: 32px; }
+.exemples ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 8px; }
+.exemples li { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; }
+.ledo-mini { display: inline-block; width: 22px; height: 26px; vertical-align: -7px; margin-right: 6px; }
+.ledo-mini svg { width: 100%; height: 100%; }
+.lexique summary { font-weight: 600; color: var(--accent); }
+.lexique dl { margin: 12px 0 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 10px 20px; }
+.lexique dt { font-weight: 700; }
+.lexique dd { margin: 2px 0 0; color: var(--muted); font-size: .95rem; }
+.bandeau { flex-wrap: wrap; justify-content: space-between; }
+.bandeau .case { flex: 1 1 280px; }
+.nom-fichier-cnc { display: block; font: 400 .74rem/1.3 var(--f-mono); color: var(--muted); overflow-wrap: anywhere; white-space: normal; margin-top: 4px; }
+.btn-fichier-cnc { text-align: left; white-space: normal; }
+
+/* Cibles tactiles d'au moins 24 px (WCAG 2.2, 2.5.8) */
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 2px; flex: none; accent-color: var(--accent); }
+.choix-mode input, .option input { width: 100%; height: 100%; margin: 0; }
+summary { min-height: 28px; padding-block: 4px; cursor: pointer; }
+.puce a, a.puce { min-height: 24px; }
+
+/* Dessin agrandi */
+.agrandir { justify-self: start; }
+dialog.fenetre-zoom { width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 10px; border: 0; background: var(--panel); color: var(--ink); display: grid; grid-template-rows: auto auto 1fr; gap: 6px; }
+dialog.fenetre-zoom:not([open]) { display: none; }
+.zoom-tete { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.zoom-zone { min-height: 0; overflow: hidden; touch-action: none; border: 1px solid var(--line); border-radius: 6px; background: #fff; cursor: grab; }
+.zoom-zone svg { width: 100%; height: 100%; display: block; }
+.lien-fournisseur { display: inline-block; padding-block: 4px; min-height: 24px; }
+details.redemander > summary { font-weight: 600; color: var(--accent); }

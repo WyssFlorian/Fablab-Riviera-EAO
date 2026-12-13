@@ -1,6 +1,6 @@
 // Étape 6 « Montage et tests » (phase 3d, « go » de Florian le 11.12.2026).
 // Ordre de soudure des pièces basses aux plus hautes, câblage des pièces par fils, contrôles au multimètre
-// avant la première mise sous tension, validation obligatoire par un membre expérimenté pour le 230 V,
+// avant la première mise sous tension, validation obligatoire par un·e membre expérimenté·e pour le 230 V,
 // première mise sous tension, tests des fonctions, sortie de stock confirmée (file privée → projet Inventaire).
 import type { Composant, Projet } from "./projet.ts";
 import { composantsCarte, composantsPlaces, estAlim, estDeporte, netsSecteur, raccordsFils, type PastillePlacee } from "./carte.ts";
@@ -258,7 +258,7 @@ export function controlesAvantTension(p: Projet): Controle[] {
 
 export const PREFIXE_VALIDATION = "Validation 230 V avant la première mise sous tension :";
 
-/** Nom et date du membre expérimenté qui a contrôlé le 230 V, s'il y en a un. */
+/** Nom et date du ou de la membre expérimenté·e qui a contrôlé le 230 V, s'il y en a un. */
 export function validation230(p: Projet): string | undefined {
   return p.verifications.find((v) => v.etape === "montage" && v.statut === "ok" && v.message.startsWith(PREFIXE_VALIDATION))?.message.slice(PREFIXE_VALIDATION.length).trim();
 }
@@ -271,10 +271,10 @@ export function enregistrerValidation230(p: Projet, membre: string, date = new D
   p.historique.push({ date: date.toISOString(), etape: "montage", action: `Contrôle 230 V validé par ${nom}`, par: "membre" });
 }
 
-/** Tous les contrôles cochés (et, pour le 230 V, validés par un membre expérimenté) : la mise sous tension peut commencer. */
+/** Tous les contrôles cochés (et, pour le 230 V, validés par un·e membre expérimenté·e) : la mise sous tension peut commencer. */
 export function pretPourTension(p: Projet): { pret: boolean; manque: string[] } {
   const manque = controlesAvantTension(p).filter((c) => !estCoche(p, c.libelle, "montage")).map((c) => c.libelle);
-  if (concerneSecteur(p) && !validation230(p)) manque.push("Contrôle du 230 V par un membre expérimenté");
+  if (concerneSecteur(p) && !validation230(p)) manque.push("Contrôle du 230 V par un·e membre expérimenté·e");
   return { pret: !manque.length, manque };
 }
 
@@ -392,7 +392,7 @@ export function construireInviteDepannage(p: Projet, symptome: string): string {
   return [
     "Tu aides un·e membre du Fablab-Riviera (Suisse romande) à dépanner une carte électronique qu'il ou elle vient de souder (composants traversants, carte gravée à la CNC).",
     "Réponds en français de Suisse romande, au tutoiement, en écriture inclusive avec le point médian. Sois concret : une liste courte de vérifications à faire au multimètre ou à l'œil, de la plus probable à la moins probable, avec les points de mesure (repère.broche).",
-    "Ne propose jamais de travailler sous tension sur une partie 230 V : carte débranchée, et contrôle par un membre expérimenté. Si une pièce a chauffé ou senti le brûlé, dis d'abord de tout débrancher.",
+    "Ne propose jamais de travailler sous tension sur une partie 230 V : carte débranchée, et contrôle par un·e membre expérimenté·e. Si une pièce a chauffé ou senti le brûlé, dis d'abord de tout débrancher.",
     "Marque « à confirmer » ce dont tu n'es pas sûr·e. Pas de bloc JSON : du texte simple.",
     "",
     `Projet : ${p.meta.titre}`,

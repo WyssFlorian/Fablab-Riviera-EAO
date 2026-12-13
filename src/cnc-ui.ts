@@ -4,7 +4,7 @@ import { listeAVerifier } from "./a-verifier-ui.ts";
 import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { composantsCarte } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
-import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
+import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, libelleFichierCnc, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
 import { cocher, estCoche } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
@@ -144,7 +144,7 @@ export class CNC {
           ${fichiers
             .map(
               (x, i) => `<li>
-              <div class="ligne"><button class="btn discret" type="button" data-fichier-cnc="${i}">${echapper(x.nom)}</button>
+              <div class="ligne"><button class="btn discret btn-fichier-cnc" type="button" data-fichier-cnc="${i}">${echapper(libelleFichierCnc(x.nom))}<span class="nom-fichier-cnc">${echapper(x.nom)}</span></button>
               <button class="btn discret" type="button" data-voir="${i}" aria-pressed="${i === this.choisi}">${i === this.choisi ? "Affiché" : "Voir les trajets"}</button></div>
               <p class="note"><b>${echapper(x.outil)}</b> · environ ${Math.max(1, Math.round(dureeMinutes(x.contenu)))} min. ${echapper(x.consigne)}</p></li>`,
             )
@@ -223,3 +223,4 @@ export class CNC {
     );
   }
 }
+

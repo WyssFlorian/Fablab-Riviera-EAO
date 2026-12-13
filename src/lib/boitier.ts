@@ -881,7 +881,7 @@ export function alertesBoitier(p: Projet): string[] {
   for (const o of ouv) {
     if (o.sortie === "encoche" && !PAROIS.includes(o.face)) res.push(`« ${o.nom} » : une encoche se fait en haut d'une paroi ; choisis une face avant, arrière ou un côté.`);
     if (o.sortie && !SORTIES_230V.includes(o.sortie) && sortieSecteur(p, o)) res.push(`« ${o.nom} » : câble 230 V, mets un presse-étoupe ou une prise secteur (mâle en entrée, femelle en sortie), pas d'encoche ni de connecteur qui n'est pas prévu pour le secteur.`);
-    if (estPrise(o.sortie)) res.push(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un membre expérimenté avant la première mise sous tension.`);
+    if (estPrise(o.sortie)) res.push(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un·e membre expérimenté·e avant la première mise sous tension.`);
     if (estEncoche(o) && !chicane(p, k, o).length) res.push(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
   }
   const modele = modeleForme(b);
@@ -894,7 +894,7 @@ export function alertesBoitier(p: Projet): string[] {
     const coins: P2[] = [[o.x_mm - l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm + h / 2], [o.x_mm - l / 2, o.y_mm + h / 2]];
     if (coins.some(([x, y]) => !dansContour(k.plan, k.R, Math.min(x, k.Lo - x), Math.min(y, k.Wo - y), d))) res.push(`« ${o.nom} » touche le bord ${k.plan === "pans" ? "d'un pan coupé" : "arrondi"} du ${o.face === "dessus" ? "dessus" : "fond"} : rapproche-la du centre.`);
   }
-  if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un membre expérimenté avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
+  if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un·e membre expérimenté·e avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
   if (modele === "libre") res.push("Forme particulière que la page ne sait pas encore dessiner : elle part d'une boîte simple. Télécharge le boîtier modifiable (STEP ou STL) et adapte-le dans Fusion 360, FreeCAD ou Tinkercad, avec un·e membre si besoin (à confirmer).");
   if (modele === "galet") res.push("Galet : le couvercle bombé s'imprime à l'envers sans support (pente de 45° au plus) ; la façade du dessus reste plate là où sont les ouvertures. Rendu en marches de 0,6 mm, à poncer ou lisser si tu veux (à confirmer).");
   if (modele === "pupitre" && k.socle) res.push(`Pupitre : socle incliné à ${k.socle.angle}° imprimé à part, face plate sur le plateau, puis collé sous le fond (à confirmer).`);
@@ -1411,7 +1411,7 @@ export function controlesBoitier(p: Projet): string[] {
     "Inserts laiton posés au fer à souder, droits et affleurants",
     "Carte posée sur ses appuis, couvercle vissé : la carte ne bouge pas et tout se démonte",
   ];
-  if (netsSecteur(p).size) res.push("Boîtier 230 V fermé, aucune partie sous tension accessible, contrôlé par un membre expérimenté");
+  if (netsSecteur(p).size) res.push("Boîtier 230 V fermé, aucune partie sous tension accessible, contrôlé par un·e membre expérimenté·e");
   return res;
 }
 
