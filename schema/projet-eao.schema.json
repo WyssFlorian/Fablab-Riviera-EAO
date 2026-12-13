@@ -99,6 +99,7 @@
           "reference": { "type": "string", "maxLength": 80 },
           "dimensions": { "$ref": "#/definitions/dimensions" },
           "montage": { "$ref": "#/definitions/montage" },
+          "facade": { "$ref": "#/definitions/facade" },
           "commande": {
             "description": "Pièce commandée : le lien reste dans le projet et la file privée, jamais dans l'inventaire public.",
             "type": "object",
@@ -456,6 +457,27 @@
         "pas_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "entraxe_rangees_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
         "diametre_percage_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 }
+      }
+    },
+    "facade": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "decoupe_diametre_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "decoupe_largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "decoupe_hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "axe_diametre_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "axe_longueur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "ecrou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "panneau_max_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "hauteur_carte_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "profondeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "module_largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "module_hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "fixation_entraxe_x_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "fixation_entraxe_y_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "fixation_trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+        "filetage": { "type": "string", "maxLength": 20 }
       }
     },
     "montage": {

@@ -296,3 +296,14 @@ test("compléments : sortie de stock (étape 6) seulement sur une fiche existant
   assert.equal(typeof lireComplement({ inventaire_id: "x", nom: "Pièce", sortie: 0 }), "string");
   assert.equal(typeof lireComplement({ inventaire_id: "x", nom: "Pièce", sortie: 1.5 }), "string");
 });
+
+test("compléments : cotes de façade contrôlées (nombres en mm, filetage court)", async () => {
+  const e = env({ QUOTAS: new FauxKVListe() as unknown as KVNamespace });
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", facade: { decoupe_diametre_mm: -1 } }] }), e)).status, 400);
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", facade: { vendeur: 3 } }] }), e)).status, 400);
+  assert.equal((await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "X", facade: { filetage: "<b>" } }] }), e)).status, 400);
+  const ok = await relais.fetch(compl("POST", "/complements", { complements: [{ nom: "Potentiomètre", inventaire_id: "t3-1", facade: { decoupe_diametre_mm: 7.4, profondeur_mm: 19, filetage: "M7 × 0,75" } }] }), e);
+  assert.equal(ok.status, 200);
+  const j = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
+  assert.deepEqual(j.depots[0]!.complements[0]!.facade, { decoupe_diametre_mm: 7.4, profondeur_mm: 19, filetage: "M7 × 0,75" });
+});

@@ -2,6 +2,7 @@
 // Tout fonctionne sans IA : la recherche dans l'inventaire est locale.
 import { type Composant, type Dimensions, type Montage, type Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
+import { lireFacade, type CotesFacade } from "./facade.ts";
 
 /** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
 export interface FicheInventaire {
@@ -23,6 +24,8 @@ export interface FicheInventaire {
   dimensions?: Dimensions;
   /** Points de montage électriques (broches, connecteurs) et trous de fixation, en mm (repris par le projet Inventaire). */
   montage?: Montage;
+  /** Cotes de façade (pièce qui sort du boîtier : découpe, axe, profondeur…), en mm (format convenu avec le projet Inventaire). */
+  facade?: CotesFacade;
   /** Pièce que chacun peut prendre sans demander, même dans un tiroir privé (Florian l'a autorisé pour cette fiche). */
   libre_service?: true;
   /** Petite image de repère (bagues, code, boîtier), dessinée par `npm run vignettes` : la fiche technique fait foi. */
@@ -263,6 +266,8 @@ export function reduireInventaire(
     // Points de montage encore incertains (montage_a_verifier dans la source) : pas publiés.
     const montage = o.montage_a_verifier === true ? undefined : lireMontage(o.montage);
     if (montage) fiche.montage = montage;
+    const facade = lireFacade(o.facade);
+    if (facade) fiche.facade = facade;
     const vignette = lireVignette(o.vignette);
     if (vignette) fiche.vignette = vignette;
     if (o.libre_service === true) fiche.libre_service = true;

@@ -168,3 +168,28 @@ test("étape 8 : le galet du témoin LED se ferme par clips, le membre peut choi
   await expect(b).toContainText("4 inserts laiton");
   await sansDebord(page);
 });
+
+test("fiche de façade : dessin technique coté dans « Compléter », la cote saisie efface l'orange", async ({ page }) => {
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
+  const b = page.locator("#boitier");
+  const liste = b.locator("#boitier-esquisse .a-verifier-liste");
+  await expect(liste).toContainText("cotes de façade à compléter");
+  await liste.getByRole("link", { name: "Compléter la fiche de RV1" }).click();
+  const fen = page.locator("dialog.fenetre-complement");
+  await expect(fen).toBeVisible();
+  const dessin = fen.locator("svg.dessin-facade");
+  await expect(dessin).toBeVisible();
+  await expect(dessin).toContainText("Vue de face");
+  await expect(dessin.locator('[data-cote="decoupe_diametre_mm"]')).toHaveClass(/a-confirmer/);
+  await expect(fen.locator('[data-facade="decoupe_diametre_mm"]')).toHaveAttribute("placeholder", "≈ 7.2");
+  await fen.locator('[data-facade="decoupe_diametre_mm"]').fill("7.4");
+  await fen.locator('[data-facade="profondeur_mm"]').fill("19");
+  await expect(dessin.locator('[data-cote="decoupe_diametre_mm"]')).toHaveClass(/connue/);
+  await expect(dessin.locator('[data-cote="decoupe_diametre_mm"]')).toContainText("7,4");
+  const debord = await fen.evaluate((d) => d.scrollWidth - d.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+  await fen.locator('[data-r="enregistrer"]').click();
+  await expect(fen).toBeHidden();
+  await expect(liste.getByRole("link", { name: "Compléter la fiche de RV1" })).toHaveCount(0);
+  await sansDebord(page);
+});
