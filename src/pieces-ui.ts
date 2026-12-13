@@ -49,7 +49,7 @@ import {
   lireReponseLien,
   type ComplementStock,
 } from "./lib/complements.ts";
-import { deposerComplements } from "./lib/relais.ts";
+import { NOTE_SANS_RELAIS, libelleEnvoi, merciTransmission, sansRelais, transmettreComplements } from "./lib/transmission.ts";
 import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur, nomGenre, plusProches, texteCommande, valeursACommander, type Combinaison } from "./lib/valeurs.ts";
 import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
@@ -174,14 +174,14 @@ export class Pieces {
     let place: { x: number; y: number } | null = null;
     const envoyer = async (x: ComplementStock, merci: string) => {
       etat.textContent = "Envoi…";
-      const err = await deposerComplements([x]);
-      if (err) {
-        etat.textContent = err;
+      const t = await transmettreComplements([x], "Fablab-Riviera-signalement-stock");
+      if (t.erreur) {
+        etat.textContent = t.erreur;
         return;
       }
       retenirComplements([x]);
       appliquerComplements(this.fiches, [x]);
-      etat.textContent = merci;
+      etat.textContent = t.fichier ? `${merciTransmission(t, merci)}` : merci;
     };
     const titre = () => this.lien.projet()?.meta.titre ?? "Recherche dans l'inventaire";
     img.addEventListener("click", (ev) => {
@@ -390,7 +390,8 @@ export class Pieces {
       ${points.length ? `<div><h4>À vérifier avec un·e animateur·ice</h4><ul class="liste a-verifier">${points.map((v) => `<li>${echapper(v.message)}</li>`).join("")}</ul></div>` : ""}
       ${complements.length ? `<div class="complements-stock"><h4>Compléments pour le stock du Fablab (${complements.length})</h4>
         <p class="note explication">Ce que tu as complété ou commandé est envoyé dans une file privée. Un·e animateur·ice le reprend dans l'inventaire : la prochaine personne n'aura pas à le saisir. Les liens de commande restent privés.</p>
-        <div class="ligne"><button class="btn" type="button" data-r="envoyer-complements">Envoyer au stock</button><button class="btn discret" type="button" data-r="telecharger-complements">Télécharger le fichier</button></div>
+        ${sansRelais() ? `<p class="message avertissement">${echapper(NOTE_SANS_RELAIS)}</p>` : ""}
+        <div class="ligne"><button class="btn" type="button" data-r="envoyer-complements">${libelleEnvoi("Envoyer au stock")}</button>${sansRelais() ? "" : `<button class="btn discret" type="button" data-r="telecharger-complements">Télécharger le fichier</button>`}</div>
         <p class="note" data-r="etat-complements" aria-live="polite"></p></div>` : ""}
       <div><h4>Contrôles avant de passer au schéma</h4><ul class="verifs">${controlerPieces(p)
         .map((x) => `<li class="${x.ok ? "ok" : ""}"><span aria-hidden="true">${x.ok ? "✓" : "☐"}</span> ${echapper(x.libelle)}<span class="sr">${x.ok ? " : fait" : " : à faire"}</span></li>`)
@@ -400,14 +401,14 @@ export class Pieces {
     const etatC = zone.querySelector<HTMLElement>('[data-r="etat-complements"]');
     zone.querySelector('[data-r="envoyer-complements"]')?.addEventListener("click", async () => {
       etatC!.textContent = "Envoi…";
-      const err = await deposerComplements(complements);
-      if (err) {
-        etatC!.textContent = err;
+      const t = await transmettreComplements(complements, "Fablab-Riviera-complements-stock");
+      if (t.erreur) {
+        etatC!.textContent = t.erreur;
         return;
       }
       retenirComplements(complements);
       appliquerComplements(this.fiches, complements);
-      etatC!.textContent = `Envoyé : ${complements.length} complément${complements.length > 1 ? "s" : ""}. Merci !`;
+      etatC!.textContent = merciTransmission(t, `Envoyé : ${complements.length} complément${complements.length > 1 ? "s" : ""}. Merci !`);
     });
     zone.querySelector('[data-r="telecharger-complements"]')?.addEventListener("click", async () => {
       const err = await enregistrerFichier(`Fablab-Riviera-complements-stock-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({ complements }, null, 2), "application/json");
@@ -733,7 +734,8 @@ export class Pieces {
           ).join("")}</div>
           <label class="champ large"><span>Remarque</span><textarea data-a="remarque" rows="2" maxlength="300"></textarea></label>
         </fieldset>
-        <div class="ligne"><button class="btn" type="button" data-r="envoyer">Envoyer au stock</button><button class="btn discret" type="button" data-r="telecharger">Télécharger le fichier</button></div>
+        ${sansRelais() ? `<p class="message avertissement">${echapper(NOTE_SANS_RELAIS)}</p>` : ""}
+        <div class="ligne"><button class="btn" type="button" data-r="envoyer">${libelleEnvoi("Envoyer au stock")}</button>${sansRelais() ? "" : `<button class="btn discret" type="button" data-r="telecharger">Télécharger le fichier</button>`}</div>
         <div class="messages" data-r="msg" aria-live="polite"></div>
       </div>`;
     document.body.append(fen);
@@ -781,13 +783,13 @@ export class Pieces {
         return;
       }
       msg.innerHTML = `<div class="message">Envoi…</div>`;
-      const err = await deposerComplements([r.complement]);
-      if (err) {
-        msg.innerHTML = `<div class="message avertissement">${echapper(err)} Tu peux télécharger le fichier et le transmettre à un·e animateur·ice.</div>`;
+      const tr = await transmettreComplements([r.complement], "Fablab-Riviera-ajout-stock");
+      if (tr.erreur) {
+        msg.innerHTML = `<div class="message avertissement">${echapper(tr.erreur)} Tu peux télécharger le fichier et le transmettre à un·e animateur·ice.</div>`;
         return;
       }
       retenirComplements([r.complement]);
-      msg.innerHTML = `<div class="message succes">Merci : « ${echapper(r.complement.nom)} » est envoyé. Il apparaîtra dans l'inventaire après validation.</div>`;
+      msg.innerHTML = `<div class="message succes">${echapper(merciTransmission(tr, `Merci : « ${r.complement.nom} » est envoyé. Il apparaîtra dans l'inventaire après validation.`))}</div>`;
       fen.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-a], [data-dim]").forEach((i) => (i.value = ""));
       proposees.clear();
       noteCotes.textContent = "";

@@ -37,22 +37,46 @@ test("retrait des pièces du stock : bouton après la recherche de pièces et ap
   for (const id of ["#retrait-pieces", "#retrait-montage"]) {
     const r = page.locator(id);
     await expect(r).toContainText("Retrait des pièces du stock");
-    await expect(r.getByRole("button", { name: "Confirmer le retrait des pièces du stock" })).toBeVisible();
+    // version sans relais (comme l'artefact) : le retrait se confirme en téléchargeant le fichier à transmettre
+    await expect(r.getByRole("button", { name: "Confirmer le retrait et télécharger le fichier" })).toBeVisible();
+    await expect(r).toContainText("rien ne part tout seul vers l'inventaire");
     await expect(r.locator("input[data-sortie]").first()).toHaveValue(/^[1-9]/);
   }
   // les deux panneaux suivent la liste de l'étape 2 : même nombre de lignes
   await expect(page.locator("#retrait-montage input[data-sortie]")).toHaveCount(await page.locator("#retrait-pieces input[data-sortie]").count());
+  // le fichier téléchargé vaut confirmation : le retrait est compté dans le projet
+  const r = page.locator("#retrait-pieces");
+  const [dl] = await Promise.all([page.waitForEvent("download"), r.getByRole("button", { name: "Confirmer le retrait et télécharger le fichier" }).click()]);
+  expect(dl.suggestedFilename()).toMatch(/^Fablab-Riviera-retrait-stock-\d{4}-\d{2}-\d{2}\.json$/);
+  await expect(page.locator("#retrait-pieces")).toContainText("transmets-le maintenant");
   await sansDebord(page);
 });
 
-test("un exemple ouvert ne propose aucun retrait du stock", async ({ page }) => {
+test("un exemple ne retire rien du stock, sauf avec une double confirmation", async ({ page }) => {
   await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   for (const id of ["#retrait-pieces", "#retrait-montage"]) {
     const r = page.locator(id);
     await expect(r).toContainText("Projet d'exemple : aucune pièce n'est retirée du stock");
-    await expect(r.getByRole("button", { name: "Confirmer le retrait des pièces du stock" })).toHaveCount(0);
+    await expect(r.locator('[data-r="envoyer-sortie"]')).toBeHidden();
   }
   await expect(page.locator('[data-pastille="montage"]')).toHaveAttribute("data-statut", "faite");
+  // Florian (13.12.2026) : un retrait reste possible dans un exemple, avec une double confirmation
+  let envois = 0;
+  await page.route(/\/complements$/, (r) => {
+    envois++;
+    return r.fulfill({ status: 200, contentType: "application/json", body: '{"ok":true}' });
+  });
+  const r = page.locator("#retrait-pieces");
+  await r.locator("summary").click();
+  const bouton = r.locator('[data-r="envoyer-sortie"]');
+  await expect(bouton).toBeDisabled();
+  await r.locator('[data-r="confirme-exemple"]').check();
+  await expect(bouton).toBeEnabled();
+  await bouton.click();
+  await expect(bouton).toContainText("seconde confirmation");
+  await expect(r.locator('[data-r="etat-sortie"]')).toContainText("clique encore une fois");
+  expect(envois).toBe(0);
+  await sansDebord(page);
 });
 
 test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de montage à l'étape 6", async ({ page }) => {
