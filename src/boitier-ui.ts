@@ -220,6 +220,26 @@ export class BoitierUI {
       </div>`;
   }
 
+  /** Fermeture du couvercle (Florian, 13.12.2026) : vis et inserts, ou clips quand le boîtier est trop petit pour les vis. */
+  private ligneFermeture(p: Projet, b: Boitier): string {
+    const k = cotes(p);
+    const texte =
+      k.fermeture === "clips"
+        ? `Couvercle fermé par <b>${k.clips.length} clips</b>${k.fermetureAuto ? " : le boîtier est trop petit pour les colonnes des vis" : ""}. Pour l'ouvrir, pousse chaque crochet par sa fenêtre avec un petit tournevis.`
+        : `Couvercle fermé par <b>4 vis</b> dans des inserts laiton, aux angles.`;
+    const choix = b.fermeture ?? "auto";
+    return `<div class="ligne fermeture-boitier">
+        <p class="note" data-r="fermeture">${texte}</p>
+        <label class="champ court avance"><span>Fermeture</span><select data-r="fermeture-choix">${[
+          ["auto", "Automatique"],
+          ["vis", "Vis et inserts"],
+          ["clips", "Clips"],
+        ]
+          .map(([v, nom]) => `<option value="${v}" ${v === choix ? "selected" : ""}>${nom}</option>`)
+          .join("")}</select></label>
+      </div>`;
+  }
+
   private partieForme(p: Projet, b: Boitier): string {
     const ins = b.insert?.vis ?? "M3";
     const conseil = matiereConseillee(p);
@@ -235,6 +255,7 @@ export class BoitierUI {
           <label class="champ court avance"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
           <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
         </div>
+        ${this.ligneFermeture(p, b)}
         <details class="reglages-boitier avance personnaliser"${ouvertEnConfirme()}><summary>Personnaliser : rayon, parois, inserts, pieds</summary>
           <div class="ligne grille-cotes">
             <label class="champ court"><span>Rayon des angles (mm)</span><input type="number" step="0.5" min="0" max="20" data-reglage="rayon_mm" value="${b.rayon_mm ?? 4}" /></label>
@@ -452,8 +473,13 @@ export class BoitierUI {
         <ul class="liste-simple">
           <li>${echapper(b.materiau ?? "PLA")}, couche de 0,2 mm, 3 périmètres, remplissage 20 %.</li>
           <li>Le fond s'imprime debout, le couvercle à l'envers (face extérieure sur le plateau) : sans support, sauf grandes ouvertures dans les parois.</li>
-          <li>Inserts laiton : pose-les au fer à souder, pointe dédiée, sans forcer ; laisse refroidir avant de visser.</li>
-          <li>Montage : patins sous le fond, carte posée sur ses 4 appuis, pièces de façade vissées au couvercle, couvercle vissé. Pour démonter, on dévisse le couvercle et la carte sort.</li>
+          ${
+            cotes(p).fermeture === "clips"
+              ? `<li>Clips : imprime d'abord un clip et sa fenêtre seuls pour vérifier le jeu ; les languettes plient vers l'intérieur, les crochets s'enclenchent dans les fenêtres des parois.</li>
+          <li>Montage : patins sous le fond, carte posée sur ses 4 appuis, pièces de façade vissées au couvercle, couvercle clipsé. Pour démonter, pousse chaque crochet par sa fenêtre avec un petit tournevis : le couvercle se soulève et la carte sort.</li>`
+              : `<li>Inserts laiton : pose-les au fer à souder, pointe dédiée, sans forcer ; laisse refroidir avant de visser.</li>
+          <li>Montage : patins sous le fond, carte posée sur ses 4 appuis, pièces de façade vissées au couvercle, couvercle vissé. Pour démonter, on dévisse le couvercle et la carte sort.</li>`
+          }
         </ul>
       </div>`;
   }
@@ -525,6 +551,15 @@ export class BoitierUI {
     q<HTMLSelectElement>('[data-r="modele-forme"]')?.addEventListener("change", (e) => {
       const b = initialiserBoitier(p);
       b.modele_forme = (e.target as HTMLSelectElement).value as ModeleForme;
+      reproposerOuvertures(p);
+      this.modifie();
+    });
+    q<HTMLSelectElement>('[data-r="fermeture-choix"]')?.addEventListener("change", (e) => {
+      const b = initialiserBoitier(p);
+      const v = (e.target as HTMLSelectElement).value as "auto" | "vis" | "clips";
+      if (v === "auto") delete b.fermeture;
+      else b.fermeture = v;
+      // la taille du boîtier change (colonnes des vis) : les ouvertures sont reproposées
       reproposerOuvertures(p);
       this.modifie();
     });

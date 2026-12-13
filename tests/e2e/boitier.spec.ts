@@ -156,3 +156,15 @@ test("instructions supplémentaires à la fin des étapes 2, 3, 4, 7 et 8", asyn
   await expect(s.locator("#dialogue-schema [data-r='invite']")).toHaveValue(/ajoute une LED témoin d'alimentation/);
   await sansDebord(page);
 });
+
+test("étape 8 : le galet du témoin LED se ferme par clips, le membre peut choisir les vis", async ({ page }) => {
+  await modeConfirme(page);
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
+  const b = page.locator("#boitier");
+  await expect(b.locator('[data-r="fermeture"]')).toContainText("2 clips");
+  await expect(b).toContainText("pousse chaque crochet par sa fenêtre");
+  await b.locator('[data-r="fermeture-choix"]').selectOption("vis");
+  await expect(b.locator('[data-r="fermeture"]')).toContainText("4 vis");
+  await expect(b).toContainText("4 inserts laiton");
+  await sansDebord(page);
+});

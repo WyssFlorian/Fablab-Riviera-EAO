@@ -408,8 +408,8 @@
         "forme": "rond",
         "largeur_mm": 6.2,
         "hauteur_mm": 6.2,
-        "x_mm": 26.6,
-        "y_mm": 12.5
+        "x_mm": 23.1,
+        "y_mm": 13
       },
       {
         "nom": "Sortie du câble du bornier J1",
@@ -418,7 +418,7 @@
         "forme": "rond",
         "largeur_mm": 12.5,
         "hauteur_mm": 12.5,
-        "x_mm": 36,
+        "x_mm": 30,
         "y_mm": 10,
         "sortie": "presse_etoupe",
         "cable_mm": 5
