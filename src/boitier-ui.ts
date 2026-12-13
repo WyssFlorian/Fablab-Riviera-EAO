@@ -1,4 +1,5 @@
 // Interface de l'étape 8 : boîtier imprimé en 3D (ou du commerce) pour la carte montée.
+import { ouvertEnConfirme } from "./mode-ui.ts";
 import type { Projet } from "./lib/projet.ts";
 import { estCoche } from "./lib/schema.ts";
 import {
@@ -129,7 +130,7 @@ export class BoitierUI {
     parties.push(`
       <div class="panneau" id="boitier-choix">
         <h3>1. Imprimer ou acheter ?</h3>
-        <p class="note">Un boîtier imprimé est fait sur mesure : la page le dessine d'après ta carte montée. Un boîtier du commerce est plus rapide si tu en trouves un à la bonne taille ; tu perces ensuite les ouvertures toi-même.</p>
+        <p class="note explication">Un boîtier imprimé est fait sur mesure : la page le dessine d'après ta carte montée. Un boîtier du commerce est plus rapide si tu en trouves un à la bonne taille ; tu perces ensuite les ouvertures toi-même.</p>
         <div class="ligne">
           <label class="choix"><input type="radio" name="boitier-choix" value="imprime" ${choix === "imprime" ? "checked" : ""}> Imprimer en 3D</label>
           <label class="choix"><input type="radio" name="boitier-choix" value="commerce" ${choix === "commerce" ? "checked" : ""}> Acheter un boîtier du commerce</label>
@@ -210,7 +211,7 @@ export class BoitierUI {
       <div class="panneau" id="boitier-commerce">
         <h3>3. Boîtier du commerce</h3>
         <p>Cherche un boîtier dont l'<b>intérieur</b> fait au moins <b>${d.L} × ${d.W} × ${d.H} mm</b> (longueur × largeur × hauteur), en ABS ou en aluminium, avec un couvercle vissé.</p>
-        <p class="note">Ajoute la place des pièces de façade (écran, boutons) sous le couvercle si elles passent au-dessus de la carte. Pour fixer la carte : entretoises adhésives ou à visser (à confirmer selon le boîtier).</p>
+        <p class="note explication">Ajoute la place des pièces de façade (écran, boutons) sous le couvercle si elles passent au-dessus de la carte. Pour fixer la carte : entretoises adhésives ou à visser (à confirmer selon le boîtier).</p>
         <div class="ligne">
           <label class="champ"><span>Référence du boîtier</span><input type="text" data-commerce="reference" value="${echapper(b.commerce?.reference ?? "")}" maxlength="120" /></label>
           <label class="champ"><span>Lien de l'article</span><input type="url" data-commerce="lien" value="${echapper(b.commerce?.lien ?? "")}" placeholder="https://" /></label>
@@ -231,10 +232,10 @@ export class BoitierUI {
         </div>
         ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label>${this.choixModele(p, b)}` : ""}
         <div class="ligne matiere-boitier">
-          <label class="champ court"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
+          <label class="champ court avance"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
           <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
         </div>
-        <details class="reglages-boitier"><summary>Réglages (rayon, parois, inserts, pieds)</summary>
+        <details class="reglages-boitier avance personnaliser"${ouvertEnConfirme()}><summary>Personnaliser : rayon, parois, inserts, pieds</summary>
           <div class="ligne grille-cotes">
             <label class="champ court"><span>Rayon des angles (mm)</span><input type="number" step="0.5" min="0" max="20" data-reglage="rayon_mm" value="${b.rayon_mm ?? 4}" /></label>
             <label class="champ court"><span>Épaisseur des parois (mm)</span><input type="number" step="0.2" min="1.2" max="5" data-reglage="paroi_mm" value="${b.paroi_mm ?? 2}" /></label>
@@ -244,7 +245,7 @@ export class BoitierUI {
             <label class="champ court"><span>Trou de l'insert (mm)</span><input type="number" step="0.1" min="1" max="8" data-insert="trou_mm" value="${b.insert?.trou_mm ?? INSERTS[ins].trou_mm}" /></label>
             <label class="champ court"><span>Pieds</span><select data-r="pieds"><option value="patins" ${b.pieds !== "aucun" ? "selected" : ""}>Logements de patins Ø 10</option><option value="aucun" ${b.pieds === "aucun" ? "selected" : ""}>Aucun</option></select></label>
           </div>
-          <p class="note">Insert laiton : trou conseillé par le fabricant de l'insert, à confirmer avec ceux du Fablab (un essai sur un coin imprimé seul évite de rater tout le boîtier).</p>
+          <p class="note explication">Insert laiton : trou conseillé par le fabricant de l'insert, à confirmer avec ceux du Fablab (un essai sur un coin imprimé seul évite de rater tout le boîtier).</p>
         </details>
       </div>`;
   }
@@ -260,15 +261,15 @@ export class BoitierUI {
       <div class="panneau" id="boitier-esquisse">
         <h3>4. Esquisse : place les ouvertures</h3>
         <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.zHaut)} mm</b>${k.socle ? `, sur un socle incliné à ${k.socle.angle}°` : ""} (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>
-        <p class="note">Fais glisser une ouverture avec la souris ou le doigt, ou change ses cotes dans le tableau (centre de l'ouverture, mm, face vue de l'extérieur depuis son coin bas gauche). Pointillés : la carte ; ronds gris : les vis du couvercle ; zone hachurée : interdite.</p>
+        <p class="note">Fais glisser une ouverture avec la souris ou le doigt<span class="avance">, ou change ses cotes dans le tableau (centre de l'ouverture, mm, face vue de l'extérieur depuis son coin bas gauche)</span>. Pointillés : la carte ; ronds gris : les vis du couvercle ; zone hachurée : interdite.</p>
         ${this.outilsEsquisse(ouv)}
         <div class="faces-boitier">${faces.map((f) => this.dessinFace(p, k, b, f.id, f.nom)).join("")}</div>
-        <div class="defile-tableau"><table class="sortie ouvertures-boitier">
+        <div class="defile-tableau avance"><table class="sortie ouvertures-boitier">
           <thead><tr><th>Ouverture</th><th>Face</th><th>Forme</th><th>Sortie de câble</th><th>Câble Ø</th><th>Largeur</th><th>Hauteur</th><th>X</th><th>Y</th><th></th></tr></thead>
           <tbody>${ouv.map((o, i) => this.ligneOuverture(o, i, aVerifier.has(i))).join("")}</tbody>
         </table></div>
         <div class="ligne">
-          <button class="btn discret" type="button" data-r="ajouter-ouverture">Ajouter une ouverture</button>
+          <button class="btn discret avance" type="button" data-r="ajouter-ouverture">Ajouter une ouverture</button>
           <button class="btn discret" type="button" data-r="reproposer">Reproposer les ouvertures</button>
         </div>
         ${this.partieReagencer(p)}
@@ -285,7 +286,7 @@ export class BoitierUI {
     const fait = this.bilanReagencement;
     return `<div class="reagencer">
       <h4>La carte suit le boîtier</h4>
-      <p class="note">Une fois les prises et les ouvertures placées, la page peut replacer les pièces de la carte pour qu'elles tombent sous leurs ouvertures : prises au bord, tournées vers leur paroi ; LED, afficheurs et boutons soudés sous leur trou ; borniers près des pièces posées par fils. La carte est ensuite re-routée, et la gravure (étape 5) et le montage (étape 6) sont à refaire.</p>
+      <p class="note explication">Une fois les prises et les ouvertures placées, la page peut replacer les pièces de la carte pour qu'elles tombent sous leurs ouvertures : prises au bord, tournées vers leur paroi ; LED, afficheurs et boutons soudés sous leur trou ; borniers près des pièces posées par fils. La carte est ensuite re-routée, et la gravure (étape 5) et le montage (étape 6) sont à refaire.</p>
       ${
         this.confirmerReagencer
           ? `<div class="message avertissement">Si ta carte est déjà gravée ou soudée, ne fais pas ça : la page refait la carte (placement, pistes, ponts, G-code, ordre de montage). Les cases cochées des étapes 5 et 6 sont décochées.</div>
@@ -299,7 +300,7 @@ export class BoitierUI {
   private outilsEsquisse(ouv: Ouverture[]): string {
     const choisies = this.selection.filter((i) => ouv[i]);
     const nom = choisies.length === 1 ? `« ${echapper(ouv[choisies[0]!]!.nom)} »` : `${choisies.length} ouvertures (sur la première)`;
-    return `<div class="outils-esquisse">
+    return `<div class="outils-esquisse avance">
       <label class="champ-court"><span>Grille</span><select data-r="pas">${PAS_GRILLE.map((x) => `<option value="${x}" ${x === this.pas ? "selected" : ""}>${n1(x)} mm</option>`).join("")}</select></label>
       <label class="choix"><input type="checkbox" data-r="aimant" ${this.aimant ? "checked" : ""}> Magnétisme (centres et bords des autres ouvertures, milieu de la face)</label>
       <div class="aligner" role="group" aria-label="Aligner">
@@ -388,7 +389,7 @@ export class BoitierUI {
     const v = vueComposants(p);
     const nb = v.collisions.length;
     const tete = `<h3>5. Composants dans le boîtier</h3>
-        <p class="note">Une fois les prises et les ouvertures placées, regarde la carte, ses pièces, les pièces du couvercle et des parois, et les fils, pour repérer ce qui se touche. Volumes estimés (à confirmer au pied à coulisse).</p>`;
+        <p class="note explication">Une fois les prises et les ouvertures placées, regarde la carte, ses pièces, les pièces du couvercle et des parois, et les fils, pour repérer ce qui se touche. Volumes estimés (à confirmer au pied à coulisse).</p>`;
     if (!this.vueComp)
       return `<div class="panneau" id="boitier-composants">${tete}
         <p>${nb ? `<b class="texte-alerte">${nb} collision${nb > 1 ? "s" : ""} détectée${nb > 1 ? "s" : ""}.</b> ` : "Aucune collision détectée. "}${v.fils.length} fil${v.fils.length > 1 ? "s" : ""} à préparer.</p>

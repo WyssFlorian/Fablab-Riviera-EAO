@@ -18,6 +18,7 @@ import { appliquerSecuriteSecteur } from "./lib/pre-etude.ts";
 import { etatsEtapes, etapeCourante, LIBELLES_ETAT, type EtatEtape } from "./lib/etapes.ts";
 import { cocher, estCoche } from "./lib/schema.ts";
 import { brancherAgrandir } from "./zoom-ui.ts";
+import { prochaineAction } from "./lib/accompagnement.ts";
 import { LEXIQUE } from "./lexique.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
@@ -121,6 +122,7 @@ function sectionEtape(m: (typeof MODULES)[number]): string {
           <ul class="controles">${m.controles.map((c) => `<li><label><input type="checkbox" data-controle="${echapper(c)}" data-etape-controle="${m.id}" /> ${echapper(c)}</label></li>`).join("")}</ul>
         </div>
         ${aide(m.id)}
+        <div class="guide-etape" data-guide="${m.id}" role="status" hidden></div>
         <div id="${m.id}"></div>
         <div class="pied-etape">
           ${suivante ? `<button class="btn" type="button" data-suivante="${suivante.id}">Étape suivante : ${echapper(suivante.titre)}</button>` : `<p class="note">C'est la dernière étape. Bravo pour ta carte !</p>`}
@@ -251,9 +253,36 @@ function rendreEtat(): void {
       c.checked = Boolean(projet && estCoche(projet, `Check-list : ${c.dataset.controle}`, m.id));
     }
   }
+  rendreGuide(courante);
   const actuelle = document.getElementById("etape-actuelle");
   const mc = MODULES.find((m) => m.id === courante)!;
   if (actuelle) actuelle.textContent = projet ? `Étape ${mc.numero} sur ${MODULES.length} · ${mc.titre}` : "Crée ou ouvre un projet pour commencer";
+}
+
+/** Mode débutant : à l'étape en cours, une seule chose à faire maintenant, avec un bouton qui y amène. */
+function rendreGuide(courante: Etape): void {
+  for (const z of document.querySelectorAll<HTMLElement>("[data-guide]")) {
+    const a = mode === "debutant" && z.dataset.guide === courante ? prochaineAction(projet, courante) : undefined;
+    z.hidden = !a;
+    z.innerHTML = a
+      ? `<span class="ledo-guide" aria-hidden="true">${mascotte(POSES.explique)}</span><p><b>À toi :</b> ${echapper(a.texte)}</p>${a.cible ? `<button class="btn" type="button" data-guide-cible="${echapper(a.cible)}">${echapper(a.libelle ?? "Y aller")}</button>` : ""}`
+      : "";
+  }
+}
+
+/** Amène la page à l'élément visé par le guide et le met en évidence un instant. */
+function allerCible(sel: string): void {
+  const el = document.querySelector<HTMLElement>(sel);
+  if (!el) return;
+  const d = el.closest("details");
+  if (d) d.open = true;
+  el.scrollIntoView({ block: "center" });
+  el.classList.remove("cible-guide");
+  void el.offsetWidth;
+  el.classList.add("cible-guide");
+  setTimeout(() => el.classList.remove("cible-guide"), 2200);
+  const focusable = el.matches("button, input, textarea, select, summary") ? el : el.querySelector<HTMLElement>("button:not([disabled]), textarea, input, select, summary");
+  focusable?.focus({ preventScroll: true });
 }
 
 /** Replie ou déplie chaque étape selon `repliees`. */
@@ -309,6 +338,7 @@ function appliquerMode(m: Mode): void {
   if (projet) projet.meta.mode = m;
   preEtude?.rendre();
   rendreEtapes();
+  rendreEtat();
 }
 
 function afficherMessages(erreurs: string[], avertissements: string[], succes?: string, action?: { libelle: string; etape: Etape }): void {
@@ -404,10 +434,11 @@ async function verifierServices(): Promise<void> {
 /** Barre d'étapes, « Étape suivante », repli, check-lists du mode confirmé. */
 function brancherNavigation(): void {
   document.addEventListener("click", (e) => {
-    const cible = (e.target as Element | null)?.closest?.<HTMLElement>("[data-aller], [data-suivante], [data-ouvrir], [data-replier]");
+    const cible = (e.target as Element | null)?.closest?.<HTMLElement>("[data-aller], [data-suivante], [data-ouvrir], [data-replier], [data-guide-cible]");
     if (!cible) return;
     const d = cible.dataset;
-    if (d.aller) {
+    if (d.guideCible) allerCible(d.guideCible);
+    else if (d.aller) {
       e.preventDefault();
       allerA(d.aller as Etape);
     } else if (d.suivante) allerA(d.suivante as Etape);

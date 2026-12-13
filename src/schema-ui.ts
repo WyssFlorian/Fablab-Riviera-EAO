@@ -117,9 +117,9 @@ export class Schema {
          <div class="messages" data-r="msg-dessin" aria-live="polite"></div>
          ${
            adresseRelais()
-             ? `<details class="robuste" data-r="kicad"${p.meta.pc_atelier ? " open" : ""}>
+             ? `<details class="robuste avance" data-r="kicad"${p.meta.pc_atelier ? " open" : ""}>
            <summary>KiCad sur le PC de l'atelier : fichier .kicad_sch et contrôle de KiCad</summary>
-           <p class="note">Le PC de l'atelier refait le schéma avec les symboles officiels de KiCad et lance son contrôle électrique. Le dessin ci-dessus reste la référence ; le fichier sert à reprendre le projet dans KiCad. Sur le PC de l'atelier lui-même, aucun code n'est demandé.</p>
+           <p class="note explication">Le PC de l'atelier refait le schéma avec les symboles officiels de KiCad et lance son contrôle électrique. Le dessin ci-dessus reste la référence ; le fichier sert à reprendre le projet dans KiCad. Sur le PC de l'atelier lui-même, aucun code n'est demandé.</p>
            <div class="ligne"><label>Code membre <input type="password" data-r="code-kicad" autocomplete="off" size="10" value="${echapper(lireCodeMembre())}"></label>
            <button class="btn" type="button" data-r="lancer-kicad">Préparer le fichier KiCad</button></div>
            <div data-r="resultat-kicad" aria-live="polite"></div>

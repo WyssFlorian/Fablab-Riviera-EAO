@@ -76,7 +76,7 @@ export class Programmation {
       </div>
       <div class="panneau" id="prog-broches">
         <h3>2. Broches de ta carte</h3>
-        <p class="note">Lues sur ton schéma : le programme utilise ces noms. Si tu changes un fil, refais le schéma.</p>
+        <p class="note explication">Lues sur ton schéma : le programme utilise ces noms. Si tu changes un fil, refais le schéma.</p>
         ${
           broches.length
             ? `<table class="sortie broches-prog"><thead><tr><th>Broche</th><th>Nom dans le code</th><th>Rôle</th><th>Branchée à</th></tr></thead><tbody>${broches
@@ -95,14 +95,14 @@ export class Programmation {
       </div>
       <div class="panneau" id="prog-complet">
         <h3>4. Programme complet</h3>
-        <p class="note">Claude écrit le programme à partir des fonctions de ta pré-étude et des broches ci-dessus. Tu peux aussi coller ou corriger le programme toi-même : il est gardé dans le projet.</p>
+        <p class="note explication">Claude écrit le programme à partir des fonctions de ta pré-étude et des broches ci-dessus. Tu peux aussi coller ou corriger le programme toi-même : il est gardé dans le projet.</p>
         ${libs.length ? `<p class="note"><b>Bibliothèques probables</b> (Croquis → Inclure une bibliothèque → Gérer les bibliothèques, puis chercher le nom ; nom exact à confirmer) : ${libs.map((b) => `${echapper(b.nom)} pour ${echapper(b.pour)}`).join(" ; ")}.</p>` : ""}
         ${p.programme ? `<details class="redemander"><summary>Redemander le programme à Claude</summary><div data-r="dialogue-prog"></div></details>` : `<div data-r="dialogue-prog"></div>`}
         <label class="champ large"><span>Programme (.ino)</span><textarea class="code" rows="16" data-r="code-complet" spellcheck="false" placeholder="Le programme de Claude arrive ici. Tu peux aussi coller le tien.">${echapper(code)}</textarea></label>
         ${p.programme?.bibliotheques.length ? `<p class="note"><b>À installer :</b> ${p.programme.bibliotheques.map(echapper).join(", ")}.</p>` : ""}
         <div class="messages" data-r="msg-prog" aria-live="polite">${this.avertissements.map((a) => `<div class="message avertissement">${echapper(a)}</div>`).join("")}</div>
         <div class="ligne"><button class="btn discret" type="button" data-r="telecharger-complet" ${code ? "" : "disabled"}>Télécharger ${echapper(nomCroquis(p))}.ino</button></div>
-        <p class="note">L'IDE Arduino veut le fichier dans un dossier du même nom (${echapper(nomCroquis(p))}). Il le propose tout seul à l'ouverture.</p>
+        <p class="note explication">L'IDE Arduino veut le fichier dans un dossier du même nom (${echapper(nomCroquis(p))}). Il le propose tout seul à l'ouverture.</p>
         <ul class="verifs montage">${this.caseCoche(p, controles[2]!)}</ul>
       </div>
       <div class="panneau" id="prog-tests">

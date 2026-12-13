@@ -1,4 +1,5 @@
 // Interface de l'étape 4 : placement, routage simple ou double face, contrôle DRC, aperçu et fichiers Gerber.
+import { ouvertEnConfirme } from "./mode-ui.ts";
 import { blocPlan230 } from "./lib/secteur.ts";
 import { listeAVerifier } from "./a-verifier-ui.ts";
 import { empreintesAVerifier } from "./lib/a-verifier.ts";
@@ -33,6 +34,14 @@ const CHAMPS: { cle: keyof Regles; libelle: string }[] = [
   { cle: "marge_bord_mm", libelle: "Marge au bord (mm)" },
 ];
 
+/** Profils de gravure (mode confirmé) : valeurs de départ, à confirmer par un essai sur la CNC. */
+const PROFILS: { id: string; libelle: string; r: Partial<Regles> }[] = [
+  { id: "fin", libelle: "Fin (0,6 / 1,0 / 0,3)", r: { piste_mm: 0.6, piste_alim_mm: 1, ecart_mm: 0.3 } },
+  { id: "standard", libelle: "Standard (0,8 / 1,2 / 0,4)", r: { piste_mm: 0.8, piste_alim_mm: 1.2, ecart_mm: 0.4 } },
+  { id: "robuste", libelle: "Robuste (1,0 / 1,5 / 0,5)", r: { piste_mm: 1, piste_alim_mm: 1.5, ecart_mm: 0.5 } },
+];
+const profilDe = (r: Regles): string => PROFILS.find((x) => Object.entries(x.r).every(([k, v]) => r[k as keyof Regles] === v))?.id ?? "perso";
+
 const f1 = (v: number) => v.toLocaleString("fr-CH", { maximumFractionDigits: 2 });
 
 export class Carte {
@@ -60,9 +69,16 @@ export class Carte {
     return `<div class="panneau" id="pose">
         <h3>Sur la carte ou reliée par des fils ?</h3>
         <p class="astuce"><b>Astuce :</b> coche « par fils » pour une pièce qui reste hors de la carte : piles, LED ou ruban déporté, bouton ou potentiomètre en façade du boîtier, moteur… La page met à sa place un bornier au bord de la carte, où arrivent ses fils. La carte devient plus petite. Les résistances de moins de 1 W, les diodes et les circuits à plus de 4 pattes restent toujours sur la carte.</p>
+        <p class="debutant-seul">La page a déjà choisi pour toi : ${(() => {
+          const d = pieces.filter(estDeporte).map((c) => `<b>${echapper(c.ref)}</b>`);
+          return d.length ? `${d.join(", ")} ${d.length > 1 ? "sont reliées" : "est reliée"} par fils, le reste est soudé sur la carte` : "toutes les pièces sont soudées sur la carte";
+        })()}. Tu peux garder ce choix.</p>
+        <details class="personnaliser"${ouvertEnConfirme()}>
+          <summary>${pieces.length} pièce${pieces.length > 1 ? "s" : ""} : changer le choix</summary>
         <ul class="liste-pose">${pieces
           .map((c) => `<li><label><input type="checkbox" data-pose="${echapper(c.ref)}" ${estDeporte(c) ? "checked" : ""}> par fils</label> <b>${echapper(c.ref)}</b> ${echapper(c.designation)}</li>`)
           .join("")}</ul>
+        </details>
         ${groupes.length ? `<p class="note">Raccords :</p><ul class="liste">${groupes.join("")}</ul>` : ""}
         <div class="messages" data-r="msg-pose" aria-live="polite"></div>
       </div>`;
@@ -82,12 +98,19 @@ export class Carte {
       <div class="panneau" id="routage">
         <h3>Placer et router</h3>
         <p class="astuce"><b>Astuce :</b> la page place les composants, puis trace les pistes côté cuivre. Une liaison qui ne passe pas devient un pont : un petit fil à souder côté composants. S'il y a trop de ponts, la page te propose la double face. Les valeurs de gravure sont un point de départ, à confirmer par un essai sur la CNC.</p>
-        <div class="ligne regles">
-          ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="0.05" min="0.1" max="5" data-regle="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
-        </div>
+        <details class="avance personnaliser" data-r="perso-gravure"${ouvertEnConfirme(profilDe(r) !== "standard")}>
+          <summary>Personnaliser la gravure</summary>
+          <div class="choix-perso">
+            <label>Profil <select data-r="profil">${PROFILS.map((x) => `<option value="${x.id}"${profilDe(r) === x.id ? " selected" : ""}>${x.libelle}</option>`).join("")}<option value="perso"${profilDe(r) === "perso" ? " selected" : ""} disabled>Personnalisé</option></select></label>
+          </div>
+          <div class="ligne regles">
+            ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="0.05" min="0.1" max="5" data-regle="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
+          </div>
+          <p class="note">Piste / alimentation / écart en mm. Appliqué au prochain « Placer et router » ou « Router à nouveau ».</p>
+        </details>
         <div class="ligne">
           <button class="btn" type="button" data-r="placer">Placer et router</button>
-          <button class="btn discret" type="button" data-r="router" ${p.carte.placements.length ? "" : "disabled"}>Router à nouveau</button>
+          <button class="btn discret avance" type="button" data-r="router" ${p.carte.placements.length ? "" : "disabled"}>Router à nouveau</button>
         </div>
         <div class="messages" data-r="msg-routage" aria-live="polite"></div>
         <div data-r="faces"></div>
@@ -105,6 +128,20 @@ export class Carte {
         this.rendre();
         const z = this.racine.querySelector('[data-r="msg-pose"]');
         if (z) z.innerHTML = `<div class="message">${avait ? "Choix changé : le placement est effacé, relance « Placer et router »." : "Choix enregistré."}</div>`;
+      }),
+    );
+    const profil = this.racine.querySelector<HTMLSelectElement>('[data-r="profil"]');
+    profil?.addEventListener("change", () => {
+      const x = PROFILS.find((y) => y.id === profil.value);
+      if (!x) return;
+      for (const [k, v] of Object.entries(x.r)) {
+        const i = this.racine.querySelector<HTMLInputElement>(`[data-regle="${k}"]`);
+        if (i) i.value = String(v);
+      }
+    });
+    this.racine.querySelectorAll<HTMLInputElement>("[data-regle]").forEach((i) =>
+      i.addEventListener("input", () => {
+        if (profil) profil.value = "perso";
       }),
     );
     const lireRegles = (): Partial<Regles> => {
@@ -197,7 +234,7 @@ export class Carte {
       z.innerHTML = `<div class="message">
         <b>Double face.</b> ${dessus ? `${dessus} piste${dessus > 1 ? "s" : ""} passe${dessus > 1 ? "nt" : ""} côté composants (en bleu dans l'aperçu).` : "Toutes les pistes passent finalement côté cuivre : la simple face suffit."}
         Les trous ne sont pas métallisés : chaque pastille reliée par une piste du dessus se soude <b>des deux côtés</b>. Un support de circuit intégré ou un composant collé à la carte ne le permet pas toujours : soude alors la pièce directement (à confirmer avec un·e animateur·ice). La gravure demande un retournement aligné de la plaque.
-        <div class="ligne"><button class="btn discret" type="button" data-faces="1">Revenir en simple face</button></div></div>`;
+        <div class="ligne avance"><button class="btn discret" type="button" data-faces="1">Revenir en simple face</button></div></div>`;
     } else if (ponts) {
       const beaucoup = doubleFaceConseillee(p);
       z.innerHTML = `<div class="message ${beaucoup ? "avertissement" : ""}">
@@ -239,10 +276,10 @@ export class Carte {
         <div class="messages" data-r="msg-fichiers" aria-live="polite"></div>
         ${
           adresseRelais()
-            ? `<details class="robuste" data-r="robuste"${p.meta.pc_atelier ? " open" : ""}>
+            ? `<details class="robuste avance" data-r="robuste"${p.meta.pc_atelier ? " open" : ""}>
           <summary>Mode robuste : G-code Wegstr calculé sur le PC de l'atelier</summary>
-          <p class="note">Le PC de l'atelier refait le contrôle avec Shapely (netlist du schéma comparée au cuivre) et produit le G-code pour la CNC Wegstr : isolation, un fichier par foret, détourage avec attaches. S'il est éteint, les fichiers ci-dessus restent valables.</p>
-          <p class="note">Sur le PC de l'atelier lui-même, aucun code n'est demandé : la page parle directement au moteur (le navigateur peut te demander l'autorisation d'accéder aux applications de l'appareil).</p>
+          <p class="note explication">Le PC de l'atelier refait le contrôle avec Shapely (netlist du schéma comparée au cuivre) et produit le G-code pour la CNC Wegstr : isolation, un fichier par foret, détourage avec attaches. S'il est éteint, les fichiers ci-dessus restent valables.</p>
+          <p class="note explication">Sur le PC de l'atelier lui-même, aucun code n'est demandé : la page parle directement au moteur (le navigateur peut te demander l'autorisation d'accéder aux applications de l'appareil).</p>
           <div class="ligne"><label>Code membre <input type="password" data-r="code-robuste" autocomplete="off" size="10" value="${echapper(lireCodeMembre())}"></label>
           <button class="btn" type="button" data-r="lancer-robuste">Calculer sur le PC de l'atelier</button></div>
           <div data-r="resultat-robuste" aria-live="polite"></div>
