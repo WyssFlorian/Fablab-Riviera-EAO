@@ -7,10 +7,12 @@ export interface GroupeApercu {
   couleur: [number, number, number];
   /** Décalage vertical (vue éclatée), mm. */
   dz?: number;
+  /** Opacité (parois en transparence dans la vue des composants). */
+  opacite?: number;
 }
 
 /** SVG de l'aperçu ; azimut et élévation en degrés. */
-export function apercuSvg(groupes: GroupeApercu[], azimut = -35, elevation = 28, largeur = 640, hauteur = 420): string {
+export function apercuSvg(groupes: GroupeApercu[], azimut = -35, elevation = 28, largeur = 640, hauteur = 420, titre = "Aperçu 3D du boîtier"): string {
   const a = (azimut * Math.PI) / 180;
   const e = (elevation * Math.PI) / 180;
   const [ca, sa, ce, se] = [Math.cos(a), Math.sin(a), Math.cos(e), Math.sin(e)];
@@ -35,7 +37,7 @@ export function apercuSvg(groupes: GroupeApercu[], azimut = -35, elevation = 28,
     return [x1, Z * ce + y1 * se, Z * se - y1 * ce];
   };
   const lumiere: P3 = [-0.45, -0.55, 0.7];
-  const faces: { d: number; pts: string; fill: string }[] = [];
+  const faces: { d: number; pts: string; fill: string; op?: number }[] = [];
   let umin = Infinity;
   let umax = -Infinity;
   let vmin = Infinity;
@@ -67,13 +69,14 @@ export function apercuSvg(groupes: GroupeApercu[], azimut = -35, elevation = 28,
           d: Math.max(p[2], q[2], r[2]) * 0.3 + ((p[2] + q[2] + r[2]) / 3) * 0.7,
           pts: [p, q, r].map(([u, v]) => `${u.toFixed(2)},${(-v).toFixed(2)}`).join(" "),
           fill: `rgb(${cr},${cg},${cb})`,
+          ...(g.opacite !== undefined && g.opacite < 1 ? { op: g.opacite } : {}),
         });
       }
     }
   faces.sort((x, y) => x.d - y.d); // les plus loin d'abord
   const marge = 6;
   const vb = `${(umin - marge).toFixed(1)} ${(-vmax - marge).toFixed(1)} ${(umax - umin + 2 * marge).toFixed(1)} ${(vmax - vmin + 2 * marge).toFixed(1)}`;
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${largeur}" height="${hauteur}" role="img" aria-label="Aperçu 3D du boîtier">${faces
-    .map((f) => `<polygon points="${f.pts}" fill="${f.fill}" stroke="${f.fill}" stroke-width="0.15" stroke-linejoin="round"/>`)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" width="${largeur}" height="${hauteur}" role="img" aria-label="${titre}">${faces
+    .map((f) => (f.op !== undefined ? `<polygon points="${f.pts}" fill="${f.fill}" fill-opacity="${f.op}"/>` : `<polygon points="${f.pts}" fill="${f.fill}" stroke="${f.fill}" stroke-width="0.15" stroke-linejoin="round"/>`))
     .join("")}</svg>`;
 }

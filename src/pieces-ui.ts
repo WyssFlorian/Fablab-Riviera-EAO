@@ -24,6 +24,8 @@ import {
   type Inventaire,
 } from "./lib/pieces.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
+import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
+import { avecInstructions } from "./lib/instructions.ts";
 import {
   CLES_DIMENSIONS,
   LIBELLES_DIMENSIONS,
@@ -234,7 +236,8 @@ export class Pieces {
       </div>
       <div class="panneau" id="dialogue-pieces"></div>
       <div class="panneau" id="liste-pieces"></div>
-      <div data-r="retrait"></div>`;
+      <div data-r="retrait"></div>
+      ${panneauInstructions(p, "pieces")}`;
     this.racine.querySelector("#ajout-manuel")!.addEventListener("click", () => this.ouvrirAjoutManuel());
     const champ = this.racine.querySelector<HTMLInputElement>("#recherche-inventaire")!;
     champ.addEventListener("input", () => this.rendreResultats(champ.value));
@@ -270,7 +273,7 @@ export class Pieces {
       tache: "pieces",
       titre: "Demander la liste de pièces à Claude",
       intro: "Claude lit ton cahier des charges et l'inventaire du Fablab, puis propose les pièces : d'abord celles qu'on a en tiroir, sinon des références à commander.",
-      invite: () => construireInvitePieces(this.lien.projet()!, this.fiches, this.inventaire.tiroirs),
+      invite: () => avecInstructions(construireInvitePieces(this.lien.projet()!, this.fiches, this.inventaire.tiroirs), this.lien.projet()!, "pieces"),
       avant: () => (this.lien.projet()?.besoins.description.trim() ? null : "Remplis d'abord la pré-étude (au moins la description de ta carte)."),
       traiter: (texte) => {
         const r = lireReponsePieces(texte, this.fiches);
@@ -288,6 +291,7 @@ export class Pieces {
       },
     });
     this.dialogue.rendre();
+    brancherInstructions(this.racine, p, "pieces", { modifie: () => { this.lien.modifie(); this.dialogue?.majInvite(); }, lancer: () => this.dialogue?.lancer() });
     this.rendreListe();
   }
 

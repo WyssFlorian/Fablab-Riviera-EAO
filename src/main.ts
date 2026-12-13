@@ -425,7 +425,7 @@ function demarrer(): void {
   cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
   montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  boitier = new BoitierUI($("#boitier"), { projet: () => projet, modifie: afficherProjet });
+  boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
   void preEtude.demarrer().then(() => {
     pieces?.rendre();
     schema?.rendre();

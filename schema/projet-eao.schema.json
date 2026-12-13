@@ -289,6 +289,9 @@
         },
         "forme": { "enum": ["simple", "particuliere"] },
         "forme_demandee": { "type": "string", "maxLength": 1000 },
+        "modele_forme": { "enum": ["galet", "pupitre", "pans", "libre"] },
+        "arrondi_dessus_mm": { "type": "number", "minimum": 2, "maximum": 20 },
+        "pupitre_angle_deg": { "type": "number", "minimum": 5, "maximum": 45 },
         "rayon_mm": { "type": "number", "minimum": 0, "maximum": 50 },
         "objet": { "enum": ["carte", "appareil"] },
         "interieur": {
@@ -359,6 +362,17 @@
         },
         "materiau": { "type": "string", "maxLength": 120 },
         "remarques": { "type": "string", "maxLength": 2000 }
+      }
+    },
+    "instructions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "pieces": { "type": "string", "maxLength": 4000 },
+        "schema": { "type": "string", "maxLength": 4000 },
+        "carte": { "type": "string", "maxLength": 4000 },
+        "programmation": { "type": "string", "maxLength": 4000 },
+        "boitier": { "type": "string", "maxLength": 4000 }
       }
     },
     "programme": {

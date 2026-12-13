@@ -21,16 +21,30 @@ import {
   materielBoitier,
   MESURES_OK,
   mesuresParDefaut,
+  MATIERES,
+  matiereConseillee,
   nomFichierBoitier,
+  fichiersModifiables,
+  ciblesCarte,
   ouverturesAVerifier,
   ouverturesDecoupees,
   reperesAVerifier,
   reproposerOuvertures,
+  contourPlan,
+  MODELES_FORME,
+  modeleDemande,
+  modeleForme,
+  type ModeleForme,
   SORTIES,
   estPrise,
   tailleFace,
   versBoite,
-  zonePermise,
+  ALIGNEMENTS,
+  aligner,
+  magnetiser,
+  PAS_GRILLE,
+  type Alignement,
+  type Guide,
   type Boitier,
   type Cotes,
   type FaceBoitier,
@@ -38,16 +52,22 @@ import {
   type Sortie,
 } from "./lib/boitier.ts";
 import { apercuSvg } from "./lib/apercu3d.ts";
+import { groupesVueComposants, vueComposants } from "./lib/vue-composants.ts";
+import { reagencerSelonBoitier } from "./lib/etape-carte.ts";
 import { zip } from "./lib/maillage.ts";
 import { dansArtefact } from "./lib/ia.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
-import { echapper } from "./dialogue-ia.ts";
+import type { EtatIA } from "./lib/ia.ts";
+import { DialogueIA, echapper } from "./dialogue-ia.ts";
+import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
+import { appliquerReponseBoitier, construireInviteBoitier, lireReponseBoitier } from "./lib/boitier-ia.ts";
 import { listeAVerifier } from "./a-verifier-ui.ts";
 import { lienCompleter } from "./lib/a-verifier.ts";
 
 export interface LienBoitier {
   projet(): Projet | null;
   modifie(): void;
+  etatIA(): EtatIA;
 }
 
 const ETAPE = "boitier" as const;
@@ -56,8 +76,21 @@ const n1 = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 export class BoitierUI {
   private azimut = -35;
   private eclate = true;
-  private choisie: number | null = null;
+  /** Ouvertures choisies (la première sert de référence pour aligner les suivantes). */
+  private selection: number[] = [];
+  private get choisie(): number | null {
+    return this.selection[0] ?? null;
+  }
+  private set choisie(i: number | null) {
+    this.selection = i === null ? [] : [i];
+  }
+  private pas = 1;
+  private confirmerReagencer = false;
+  private bilanReagencement = "";
+  private vueComp = false;
+  private aimant = true;
   private garderAffichage = false;
+  private dialogueBoitier: DialogueIA | null = null;
 
   constructor(
     private readonly racine: HTMLElement,
@@ -127,15 +160,41 @@ export class BoitierUI {
     }
     const bt = initialiserBoitier(p);
     if (choix === "commerce") parties.push(this.partieCommerce(p, bt));
-    else parties.push(this.partieForme(bt), this.partieEsquisse(p, bt), this.partieApercu(p, bt));
+    else parties.push(this.partieForme(p, bt), this.partieEsquisse(p, bt), this.partieComposants(p), this.partieApercu(p, bt));
     const ctrl = controlesBoitier(p).filter((c) => choix === "imprime" || !/imprim|insert|Aperçu|appuis/.test(c));
     parties.push(`
       <div class="panneau" id="boitier-controles">
-        <h3>${choix === "imprime" ? "6" : "4"}. Contrôles</h3>
+        <h3>${choix === "imprime" ? "7" : "4"}. Contrôles</h3>
         <ul class="verifs montage">${ctrl.map((c) => this.caseCoche(p, c)).join("")}</ul>
       </div>`);
+    parties.push(panneauInstructions(p, "boitier"), `<div class="panneau" data-r="dialogue-boitier"></div>`);
     this.racine.innerHTML = parties.join("");
     this.brancher(p);
+    this.brancherDialogue(p);
+  }
+
+  private brancherDialogue(p: Projet): void {
+    const zone = this.racine.querySelector<HTMLElement>('[data-r="dialogue-boitier"]');
+    if (!zone) return;
+    const dialogue = new DialogueIA(zone, this.lien.etatIA, {
+      tache: "boitier",
+      titre: "Régénérer le boîtier avec Claude",
+      intro: "Claude lit tes instructions et change la forme, les ouvertures ou les réglages du boîtier. La page recalcule le boîtier et le recontrôle : Claude ne dessine jamais le fichier 3MF.",
+      invite: () => construireInviteBoitier(this.lien.projet()!),
+      avant: () => (this.lien.projet()?.instructions?.boitier ? null : "Écris d'abord tes instructions ci-dessus."),
+      traiter: (texte) => {
+        const projet = this.lien.projet()!;
+        const r = lireReponseBoitier(texte, projet);
+        if (!r.ok || !r.boitier) throw new Error(r.erreurs.join(" "));
+        const alertes = appliquerReponseBoitier(projet, r.boitier);
+        this.modifie();
+        this.rendre();
+        return { explication: r.explication, message: `Boîtier régénéré d'après tes instructions.${alertes.length ? ` ${alertes.length} point${alertes.length > 1 ? "s" : ""} à regarder dans l'esquisse.` : ""}` };
+      },
+    });
+    dialogue.rendre();
+    this.dialogueBoitier = dialogue;
+    brancherInstructions(this.racine, p, "boitier", { modifie: () => { this.modifie(); this.dialogueBoitier?.majInvite(); }, lancer: () => this.dialogueBoitier?.lancer() });
   }
 
   private champ(libelle: string, cle: string, v: number, attr = 'step="0.1" min="0"'): string {
@@ -158,8 +217,9 @@ export class BoitierUI {
       </div>`;
   }
 
-  private partieForme(b: Boitier): string {
+  private partieForme(p: Projet, b: Boitier): string {
     const ins = b.insert?.vis ?? "M3";
+    const conseil = matiereConseillee(p);
     return `
       <div class="panneau" id="boitier-forme">
         <h3>3. Forme du boîtier</h3>
@@ -167,7 +227,11 @@ export class BoitierUI {
           <label class="choix"><input type="radio" name="boitier-forme" value="simple" ${b.forme !== "particuliere" ? "checked" : ""}> Boîte simple aux angles arrondis (conseillé)</label>
           <label class="choix"><input type="radio" name="boitier-forme" value="particuliere" ${b.forme === "particuliere" ? "checked" : ""}> Forme particulière</label>
         </div>
-        ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label><p class="note">La page part d'une boîte simple : la forme voulue est à adapter ensuite avec un·e membre (à confirmer).</p>` : ""}
+        ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label>${this.choixModele(p, b)}` : ""}
+        <div class="ligne matiere-boitier">
+          <label class="champ court"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
+          <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
+        </div>
         <details class="reglages-boitier"><summary>Réglages (rayon, parois, inserts, pieds)</summary>
           <div class="ligne grille-cotes">
             <label class="champ court"><span>Rayon des angles (mm)</span><input type="number" step="0.5" min="0" max="20" data-reglage="rayon_mm" value="${b.rayon_mm ?? 4}" /></label>
@@ -193,8 +257,9 @@ export class BoitierUI {
     return `
       <div class="panneau" id="boitier-esquisse">
         <h3>4. Esquisse : place les ouvertures</h3>
-        <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.Hfond + k.tc)} mm</b> (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>
+        <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.zHaut)} mm</b>${k.socle ? `, sur un socle incliné à ${k.socle.angle}°` : ""} (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>
         <p class="note">Fais glisser une ouverture avec la souris ou le doigt, ou change ses cotes dans le tableau (centre de l'ouverture, mm, face vue de l'extérieur depuis son coin bas gauche). Pointillés : la carte ; ronds gris : les vis du couvercle ; zone hachurée : interdite.</p>
+        ${this.outilsEsquisse(ouv)}
         <div class="faces-boitier">${faces.map((f) => this.dessinFace(p, k, b, f.id, f.nom)).join("")}</div>
         <div class="defile-tableau"><table class="sortie ouvertures-boitier">
           <thead><tr><th>Ouverture</th><th>Face</th><th>Forme</th><th>Sortie de câble</th><th>Câble Ø</th><th>Largeur</th><th>Hauteur</th><th>X</th><th>Y</th><th></th></tr></thead>
@@ -204,16 +269,48 @@ export class BoitierUI {
           <button class="btn discret" type="button" data-r="ajouter-ouverture">Ajouter une ouverture</button>
           <button class="btn discret" type="button" data-r="reproposer">Reproposer les ouvertures</button>
         </div>
+        ${this.partieReagencer(p)}
         ${listeAVerifier(verifs)}
         <div class="messages">${alertes.map((a) => `<div class="message avertissement">${echapper(a)}</div>`).join("")}</div>
         <ul class="verifs montage">${this.caseCoche(p, ESQUISSE_OK)}</ul>
       </div>`;
   }
 
+  /** Bouton « Réagencer la carte » : la carte suit les ouvertures (étapes 4 à 6 recalculées). */
+  private partieReagencer(p: Projet): string {
+    const n = ciblesCarte(p).length;
+    if (!n) return "";
+    const fait = this.bilanReagencement;
+    return `<div class="reagencer">
+      <h4>La carte suit le boîtier</h4>
+      <p class="note">Une fois les prises et les ouvertures placées, la page peut replacer les pièces de la carte pour qu'elles tombent sous leurs ouvertures : prises au bord, tournées vers leur paroi ; LED, afficheurs et boutons soudés sous leur trou ; borniers près des pièces posées par fils. La carte est ensuite re-routée, et la gravure (étape 5) et le montage (étape 6) sont à refaire.</p>
+      ${
+        this.confirmerReagencer
+          ? `<div class="message avertissement">Si ta carte est déjà gravée ou soudée, ne fais pas ça : la page refait la carte (placement, pistes, ponts, G-code, ordre de montage). Les cases cochées des étapes 5 et 6 sont décochées.</div>
+             <div class="ligne"><button class="btn" type="button" data-r="reagencer-ok">Confirmer : réagencer la carte et refaire les étapes 4 à 6</button><button class="btn discret" type="button" data-r="reagencer-non">Annuler</button></div>`
+          : `<div class="ligne"><button class="btn" type="button" data-r="reagencer">Réagencer la carte d'après le boîtier</button></div>`
+      }
+      ${fait ? `<div class="message succes" aria-live="polite">${echapper(fait)}</div>` : ""}
+    </div>`;
+  }
+
+  private outilsEsquisse(ouv: Ouverture[]): string {
+    const choisies = this.selection.filter((i) => ouv[i]);
+    const nom = choisies.length === 1 ? `« ${echapper(ouv[choisies[0]!]!.nom)} »` : `${choisies.length} ouvertures (sur la première)`;
+    return `<div class="outils-esquisse">
+      <label class="champ-court"><span>Grille</span><select data-r="pas">${PAS_GRILLE.map((x) => `<option value="${x}" ${x === this.pas ? "selected" : ""}>${n1(x)} mm</option>`).join("")}</select></label>
+      <label class="choix"><input type="checkbox" data-r="aimant" ${this.aimant ? "checked" : ""}> Magnétisme (centres et bords des autres ouvertures, milieu de la face)</label>
+      <div class="aligner" role="group" aria-label="Aligner">
+        <span>${choisies.length ? `Aligner ${nom} :` : "Choisis une ouverture (Maj + clic pour en choisir plusieurs) pour l'aligner :"}</span>
+        ${ALIGNEMENTS.map((a) => `<button class="btn discret" type="button" data-aligner="${a.id}" ${choisies.length ? "" : "disabled"}>${a.nom}</button>`).join("")}
+      </div>
+    </div>`;
+  }
+
   private ligneOuverture(o: Ouverture, i: number, aVerifier = false): string {
     const sel = (cle: string, options: [string, string][], v: string) => `<select data-ouv="${i}" data-cle="${cle}" aria-label="${cle}">${options.map(([id, nom]) => `<option value="${id}" ${id === v ? "selected" : ""}>${nom}</option>`).join("")}</select>`;
     const num = (cle: keyof Ouverture, v: number) => `<input type="number" inputmode="decimal" step="0.5" data-ouv="${i}" data-cle="${cle}" value="${v}" aria-label="${cle}" />`;
-    return `<tr data-ligne="${i}" class="${this.choisie === i ? "choisie" : ""}${aVerifier ? " a-verifier" : ""}">
+    return `<tr data-ligne="${i}" class="${this.selection.includes(i) ? "choisie" : ""}${aVerifier ? " a-verifier" : ""}">
       <td><input type="text" data-ouv="${i}" data-cle="nom" value="${echapper(o.nom)}" maxlength="120" aria-label="Nom" />${aVerifier && o.ref ? `<a href="${lienCompleter(o.ref)}" class="lien-completer">cotes à vérifier : compléter la fiche de ${echapper(o.ref)}</a>` : ""}</td>
       <td>${sel("face", FACES.map((f) => [f.id, f.nom]), o.face)}</td>
       <td>${sel("forme", [["rond", "Rond"], ["rectangle", "Rectangle"], ["grille", "Grille"]], o.forme)}</td>
@@ -228,15 +325,36 @@ export class BoitierUI {
   }
 
   /** Une face vue de l'extérieur, en mm (y vers le haut). */
+  private choixModele(p: Projet, b: Boitier): string {
+    const m = modeleForme(b)!;
+    const devine = modeleDemande(b.forme_demandee);
+    const info = MODELES_FORME.find((x) => x.id === m)!;
+    const k = cotes(p);
+    return `<div class="ligne modele-forme">
+        <label class="champ"><span>Forme générée</span><select data-r="modele-forme">${MODELES_FORME.map((x) => `<option value="${x.id}" ${x.id === m ? "selected" : ""}>${x.nom}${x.id === devine && b.forme_demandee ? " (d'après ta description)" : ""}</option>`).join("")}</select></label>
+        ${m === "galet" ? `<label class="champ court"><span>Arrondi du dessus (mm)</span><input type="number" step="1" min="2" max="20" data-reglage="arrondi_dessus_mm" value="${k.dome?.rd ?? ""}" /></label>` : ""}
+        ${m === "pupitre" ? `<label class="champ court"><span>Inclinaison</span><select data-r="pupitre-angle">${[10, 15, 20, 30].map((a) => `<option value="${a}" ${a === (b.pupitre_angle_deg ?? 15) ? "selected" : ""}>${a}°</option>`).join("")}</select></label>` : ""}
+      </div>
+      <p class="note">${echapper(info.nom)} : ${echapper(info.detail)}. Changer de forme recalcule la taille du boîtier et repropose les ouvertures.</p>`;
+  }
+
   private dessinFace(p: Projet, k: Cotes, b: Boitier, f: FaceBoitier, nom: string): string {
     const [U, V] = tailleFace(k, f);
     const m = 4;
     const Y = (v: number) => V - v;
     const el: string[] = [];
     const plat = f === "dessus" || f === "dessous";
-    el.push(`<rect x="0" y="0" width="${U}" height="${V}" rx="${plat ? k.R : 0}" class="face-fond"/>`);
+    const poly = (d: number) => contourPlan(k, d).map(([x, y]) => `${(f === "dessous" ? U - x : x).toFixed(2)},${Y(y).toFixed(2)}`).join(" ");
+    el.push(plat ? `<polygon points="${poly(0)}" class="face-fond"/>` : `<rect x="0" y="0" width="${U}" height="${V}" class="face-fond"/>`);
+    // grille de placement (une ligne tous les 5 mm, ou au pas choisi s'il est plus grand)
+    const pasG = Math.max(5, this.pas);
+    const lignes: string[] = [];
+    for (let x = pasG; x < U; x += pasG) lignes.push(`<line x1="${x}" x2="${x}" y1="0" y2="${V}" class="${Math.round(x) % 10 === 0 ? "fort" : ""}"/>`);
+    for (let y = pasG; y < V; y += pasG) lignes.push(`<line x1="0" x2="${U}" y1="${Y(y)}" y2="${Y(y)}" class="${Math.round(y) % 10 === 0 ? "fort" : ""}"/>`);
+    el.push(`<g class="grille-esquisse" aria-hidden="true">${lignes.join("")}<line x1="${U / 2}" x2="${U / 2}" y1="0" y2="${V}" class="axe"/><line x1="0" x2="${U}" y1="${V / 2}" y2="${V / 2}" class="axe"/></g>`);
     if (plat) {
-      el.push(`<rect x="${k.t}" y="${k.t}" width="${U - 2 * k.t}" height="${V - 2 * k.t}" rx="${Math.max(0, k.R - k.t)}" class="face-paroi"/>`);
+      el.push(`<polygon points="${poly(k.t)}" class="face-paroi"/>`);
+      if (f === "dessus" && k.dome) el.push(`<polygon points="${poly(k.dome.retrait)}" class="face-plateau"/>`);
       const [x0, y0] = versBoite(k, 0, k.W);
       const xs = f === "dessous" ? U - x0 - k.L : x0;
       el.push(`<rect x="${xs}" y="${Y(y0 + k.W)}" width="${k.L}" height="${k.W}" class="face-carte"/>`);
@@ -252,7 +370,7 @@ export class BoitierUI {
       if (o.face !== f) return;
       const formes = contoursOuverture(o).map((c) => `<polygon points="${c.map(([u, v]) => `${u.toFixed(2)},${Y(v).toFixed(2)}`).join(" ")}"/>`).join("");
       const [l, h] = encombrement(o);
-      el.push(`<g class="ouverture-boitier ${coupees.has(o) ? "" : "refusee"} ${this.choisie === i ? "choisie" : ""} ${aVerifier.has(i) ? "a-verifier" : ""}" data-glisser="${i}" tabindex="0" role="button" aria-label="${echapper(o.nom)}">
+      el.push(`<g class="ouverture-boitier ${coupees.has(o) ? "" : "refusee"} ${this.selection.includes(i) ? "choisie" : ""} ${aVerifier.has(i) ? "a-verifier" : ""}" data-glisser="${i}" tabindex="0" role="button" aria-label="${echapper(o.nom)}">
         <rect x="${o.x_mm - l / 2 - 1}" y="${Y(o.y_mm) - h / 2 - 1}" width="${l + 2}" height="${h + 2}" class="poignee"/>
         ${o.fixations ? `<rect x="${o.x_mm - l / 2}" y="${Y(o.y_mm) - h / 2}" width="${l}" height="${h}" class="module"/>` : ""}
         ${formes}
@@ -260,7 +378,35 @@ export class BoitierUI {
       </g>`);
     });
     return `<figure class="face-boitier" data-face="${f}"><figcaption>${echapper(nom)} · ${n1(U)} × ${n1(V)} mm</figcaption>
-      <svg viewBox="${-m} ${-m - 4} ${U + 2 * m} ${V + 2 * m + 4}" data-face-svg="${f}" data-hauteur="${V}" role="img" aria-label="${echapper(nom)}">${el.join("")}</svg></figure>`;
+      <svg viewBox="${-m} ${-m - 4} ${U + 2 * m} ${V + 2 * m + 4}" data-face-svg="${f}" data-hauteur="${V}" data-largeur="${U}" role="img" aria-label="${echapper(nom)}">${el.join("")}</svg></figure>`;
+  }
+
+  /** Vue 3D des composants : collisions et passage des fils (Florian, 13.12.2026). */
+  private partieComposants(p: Projet): string {
+    const v = vueComposants(p);
+    const nb = v.collisions.length;
+    const tete = `<h3>5. Composants dans le boîtier</h3>
+        <p class="note">Une fois les prises et les ouvertures placées, regarde la carte, ses pièces, les pièces du couvercle et des parois, et les fils, pour repérer ce qui se touche. Volumes estimés (à confirmer au pied à coulisse).</p>`;
+    if (!this.vueComp)
+      return `<div class="panneau" id="boitier-composants">${tete}
+        <p>${nb ? `<b class="texte-alerte">${nb} collision${nb > 1 ? "s" : ""} détectée${nb > 1 ? "s" : ""}.</b> ` : "Aucune collision détectée. "}${v.fils.length} fil${v.fils.length > 1 ? "s" : ""} à préparer.</p>
+        <div class="ligne"><button class="btn" type="button" data-r="vue-composants">Voir les composants en 3D</button></div></div>`;
+    const svg = apercuSvg(groupesVueComposants(p, v), this.azimut, 32, 640, 420, "Vue 3D des composants dans le boîtier");
+    return `<div class="panneau" id="boitier-composants">${tete}
+        <div class="apercu-3d">${svg}</div>
+        <p class="legende-3d"><span class="pastille-l carte"></span> carte et ses pièces <span class="pastille-l facade"></span> pièces du couvercle et des parois <span class="pastille-l collision"></span> collision <span class="pastille-l fil"></span> fils</p>
+        <div class="ligne">
+          <button class="btn discret" type="button" data-r="tourner-g-comp" aria-label="Tourner la vue des composants à gauche">↺ Tourner</button>
+          <button class="btn discret" type="button" data-r="tourner-d-comp" aria-label="Tourner la vue des composants à droite">Tourner ↻</button>
+          <button class="btn discret" type="button" data-r="vue-composants">Masquer la vue</button>
+        </div>
+        <div class="messages">
+          ${v.collisions.map((t) => `<div class="message avertissement">${echapper(t)}</div>`).join("")}
+          ${v.passages.map((t) => `<div class="message avertissement">${echapper(t)}</div>`).join("")}
+          ${nb ? "" : `<div class="message succes">Aucune pièce ne se touche (d'après les volumes estimés).</div>`}
+        </div>
+        ${v.fils.length ? `<h4>Fils à préparer</h4><ul class="liste-simple">${v.fils.map((f) => `<li>${echapper(f.de)} → ${echapper(f.a)} : environ ${f.longueur_cm} cm (trajet et mou compris)</li>`).join("")}</ul>` : ""}
+      </div>`;
   }
 
   private partieApercu(p: Projet, b: Boitier): string {
@@ -273,13 +419,14 @@ export class BoitierUI {
         { volumes: g.couvercle, couleur: [190, 200, 210], dz },
         { volumes: reperes.fond, couleur: [217, 115, 13] },
         { volumes: reperes.couvercle, couleur: [217, 115, 13], dz },
+        { volumes: g.socle, couleur: [140, 170, 120], dz: this.eclate ? -10 : 0 },
       ],
       this.azimut,
       28,
     );
     return `
       <div class="panneau" id="boitier-apercu">
-        <h3>5. Aperçu 3D et fichier à imprimer</h3>
+        <h3>6. Aperçu 3D et fichier à imprimer</h3>
         <div class="apercu-3d">${svg}</div>
         ${listeAVerifier(ouverturesAVerifier(p))}
         <div class="ligne">
@@ -289,12 +436,14 @@ export class BoitierUI {
         </div>
         <ul class="verifs montage">${this.caseCoche(p, APERCU_OK)}</ul>
         <div class="ligne"><button class="btn" type="button" data-r="telecharger">Télécharger le fichier 3MF (fond et couvercle)</button></div>
+        <div class="ligne"><button class="btn discret" type="button" data-r="modifiable">Télécharger le boîtier modifiable (STEP pour Fusion 360, STL pour Tinkercad)</button></div>
+        <p class="note">Une archive .zip : fond et couvercle en STEP (Fusion 360, FreeCAD, Onshape) et en STL (Tinkercad), avec un mode d'emploi.</p>
         <p class="note" data-r="etat-3mf" aria-live="polite">${dansArtefact() ? "Ici, le fichier arrive dans une archive .zip : ouvre-la, le fichier .3mf est dedans." : ""}</p>
         <h4>À prévoir</h4>
         <ul class="liste-simple">${materielBoitier(p).map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>
         <h4>Impression (à confirmer selon l'imprimante)</h4>
         <ul class="liste-simple">
-          <li>${echapper(b.materiau ?? "PETG")}, couche de 0,2 mm, 3 périmètres, remplissage 20 %.</li>
+          <li>${echapper(b.materiau ?? "PLA")}, couche de 0,2 mm, 3 périmètres, remplissage 20 %.</li>
           <li>Le fond s'imprime debout, le couvercle à l'envers (face extérieure sur le plateau) : sans support, sauf grandes ouvertures dans les parois.</li>
           <li>Inserts laiton : pose-les au fer à souder, pointe dédiée, sans forcer ; laisse refroidir avant de visser.</li>
           <li>Montage : patins sous le fond, carte posée sur ses 4 appuis, pièces de façade vissées au couvercle, couvercle vissé. Pour démonter, on dévisse le couvercle et la carte sort.</li>
@@ -352,14 +501,28 @@ export class BoitierUI {
     tous<HTMLInputElement>('input[name="boitier-forme"]').forEach((i) =>
       i.addEventListener("change", () => {
         initialiserBoitier(p).forme = i.value as "simple" | "particuliere";
+        reproposerOuvertures(p);
         this.modifie();
       }),
     );
     q<HTMLTextAreaElement>('[data-r="forme-demandee"]')?.addEventListener("change", (e) => {
       const v = (e.target as HTMLTextAreaElement).value.trim();
       const b = initialiserBoitier(p);
+      const avant = modeleForme(b);
       if (v) b.forme_demandee = v;
       else delete b.forme_demandee;
+      delete b.modele_forme;
+      if (modeleForme(b) !== avant) reproposerOuvertures(p);
+      this.modifie();
+    });
+    q<HTMLSelectElement>('[data-r="modele-forme"]')?.addEventListener("change", (e) => {
+      const b = initialiserBoitier(p);
+      b.modele_forme = (e.target as HTMLSelectElement).value as ModeleForme;
+      reproposerOuvertures(p);
+      this.modifie();
+    });
+    q<HTMLSelectElement>('[data-r="pupitre-angle"]')?.addEventListener("change", (e) => {
+      initialiserBoitier(p).pupitre_angle_deg = Number((e.target as HTMLSelectElement).value);
       this.modifie();
     });
     tous<HTMLInputElement>("[data-reglage]").forEach((i) =>
@@ -380,6 +543,10 @@ export class BoitierUI {
       const b = initialiserBoitier(p);
       const v = Number((e.target as HTMLInputElement).value.replace(",", "."));
       b.insert = { vis: b.insert?.vis ?? "M3", ...(b.insert ?? {}), ...(Number.isFinite(v) && v > 0 ? { trou_mm: v } : {}) };
+      this.modifie();
+    });
+    q<HTMLSelectElement>('[data-r="materiau"]')?.addEventListener("change", (e) => {
+      initialiserBoitier(p).materiau = (e.target as HTMLSelectElement).value;
       this.modifie();
     });
     q<HTMLSelectElement>('[data-r="pieds"]')?.addEventListener("change", (e) => {
@@ -426,6 +593,20 @@ export class BoitierUI {
         this.modifie();
       }),
     );
+    this.brancherOutils(p);
+    tous<HTMLElement>("tr[data-ligne]").forEach((tr) =>
+      tr.addEventListener("focusin", () => {
+        const i = Number(tr.dataset.ligne);
+        if (this.selection[0] === i) return;
+        this.selection = [i];
+        this.racine.querySelectorAll("tr[data-ligne].choisie, .ouverture-boitier.choisie").forEach((x) => x.classList.remove("choisie"));
+        tr.classList.add("choisie");
+        this.racine.querySelector(`[data-glisser="${i}"]`)?.classList.add("choisie");
+        const outils = this.racine.querySelector(".outils-esquisse");
+        if (outils) outils.outerHTML = this.outilsEsquisse(p.boitier?.ouvertures ?? []);
+        this.brancherOutils(p);
+      }),
+    );
     q('[data-r="ajouter-ouverture"]')?.addEventListener("click", () => {
       const b = initialiserBoitier(p);
       const k = cotes(p);
@@ -451,9 +632,51 @@ export class BoitierUI {
       this.azimut += 30;
       this.rendre();
     });
+    q('[data-r="reagencer"]')?.addEventListener("click", () => {
+      this.confirmerReagencer = true;
+      this.bilanReagencement = "";
+      this.rendre();
+    });
+    q('[data-r="reagencer-non"]')?.addEventListener("click", () => {
+      this.confirmerReagencer = false;
+      this.rendre();
+    });
+    q<HTMLButtonElement>('[data-r="reagencer-ok"]')?.addEventListener("click", (e) => {
+      const bouton = e.currentTarget as HTMLButtonElement;
+      bouton.disabled = true;
+      bouton.textContent = "Placement et routage en cours…";
+      // laisser le navigateur afficher le message avant le calcul (quelques secondes)
+      setTimeout(() => {
+        const r = reagencerSelonBoitier(p);
+        this.confirmerReagencer = false;
+        this.bilanReagencement =
+          `Carte réagencée : ${r.deplaces.length} pièce${r.deplaces.length > 1 ? "s" : ""} déplacée${r.deplaces.length > 1 ? "s" : ""}, ${r.pistes} pistes, ${r.ponts} pont${r.ponts > 1 ? "s" : ""}.` +
+          (r.tailleChangee ? ` La carte a changé de taille (${n1(p.carte.largeur_mm ?? 0)} × ${n1(p.carte.hauteur_mm ?? 0)} mm) : mesure-la de nouveau une fois montée.` : "") +
+          (r.horsCarte.length ? ` Sans place : ${r.horsCarte.join(", ")}.` : "") +
+          " Vérifie l'orientation des prises sur le dessin de la carte (étape 4), puis refais la gravure (étape 5) et le montage (étape 6).";
+        this.modifie();
+      }, 30);
+    });
+    tous<HTMLButtonElement>('[data-r="vue-composants"]').forEach((x) =>
+      x.addEventListener("click", () => {
+        this.vueComp = !this.vueComp;
+        this.rendre();
+        this.racine.querySelector("#boitier-composants")?.scrollIntoView({ block: "nearest" });
+      }),
+    );
+    for (const [r, d] of [["tourner-g-comp", -30], ["tourner-d-comp", 30]] as const)
+      q(`[data-r="${r}"]`)?.addEventListener("click", () => {
+        this.azimut += d;
+        this.rendre();
+      });
     q('[data-r="eclate"]')?.addEventListener("click", () => {
       this.eclate = !this.eclate;
       this.rendre();
+    });
+    q('[data-r="modifiable"]')?.addEventListener("click", async () => {
+      const etat = q<HTMLElement>('[data-r="etat-3mf"]');
+      const err = await enregistrerFichier(`${nomFichierBoitier(p)}-modifiable.zip`, fichiersModifiables(p), "application/zip");
+      if (etat && err) etat.textContent = err;
     });
     q('[data-r="telecharger"]')?.addEventListener("click", async () => {
       const etat = q<HTMLElement>('[data-r="etat-3mf"]');
@@ -478,34 +701,47 @@ export class BoitierUI {
       const o = p.boitier?.ouvertures?.[i];
       if (!o) continue;
       const k = cotes(p);
-      const borner = (u: number, v: number): [number, number] => {
-        const z = zonePermise(k, o);
-        return [Math.round(Math.min(Math.max(u, Math.min(z.u0, z.u1)), Math.max(z.u0, z.u1)) * 2) / 2, Math.round(Math.min(Math.max(v, Math.min(z.v0, z.v1)), Math.max(z.v0, z.v1)) * 2) / 2];
-      };
-      let depart: { x: number; y: number; u: number; v: number } | null = null;
+      const V = Number(svg.dataset.hauteur);
+      const U = Number(svg.dataset.largeur);
+      let depart: { x: number; y: number; u: number; v: number; bouge: boolean } | null = null;
       const enMm = (e: PointerEvent) => {
         const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
         return { x: pt.x, y: pt.y };
+      };
+      const montrerGuides = (guides: Guide[]) => {
+        svg.querySelectorAll(".guide").forEach((x) => x.remove());
+        for (const gd of guides) {
+          const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          l.setAttribute("class", "guide");
+          if (gd.u !== undefined) [l.x1.baseVal.value, l.x2.baseVal.value, l.y1.baseVal.value, l.y2.baseVal.value] = [gd.u, gd.u, 0, V];
+          else [l.x1.baseVal.value, l.x2.baseVal.value, l.y1.baseVal.value, l.y2.baseVal.value] = [0, U, V - gd.v!, V - gd.v!];
+          svg.appendChild(l);
+        }
       };
       g.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         g.setPointerCapture(e.pointerId);
         const m = enMm(e);
-        depart = { x: m.x, y: m.y, u: o.x_mm, v: o.y_mm };
-        this.choisie = i;
+        depart = { x: m.x, y: m.y, u: o.x_mm, v: o.y_mm, bouge: false };
+        if (e.shiftKey || e.ctrlKey || e.metaKey) this.basculerSelection(i);
+        else if (!this.selection.includes(i)) this.selection = [i];
       });
       g.addEventListener("pointermove", (e) => {
         if (!depart) return;
         const m = enMm(e);
-        const [u, v] = borner(depart.u + (m.x - depart.x), depart.v - (m.y - depart.y));
-        g.setAttribute("transform", `translate(${u - depart.u} ${-(v - depart.v)})`);
-        g.dataset.u = String(u);
-        g.dataset.v = String(v);
+        if (!depart.bouge && Math.hypot(m.x - depart.x, m.y - depart.y) < 0.6) return;
+        depart.bouge = true;
+        const r = magnetiser(p, k, i, depart.u + (m.x - depart.x), depart.v - (m.y - depart.y), this.pas, this.aimant);
+        g.setAttribute("transform", `translate(${r.u - depart.u} ${-(r.v - depart.v)})`);
+        g.dataset.u = String(r.u);
+        g.dataset.v = String(r.v);
+        montrerGuides(r.guides);
       });
       const fin = () => {
         if (!depart) return;
+        const bouge = depart.bouge;
         depart = null;
-        if (g.dataset.u) {
+        if (bouge && g.dataset.u) {
           o.x_mm = Number(g.dataset.u);
           o.y_mm = Number(g.dataset.v);
         }
@@ -514,16 +750,40 @@ export class BoitierUI {
       g.addEventListener("pointerup", fin);
       g.addEventListener("pointercancel", fin);
       g.addEventListener("keydown", (e) => {
-        const d = e.shiftKey ? 5 : 1;
+        const d = e.shiftKey ? 5 * this.pas : this.pas;
         const pas: Record<string, [number, number]> = { ArrowLeft: [-d, 0], ArrowRight: [d, 0], ArrowUp: [0, d], ArrowDown: [0, -d] };
         const s = pas[e.key];
         if (!s) return;
         e.preventDefault();
-        [o.x_mm, o.y_mm] = borner(o.x_mm + s[0], o.y_mm + s[1]);
-        this.choisie = i;
+        const r = magnetiser(p, k, i, o.x_mm + s[0], o.y_mm + s[1], this.pas, false);
+        [o.x_mm, o.y_mm] = [r.u, r.v];
+        this.selection = [i];
         this.modifie();
         this.racine.querySelector<SVGGElement>(`[data-glisser="${i}"]`)?.focus();
       });
     }
+  }
+
+  /** Grille, magnétisme et boutons d'alignement de l'esquisse. */
+  private brancherOutils(p: Projet): void {
+    const outils = this.racine.querySelector(".outils-esquisse");
+    if (!outils) return;
+    outils.querySelector<HTMLSelectElement>('[data-r="pas"]')?.addEventListener("change", (e) => {
+      this.pas = Number((e.target as HTMLSelectElement).value) || 1;
+      this.rendre();
+    });
+    outils.querySelector<HTMLInputElement>('[data-r="aimant"]')?.addEventListener("change", (e) => {
+      this.aimant = (e.target as HTMLInputElement).checked;
+    });
+    outils.querySelectorAll<HTMLButtonElement>("[data-aligner]").forEach((x) =>
+      x.addEventListener("click", () => {
+        aligner(p, this.selection, x.dataset.aligner as Alignement);
+        this.modifie();
+      }),
+    );
+  }
+
+  private basculerSelection(i: number): void {
+    this.selection = this.selection.includes(i) ? this.selection.filter((x) => x !== i) : [...this.selection, i];
   }
 }

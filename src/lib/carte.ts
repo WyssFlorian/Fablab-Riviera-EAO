@@ -380,6 +380,24 @@ function chevauche(a: Rect, b: Rect, marge: number): boolean {
   return a.x0 < b.x1 + marge && b.x0 < a.x1 + marge && a.y0 < b.y1 + marge && b.y0 < a.y1 + marge;
 }
 
+/**
+ * Place voulue pour une pièce (réagencement d'après le boîtier, Florian 13.12.2026) : point de la carte
+ * où l'attire son ouverture ; « bord » demande en plus que son corps (côté fiche) regarde ce bord.
+ */
+export interface Cible {
+  ref: string;
+  x: number;
+  y: number;
+  poids: number;
+  bord?: "gauche" | "droite" | "haut" | "bas";
+}
+
+export interface OptionsPlacement {
+  cibles?: Cible[];
+  /** Taille de carte imposée (sinon : contraintes du projet, ou carte resserrée). */
+  taille?: { largeur: number; hauteur: number };
+}
+
 export interface ResultatPlacement {
   largeur: number;
   hauteur: number;
@@ -392,11 +410,12 @@ export interface ResultatPlacement {
  * Place les composants un par un : le plus relié d'abord, puis chaque suivant là où ses liaisons
  * vers les composants déjà posés sont les plus courtes. Connecteurs, borniers et fusibles vont au bord.
  */
-export function placerAutomatiquement(p: Projet, r = regles(p)): ResultatPlacement {
+export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacement = {}): ResultatPlacement {
   const comps = composantsCarte(p);
   const netDe = indexNets(p);
   const empreintes = new Map(comps.map((c) => [c.ref, choisirEmpreinte(c)]));
-  const fixe = p.besoins.contraintes.largeur_max_mm && p.besoins.contraintes.hauteur_max_mm;
+  const cibles = new Map((o.cibles ?? []).map((x) => [x.ref, x]));
+  const fixe = !!o.taille || !!(p.besoins.contraintes.largeur_max_mm && p.besoins.contraintes.hauteur_max_mm);
   const marge = r.marge_bord_mm + 1;
 
   const surfaces = comps.map((c) => {
@@ -404,8 +423,8 @@ export function placerAutomatiquement(p: Projet, r = regles(p)): ResultatPlaceme
     return (b.x1 - b.x0 + ESPACE) * (b.y1 - b.y0 + ESPACE);
   });
   const aire = surfaces.reduce((a, b) => a + b, 0) * 2.4;
-  let W = fixe ? p.besoins.contraintes.largeur_max_mm! : Math.max(30, Math.sqrt((aire * 4) / 3));
-  let H = fixe ? p.besoins.contraintes.hauteur_max_mm! : Math.max(24, W * 0.75);
+  let W = o.taille ? o.taille.largeur : fixe ? p.besoins.contraintes.largeur_max_mm! : Math.max(30, Math.sqrt((aire * 4) / 3));
+  let H = o.taille ? o.taille.hauteur : fixe ? p.besoins.contraintes.hauteur_max_mm! : Math.max(24, W * 0.75);
 
   const nets = netsCarte(p);
   const liens = (ref: string) => new Set(comps.filter((c) => c.ref !== ref).filter((c) => nets.some((n) => n.connexions.some((x) => x.ref === ref) && n.connexions.some((x) => x.ref === c.ref))).map((c) => c.ref));
@@ -421,7 +440,10 @@ export function placerAutomatiquement(p: Projet, r = regles(p)): ResultatPlaceme
       reste.sort((a, b) => {
         const la = [...voisins.get(a.ref)!].filter((x) => poses.some((q) => q.c.ref === x)).length;
         const lb = [...voisins.get(b.ref)!].filter((x) => poses.some((q) => q.c.ref === x)).length;
-        return lb - la || (b.broches?.length ?? 0) - (a.broches?.length ?? 0) || a.ref.localeCompare(b.ref, "fr", { numeric: true });
+        // réagencement : les pièces attirées par une ouverture se posent d'abord, à leur place
+        const ca = cibles.get(a.ref)?.poids ?? 0;
+        const cb = cibles.get(b.ref)?.poids ?? 0;
+        return cb - ca || lb - la || (b.broches?.length ?? 0) - (a.broches?.length ?? 0) || a.ref.localeCompare(b.ref, "fr", { numeric: true });
       });
       const c = reste.shift()!;
       const e = empreintes.get(c.ref)!;
@@ -442,8 +464,20 @@ export function placerAutomatiquement(p: Projet, r = regles(p)): ResultatPlaceme
               const d = Math.min(...autres.map((q) => Math.abs(q.x - pp.x) + Math.abs(q.y - pp.y)));
               cout += d;
             }
-            if (!poses.length) cout = Math.abs((boite.x0 + boite.x1) / 2 - W / 2) + Math.abs((boite.y0 + boite.y1) / 2 - H / 2);
-            if (auBord(c)) cout += 1.5 * Math.min(boite.x0, boite.y0, W - boite.x1, H - boite.y1);
+            if (!poses.length) cout = cibles.size ? 0 : Math.abs((boite.x0 + boite.x1) / 2 - W / 2) + Math.abs((boite.y0 + boite.y1) / 2 - H / 2);
+            const cible = cibles.get(c.ref);
+            if (cible) {
+              const cx = (boite.x0 + boite.x1) / 2;
+              const cy = (boite.y0 + boite.y1) / 2;
+              cout += cible.poids * (Math.abs(cx - cible.x) + Math.abs(cy - cible.y));
+              if (cible.bord) {
+                // le corps (côté fiche) doit être plus près du bord que les pattes
+                const px = pads.reduce((s, q) => s + q.x, 0) / (pads.length || 1);
+                const py = pads.reduce((s, q) => s + q.y, 0) / (pads.length || 1);
+                const vers = (x: number, y: number) => (cible.bord === "gauche" ? x : cible.bord === "droite" ? W - x : cible.bord === "haut" ? y : H - y);
+                if (vers(cx, cy) > vers(px, py) - 0.2) cout += 8;
+              }
+            } else if (auBord(c)) cout += 1.5 * Math.min(boite.x0, boite.y0, W - boite.x1, H - boite.y1);
             if (rot % 180) cout += 0.01; // à coût égal, garder l'orientation de la fiche technique
             if (!meilleur || cout < meilleur.cout - 1e-9) meilleur = { cp: placerComposant(c, arrondi(gx, 0.001), arrondi(gy, 0.001), rot, netDe, e), cout };
           }

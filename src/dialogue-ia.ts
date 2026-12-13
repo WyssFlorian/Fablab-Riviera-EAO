@@ -64,6 +64,19 @@ export class DialogueIA {
     this.el("arreter")?.addEventListener("click", () => this.enCours?.abort());
   }
 
+  /** Relance la demande (instructions supplémentaires) : directe si possible, sinon montre le copier-coller. */
+  lancer(): void {
+    this.majInvite();
+    const parent = this.zone.closest("details");
+    if (parent) parent.open = true;
+    if (this.el("demander")) {
+      void this.demanderDirect();
+      return;
+    }
+    this.zone.scrollIntoView({ behavior: "smooth", block: "start" });
+    this.message("succes", "Instructions ajoutées à l'invite : copie-la à nouveau vers claude.ai, puis colle la réponse ici.");
+  }
+
   majInvite(): void {
     const t = this.el("invite") as HTMLTextAreaElement | null;
     if (t) t.value = this.c.invite();

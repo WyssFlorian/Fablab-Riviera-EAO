@@ -42,6 +42,13 @@ test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3
   const octets = readFileSync((await d.path())!);
   expect(octets.readUInt32LE(0)).toBe(0x04034b50);
   expect(octets.toString("latin1")).toContain("3D/3dmodel.model");
+  const modifiable = page.waitForEvent("download");
+  await b.getByRole("button", { name: "Télécharger le boîtier modifiable (STEP pour Fusion 360, STL pour Tinkercad)" }).click();
+  const m = await modifiable;
+  expect(m.suggestedFilename()).toMatch(/^Fablab-Riviera-boitier-.*-modifiable\.zip$/);
+  const z = readFileSync((await m.path())!).toString("latin1");
+  expect(z).toContain("-fond.step");
+  expect(z).toContain("-couvercle.stl");
   await sansDebord(page);
 });
 
@@ -71,5 +78,69 @@ test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec 
   await expect(page.locator("dialog.fenetre-complement")).toContainText("Compléter U3");
   await page.keyboard.press("Escape");
   await expect(page.locator("#montage .a-verifier-liste")).toContainText("Compléter la fiche de");
+  await sansDebord(page);
+});
+
+test("étape 8 : grille et alignement, vue des composants en 3D, réagencement de la carte", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  const b = page.locator("#boitier");
+  await b.getByLabel("Imprimer en 3D").check();
+  await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
+  await expect(b.locator(".grille-esquisse").first()).toBeAttached();
+  // choisir la LED dans le tableau, puis l'aligner au milieu du couvercle
+  const ligne = b.locator("tr[data-ligne]").filter({ has: page.locator('input[value*="LED"]') });
+  await ligne.locator('input[data-cle="nom"]').focus();
+  await expect(b.locator(".outils-esquisse")).toContainText("Aligner « Trou du support de LED D1 »");
+  await b.getByRole("button", { name: "Milieu", exact: true }).click();
+  const largeur = Number((await b.locator('[data-face-svg="dessus"]').getAttribute("data-largeur"))!);
+  await expect.poll(async () => Number(await b.locator("tr[data-ligne]").filter({ has: page.locator('input[value*="LED"]') }).locator('input[data-cle="x_mm"]').inputValue())).toBeCloseTo(largeur / 2, 1);
+  // vue des composants
+  await b.getByRole("button", { name: "Voir les composants en 3D" }).click();
+  await expect(b.locator("#boitier-composants svg polygon").first()).toBeVisible();
+  await expect(b.locator("#boitier-composants")).toContainText("Aucune pièce ne se touche");
+  // réagencer : deux clics
+  await b.getByRole("button", { name: "Réagencer la carte d'après le boîtier" }).click();
+  await expect(b.locator(".reagencer")).toContainText("Si ta carte est déjà gravée ou soudée");
+  await b.getByRole("button", { name: "Confirmer : réagencer la carte et refaire les étapes 4 à 6" }).click();
+  await expect(b.locator(".reagencer .message.succes")).toContainText("Carte réagencée", { timeout: 20000 });
+  await sansDebord(page);
+});
+
+test("étape 8 : forme particulière générée (galet, pupitre) et instructions pour Claude", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  const b = page.locator("#boitier");
+  await b.getByLabel("Imprimer en 3D").check();
+  await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
+  const taille = async () => (await b.locator("#boitier-esquisse p").first().textContent()) ?? "";
+  const avant = await taille();
+  await b.getByLabel("Forme particulière").check();
+  await b.getByLabel("Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)").fill("Galet");
+  await b.getByLabel("Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)").blur();
+  await expect(b.locator('[data-r="modele-forme"]')).toHaveValue("galet");
+  await expect(b.locator("#boitier-forme")).toContainText("dessus bombé");
+  await expect.poll(taille).not.toBe(avant);
+  await expect(b.getByLabel("Arrondi du dessus (mm)")).toBeVisible();
+  await expect(b).toContainText("Galet : le couvercle bombé s'imprime à l'envers sans support");
+  await b.locator('[data-r="modele-forme"]').selectOption("pupitre");
+  await expect(b.locator("#boitier-esquisse")).toContainText("sur un socle incliné à 15°");
+  // instructions supplémentaires : ajoutées à l'invite du boîtier
+  await b.getByLabel("Tes instructions pour régénérer l'étape").fill("mets le bouton SW1 au centre du dessus");
+  await b.getByRole("button", { name: "Régénérer l'étape avec ces instructions" }).click();
+  const zone = b.locator('[data-r="dialogue-boitier"]');
+  await expect(zone).toContainText("Régénérer le boîtier avec Claude");
+  await expect(zone.locator('[data-r="invite"]')).toHaveValue(/mets le bouton SW1 au centre du dessus/);
+  await sansDebord(page);
+});
+
+test("instructions supplémentaires à la fin des étapes 2, 3, 4, 7 et 8", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await page.locator("#boitier").getByLabel("Imprimer en 3D").check();
+  await page.locator("#boitier").getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
+  for (const [id, etape] of [["#pieces", "pieces"], ["#schema", "schema"], ["#carte", "carte"], ["#programmation", "programmation"], ["#boitier", "boitier"]])
+    await expect(page.locator(`${id} [data-instructions="${etape}"]`)).toHaveCount(1);
+  const s = page.locator("#schema");
+  await s.getByLabel("Tes instructions pour régénérer l'étape").fill("ajoute une LED témoin d'alimentation");
+  await s.getByRole("button", { name: "Régénérer l'étape avec ces instructions" }).click();
+  await expect(s.locator("#dialogue-schema [data-r='invite']")).toHaveValue(/ajoute une LED témoin d'alimentation/);
   await sansDebord(page);
 });
