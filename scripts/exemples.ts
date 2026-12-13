@@ -104,7 +104,7 @@ function thermostat(): Projet {
     version: "0.1.0",
     meta: { id: "exemple-thermostat-ventilateur-0002", titre: "Thermostat à ventilateur (exemple intermédiaire)", auteur: "Fablab-Riviera", cree_le: DATE, modifie_le: DATE, mode: "debutant", moteur: "navigateur" },
     besoins: {
-      description: "Mesurer la température avec une sonde NTC simple, l'afficher sur une barre de LED, régler un seuil avec un potentiomètre (affiché sur une seconde barre de LED), et enclencher un petit ventilateur de PC 5 V branché sur la carte quand la température dépasse le seuil. Alimentation 5 V 2 A par jack coaxial, avec interrupteur marche/arrêt.",
+      description: "Mesurer la température avec une sonde NTC simple, l'afficher sur une barre de LED, régler un seuil avec un potentiomètre (affiché sur une seconde barre de LED), et enclencher un petit ventilateur de PC 5 V quand la température dépasse le seuil. Le ventilateur est hors du boîtier : il aère la pièce ou l'appareil où la carte est placée, relié à la carte par son câble. Alimentation 5 V 2 A par jack coaxial, avec interrupteur marche/arrêt.",
       fonctions: [
         "Mesurer la température (thermistance NTC 10 kΩ)",
         "Afficher la température sur une barre de 10 LED",
@@ -116,6 +116,7 @@ function thermostat(): Projet {
       questions_reponses: [
         { question: "Quelle plage de température veux-tu afficher ?", reponse: "De 0 à environ 55 °C, c'est pour un petit boîtier (à confirmer à l'essai)." },
         { question: "Le ventilateur doit-il varier en vitesse ?", reponse: "Non, tout ou rien suffit." },
+        { question: "Où se trouve le ventilateur ?", reponse: "Hors du boîtier : il aère la pièce ou l'appareil où la carte est placée. Son câble sort du boîtier." },
         { question: "La sonde est-elle sur la carte ?", reponse: "Oui, une thermistance NTC 10 kΩ soudée sur la carte." },
         { question: "Microcontrôleur ?", reponse: "Non : circuit analogique (LM3914 et LM358), sans programmation." },
       ],
