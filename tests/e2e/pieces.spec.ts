@@ -121,9 +121,9 @@ test("voir une pièce sur la photo de son tiroir, avertissement des tiroirs priv
   await expect(fen.locator(".repere.nouveau")).toBeVisible();
   await fen.getByRole("button", { name: "Envoyer la correction" }).click();
   // version de test sans relais : la page le dit au lieu de prétendre l'avoir envoyé
-  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci/);
+  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci|transmets-le/);
   await fen.getByRole("button", { name: "Pièce introuvable ici" }).click();
-  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci/);
+  await expect(fen.locator('[data-r="etat-signal"]')).toContainText(/relais|Merci|transmets-le/);
   await fen.getByRole("button", { name: "Fermer" }).click();
   await expect(fen).toHaveCount(0);
 });
@@ -189,7 +189,10 @@ test("ajout manuel au stock : cotes standard du boîtier, saisie obligatoire, fi
   await z.getByRole("button", { name: "Ajout manuel au stock" }).click();
   const fen = page.locator("dialog.fenetre-ajout");
   await expect(fen).toBeVisible();
-  await fen.getByRole("button", { name: "Envoyer au stock" }).click();
+  // version de test sans relais : un seul bouton, qui fait télécharger le fichier à transmettre
+  await expect(fen).toContainText("rien ne part tout seul vers l'inventaire");
+  const envoi = fen.getByRole("button", { name: "Télécharger le fichier pour le stock" });
+  await envoi.click();
   await expect(fen.locator(".message.erreur")).toHaveCount(3);
   await fen.getByLabel("Nom de l'article *").fill("Minuterie NE555");
   await fen.getByLabel("Boîtier").fill("DIP-8");
@@ -198,9 +201,9 @@ test("ajout manuel au stock : cotes standard du boîtier, saisie obligatoire, fi
   await fen.getByLabel("Quantité *").fill("12");
   await fen.getByLabel("Emplacement * (meuble, tiroir, case)").fill("Armoire A2, bac 3");
   await sansDebord(page);
-  await fen.getByRole("button", { name: "Envoyer au stock" }).click();
+  await envoi.click();
   // version de test sans relais : la page le dit et propose le fichier
-  await expect(fen.locator('[data-r="msg"]')).toContainText(/relais|Merci/);
+  await expect(fen.locator('[data-r="msg"]')).toContainText(/relais|Merci|transmets-le/);
   await fen.getByRole("button", { name: "Fermer" }).click();
   await expect(fen).toHaveCount(0);
 });
