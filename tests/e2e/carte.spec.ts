@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirExemple, toutDeplier, modeConfirme } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -61,6 +61,7 @@ test("exemple intermédiaire : thermostat rempli jusqu'à la carte routée", asy
 });
 
 test("trop de ponts : passage en double face puis retour en simple face", async ({ page }) => {
+  await modeConfirme(page);
   test.setTimeout(60_000);
   await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const z = page.locator("#carte");
@@ -83,6 +84,7 @@ test("trop de ponts : passage en double face puis retour en simple face", async 
 });
 
 test("une pièce cochée « par fils » quitte la carte et laisse un bornier", async ({ page }) => {
+  await modeConfirme(page);
   await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#carte");
   await z.getByRole("button", { name: "Placer et router" }).click();

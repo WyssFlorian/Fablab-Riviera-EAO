@@ -33,3 +33,8 @@ export async function ouvrirAvantMontage(page: Page, fichier: string): Promise<v
   await page.locator("#ouvrir").setInputFiles({ name: fichier, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(p)) });
   await toutDeplier(page);
 }
+
+/** Passe en mode confirmé : réglages avancés visibles, menus « Personnaliser » ouverts (le débutant les a masqués). */
+export async function modeConfirme(page: Page): Promise<void> {
+  await page.getByRole("radio", { name: "Confirmé" }).check();
+}

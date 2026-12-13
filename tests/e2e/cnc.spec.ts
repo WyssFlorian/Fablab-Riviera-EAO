@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirExemple, toutDeplier, modeConfirme } from "./outils.ts";
 
 test.beforeEach(async ({ page }) => {
   // Le guide d'accueil s'ouvre à la première visite : on le considère comme déjà vu (testé dans guide.spec.ts).
@@ -9,6 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("étape 5 : G-code Wegstr calculé, trajets affichés, fichiers téléchargés, réglages modifiables", async ({ page }) => {
+  await modeConfirme(page);
   const z = page.locator("#cnc");
   await expect(z).toContainText("Crée ou ouvre un projet");
   await ouvrirExemple(page, "Exemple simple : témoin LED");

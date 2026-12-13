@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier, reinitialiser } from "./outils.ts";
+import { ouvrirExemple, toutDeplier, reinitialiser, modeConfirme } from "./outils.ts";
 import { readFileSync } from "node:fs";
 
 async function sansDebord(page: Page) {
@@ -65,6 +65,7 @@ test("étape 8 : boîtier du commerce, dimensions intérieures à chercher", asy
 });
 
 test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec lien vers la fiche", async ({ page }) => {
+  await modeConfirme(page);
   await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
@@ -84,6 +85,7 @@ test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec 
 });
 
 test("étape 8 : grille et alignement, vue des composants en 3D, réagencement de la carte", async ({ page }) => {
+  await modeConfirme(page);
   await ouvrirExemple(page, "Exemple simple : témoin LED");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();

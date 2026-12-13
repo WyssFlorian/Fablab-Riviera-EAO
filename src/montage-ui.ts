@@ -96,7 +96,7 @@ export class Montage {
         <h3>1. Ordre de soudure</h3>
         <p class="astuce"><b>Astuce :</b> on soude des pièces les plus basses aux plus hautes : posée à l'envers sur la table, la carte tient la pièce toute seule. Fer vers 330 °C (à confirmer selon la soudure de l'atelier), 2 à 3 secondes par point.</p>
         <h4>Schéma d'implantation numéroté</h4>
-        <p class="note">Chaque pièce porte son numéro dans l'ordre de montage (pastille bleue, ponts en rouge).${enfiches.length ? ` Deux numéros sur une pièce (« ${echapper(etiquettes.numeros.get(enfiches[0]!.place!) ?? "")} ») : le support se soude au premier, la pièce s'enfiche au second, après le premier test de tension (${enfiches.map((x) => `${x.n} ${echapper(x.ref)}`).join(", ")}).` : ""}</p>
+        <p class="note explication">Chaque pièce porte son numéro dans l'ordre de montage (pastille bleue, ponts en rouge).${enfiches.length ? ` Deux numéros sur une pièce (« ${echapper(etiquettes.numeros.get(enfiches[0]!.place!) ?? "")} ») : le support se soude au premier, la pièce s'enfiche au second, après le premier test de tension (${enfiches.map((x) => `${x.n} ${echapper(x.ref)}`).join(", ")}).` : ""}</p>
         <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation numéroté (fais défiler si besoin)">${dessinerImplantation(p, etiquettes)}</div>
         ${listeAVerifier(empreintesAVerifier(p))}
         <div class="ligne"><button class="btn discret" type="button" data-r="implantation-num">Télécharger le schéma numéroté (échelle 1)</button></div>

@@ -1,4 +1,5 @@
 // Interface de l'étape 5 : G-code pour la CNC Wegstr, calculé par la page avec les réglages éprouvés.
+import { ouvertEnConfirme } from "./mode-ui.ts";
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import { listeAVerifier } from "./a-verifier-ui.ts";
 import { empreintesAVerifier } from "./lib/a-verifier.ts";
@@ -125,8 +126,8 @@ export class CNC {
     this.racine.innerHTML = `
       ${erreurs.length ? `<div class="danger" role="alert"><b>${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""} au contrôle DRC.</b> Corrige-les à l'étape 4 avant de graver : le G-code reproduirait l'erreur sur la carte.</div>` : ""}
       ${problemes.length ? `<div class="message erreur">Le logiciel Wegstr refuserait : ${echapper(problemes.slice(0, 5).join(" ; "))}</div>` : ""}
-      <div class="panneau">
-        <h3>Réglages d'usinage</h3>
+      <details class="panneau avance personnaliser" id="reglages-cnc"${ouvertEnConfirme(!!p.fabrication.reglages_cnc)}>
+        <summary><h3>Réglages d'usinage</h3></summary>
         <p class="astuce"><b>Astuce :</b> ces valeurs sont celles qui ont déjà gravé une carte sur la Wegstr de l'atelier (fraise V pour l'isolation, fraise de 1 mm pour le détourage à 120 mm/min, passes de 0,35 mm). Ne les change qu'après un essai sur une chute.</p>
         <div class="ligne regles">
           ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="${c.pas}" min="${c.min}" max="${c.max}" data-cnc="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
@@ -135,8 +136,8 @@ export class CNC {
           <button class="btn discret" type="button" data-r="eprouvees" ${p.fabrication.reglages_cnc ? "" : "disabled"}>Revenir aux valeurs éprouvées</button>
         </div>
         <div class="messages" data-r="msg-reglages" aria-live="polite"></div>
-      </div>
-      <div class="panneau">
+      </details>
+      <div class="panneau" id="fichiers-cnc">
         <h3>Fichiers à lancer, dans l'ordre</h3>
         <p class="note">${fichiers.length} fichiers, environ ${Math.ceil(total)} min d'usinage en tout. Origine X0 Y0 : coin avant gauche de la carte ; Z0 : surface du cuivre, au palpeur après chaque changement d'outil. Avance jamais au-delà de ${AVANCE_MAX} mm/min.</p>
         ${double ? `<p class="message"><b>Double face.</b> Les deux trous de repère (cercles pointillés) sont sur l'axe de retournement, ${f1(r.repere_marge)} mm devant et derrière la carte. Après les perçages, retourne la plaque de gauche à droite sur deux goupilles de ${f1(r.repere_diametre)} mm (une queue de foret fait l'affaire) : X0 Y0 ne bougent pas. Méthode à confirmer par un premier essai.</p>` : ""}
@@ -163,7 +164,7 @@ export class CNC {
         <div class="carte-svg" tabindex="0" aria-label="Schéma d'implantation (fais défiler si besoin)">${dessinerImplantation(p)}</div>
         ${listeAVerifier(empreintesAVerifier(p))}
         <div class="ligne"><button class="btn discret" type="button" data-r="implantation-svg">Télécharger le schéma (échelle 1)</button></div>
-        <p class="note">Les numéros dans l'ordre de montage sont à l'étape 6.</p>
+        <p class="note explication">Les numéros dans l'ordre de montage sont à l'étape 6.</p>
       </div>
       <div class="panneau">
         <h3>Contrôles à la machine</h3>

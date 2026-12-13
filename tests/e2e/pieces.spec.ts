@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirExemple, toutDeplier, modeConfirme } from "./outils.ts";
 import { readFileSync } from "node:fs";
 
 const INVENTAIRE = readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url));
@@ -184,6 +184,7 @@ test("pièce commandée : lien lu par Claude, statut, compléments pour le stock
 });
 
 test("ajout manuel au stock : cotes standard du boîtier, saisie obligatoire, fichier si pas de relais", async ({ page }) => {
+  await modeConfirme(page);
   const z = page.locator("#pieces");
   await z.getByRole("button", { name: "Ajout manuel au stock" }).click();
   const fen = page.locator("dialog.fenetre-ajout");

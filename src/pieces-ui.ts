@@ -230,8 +230,8 @@ export class Pieces {
         }</p>
         <div class="ligne">
           <label class="champ"><span>Nom, valeur ou référence</span><input type="search" id="recherche-inventaire" placeholder="Par exemple : 10k, LED, relais, LM7805" autocomplete="off" /></label>
-          <span class="fichier"><span class="btn discret" aria-hidden="true">Ouvrir un inventaire</span><input type="file" id="ouvrir-inventaire" accept="application/json,.json" aria-label="Ouvrir un fichier d'inventaire" /></span>
-          <button class="btn discret" type="button" id="ajout-manuel">Ajout manuel au stock</button>
+          <span class="fichier avance"><span class="btn discret" aria-hidden="true">Ouvrir un inventaire</span><input type="file" id="ouvrir-inventaire" accept="application/json,.json" aria-label="Ouvrir un fichier d'inventaire" /></span>
+          <button class="btn discret avance" type="button" id="ajout-manuel">Ajout manuel au stock</button>
         </div>
         <ul class="resultats" id="resultats-inventaire" aria-live="polite"></ul>
         <div data-r="web"></div>
@@ -240,7 +240,7 @@ export class Pieces {
       ${fait ? "" : inventaire}
       ${fait ? "" : `<div class="panneau" id="dialogue-pieces"></div>`}
       <div class="panneau" id="liste-pieces"></div>
-      ${fait ? inventaire : ""}
+      ${fait ? inventaire.replace('class="panneau" id="inventaire"', 'class="panneau avance" id="inventaire"') : ""}
       ${fait ? `<details class="panneau redemander"><summary>Redemander la liste de pièces à Claude</summary><div id="dialogue-pieces"></div></details>` : ""}
       <div data-r="retrait"></div>
       ${panneauInstructions(p, "pieces")}`;
@@ -388,7 +388,7 @@ export class Pieces {
       ${lignes.length ? `<ul class="resultats pieces">${lignes.join("")}</ul>` : `<p class="note">Aucune pièce pour l'instant : cherche dans l'inventaire ou demande à Claude.</p>`}
       ${points.length ? `<div><h4>À vérifier avec un·e animateur·ice</h4><ul class="liste a-verifier">${points.map((v) => `<li>${echapper(v.message)}</li>`).join("")}</ul></div>` : ""}
       ${complements.length ? `<div class="complements-stock"><h4>Compléments pour le stock du Fablab (${complements.length})</h4>
-        <p class="note">Ce que tu as complété ou commandé est envoyé dans une file privée. Un·e animateur·ice le reprend dans l'inventaire : la prochaine personne n'aura pas à le saisir. Les liens de commande restent privés.</p>
+        <p class="note explication">Ce que tu as complété ou commandé est envoyé dans une file privée. Un·e animateur·ice le reprend dans l'inventaire : la prochaine personne n'aura pas à le saisir. Les liens de commande restent privés.</p>
         <div class="ligne"><button class="btn" type="button" data-r="envoyer-complements">Envoyer au stock</button><button class="btn discret" type="button" data-r="telecharger-complements">Télécharger le fichier</button></div>
         <p class="note" data-r="etat-complements" aria-live="polite"></p></div>` : ""}
       <div><h4>Contrôles avant de passer au schéma</h4><ul class="verifs">${controlerPieces(p)
@@ -655,7 +655,7 @@ export class Pieces {
         <h3 id="titre-ajout">Ajout manuel au stock</h3>
         <button class="btn discret" type="button" data-fermer aria-label="Fermer">Fermer</button>
       </div>
-      <p class="note">Pour un article qui n'est pas dans les tiroirs d'électronique. Il part dans une file privée : un·e animateur·ice le valide avant qu'il apparaisse dans l'inventaire. Les liens de commande restent privés.</p>
+      <p class="note explication">Pour un article qui n'est pas dans les tiroirs d'électronique. Il part dans une file privée : un·e animateur·ice le valide avant qu'il apparaisse dans l'inventaire. Les liens de commande restent privés.</p>
       <div class="fenetre-corps">
         <fieldset><legend>Article</legend>
           ${champ("nom", "Nom de l'article *", 'maxlength="200" autocomplete="off"', "champ large")}
