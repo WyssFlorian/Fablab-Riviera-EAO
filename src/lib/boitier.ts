@@ -654,6 +654,26 @@ export function suivreCarte(p: Projet): void {
   });
 }
 
+// ---------- matière (Florian, 13.12.2026 : PLA par défaut, sauf contrainte particulière) ----------
+
+export const MATIERES = ["PLA", "PETG", "ASA"] as const;
+export type Matiere = (typeof MATIERES)[number];
+const ANCIEN_DEFAUT = "PETG (ou PLA pour un premier essai)";
+
+/** Matière conseillée et pourquoi : PLA, sauf usage en extérieur (ASA), chaleur, choc ou 230 V (PETG). À confirmer. */
+export function matiereConseillee(p: Projet): { matiere: Matiere; raison: string } {
+  const t = [p.meta.titre, p.besoins.description, ...p.besoins.fonctions, p.besoins.contraintes.remarques ?? "", ...p.besoins.questions_reponses.flatMap((q) => [q.question, q.reponse])].join(" ").toLowerCase();
+  if (/ext[ée]rieur|dehors|jardin|balcon|terrasse|pluie|soleil|\buv\b|serre|piscine|outdoor/.test(t))
+    return { matiere: "ASA", raison: "usage en extérieur : l'ASA tient au soleil (UV) et à la pluie ; le PLA se déforme et jaunit (à confirmer)" };
+  // l'appareil est dans un endroit chaud (pas : il mesure une température)
+  if (/voiture|v[ée]hicule|\bfour\b|radiateur|source de chaleur|endroit chaud|pr[eè]s d'un (po[eê]le|chauffage)|haute temp[ée]rature/.test(t))
+    return { matiere: "PETG", raison: "chaleur : le PLA ramollit vers 55 °C, le PETG tient mieux (à confirmer)" };
+  if (/r[ée]sistan|robuste|choc|chute|vibration|enfant|m[ée]canique|solide/.test(t))
+    return { matiere: "PETG", raison: "résistance demandée : le PETG est moins cassant que le PLA (à confirmer)" };
+  if (netsSecteur(p).size) return { matiere: "PETG", raison: "carte reliée au 230 V : pièces qui chauffent, le PETG tient mieux à la chaleur que le PLA (à confirmer)" };
+  return { matiere: "PLA", raison: "pas de contrainte particulière : le PLA est le plus simple à imprimer" };
+}
+
 /** Crée le boîtier du projet avec ses valeurs de départ (mesures à confirmer, ouvertures proposées). */
 export function initialiserBoitier(p: Projet): Boitier {
   if (!p.boitier) p.boitier = {};
@@ -663,7 +683,7 @@ export function initialiserBoitier(p: Projet): Boitier {
   b.couvercle ??= "visse";
   b.fixation_carte ??= "appuis";
   b.pieds ??= "patins";
-  b.materiau ??= "PETG (ou PLA pour un premier essai)";
+  if (!b.materiau || b.materiau === ANCIEN_DEFAUT) b.materiau = matiereConseillee(p).matiere;
   if (!b.ouvertures) b.ouvertures = ouverturesProposees(p).ouvertures;
   return b;
 }
@@ -757,7 +777,7 @@ export function alertesBoitier(p: Projet): string[] {
     if (estEncoche(o) && !chicane(p, k, o).length) res.push(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
   }
   if (k.R > Math.min(k.Lo, k.Wo) / 3) res.push("Rayon des angles trop grand pour ce boîtier : réduis-le.");
-  if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un membre expérimenté avant la première mise sous tension. Imprime en PETG ou ASA, pas en PLA (à confirmer).");
+  if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un membre expérimenté avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
   if (b.forme === "particuliere") res.push("Forme particulière demandée : la page dessine une boîte simple aux angles arrondis comme point de départ ; la forme voulue est à adapter avec un·e membre (à confirmer).");
   return res;
 }

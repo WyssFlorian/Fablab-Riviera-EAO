@@ -21,6 +21,8 @@ import {
   materielBoitier,
   MESURES_OK,
   mesuresParDefaut,
+  MATIERES,
+  matiereConseillee,
   nomFichierBoitier,
   ciblesCarte,
   ouverturesAVerifier,
@@ -147,7 +149,7 @@ export class BoitierUI {
     }
     const bt = initialiserBoitier(p);
     if (choix === "commerce") parties.push(this.partieCommerce(p, bt));
-    else parties.push(this.partieForme(bt), this.partieEsquisse(p, bt), this.partieComposants(p), this.partieApercu(p, bt));
+    else parties.push(this.partieForme(p, bt), this.partieEsquisse(p, bt), this.partieComposants(p), this.partieApercu(p, bt));
     const ctrl = controlesBoitier(p).filter((c) => choix === "imprime" || !/imprim|insert|Aperçu|appuis/.test(c));
     parties.push(`
       <div class="panneau" id="boitier-controles">
@@ -178,8 +180,9 @@ export class BoitierUI {
       </div>`;
   }
 
-  private partieForme(b: Boitier): string {
+  private partieForme(p: Projet, b: Boitier): string {
     const ins = b.insert?.vis ?? "M3";
+    const conseil = matiereConseillee(p);
     return `
       <div class="panneau" id="boitier-forme">
         <h3>3. Forme du boîtier</h3>
@@ -188,6 +191,10 @@ export class BoitierUI {
           <label class="choix"><input type="radio" name="boitier-forme" value="particuliere" ${b.forme === "particuliere" ? "checked" : ""}> Forme particulière</label>
         </div>
         ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label><p class="note">La page part d'une boîte simple : la forme voulue est à adapter ensuite avec un·e membre (à confirmer).</p>` : ""}
+        <div class="ligne matiere-boitier">
+          <label class="champ court"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
+          <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
+        </div>
         <details class="reglages-boitier"><summary>Réglages (rayon, parois, inserts, pieds)</summary>
           <div class="ligne grille-cotes">
             <label class="champ court"><span>Rayon des angles (mm)</span><input type="number" step="0.5" min="0" max="20" data-reglage="rayon_mm" value="${b.rayon_mm ?? 4}" /></label>
@@ -381,7 +388,7 @@ export class BoitierUI {
         <ul class="liste-simple">${materielBoitier(p).map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>
         <h4>Impression (à confirmer selon l'imprimante)</h4>
         <ul class="liste-simple">
-          <li>${echapper(b.materiau ?? "PETG")}, couche de 0,2 mm, 3 périmètres, remplissage 20 %.</li>
+          <li>${echapper(b.materiau ?? "PLA")}, couche de 0,2 mm, 3 périmètres, remplissage 20 %.</li>
           <li>Le fond s'imprime debout, le couvercle à l'envers (face extérieure sur le plateau) : sans support, sauf grandes ouvertures dans les parois.</li>
           <li>Inserts laiton : pose-les au fer à souder, pointe dédiée, sans forcer ; laisse refroidir avant de visser.</li>
           <li>Montage : patins sous le fond, carte posée sur ses 4 appuis, pièces de façade vissées au couvercle, couvercle vissé. Pour démonter, on dévisse le couvercle et la carte sort.</li>
@@ -467,6 +474,10 @@ export class BoitierUI {
       const b = initialiserBoitier(p);
       const v = Number((e.target as HTMLInputElement).value.replace(",", "."));
       b.insert = { vis: b.insert?.vis ?? "M3", ...(b.insert ?? {}), ...(Number.isFinite(v) && v > 0 ? { trou_mm: v } : {}) };
+      this.modifie();
+    });
+    q<HTMLSelectElement>('[data-r="materiau"]')?.addEventListener("change", (e) => {
+      initialiserBoitier(p).materiau = (e.target as HTMLSelectElement).value;
       this.modifie();
     });
     q<HTMLSelectElement>('[data-r="pieds"]')?.addEventListener("change", (e) => {

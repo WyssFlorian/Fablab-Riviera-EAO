@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validerProjet, type Projet } from "../../src/lib/projet.ts";
-import { aligner, ciblesCarte, cotes, initialiserBoitier, magnetiser, zonePermise } from "../../src/lib/boitier.ts";
+import { aligner, ciblesCarte, cotes, initialiserBoitier, magnetiser, matiereConseillee, zonePermise } from "../../src/lib/boitier.ts";
 import { vueComposants, groupesVueComposants } from "../../src/lib/vue-composants.ts";
 import { reagencerSelonBoitier } from "../../src/lib/etape-carte.ts";
 import { composantsPlaces } from "../../src/lib/carte.ts";
@@ -66,4 +66,17 @@ test("réagencement : la prise suit son ouverture sur le côté gauche, étapes 
   assert.ok(!p.verifications.some((v) => v.etape === "montage"));
   assert.equal(b.ouvertures!.find((o) => o.ref === "J1")!.face, "droite");
   assert.equal(validerProjet(p).valide, true);
+});
+
+test("matière : PLA par défaut, ASA en extérieur, PETG pour la chaleur ou la résistance", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  assert.equal(matiereConseillee(p).matiere, "PLA");
+  assert.equal(initialiserBoitier(p).materiau, "PLA");
+  p.besoins.contraintes.remarques = "Boîtier posé sur le balcon, au soleil";
+  assert.equal(matiereConseillee(p).matiere, "ASA");
+  p.besoins.contraintes.remarques = "Doit résister aux chocs";
+  assert.equal(matiereConseillee(p).matiere, "PETG");
+  p.boitier!.materiau = "PETG (ou PLA pour un premier essai)";
+  p.besoins.contraintes.remarques = "";
+  assert.equal(initialiserBoitier(p).materiau, "PLA", "l'ancien conseil par défaut est remplacé");
 });
