@@ -68,9 +68,17 @@ const PILOTE = /pilote|driver|lm391\d|max72\d\d|uln2003|ampli/i;
 const BARRE = /bargraph|barre de \d* ?led|afficheur|7 segments/i;
 const estLed = (t: string) => /\bled\b/i.test(t) && !/ruban|bande|strip|ws28|matrice|module/i.test(t);
 /** LED ou barre de LED soudée sur la carte : elle doit monter jusqu'au couvercle. */
-export function affleurante(c: Composant): "led" | "barre" | undefined {
+// Florian (13.12.2026) : une sonde de température soudée sur la carte sort à la surface du boîtier (trou du couvercle),
+// plutôt que de mesurer l'air du boîtier derrière une grille. Les modules (DHT, BME, SHT) gardent leur grille.
+const SONDE = /\bntc\b|thermistance|ds18b20|\blm35(?!\d)|tmp36/i;
+const estSonde = (t: string) => SONDE.test(t) && !/module|dht\d|bme\d|sht\d/i.test(t);
+/** Trou de la sonde dans le couvercle (tête d'une NTC en perle ou d'un boîtier TO-92), à confirmer sur la pièce. */
+const trouSonde = (t: string) => (/ds18b20|lm35|tmp36|to-?92/i.test(t) ? 5.5 : 4);
+
+export function affleurante(c: Composant): "led" | "barre" | "sonde" | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   if (PILOTE.test(t)) return undefined;
+  if (estSonde(t)) return "sonde";
   if (BARRE.test(t)) return "barre";
   return estLed(t) ? "led" : undefined;
 }
@@ -495,7 +503,15 @@ interface Modele {
 }
 
 /** Découpe proposée pour une pièce posée par fils (cotes courantes, toutes à confirmer au pied à coulisse). */
-function modeleFacade(c: Composant): Modele | undefined {
+// Florian (13.12.2026) : un ventilateur aère d'habitude la pièce ou l'appareil où la carte est placée ; il reste hors
+// du boîtier et son câble sort par un presse-étoupe. Sur la paroi seulement si le projet dit qu'il refroidit le boîtier.
+const VENTILATEUR_DU_BOITIER =
+  /(refroidi\w*|a[ée]rer|ventiler)\s+(le|du|l'int[ée]rieur du)\s+bo[iî]tier|ventilateur\s+(dans|sur)\s+(le\s+|la\s+)?(bo[iî]tier|couvercle|paroi)/i;
+
+/** Le ventilateur fait-il partie du boîtier (refroidissement) ? Sinon il est dehors, relié par un câble. */
+export const ventilateurDuBoitier = (c: Composant, contexte = ""): boolean => VENTILATEUR_DU_BOITIER.test(`${c.designation} ${contexte}`);
+
+function modeleFacade(c: Composant, contexte = ""): Modele | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   if (pileDe(c)) return undefined;
   if (/lcd|1602|2004/i.test(t)) return { forme: "rectangle", l: 72, h: 25, profondeur: 14, fixations: { entraxe_x_mm: 75, entraxe_y_mm: 31, trou_mm: 2.5 }, ou: "dessus", quoi: "fenêtre de l'écran" };
@@ -509,7 +525,7 @@ function modeleFacade(c: Composant): Modele | undefined {
   if (/potentiom/i.test(t)) return { forme: "rond", l: 7.2, h: 7.2, profondeur: 18, ou: "dessus", quoi: "trou de l'axe du potentiomètre" };
   if (/buzzer|piezo|piézo/i.test(t)) return { forme: "grille", l: 14, h: 14, profondeur: 8, ou: "dessus", quoi: "grille du buzzer" };
   if (/haut-parleur/i.test(t)) return { forme: "grille", l: 30, h: 30, profondeur: 15, ou: "dessus", quoi: "grille du haut-parleur" };
-  if (/ventilateur/i.test(t)) {
+  if (/ventilateur/i.test(t) && ventilateurDuBoitier(c, contexte)) {
     const d = Number(/(\d{2})\s*mm/.exec(t)?.[1] ?? 40);
     const e = d >= 80 ? 71.5 : d >= 60 ? 50 : d >= 50 ? 40 : d >= 40 ? 32 : d >= 30 ? 24 : d - 8;
     return { forme: "grille", l: d - 4, h: d - 4, ou: "arriere", quoi: "grille du ventilateur", fixations: { entraxe_x_mm: e, entraxe_y_mm: e, trou_mm: 3.4, traversantes: true } };
@@ -589,7 +605,8 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
       } else if (/bouton|poussoir/i.test(t)) {
         dessus("Trou du bouton", "rond", 6, 6);
         atteint("le bouton (capuchon ou poussoir prolongé)", 2);
-      } else if (/ntc|thermistance|capteur de temp|dht\d|ds18b20|lm35(?!\d)|bme\d|sht\d/i.test(t)) dessus("Aération au-dessus de la sonde", "grille", 14, 14);
+      } else if (estSonde(t)) dessus("Trou de la sonde", "rond", trouSonde(t), trouSonde(t));
+      else if (/capteur de temp|dht\d|bme\d|sht\d/i.test(t)) dessus("Aération au-dessus du capteur", "grille", 14, 14);
       else if (estLed(t)) dessus("Trou du support de LED", "rond", trouLed(q.c), trouLed(q.c));
       else if (/bornier|borne à vis/i.test(t) && !borniersInternes.has(q.c.ref)) {
         // bornier de la carte où arrive un câble venu de l'extérieur (sonde, alimentation…) : sortie au plus près
@@ -639,7 +656,8 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   const estSecteur = (c: Composant) => (p.netlist?.nets ?? []).some((n) => secteurs.has(n.nom) && n.connexions.some((x) => x.ref === c.ref));
   const mecanique = (c: Composant) => estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") });
   const facade = p.composants.filter((c) => !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
-  const modeles = facade.map((c) => ({ c, m: modeleFacade(c) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
+  const contexte = `${p.besoins.description} ${p.besoins.fonctions.join(" ")}`;
+  const modeles = facade.map((c) => ({ c, m: modeleFacade(c, contexte) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
   // trop haut pour la paroi (ventilateur de 40 mm dans un boîtier bas) : sur le couvercle
   // une sortie de câble trop grande pour la paroi devient une encoche en haut de la paroi
   for (const x of modeles)
@@ -813,7 +831,7 @@ export interface Surelevation {
   texte: string;
 }
 
-/** LED et barres de LED soudées sur la carte : à quelle hauteur les monter pour qu'elles ressortent du couvercle. */
+/** LED, barres de LED et sondes soudées sur la carte : à quelle hauteur les monter pour qu'elles ressortent du couvercle. */
 export function surelevations(p: Projet, k = cotes(p)): Surelevation[] {
   const res: Surelevation[] = [];
   const dessous = k.Hfond - (k.bz + k.e); // du dessus de la carte au dessous du couvercle
@@ -832,6 +850,20 @@ export function surelevations(p: Projet, k = cotes(p)): Surelevation[] {
           mm > 20
             ? `${q.c.ref} (LED) : pour qu'elle ressorte du couvercle, il faudrait la monter à ${mm} mm de la carte : pose-la plutôt par fils (étape 4), dans son support de LED clipsé sur le couvercle.`
             : `${q.c.ref} (LED) : pour qu'elle ressorte du couvercle par son support de LED, soude-la avec environ ${mm} mm de pattes entre la carte et sa collerette (entretoise de LED, ou barrette femelle en rallonge). Ajuste la hauteur avec le support en place (à confirmer).`,
+      });
+    } else if (quoi === "sonde") {
+      // la tête traverse le couvercle et dépasse de 2 mm à la surface ; les pattes allongées la portent
+      const tete = Math.ceil(dessous + k.tc + 2);
+      const mm = Math.max(0, tete - hauteurPiece(q.c));
+      // une NTC en perle a des pattes de 30 à 40 mm ; un boîtier TO-92, d'environ 14 mm (à confirmer sur la pièce)
+      const limite = trouSonde(`${q.c.designation} ${q.c.valeur ?? ""}`) > 4 ? 12 : 35;
+      res.push({
+        ref: q.c.ref,
+        mm,
+        texte:
+          tete > limite
+            ? `${q.c.ref} (sonde) : pour qu'elle sorte à la surface du boîtier, sa tête devrait être à ${tete} mm de la carte : relie-la plutôt par fils (étape 4) et colle-la dans le trou du couvercle.`
+            : `${q.c.ref} (sonde) : pour qu'elle sorte à la surface du boîtier, soude-la avec des pattes longues, la tête à environ ${tete} mm au-dessus de la carte : elle sort alors de 2 mm au-dessus du couvercle. Gaine les pattes et tiens la tête dans le trou avec une goutte de colle chaude ou de silicone (à confirmer).`,
       });
     } else {
       const mm = Math.floor(dessous - hauteurPiece(q.c) - 0.3);
@@ -1378,7 +1410,7 @@ export function materielBoitier(p: Projet): string[] {
     if (o.sortie === "encoche") res.push(`Sortie du ${qui} : ${g.piece}${chicane(p, k, o).length ? ", puis passage en S entre deux plots" : ""} (câble Ø ${n1(o.cable_mm ?? CABLE_DEFAUT)} mm, à confirmer)`);
     else res.push(`Sortie du ${qui} : ${g.piece}, à confirmer selon la pièce achetée`);
   }
-  for (const s of surelevations(p, k)) res.push(s.mm > 20 ? `${s.ref} : fils pour la monter sur le couvercle` : `${s.ref} : entretoise de ${s.mm} mm ou barrette femelle en rallonge`);
+  for (const s of surelevations(p, k)) res.push(/\(sonde\)/.test(s.texte) ? `${s.ref} : gaine pour ses pattes longues, colle chaude ou silicone pour la tête` : s.mm > 20 ? `${s.ref} : fils pour la monter sur le couvercle` : `${s.ref} : entretoise de ${s.mm} mm ou barrette femelle en rallonge`);
   const leds = (b.ouvertures ?? []).filter((o) => o.face === "dessus" && o.ref && o.forme === "rond" && Object.values(TROU_SUPPORT_LED).includes(o.largeur_mm as 4.2 | 6.2));
   for (const d of ["5", "3"] as const) {
     const n = leds.filter((o) => o.largeur_mm === TROU_SUPPORT_LED[d]).length;

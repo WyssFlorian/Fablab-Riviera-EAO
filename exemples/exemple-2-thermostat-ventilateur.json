@@ -11,7 +11,7 @@
     "moteur": "navigateur"
   },
   "besoins": {
-    "description": "Mesurer la température avec une sonde NTC simple, l'afficher sur une barre de LED, régler un seuil avec un potentiomètre (affiché sur une seconde barre de LED), et enclencher un petit ventilateur de PC 5 V branché sur la carte quand la température dépasse le seuil. Alimentation 5 V 2 A par jack coaxial, avec interrupteur marche/arrêt.",
+    "description": "Mesurer la température avec une sonde NTC simple, l'afficher sur une barre de LED, régler un seuil avec un potentiomètre (affiché sur une seconde barre de LED), et enclencher un petit ventilateur de PC 5 V quand la température dépasse le seuil. Le ventilateur est hors du boîtier : il aère la pièce ou l'appareil où la carte est placée, relié à la carte par son câble. Alimentation 5 V 2 A par jack coaxial, avec interrupteur marche/arrêt.",
     "fonctions": [
       "Mesurer la température (thermistance NTC 10 kΩ)",
       "Afficher la température sur une barre de 10 LED",
@@ -34,6 +34,10 @@
       {
         "question": "Le ventilateur doit-il varier en vitesse ?",
         "reponse": "Non, tout ou rien suffit."
+      },
+      {
+        "question": "Où se trouve le ventilateur ?",
+        "reponse": "Hors du boîtier : il aère la pièce ou l'appareil où la carte est placée. Son câble sort du boîtier."
       },
       {
         "question": "La sonde est-elle sur la carte ?",
@@ -4627,14 +4631,14 @@
         "y_mm": 42.4
       },
       {
-        "nom": "Aération au-dessus de la sonde TH1",
+        "nom": "Trou de la sonde TH1",
         "ref": "TH1",
         "face": "dessus",
-        "forme": "grille",
-        "largeur_mm": 14,
-        "hauteur_mm": 14,
-        "x_mm": 70,
-        "y_mm": 64
+        "forme": "rond",
+        "largeur_mm": 4,
+        "hauteur_mm": 4,
+        "x_mm": 70.1,
+        "y_mm": 60.3
       },
       {
         "nom": "Prise d'alimentation J1",
@@ -4647,31 +4651,14 @@
         "y_mm": 13.6
       },
       {
-        "nom": "Grille du ventilateur M1 (Ventilateur de PC 5 V 40 × 40 mm)",
-        "ref": "M1",
-        "face": "dessus",
-        "forme": "grille",
-        "largeur_mm": 36,
-        "hauteur_mm": 36,
-        "x_mm": 86,
-        "y_mm": 36,
-        "profondeur_mm": 12,
-        "fixations": {
-          "entraxe_x_mm": 32,
-          "entraxe_y_mm": 32,
-          "trou_mm": 3.4,
-          "traversantes": true
-        }
-      },
-      {
         "nom": "Trou de l'interrupteur SW1 (Interrupteur à levier miniature ON-OFF)",
         "ref": "SW1",
         "face": "dessus",
         "forme": "rond",
         "largeur_mm": 6.2,
         "hauteur_mm": 6.2,
-        "x_mm": 40.7,
-        "y_mm": 23.8,
+        "x_mm": 39,
+        "y_mm": 42,
         "profondeur_mm": 15
       },
       {
@@ -4681,9 +4668,21 @@
         "forme": "rond",
         "largeur_mm": 7.2,
         "hauteur_mm": 7.2,
-        "x_mm": 81,
-        "y_mm": 11,
+        "x_mm": 81.3,
+        "y_mm": 42.5,
         "profondeur_mm": 18
+      },
+      {
+        "nom": "Sortie du câble (presse-étoupe) M1 (Ventilateur de PC 5 V 40 × 40 mm)",
+        "ref": "M1",
+        "face": "arriere",
+        "forme": "rond",
+        "largeur_mm": 12.5,
+        "hauteur_mm": 12.5,
+        "x_mm": 61,
+        "y_mm": 13.6,
+        "sortie": "presse_etoupe",
+        "cable_mm": 5
       }
     ],
     "modele_forme": "pupitre",

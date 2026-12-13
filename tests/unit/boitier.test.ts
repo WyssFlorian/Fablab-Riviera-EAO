@@ -60,18 +60,32 @@ test("ouverture qui chevauche : signalée et non découpée ; piles par fils log
   assert.equal(p.boitier, undefined);
 });
 
-test("thermostat : barres de LED et sonde soudées sur la carte ; potentiomètre, interrupteur et ventilateur par fils sur le couvercle", () => {
+test("thermostat : barres de LED et sonde soudées sur la carte ; potentiomètre et interrupteur par fils sur le couvercle ; ventilateur dehors", () => {
   const p = lire("exemple-2-thermostat-ventilateur.json");
   const b = initialiserBoitier(p);
   const parRef = new Map(b.ouvertures!.map((o) => [o.ref, o]));
-  for (const r of ["D2", "D3", "RV1", "SW1", "TH1", "M1"]) assert.equal(parRef.get(r)?.face, "dessus", r);
+  for (const r of ["D2", "D3", "RV1", "SW1", "TH1"]) assert.equal(parRef.get(r)?.face, "dessus", r);
   assert.notEqual(parRef.get("J1")?.face, "dessus");
   for (const r of ["U1", "U2", "U3"]) assert.equal(parRef.has(r), false, `${r} pilote l'affichage, pas d'ouverture`);
-  assert.equal(parRef.get("M1")?.fixations?.traversantes, true);
+  // Florian (13.12.2026) : le ventilateur aère la pièce, il est hors du boîtier : seulement la sortie de son câble
+  assert.equal(parRef.get("M1")?.sortie, "presse_etoupe");
+  assert.notEqual(parRef.get("M1")?.forme, "grille");
+  // Florian (13.12.2026) : la sonde sort à la surface du boîtier, par un trou, pas derrière une grille
+  assert.equal(parRef.get("TH1")?.forme, "rond");
+  assert.ok(surelevations(p).some((x) => x.ref === "TH1" && /sort alors de 2 mm au-dessus du couvercle/.test(x.texte)));
   assert.ok(!alertesBoitier(p).some((a) => /RV1 est soudé/.test(a)));
   for (const f of ["dessus", "arriere"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length, f);
   for (const m of geometrie(p).couvercle) assert.ok(estFerme(m), m.nom);
   assert.equal(validerProjet(p).valide, true);
+});
+
+test("ventilateur qui refroidit le boîtier : grille et vis traversantes sur la paroi ou le couvercle", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  p.besoins.description += " Le ventilateur doit refroidir le boîtier.";
+  const b = initialiserBoitier(p);
+  const m1 = b.ouvertures!.find((o) => o.ref === "M1")!;
+  assert.equal(m1.forme, "grille");
+  assert.equal(m1.fixations?.traversantes, true);
 });
 
 test("sorties de câble : presse-étoupe par défaut, encoche serrée par une languette du couvercle et passage en S", () => {
