@@ -27,7 +27,16 @@ import {
 } from "../../src/lib/assemblage.ts";
 
 const inv = JSON.parse(readFileSync("inventaire/inventaire-fablab.json", "utf8")).composants;
-const exemple = (n: string): Projet => lireProjet(readFileSync(`exemples/${n}`, "utf8")).projet!;
+const exemple = (n: string): Projet => avantMontage(lireProjet(readFileSync(`exemples/${n}`, "utf8")).projet!);
+/** Les exemples sont remplis jusqu'à l'étape 8 : on repart d'avant le montage pour ces tests. */
+function avantMontage(p: Projet): Projet {
+  p.verifications = p.verifications.filter((v) => !["montage", "programmation", "boitier"].includes(v.etape));
+  delete p.retraits_stock;
+  delete p.programme;
+  delete p.boitier;
+  return p;
+}
+
 
 test("ordre de soudure : des plus basses aux plus hautes, support soudé et circuit enfiché à la fin", () => {
   const p = exemple("exemple-2-thermostat-ventilateur.json");

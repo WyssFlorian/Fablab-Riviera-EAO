@@ -1594,6 +1594,206 @@
       "etape": "cnc",
       "statut": "ok",
       "message": "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : XS1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : XS2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : C2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : C1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : BZ1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : J1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X3"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X4"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X5"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudures contrôlées à la loupe : brillantes, sans pont d'étain entre pastilles voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Sens des pièces polarisées vérifié"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Pas de court-circuit entre +5V et GND"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Continuité de la masse GND entre ses pastilles éloignées"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fils des pièces déportées vérifiés un par un (bonne borne, bien serrés, gaine thermo sur les soudures)"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Première mise sous tension SANS les circuits sur support"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Tension entre +5V et GND mesurée : environ 5 V"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Carte débranchée, circuits enfichés dans leurs supports"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Rien ne chauffe après une minute sous tension"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Afficher l'heure (heures et minutes) sur l'afficheur 4 chiffres, deux-points qui clignotent"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Garder l'heure sans courant grâce au module horloge DS3231 à pile"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Régler l'heure et l'heure du réveil avec les boutons « réglage » et « plus »"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : 30 minutes avant le réveil, allumer progressivement le ruban LED en lever de soleil (rouge, orange, blanc chaud)"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : À l'heure du réveil, faire sonner le buzzer ; le bouton « arrêt » coupe la sonnerie et éteint le ruban"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Retrait des pièces du stock confirmé"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Carte et port choisis dans l'IDE Arduino"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Test de vie téléversé : la LED de la carte clignote, le moniteur série répond"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Programme complet téléversé sans erreur"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : Afficher l'heure (heures et minutes) sur l'afficheur 4 chiffres, deux-points qui clignotent"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : Garder l'heure sans courant grâce au module horloge DS3231 à pile"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : Régler l'heure et l'heure du réveil avec les boutons « réglage » et « plus »"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : 30 minutes avant le réveil, allumer progressivement le ruban LED en lever de soleil (rouge, orange, blanc chaud)"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : À l'heure du réveil, faire sonner le buzzer ; le bouton « arrêt » coupe la sonnerie et éteint le ruban"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Fonction testée : Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Carte montée mesurée au pied à coulisse"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Ouvertures vérifiées sur l'esquisse (écran, boutons, prises)"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Aperçu 3D vérifié avant l'impression"
     }
   ],
   "historique": [
@@ -1632,6 +1832,196 @@
       "etape": "cnc",
       "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
       "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "montage",
+      "action": "Retrait des pièces du stock confirmé : 19 pièces sur 12 fiches",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "montage",
+      "action": "Carte soudée, contrôlée et mise sous tension (exemple)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "programmation",
+      "action": "Programme écrit par Claude",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "boitier",
+      "action": "Boîtier dessiné, prêt à imprimer (exemple)",
+      "par": "membre"
     }
-  ]
+  ],
+  "retraits_stock": [
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "montage",
+      "lignes": [
+        {
+          "inventaire_id": "v2-t1-030",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "t4-barrettes-femelles-ci-20-contacts-20261203",
+          "quantite": 2
+        },
+        {
+          "inventaire_id": "nl-178-barrettes-de-broches-males-140",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t1-033",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t3-157",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-048",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-145",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-084",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "at3-037-rubans-led-rgb-adressables-ws2",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "at-124-boutons-poussoirs-rouge-noir-g",
+          "quantite": 3
+        },
+        {
+          "inventaire_id": "v2-t1-034",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t4-204",
+          "quantite": 5
+        }
+      ]
+    }
+  ],
+  "programme": {
+    "carte": "Arduino Nano (ATmega328P)",
+    "code": "// Réveil lever de soleil – Fablab-Riviera (exemple Arduino Nano, licence CC BY-SA 4.0)\n// Programme de l'exemple 3 : broches reprises du schéma (étape 3), commentaires pour débutant·es.\n// Bibliothèques : Adafruit NeoPixel ; RTClib (Adafruit) ; TM1637 (Avishay Orpaz)\n\n#include <Wire.h>\n#include <EEPROM.h>\n#include <RTClib.h>\n#include <TM1637Display.h>\n#include <Adafruit_NeoPixel.h>\n\n// ---------- broches (lues sur le schéma, ne pas changer sans refaire le schéma) ----------\nconst uint8_t PIN_AFF_CLK = 2;      // afficheur TM1637, CLK\nconst uint8_t PIN_AFF_DIO = 3;      // afficheur TM1637, DIO\nconst uint8_t PIN_BTN_REGLAGE = 4;  // bouton « réglage » vers la masse\nconst uint8_t PIN_BTN_PLUS = 5;     // bouton « plus » vers la masse\nconst uint8_t PIN_RUBAN = 6;        // ruban WS2812B (par la résistance R1 de 330 Ω)\nconst uint8_t PIN_BTN_STOP = 7;     // bouton « arrêt du réveil » vers la masse\nconst uint8_t PIN_BUZZER = 9;       // buzzer piézo passif\n// Module horloge DS3231 sur le bus I2C : A4 (SDA) et A5 (SCL), adresse 0x68.\n\n// ---------- réglages (à confirmer à l'essai) ----------\nconst uint8_t NB_LED = 30;                 // nombre de LED du ruban (à confirmer)\nconst uint8_t LUMINOSITE_MAX = 120;        // sur 255 : 30 LED en blanc ≈ 1 A, sous les 2 A du bloc (à confirmer)\nconst uint16_t DUREE_LEVER_MIN = 30;       // le lever de soleil commence 30 minutes avant le réveil\nconst uint16_t DUREE_SONNERIE_MIN = 5;     // la sonnerie s'arrête seule après 5 minutes\nconst uint8_t LUMINOSITE_AFFICHEUR = 4;    // 0 à 7\n\nRTC_DS3231 horloge;\nTM1637Display afficheur(PIN_AFF_CLK, PIN_AFF_DIO);\nAdafruit_NeoPixel ruban(NB_LED, PIN_RUBAN, NEO_GRB + NEO_KHZ800);\n\n// modes de réglage : on passe de l'un à l'autre avec le bouton « réglage »\nenum Mode { HEURE, REGLE_HEURES, REGLE_MINUTES, REGLE_REVEIL_H, REGLE_REVEIL_M };\nMode mode = HEURE;\nuint8_t reveilH = 7, reveilM = 0;   // heure du réveil, gardée dans l'EEPROM\nbool sonnerie = false;              // le buzzer sonne\nbool arreteAujourdhui = false;      // réveil coupé par le bouton « arrêt »\nunsigned long debutSonnerie = 0;\n\n// ---------- boutons avec anti-rebond (appuyé = LOW grâce à INPUT_PULLUP) ----------\nstruct Bouton {\n  uint8_t broche;\n  bool etat;\n  unsigned long depuis;\n};\nBouton btnReglage = {PIN_BTN_REGLAGE, HIGH, 0};\nBouton btnPlus = {PIN_BTN_PLUS, HIGH, 0};\nBouton btnStop = {PIN_BTN_STOP, HIGH, 0};\n\n// Rend vrai une seule fois quand on appuie (après 30 ms de stabilité).\nbool appui(Bouton &b) {\n  bool lu = digitalRead(b.broche);\n  if (lu != b.etat && millis() - b.depuis > 30) {\n    b.etat = lu;\n    b.depuis = millis();\n    return lu == LOW;\n  }\n  return false;\n}\n\nvoid lireReveil() {\n  reveilH = EEPROM.read(0);\n  reveilM = EEPROM.read(1);\n  if (reveilH > 23 || reveilM > 59) {  // EEPROM vide : 7 h 00 par défaut\n    reveilH = 7;\n    reveilM = 0;\n  }\n}\n\nvoid garderReveil() {\n  EEPROM.update(0, reveilH);\n  EEPROM.update(1, reveilM);\n}\n\n// Couleur du lever de soleil : t va de 0 (nuit) à 1000 (réveil) ; rouge sombre, orange, puis blanc chaud.\nuint32_t couleurLever(uint16_t t) {\n  uint8_t r, v, b;\n  if (t < 400) {          // rouge sombre qui monte\n    r = map(t, 0, 400, 10, 180); v = 0; b = 0;\n  } else if (t < 750) {   // orange\n    r = map(t, 400, 750, 180, 255); v = map(t, 400, 750, 0, 110); b = 0;\n  } else {                // blanc chaud\n    r = 255; v = map(t, 750, 1000, 110, 200); b = map(t, 750, 1000, 0, 90);\n  }\n  return ruban.Color(r, v, b);\n}\n\nvoid afficherRuban(uint32_t c) {\n  for (uint8_t i = 0; i < NB_LED; i++) ruban.setPixelColor(i, c);\n  ruban.show();\n}\n\nvoid setup() {\n  Serial.begin(9600);\n  pinMode(PIN_BTN_REGLAGE, INPUT_PULLUP);\n  pinMode(PIN_BTN_PLUS, INPUT_PULLUP);\n  pinMode(PIN_BTN_STOP, INPUT_PULLUP);\n  pinMode(PIN_BUZZER, OUTPUT);\n  afficheur.setBrightness(LUMINOSITE_AFFICHEUR);\n  ruban.begin();\n  ruban.setBrightness(LUMINOSITE_MAX);  // limite le courant du ruban\n  ruban.show();                          // tout éteint\n  if (!horloge.begin()) {\n    Serial.println(\"Module horloge DS3231 introuvable : vérifie les fils SDA (A4) et SCL (A5).\");\n    afficheur.showNumberDec(0, true);\n  }\n  if (horloge.lostPower()) horloge.adjust(DateTime(F(__DATE__), F(__TIME__)));  // pile neuve : heure du téléversement\n  lireReveil();\n  Serial.println(\"Réveil lever de soleil prêt.\");\n}\n\nvoid loop() {\n  DateTime maintenant = horloge.now();\n  int minutesJour = maintenant.hour() * 60 + maintenant.minute();\n  int minutesReveil = reveilH * 60 + reveilM;\n\n  // ----- boutons -----\n  if (appui(btnReglage)) mode = (Mode)((mode + 1) % 5);\n  if (appui(btnPlus)) {\n    uint8_t h = maintenant.hour(), m = maintenant.minute();\n    if (mode == REGLE_HEURES) horloge.adjust(DateTime(maintenant.year(), maintenant.month(), maintenant.day(), (h + 1) % 24, m, 0));\n    if (mode == REGLE_MINUTES) horloge.adjust(DateTime(maintenant.year(), maintenant.month(), maintenant.day(), h, (m + 1) % 60, 0));\n    if (mode == REGLE_REVEIL_H) { reveilH = (reveilH + 1) % 24; garderReveil(); }\n    if (mode == REGLE_REVEIL_M) { reveilM = (reveilM + 1) % 60; garderReveil(); }\n  }\n  if (appui(btnStop)) {\n    sonnerie = false;\n    arreteAujourdhui = true;\n    noTone(PIN_BUZZER);\n    afficherRuban(0);\n  }\n\n  // ----- lever de soleil : les 30 minutes avant le réveil (passage de minuit compris) -----\n  int avant = (minutesReveil - minutesJour + 1440) % 1440;  // minutes jusqu'au réveil\n  if (avant == 0 && maintenant.second() == 0 && !sonnerie && !arreteAujourdhui) {\n    sonnerie = true;\n    debutSonnerie = millis();\n  }\n  if (avant > DUREE_LEVER_MIN && !sonnerie) arreteAujourdhui = false;  // prêt pour le lendemain\n  if (!arreteAujourdhui) {\n    if (sonnerie) afficherRuban(couleurLever(1000));\n    else if (avant > 0 && avant <= DUREE_LEVER_MIN) {\n      long ecoule = (long)(DUREE_LEVER_MIN - avant) * 60 + maintenant.second();\n      afficherRuban(couleurLever(ecoule * 1000L / (DUREE_LEVER_MIN * 60L)));\n    } else afficherRuban(0);\n  }\n\n  // ----- sonnerie : bips de 200 ms, arrêt seul après 5 minutes -----\n  if (sonnerie) {\n    if ((millis() / 200) % 2) tone(PIN_BUZZER, 2000);\n    else noTone(PIN_BUZZER);\n    if (millis() - debutSonnerie > DUREE_SONNERIE_MIN * 60000UL) {\n      sonnerie = false;\n      arreteAujourdhui = true;\n      noTone(PIN_BUZZER);\n      afficherRuban(0);\n    }\n  }\n\n  // ----- affichage : heure (deux-points qui clignotent) ou valeur en réglage (la partie réglée clignote) -----\n  bool demi = (millis() / 500) % 2;\n  bool reveil = mode == REGLE_REVEIL_H || mode == REGLE_REVEIL_M;\n  int valeur = reveil ? reveilH * 100 + reveilM : maintenant.hour() * 100 + maintenant.minute();\n  uint8_t seg[4];\n  for (uint8_t i = 0; i < 4; i++) {\n    int puissance = (i == 0) ? 1000 : (i == 1) ? 100 : (i == 2) ? 10 : 1;\n    seg[i] = afficheur.encodeDigit((valeur / puissance) % 10);\n  }\n  if (!demi && (mode == REGLE_HEURES || mode == REGLE_REVEIL_H)) seg[0] = seg[1] = 0;   // heures masquées\n  if (!demi && (mode == REGLE_MINUTES || mode == REGLE_REVEIL_M)) seg[2] = seg[3] = 0;  // minutes masquées\n  if (mode != HEURE || demi) seg[1] |= 0x80;  // deux-points\n  afficheur.setSegments(seg);\n}",
+    "bibliotheques": [
+      "Adafruit NeoPixel",
+      "RTClib (Adafruit)",
+      "TM1637 (Avishay Orpaz)"
+    ],
+    "par": "ia",
+    "date": "2026-12-05T08:00:00.000Z"
+  },
+  "boitier": {
+    "choix": "imprime",
+    "mesures": {
+      "longueur_mm": 80,
+      "largeur_mm": 60,
+      "epaisseur_mm": 1.6,
+      "dessus_mm": 17,
+      "dessous_mm": 2.5,
+      "confirme": true
+    },
+    "forme": "simple",
+    "couvercle": "visse",
+    "fixation_carte": "appuis",
+    "pieds": "patins",
+    "materiau": "ASA",
+    "ouvertures": [
+      {
+        "nom": "Prise d'alimentation J1",
+        "ref": "J1",
+        "face": "gauche",
+        "forme": "rond",
+        "largeur_mm": 8,
+        "hauteur_mm": 8,
+        "x_mm": 58.1,
+        "y_mm": 13.6
+      },
+      {
+        "nom": "Grille du buzzer BZ1",
+        "ref": "BZ1",
+        "face": "dessus",
+        "forme": "grille",
+        "largeur_mm": 12,
+        "hauteur_mm": 12,
+        "x_mm": 37.2,
+        "y_mm": 59.2
+      },
+      {
+        "nom": "Fenêtre de l'afficheur U3 (Module afficheur 7 segments 4 chiffres T)",
+        "ref": "U3",
+        "face": "dessus",
+        "forme": "rectangle",
+        "largeur_mm": 31,
+        "hauteur_mm": 13,
+        "x_mm": 42,
+        "y_mm": 38,
+        "profondeur_mm": 10,
+        "fixations": {
+          "entraxe_x_mm": 38,
+          "entraxe_y_mm": 19.5,
+          "trou_mm": 1.8
+        }
+      },
+      {
+        "nom": "Trou du bouton SW1 (Bouton poussoir)",
+        "ref": "SW1",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 12,
+        "hauteur_mm": 12,
+        "x_mm": 21,
+        "y_mm": 17,
+        "profondeur_mm": 18
+      },
+      {
+        "nom": "Trou du bouton SW2 (Bouton poussoir)",
+        "ref": "SW2",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 12,
+        "hauteur_mm": 12,
+        "x_mm": 42,
+        "y_mm": 17,
+        "profondeur_mm": 18
+      },
+      {
+        "nom": "Trou du bouton SW3 (Bouton poussoir)",
+        "ref": "SW3",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 12,
+        "hauteur_mm": 12,
+        "x_mm": 64,
+        "y_mm": 17,
+        "profondeur_mm": 18
+      },
+      {
+        "nom": "Sortie du câble (presse-étoupe) D1 (Ruban LED adressable WS2812B 5 V, 30 LED)",
+        "ref": "D1",
+        "face": "arriere",
+        "forme": "rond",
+        "largeur_mm": 12.5,
+        "hauteur_mm": 12.5,
+        "x_mm": 42.5,
+        "y_mm": 13.6,
+        "sortie": "presse_etoupe",
+        "cable_mm": 5
+      }
+    ]
+  }
 }

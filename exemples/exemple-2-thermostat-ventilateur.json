@@ -4257,6 +4257,281 @@
       "etape": "cnc",
       "statut": "ok",
       "message": "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 3"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 4"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 5"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 6"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 7"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 8"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 9"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 10"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 11"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 12"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 13"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 14"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Pont 15"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : D1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R3"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R4"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R5"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R6"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : XS1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : XS2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : XS3"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : C2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : TH1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : D2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : D3"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : Q1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : C1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : J1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : J2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : X2"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudures contrôlées à la loupe : brillantes, sans pont d'étain entre pastilles voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Sens des pièces polarisées vérifié"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Pas de court-circuit entre VIN et GND"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Pas de court-circuit entre +5V et GND"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Continuité de la masse GND entre ses pastilles éloignées"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fils des pièces déportées vérifiés un par un (bonne borne, bien serrés, gaine thermo sur les soudures)"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Première mise sous tension SANS les circuits sur support"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Tension entre VIN et GND mesurée : environ 5 V"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Tension entre +5V et GND mesurée : environ 5 V"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Carte débranchée, circuits enfichés dans leurs supports"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Rien ne chauffe après une minute sous tension"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Mesurer la température (thermistance NTC 10 kΩ)"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Afficher la température sur une barre de 10 LED"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Régler le seuil d'enclenchement avec un potentiomètre, affiché sur une seconde barre de 10 LED"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Enclencher le ventilateur 5 V par un transistor quand la température dépasse le seuil"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Alimenter la carte en 5 V 2 A par un jack coaxial 5,5 × 2,1 mm, avec interrupteur marche/arrêt"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Retrait des pièces du stock confirmé"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Carte montée mesurée au pied à coulisse"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Ouvertures vérifiées sur l'esquisse (écran, boutons, prises)"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Aperçu 3D vérifié avant l'impression"
     }
   ],
   "historique": [
@@ -4301,6 +4576,199 @@
       "etape": "cnc",
       "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
       "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "montage",
+      "action": "Retrait des pièces du stock confirmé : 23 pièces sur 17 fiches",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "montage",
+      "action": "Carte soudée, contrôlée et mise sous tension (exemple)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "boitier",
+      "action": "Boîtier dessiné, prêt à imprimer (exemple)",
+      "par": "membre"
     }
-  ]
+  ],
+  "retraits_stock": [
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "montage",
+      "lignes": [
+        {
+          "inventaire_id": "v2-t3-157",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t3-168",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-048",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-145",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-058",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-094",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-090",
+          "quantite": 2
+        },
+        {
+          "inventaire_id": "v2-t2-088",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-125",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-086",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t2-069",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t4-206",
+          "quantite": 4
+        },
+        {
+          "inventaire_id": "at-139-barres-de-led-bargraph",
+          "quantite": 2
+        },
+        {
+          "inventaire_id": "at-012-transistor-bc337",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "at-112-diode-1n4007",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t4-214",
+          "quantite": 1
+        },
+        {
+          "inventaire_id": "v2-t4-204",
+          "quantite": 2
+        }
+      ]
+    }
+  ],
+  "boitier": {
+    "choix": "imprime",
+    "mesures": {
+      "longueur_mm": 100,
+      "largeur_mm": 80,
+      "epaisseur_mm": 1.6,
+      "dessus_mm": 17,
+      "dessous_mm": 2.5,
+      "confirme": true
+    },
+    "forme": "particuliere",
+    "couvercle": "visse",
+    "fixation_carte": "appuis",
+    "pieds": "patins",
+    "materiau": "PLA",
+    "ouvertures": [
+      {
+        "nom": "Fenêtre de l'affichage D2",
+        "ref": "D2",
+        "face": "dessus",
+        "forme": "rectangle",
+        "largeur_mm": 7.5,
+        "hauteur_mm": 23.5,
+        "x_mm": 60.9,
+        "y_mm": 42.4
+      },
+      {
+        "nom": "Fenêtre de l'affichage D3",
+        "ref": "D3",
+        "face": "dessus",
+        "forme": "rectangle",
+        "largeur_mm": 7.5,
+        "hauteur_mm": 23.5,
+        "x_mm": 48.2,
+        "y_mm": 42.4
+      },
+      {
+        "nom": "Aération au-dessus de la sonde TH1",
+        "ref": "TH1",
+        "face": "dessus",
+        "forme": "grille",
+        "largeur_mm": 14,
+        "hauteur_mm": 14,
+        "x_mm": 70,
+        "y_mm": 64
+      },
+      {
+        "nom": "Prise d'alimentation J1",
+        "ref": "J1",
+        "face": "avant",
+        "forme": "rond",
+        "largeur_mm": 8,
+        "hauteur_mm": 8,
+        "x_mm": 93.7,
+        "y_mm": 13.6
+      },
+      {
+        "nom": "Grille du ventilateur M1 (Ventilateur de PC 5 V 40 × 40 mm)",
+        "ref": "M1",
+        "face": "dessus",
+        "forme": "grille",
+        "largeur_mm": 36,
+        "hauteur_mm": 36,
+        "x_mm": 86,
+        "y_mm": 36,
+        "profondeur_mm": 12,
+        "fixations": {
+          "entraxe_x_mm": 32,
+          "entraxe_y_mm": 32,
+          "trou_mm": 3.4,
+          "traversantes": true
+        }
+      },
+      {
+        "nom": "Trou de l'interrupteur SW1 (Interrupteur à levier miniature ON-OFF)",
+        "ref": "SW1",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 6.2,
+        "hauteur_mm": 6.2,
+        "x_mm": 40.7,
+        "y_mm": 23.8,
+        "profondeur_mm": 15
+      },
+      {
+        "nom": "Trou de l'axe du potentiomètre RV1 (Potentiomètre rotatif à axe, linéaire)",
+        "ref": "RV1",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 7.2,
+        "hauteur_mm": 7.2,
+        "x_mm": 81,
+        "y_mm": 11,
+        "profondeur_mm": 18
+      }
+    ],
+    "modele_forme": "pupitre",
+    "forme_demandee": "Pupitre incliné pour lire les barres de LED"
+  }
 }

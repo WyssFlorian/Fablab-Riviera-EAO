@@ -270,6 +270,81 @@
       "etape": "cnc",
       "statut": "ok",
       "message": "Carte gravée contrôlée au multimètre : pas de court-circuit entre pistes voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : R1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : D1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudé : J1"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Soudures contrôlées à la loupe : brillantes, sans pont d'étain entre pastilles voisines"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Sens des pièces polarisées vérifié"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Pas de court-circuit entre VBAT et GND"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Continuité de la masse GND entre ses pastilles éloignées"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Première mise sous tension"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Tension entre VBAT et GND mesurée : environ 9 V"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Rien ne chauffe après une minute sous tension"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Fonction testée : Allumer une LED rouge en continu"
+    },
+    {
+      "etape": "montage",
+      "statut": "ok",
+      "message": "Retrait des pièces du stock confirmé"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Carte montée mesurée au pied à coulisse"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Ouvertures vérifiées sur l'esquisse (écran, boutons, prises)"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Aperçu 3D vérifié avant l'impression"
     }
   ],
   "historique": [
@@ -296,6 +371,66 @@
       "etape": "cnc",
       "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
       "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00.000Z",
+      "etape": "montage",
+      "action": "Retrait des pièces du stock confirmé : 0 pièce sur 0 fiche",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "montage",
+      "action": "Carte soudée, contrôlée et mise sous tension (exemple)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-05T08:00:00Z",
+      "etape": "boitier",
+      "action": "Boîtier dessiné, prêt à imprimer (exemple)",
+      "par": "membre"
     }
-  ]
+  ],
+  "boitier": {
+    "choix": "imprime",
+    "mesures": {
+      "longueur_mm": 30,
+      "largeur_mm": 20,
+      "epaisseur_mm": 1.6,
+      "dessus_mm": 10,
+      "dessous_mm": 2.5,
+      "confirme": true
+    },
+    "forme": "particuliere",
+    "couvercle": "visse",
+    "fixation_carte": "appuis",
+    "pieds": "patins",
+    "materiau": "PLA",
+    "ouvertures": [
+      {
+        "nom": "Trou du support de LED D1",
+        "ref": "D1",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 6.2,
+        "hauteur_mm": 6.2,
+        "x_mm": 26.6,
+        "y_mm": 12.5
+      },
+      {
+        "nom": "Sortie du câble du bornier J1",
+        "ref": "J1",
+        "face": "arriere",
+        "forme": "rond",
+        "largeur_mm": 12.5,
+        "hauteur_mm": 12.5,
+        "x_mm": 36,
+        "y_mm": 10,
+        "sortie": "presse_etoupe",
+        "cable_mm": 5
+      }
+    ],
+    "modele_forme": "galet",
+    "forme_demandee": "Un petit galet tout rond"
+  }
 }

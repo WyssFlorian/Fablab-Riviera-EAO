@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirExemple, reinitialiser, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -36,6 +36,7 @@ test("étape 7 : rien à programmer sans microcontrôleur", async ({ page }) => 
 
 test("étape 7 : programme copié seul dans la zone de réponse, puis copier-coller replié", async ({ page }) => {
   await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
+  await reinitialiser(page, 7);
   const prog = page.locator("#programmation");
   await prog.locator('[data-r="collee"]').fill("// Bibliothèques : RTClib\nconst uint8_t PIN_RUBAN = 6;\nvoid setup() {}\nvoid loop() {}");
   await prog.getByRole("button", { name: "Lire la réponse" }).click();

@@ -13,17 +13,28 @@ test("étapes : un projet neuf commence à la pré-étude", () => {
   assert.equal(etapeCourante(e), "pre-etude");
 });
 
-test("étapes : les exemples sont faits jusqu'à la gravure, l'étape en cours est le montage", () => {
+test("étapes : les exemples sont faits jusqu'à l'étape 8 (boîtier dessiné), l'étape en cours est le boîtier", () => {
   for (const nom of ["exemple-1-temoin-led", "exemple-2-thermostat-ventilateur", "exemple-3-reveil-lever-de-soleil"]) {
     const e = etatsEtapes(exemple(nom));
-    for (const id of ["pre-etude", "pieces", "schema", "carte"] as const) assert.equal(e[id], "faite", `${nom} ${id}`);
-    assert.equal(etapeCourante(e), e.cnc === "faite" ? "montage" : "cnc", nom);
+    for (const id of ["pre-etude", "pieces", "schema", "carte", "cnc", "montage", "boitier"] as const) assert.equal(e[id], "faite", `${nom} ${id}`);
+    assert.equal(etapeCourante(e), "boitier", nom);
   }
+});
+
+test("étapes : montage fini quand le retrait du stock est confirmé, même sans pièce du stock", () => {
+  const p = exemple("exemple-1-temoin-led");
+  delete p.retraits_stock;
+  assert.equal(etatsEtapes(p).montage, "faite");
+  p.verifications = p.verifications.filter((v) => v.etape !== "montage");
+  assert.equal(etatsEtapes(p).montage, "a_faire");
 });
 
 test("étapes : pas d'Arduino, rien à programmer", () => {
   assert.equal(etatsEtapes(exemple("exemple-1-temoin-led")).programmation, "sans_objet");
-  assert.equal(etatsEtapes(exemple("exemple-3-reveil-lever-de-soleil")).programmation, "a_faire");
+  const reveil = exemple("exemple-3-reveil-lever-de-soleil");
+  assert.equal(etatsEtapes(reveil).programmation, "faite");
+  delete reveil.programme;
+  assert.equal(etatsEtapes(reveil).programmation, "a_faire");
 });
 
 test("G-code : libellé court du fichier", () => {
