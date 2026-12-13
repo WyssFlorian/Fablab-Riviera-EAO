@@ -491,3 +491,6 @@ details.redemander > summary { font-weight: 600; color: var(--accent); }
 .facade-piece .grille-cotes .champ { min-width: 0; }
 .facade-piece .grille-cotes input { width: 100%; box-sizing: border-box; }
 @media (max-width: 480px) { .facade-piece .grille-cotes { grid-template-columns: 1fr 1fr; } .dessin-facade text { font-size: 11px; } }
+/* Esquisse à la forme réelle (Florian, 13.12.2026) : dessus bombé du galet, socle incliné du pupitre */
+.face-forme { fill: #e4ebf1; stroke: #4a6a85; stroke-width: .5; stroke-dasharray: 2 1; }
+.face-socle { fill: rgba(140, 170, 120, .35); stroke: #5f7f4f; stroke-width: .5; }

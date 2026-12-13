@@ -193,3 +193,16 @@ test("fiche de façade : dessin technique coté dans « Compléter », la cote s
   await expect(liste.getByRole("link", { name: "Compléter la fiche de RV1" })).toHaveCount(0);
   await sansDebord(page);
 });
+
+test("esquisse à la forme réelle : pupitre posé sur son socle, galet bombé", async ({ page }) => {
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
+  const b = page.locator("#boitier-esquisse");
+  await expect(b.locator('figure[data-face="dessus"] figcaption')).toContainText("incliné à 15° vers toi");
+  for (const f of ["avant", "arriere", "gauche", "droite"]) await expect(b.locator(`[data-face-svg="${f}"] .face-socle`)).toHaveCount(1);
+  await expect(b.locator('[data-face-svg="gauche"] g.vue-face')).toHaveAttribute("transform", /rotate\(/);
+  await expect(b.locator('[data-face-svg="avant"] g.vue-face')).not.toHaveAttribute("transform", /.*/);
+  await sansDebord(page);
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
+  await expect(b.locator('[data-face-svg="avant"] .face-forme')).toHaveCount(1);
+  await expect(b.locator('figure[data-face="avant"] figcaption')).toContainText("sous le dessus bombé");
+});

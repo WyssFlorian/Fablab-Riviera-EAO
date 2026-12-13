@@ -39,6 +39,7 @@ import {
   SORTIES,
   estPrise,
   tailleFace,
+  silhouetteFace,
   versBoite,
   ALIGNEMENTS,
   aligner,
@@ -55,7 +56,7 @@ import {
 import { apercuSvg } from "./lib/apercu3d.ts";
 import { groupesVueComposants, vueComposants } from "./lib/vue-composants.ts";
 import { reagencerSelonBoitier } from "./lib/etape-carte.ts";
-import { zip } from "./lib/maillage.ts";
+import { zip, type P2 } from "./lib/maillage.ts";
 import { dansArtefact } from "./lib/ia.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import type { EtatIA } from "./lib/ia.ts";
@@ -369,6 +370,13 @@ export class BoitierUI {
     const el: string[] = [];
     const plat = f === "dessus" || f === "dessous";
     const poly = (d: number) => contourPlan(k, d).map(([x, y]) => `${(f === "dessous" ? U - x : x).toFixed(2)},${Y(y).toFixed(2)}`).join(" ");
+    // forme réelle autour de la paroi : dessus bombé (galet), socle incliné (pupitre)
+    const sil = silhouetteFace(k, f);
+    const pts = (c: P2[]) => c.map(([u, v]) => `${u.toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
+    const auDessus = sil.dessus ? Math.max(...sil.dessus.map(([, v]) => v)) - V : 0;
+    const auDessous = sil.socle ? Math.max(...sil.socle.map(([, v]) => -v)) : 0;
+    if (sil.dessus) el.push(`<polygon points="${pts(sil.dessus)}" class="face-forme"><title>Dessus bombé du galet</title></polygon>`);
+    if (sil.socle) el.push(`<polygon points="${pts(sil.socle)}" class="face-socle"><title>Socle incliné du pupitre</title></polygon>`);
     el.push(plat ? `<polygon points="${poly(0)}" class="face-fond"/>` : `<rect x="0" y="0" width="${U}" height="${V}" class="face-fond"/>`);
     // grille de placement (une ligne tous les 5 mm, ou au pas choisi s'il est plus grand)
     const pasG = Math.max(5, this.pas);
@@ -401,8 +409,31 @@ export class BoitierUI {
         <text x="${o.x_mm}" y="${Y(o.y_mm) - h / 2 - 2}" text-anchor="middle">${echapper(o.ref ?? String(i + 1))}</text>
       </g>`);
     });
-    return `<figure class="face-boitier" data-face="${f}"><figcaption>${echapper(nom)} · ${n1(U)} × ${n1(V)} mm</figcaption>
-      <svg viewBox="${-m} ${-m - 4} ${U + 2 * m} ${V + 2 * m + 4}" data-face-svg="${f}" data-hauteur="${V}" data-largeur="${U}" role="img" aria-label="${echapper(nom)}">${el.join("")}</svg></figure>`;
+    // côté d'un pupitre : dessiné posé sur la table (dessous du socle horizontal), le boîtier apparaît incliné
+    let vb = `${-m} ${-m - 4 - auDessus} ${U + 2 * m} ${V + 2 * m + 4 + auDessus + auDessous}`;
+    let tourne = "";
+    if (sil.socle && (f === "gauche" || f === "droite")) {
+      const [, , [, vb1], [, va1]] = sil.socle;
+      const a = (Math.atan2(-vb1 - -va1, U) * 180) / Math.PI;
+      tourne = `rotate(${(-a).toFixed(3)} 0 ${Y(0).toFixed(2)})`;
+      const r = (-a * Math.PI) / 180;
+      const pivot = Y(0);
+      const coins: P2[] = [[0, Y(V) - 6], [U, Y(V) - 6], ...sil.socle.map(([u, v]) => [u, Y(v)] as P2)];
+      const tr = coins.map(([x, y]) => [x * Math.cos(r) - (y - pivot) * Math.sin(r), pivot + x * Math.sin(r) + (y - pivot) * Math.cos(r)] as P2);
+      const xs = tr.map((q) => q[0]);
+      const ys = tr.map((q) => q[1]);
+      const [x0, x1, y0, y1] = [Math.min(...xs) - m, Math.max(...xs) + m, Math.min(...ys) - m, Math.max(...ys) + m];
+      vb = `${x0.toFixed(2)} ${y0.toFixed(2)} ${(x1 - x0).toFixed(2)} ${(y1 - y0).toFixed(2)}`;
+    }
+    const forme =
+      f === "dessus" && k.socle ? `, incliné à ${k.socle.angle}° vers toi`
+      : f === "dessus" && k.dome ? ", bombé (le plateau du milieu est plat)"
+      : sil.socle && tourne ? " · posé sur la table, sur son socle incliné (vert)"
+      : sil.socle ? " · sur le socle incliné (vert)"
+      : sil.dessus ? " · sous le dessus bombé"
+      : "";
+    return `<figure class="face-boitier" data-face="${f}"><figcaption>${echapper(nom)} · ${n1(U)} × ${n1(V)} mm${forme}</figcaption>
+      <svg viewBox="${vb}" data-face-svg="${f}" data-hauteur="${V}" data-largeur="${U}" role="img" aria-label="${echapper(nom)}"><g class="vue-face"${tourne ? ` transform="${tourne}"` : ""}>${el.join("")}</g></svg></figure>`;
   }
 
   /** Vue 3D des composants : collisions et passage des fils (Florian, 13.12.2026). */
@@ -746,6 +777,8 @@ export class BoitierUI {
     for (const g of this.racine.querySelectorAll<SVGGElement>("[data-glisser]")) {
       const i = Number(g.dataset.glisser);
       const svg = g.closest("svg")!;
+      // repère de la face (le côté d'un pupitre est dessiné posé sur la table, donc tourné)
+      const cadre = g.closest<SVGGElement>("g.vue-face") ?? svg;
       const o = p.boitier?.ouvertures?.[i];
       if (!o) continue;
       const k = cotes(p);
@@ -753,7 +786,7 @@ export class BoitierUI {
       const U = Number(svg.dataset.largeur);
       let depart: { x: number; y: number; u: number; v: number; bouge: boolean } | null = null;
       const enMm = (e: PointerEvent) => {
-        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM()!.inverse());
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(cadre.getScreenCTM()!.inverse());
         return { x: pt.x, y: pt.y };
       };
       const montrerGuides = (guides: Guide[]) => {
@@ -763,7 +796,7 @@ export class BoitierUI {
           l.setAttribute("class", "guide");
           if (gd.u !== undefined) [l.x1.baseVal.value, l.x2.baseVal.value, l.y1.baseVal.value, l.y2.baseVal.value] = [gd.u, gd.u, 0, V];
           else [l.x1.baseVal.value, l.x2.baseVal.value, l.y1.baseVal.value, l.y2.baseVal.value] = [0, U, V - gd.v!, V - gd.v!];
-          svg.appendChild(l);
+          cadre.appendChild(l);
         }
       };
       g.addEventListener("pointerdown", (e) => {
