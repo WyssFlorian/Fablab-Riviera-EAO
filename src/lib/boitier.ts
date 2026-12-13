@@ -33,6 +33,7 @@ import {
   zip,
 } from "./maillage.ts";
 import { fichierStep, fichierStl } from "./step.ts";
+import { cotesFacade, familleFacade } from "./facade.ts";
 
 export type Boitier = NonNullable<Projet["boitier"]>;
 export type Ouverture = NonNullable<Boitier["ouvertures"]>[number];
@@ -584,7 +585,30 @@ const VENTILATEUR_DU_BOITIER =
 /** Le ventilateur fait-il partie du boîtier (refroidissement) ? Sinon il est dehors, relié par un câble. */
 export const ventilateurDuBoitier = (c: Composant, contexte = ""): boolean => VENTILATEUR_DU_BOITIER.test(`${c.designation} ${contexte}`);
 
+/**
+ * Cotes de façade mesurées (fiche « Compléter ») : elles remplacent les cotes courantes de la découpe,
+ * de la profondeur et des fixations. Les grilles et sorties de câble ne changent pas.
+ */
+function selonFacade(m: Modele | undefined, c: Composant): Modele | undefined {
+  const f = c.facade;
+  if (!m || !f || !familleFacade(c) || m.sortie || m.forme === "grille") return m;
+  const r = { ...m };
+  if (r.forme === "rond" && f.decoupe_diametre_mm) r.l = r.h = f.decoupe_diametre_mm;
+  if (r.forme === "rectangle") {
+    if (f.decoupe_largeur_mm) r.l = f.decoupe_largeur_mm;
+    if (f.decoupe_hauteur_mm) r.h = f.decoupe_hauteur_mm;
+  }
+  if (f.profondeur_mm) r.profondeur = f.profondeur_mm;
+  if (f.fixation_entraxe_x_mm && f.fixation_entraxe_y_mm)
+    r.fixations = { ...r.fixations, entraxe_x_mm: f.fixation_entraxe_x_mm, entraxe_y_mm: f.fixation_entraxe_y_mm, trou_mm: f.fixation_trou_mm ?? r.fixations?.trou_mm ?? 2.5 };
+  return r;
+}
+
 function modeleFacade(c: Composant, contexte = ""): Modele | undefined {
+  return selonFacade(modeleFacadeCourant(c, contexte), c);
+}
+
+function modeleFacadeCourant(c: Composant, contexte = ""): Modele | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   if (pileDe(c)) return undefined;
   if (/lcd|1602|2004/i.test(t)) return { forme: "rectangle", l: 72, h: 25, profondeur: 14, fixations: { entraxe_x_mm: 75, entraxe_y_mm: 31, trou_mm: 2.5 }, ou: "dessus", quoi: "fenêtre de l'écran" };
@@ -665,18 +689,18 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
       if (/buzzer|piezo|piézo/i.test(t)) dessus("Grille du buzzer", "grille", 12, 12);
       else if (/bargraph|barre de \d* ?led|afficheur|7 segments|[ée]cran|lcd|oled/i.test(t)) dessus("Fenêtre de l'affichage", "rectangle", Math.max(6, corps[0] - 2), Math.max(4, corps[1] - 2));
       else if (/potentiom/i.test(t) && !/ajustable|trimmer/i.test(t)) {
-        dessus("Trou de l'axe du potentiomètre", "rond", 7.2, 7.2);
+        dessus("Trou de l'axe du potentiomètre", "rond", q.c.facade?.decoupe_diametre_mm ?? 7.2, q.c.facade?.decoupe_diametre_mm ?? 7.2);
         atteint("son axe", 8);
       } else if (/interrupteur|inverseur/i.test(t)) {
         if (/levier|toggle|mts/i.test(t)) {
-          dessus("Trou du levier de l'interrupteur", "rond", 6.2, 6.2);
+          dessus("Trou du levier de l'interrupteur", "rond", q.c.facade?.decoupe_diametre_mm ?? 6.2, q.c.facade?.decoupe_diametre_mm ?? 6.2);
           atteint("le levier", 5);
         } else {
           dessus("Découpe de l'interrupteur", "rectangle", Math.max(6, corps[0] + 0.5), Math.max(4, corps[1] + 0.5));
           atteint("l'interrupteur", 3);
         }
       } else if (/bouton|poussoir/i.test(t)) {
-        dessus("Trou du bouton", "rond", 6, 6);
+        dessus("Trou du bouton", "rond", q.c.facade?.decoupe_diametre_mm ?? 6, q.c.facade?.decoupe_diametre_mm ?? 6);
         atteint("le bouton (capuchon ou poussoir prolongé)", 2);
       } else if (estSonde(t)) dessus("Trou de la sonde", "rond", trouSonde(t), trouSonde(t));
       else if (/capteur de temp|dht\d|bme\d|sht\d/i.test(t)) dessus("Aération au-dessus du capteur", "grille", 14, 14);
@@ -1208,6 +1232,10 @@ export function ouverturesAVerifier(p: Projet): (CoteAVerifier & { index: number
     const q = places.get(c.ref);
     if (q && !estDeporte(c)) {
       if (q.empreinte.approx) res.push({ ref: c.ref, index, quoi: `« ${o.nom} » placée sur une empreinte supposée : position et taille à vérifier` });
+    } else if (familleFacade(c) && familleFacade(c) !== "led") {
+      // pièce de façade : ce sont ses cotes de façade (découpe, profondeur, fixations) qui comptent
+      const r = cotesFacade(c);
+      if (r && r.aVerifier.length) res.push({ ref: c.ref, index, quoi: `« ${o.nom} » : cotes de façade à compléter (${r.modele ? `valeur courante ${r.modele}` : "valeur courante"}, à confirmer)` });
     } else if (!(c.dimensions?.longueur_mm && c.dimensions?.largeur_mm)) res.push({ ref: c.ref, index, quoi: `« ${o.nom} » : découpe à la cote courante, dimensions de la pièce pas encore dans sa fiche` });
   });
   return res;

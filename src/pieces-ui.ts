@@ -1,5 +1,5 @@
 // Interface de l'étape 2 : recherche dans l'inventaire du Fablab, liste de pièces, Claude, recherche web.
-import type { Projet } from "./lib/projet.ts";
+import type { Composant, Projet } from "./lib/projet.ts";
 import { MESSAGE_IMAGES_COPIER, type EtatIA } from "./lib/ia.ts";
 import {
   ajouterDepuisInventaire,
@@ -58,6 +58,7 @@ import { raccordsFils } from "./lib/carte.ts";
 import { ficheBornier } from "./lib/assemblage.ts";
 import { brancherRetrait, panneauRetrait } from "./retrait-ui.ts";
 import { noteStock, quantiteAffichee } from "./lib/pieces.ts";
+import { COTES_FAMILLE, LIBELLES_FACADE, NOMS_FAMILLES, cotesFacade, dessinFacade, lireFacade, standardFacade } from "./lib/facade.ts";
 
 const CLE_COMPLEMENTS = "eao.complements-stock";
 
@@ -439,6 +440,25 @@ export class Pieces {
     brancherRetrait(zone, p, this.fiches, "pieces", () => this.lien.modifie());
   }
 
+  /** Pièce qui sort du boîtier : dessin technique coté et cotes de façade à compléter (Florian, 13.12.2026). */
+  private partieFacade(c: Composant, f?: FicheInventaire): string {
+    const r = cotesFacade(c, f);
+    if (!r) return "";
+    const deja = { ...f?.facade, ...c.facade } as Record<string, unknown>;
+    const std = standardFacade(c)?.cotes as Record<string, unknown> | undefined;
+    return `<fieldset class="facade-piece"><legend>3. Cotes de façade pour le boîtier</legend>
+          <p class="note">${echapper(NOMS_FAMILLES[r.famille].replace(/^./, (x) => x.toUpperCase()))} : la pièce sort du boîtier. Mesure-la au pied à coulisse ou relève les cotes sur le dessin de la fiche technique (Claude les lit avec le lien). En noir : cotes saisies ; en orange « ≈ » : valeur courante${r.modele ? ` (${echapper(r.modele)})` : ""} à confirmer ; en orange « ? » : à compléter.</p>
+          <div class="dessin-facade-zone" data-r="dessin-facade">${dessinFacade(r, c.ref)}</div>
+          <div class="grille-cotes">${COTES_FAMILLE[r.famille]
+            .map(
+              (k) =>
+                `<label class="champ court"><span>${echapper(LIBELLES_FACADE[k])}</span><input ${k === "filetage" ? 'type="text" maxlength="20"' : 'type="number" min="0" step="0.1"'} data-facade="${k}" value="${deja[k] !== undefined ? echapper(String(deja[k])) : ""}" placeholder="${std?.[k] !== undefined ? echapper(`≈ ${String(std[k])}`) : ""}" /></label>`,
+            )
+            .join("")}</div>
+          ${std ? `<div class="ligne"><button class="btn discret" type="button" data-r="facade-courantes">Reprendre les valeurs courantes dans les cases vides</button></div>` : ""}
+        </fieldset>`;
+  }
+
   /**
    * Fenêtre « Compléter » : lien de la pièce commandée ou de la fiche technique, lu par Claude
    * (dimensions, référence, quantité du lot), puis saisie à la main de ce qui manque encore.
@@ -492,6 +512,7 @@ export class Pieces {
             <label class="champ court"><span>Quantité en stock</span><input type="text" data-c="stock_quantite" maxlength="60" value="${echapper(c.stock?.quantite ?? "")}" placeholder="${echapper(f?.quantite ?? "")}" /></label>
             <label class="champ court"><span>Emplacement (tiroir-case)</span><input type="text" data-c="stock_emplacement" maxlength="60" value="${echapper(c.stock?.emplacement ?? "")}" placeholder="${echapper(f?.emplacement ?? "")}" /></label></div>` : ""}
         </fieldset>
+        ${this.partieFacade(c, f)}
         <div class="ligne"><button class="btn" type="button" data-r="enregistrer">Enregistrer</button></div>
         <div class="messages" data-r="msg" aria-live="polite"></div>
       </div>`;
@@ -510,7 +531,34 @@ export class Pieces {
       if (x.reference) fen.querySelector<HTMLInputElement>('[data-c="reference"]')!.value = x.reference;
       if (x.fiche_technique) fen.querySelector<HTMLInputElement>('[data-c="fiche_technique"]')!.value = x.fiche_technique;
       if (x.commande) fen.querySelector<HTMLInputElement>('[data-c="quantite_commandee"]')!.value = String(x.commande.quantite_commandee);
+      for (const [k, v] of Object.entries(x.facade ?? {})) {
+        const i = fen.querySelector<HTMLInputElement>(`[data-facade="${k}"]`);
+        if (i) i.value = String(v);
+      }
+      majFacade();
     };
+    // dessin technique de façade : redessiné à chaque saisie (cotes saisies en noir, courantes et manquantes en orange)
+    const lireSaisieFacade = () => {
+      const brut: Record<string, string> = {};
+      fen.querySelectorAll<HTMLInputElement>("[data-facade]").forEach((i) => i.value.trim() && (brut[i.dataset.facade!] = i.value.trim()));
+      return lireFacade(brut);
+    };
+    const majFacade = () => {
+      const zone = fen.querySelector<HTMLElement>('[data-r="dessin-facade"]');
+      if (!zone) return;
+      const saisie = lireSaisieFacade();
+      const r = cotesFacade({ ...c, facade: saisie }, f);
+      if (r) zone.innerHTML = dessinFacade(r, c.ref);
+    };
+    fen.querySelectorAll<HTMLInputElement>("[data-facade]").forEach((i) => i.addEventListener("input", majFacade));
+    fen.querySelector('[data-r="facade-courantes"]')?.addEventListener("click", () => {
+      const std = standardFacade(c);
+      for (const [k, v] of Object.entries(std?.cotes ?? {})) {
+        const i = fen.querySelector<HTMLInputElement>(`[data-facade="${k}"]`);
+        if (i && !i.value.trim()) i.value = String(v);
+      }
+      majFacade();
+    });
     // photos ou captures jointes : réduites dans la page, jamais envoyées au stock ni publiées
     const photos: { blob: Blob; url: string }[] = [];
     const vignettes = fen.querySelector<HTMLElement>('[data-r="vignettes"]')!;
@@ -612,6 +660,11 @@ export class Pieces {
       else delete x.dimensions;
       if (val("reference")) x.reference = val("reference");
       if (ft) x.fiche_technique = ft;
+      if (fen.querySelector("[data-facade]")) {
+        const fac = lireSaisieFacade();
+        if (fac) x.facade = fac;
+        else delete x.facade;
+      }
       if (genre() === "commande") {
         // le lien de commande est utile (privé) mais pas obligatoire : le statut change dès qu'on coche « Pièce commandée »
         const l = lien || x.commande?.lien;

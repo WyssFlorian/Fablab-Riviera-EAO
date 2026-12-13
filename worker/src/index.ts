@@ -194,6 +194,10 @@ const PREFIXE_COMPLEMENT = "complement:";
 const COMPLEMENTS_MAX = 50;
 const DEPOTS_JOUR = 30;
 const CLES_DIM = ["longueur_mm", "largeur_mm", "hauteur_mm", "pas_mm", "entraxe_rangees_mm", "diametre_percage_mm"];
+const CLES_FACADE = [
+  "decoupe_diametre_mm", "decoupe_largeur_mm", "decoupe_hauteur_mm", "axe_diametre_mm", "axe_longueur_mm", "ecrou_mm", "panneau_max_mm",
+  "hauteur_carte_mm", "profondeur_mm", "module_largeur_mm", "module_hauteur_mm", "fixation_entraxe_x_mm", "fixation_entraxe_y_mm", "fixation_trou_mm",
+];
 const CHAMPS_TEXTE: Record<string, number> = {
   inventaire_id: 60, nom: 200, valeur: 60, reference: 80, quantite: 60, emplacement: 60, statut: 80, projet: 120, saisi_le: 10,
   famille: 60, boitier: 40, remarque: 300, tiroir: 20,
@@ -249,6 +253,20 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
       propres[k] = v;
     }
     x.dimensions = propres;
+  }
+  if (o.facade !== undefined) {
+    // cotes de façade (pièce qui sort du boîtier : potentiomètre, écran…), mêmes règles que src/lib/facade.ts
+    const d = o.facade as Record<string, unknown>;
+    if (!d || typeof d !== "object" || Array.isArray(d)) return "Cotes de façade invalides.";
+    const propres: Record<string, number | string> = {};
+    for (const [k, v] of Object.entries(d)) {
+      if (k === "filetage") {
+        if (typeof v !== "string" || v.length > 20 || !/^[MmØ]?\s*\d[\d.,]*\s*([x×]\s*[\d.,]+)?(\s*mm)?$/.test(v.trim())) return "Cotes de façade invalides.";
+        propres[k] = v.trim();
+      } else if (CLES_FACADE.includes(k) && typeof v === "number" && v > 0 && v <= 500) propres[k] = v;
+      else return "Cotes de façade invalides.";
+    }
+    if (Object.keys(propres).length) x.facade = propres;
   }
   return x;
 }

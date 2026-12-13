@@ -7,6 +7,7 @@ import type { Composant, Dimensions, Projet } from "./projet.ts";
 import { extraireJSON, type FicheInventaire } from "./pieces.ts";
 import { choisirEmpreinte } from "./empreintes.ts";
 import { familleSymbole } from "./schema.ts";
+import { COTES_FAMILLE, cotesFacade, familleFacade, lireFacade, type CotesFacade } from "./facade.ts";
 
 export const STATUT_COMMANDE = "commande en cours, emplacement à confirmer";
 
@@ -102,10 +103,11 @@ export function dimensionsAuto(c: Composant, f?: FicheInventaire): { dimensions:
   return b ? { dimensions: { ...b.dimensions }, standard: true, boitier: b.nom } : undefined;
 }
 
-export type InfoManquante = "fiche_technique" | "dimensions" | "reference" | "quantite" | "emplacement";
+export type InfoManquante = "fiche_technique" | "dimensions" | "facade" | "reference" | "quantite" | "emplacement";
 export const LIBELLES_MANQUES: Record<InfoManquante, string> = {
   fiche_technique: "lien vers la fiche technique",
   dimensions: "dimensions (longueur, largeur, hauteur, pas des broches)",
+  facade: "cotes de façade pour le boîtier (découpe, profondeur)",
   reference: "numéro exact de l'article",
   quantite: "quantité en stock",
   emplacement: "emplacement (tiroir et case)",
@@ -123,6 +125,9 @@ export function informationsManquantes(c: Composant, f?: FicheInventaire): InfoM
   if (!c.fiche_technique && !f?.fiche_technique && !valeurSuffit(c)) m.push("fiche_technique");
   const dims = dimensionsAuto(c, f);
   if (!dims && (c.broches?.length ?? 0) > 0 && choisirEmpreinte(c).approx) m.push("dimensions");
+  // pièce qui sort du boîtier : découpe et profondeur encore aux valeurs courantes (Florian, 13.12.2026)
+  const fac = cotesFacade(c, f);
+  if (fac && fac.famille !== "led" && fac.aVerifier.length) m.push("facade");
   if (!c.reference && !f?.reference && !valeurSuffit(c)) m.push("reference");
   if (c.commande) return m; // quantité et emplacement : connus à la réception
   const qte = c.stock?.quantite ?? f?.quantite ?? "";
@@ -140,8 +145,18 @@ export interface LecturePiece {
   fiche_technique?: string;
   quantite_lot?: number;
   dimensions?: Dimensions;
+  /** Cotes de façade (pièce qui sort du boîtier), lues dans la fiche technique. */
+  facade?: CotesFacade;
   broches?: { numero: string; nom: string }[];
   points_a_verifier: string[];
+}
+
+/** Pièce qui sort du boîtier : ce que Claude doit lire en plus dans la fiche technique (Florian, 13.12.2026). */
+function consigneFacade(c: Composant): string {
+  const fam = familleFacade(c);
+  if (!fam) return "";
+  return `Cette pièce sort du boîtier imprimé : donne aussi dans « facade » ses cotes de façade en mm, d'après le dessin coté de la fiche technique : ${COTES_FAMILLE[fam].join(", ")}. « filetage » est le filetage du canon (par exemple « M7 × 0,75 »), « ecrou_mm » la taille de l'écrou sur plats, « panneau_max_mm » l'épaisseur de panneau que le canon accepte, « profondeur_mm » l'encombrement derrière la façade (corps et pattes), « hauteur_carte_mm » la hauteur au-dessus de la carte si la pièce y est soudée, « decoupe_* » la découpe ou la fenêtre conseillée dans le panneau. Ne mets que des cotes lues ; les autres vont dans « points_a_verifier ».
+`;
 }
 
 export function construireInviteLien(c: Composant, lien: string, texte = "", photos = 0): string {
@@ -152,10 +167,10 @@ ${photos ? `\n${photos} image${photos > 1 ? "s" : ""} jointe${photos > 1 ? "s" :
 Ouvre le lien si tu le peux. N'invente rien : si tu ne peux lire ni le lien, ni le texte, ni les images, ou si une valeur n'y figure pas, laisse le champ absent et ajoute-le dans « points_a_verifier ».
 Donne en millimètres le corps de la pièce (longueur × largeur × hauteur hors broches), le pas entre broches, l'écart entre deux rangées de broches (module ou circuit à deux rangées) et le diamètre de perçage conseillé.
 « quantite_lot » = nombre de pièces dans l'article commandé (lot de 5 → 5).
-Ne mentionne jamais le prix ni le nom du vendeur.
+${consigneFacade(c)}Ne mentionne jamais le prix ni le nom du vendeur.
 Réponds avec une courte explication en français, puis un seul bloc \`\`\`json :
 {"designation": "…", "valeur": "…", "reference": "numéro exact du fabricant", "fiche_technique": "https://… (fiche du fabricant si tu la connais)", "quantite_lot": 1,
- "dimensions": {"longueur_mm": 0, "largeur_mm": 0, "hauteur_mm": 0, "pas_mm": 2.54, "entraxe_rangees_mm": 0, "diametre_percage_mm": 0.8},
+ "dimensions": {"longueur_mm": 0, "largeur_mm": 0, "hauteur_mm": 0, "pas_mm": 2.54, "entraxe_rangees_mm": 0, "diametre_percage_mm": 0.8},${familleFacade(c) ? `\n "facade": {${COTES_FAMILLE[familleFacade(c)!].map((k) => `"${k}": ${k === "filetage" ? '"M7 × 0,75"' : 0}`).join(", ")}},` : ""}
  "broches": [{"numero": "1", "nom": "VCC"}], "points_a_verifier": ["…"]}`;
 }
 
@@ -177,6 +192,8 @@ export function lireReponseLien(texte: string): { ok: boolean; lecture?: Lecture
   if (Number.isInteger(q) && q >= 1 && q <= 10000) l.quantite_lot = q;
   const d = lireDimensions(o.dimensions);
   if (d) l.dimensions = d;
+  const fac = lireFacade(o.facade);
+  if (fac) l.facade = fac;
   if (Array.isArray(o.broches)) {
     const b = o.broches
       .filter((x): x is Record<string, unknown> => !!x && typeof x === "object")
@@ -184,7 +201,7 @@ export function lireReponseLien(texte: string): { ok: boolean; lecture?: Lecture
       .filter((x) => x.numero && x.nom);
     if (b.length) l.broches = b;
   }
-  if (!l.dimensions && !l.reference && !l.designation) return { ok: false, explication: r.explication, erreurs: ["Claude n'a rien pu lire sur cette pièce. Colle le texte de la page ou de la fiche technique dans le champ prévu, puis redemande."] };
+  if (!l.dimensions && !l.facade && !l.reference && !l.designation) return { ok: false, explication: r.explication, erreurs: ["Claude n'a rien pu lire sur cette pièce. Colle le texte de la page ou de la fiche technique dans le champ prévu, puis redemande."] };
   return { ok: true, lecture: l, explication: r.explication, erreurs: [] };
 }
 
@@ -205,6 +222,10 @@ export function appliquerLecture(p: Projet, ref: string, lien: string, l: Lectur
   if (l.reference) c.reference = l.reference;
   if (l.valeur && !c.valeur) c.valeur = l.valeur;
   if (l.dimensions) c.dimensions = { ...c.dimensions, ...l.dimensions };
+  if (l.facade) {
+    c.facade = { ...c.facade, ...l.facade };
+    ajouterVerif(p, `${ref} : cotes de façade lues par Claude, à contrôler au pied à coulisse avant d'imprimer le boîtier.`);
+  }
   if (!c.broches?.length && l.broches) c.broches = l.broches.map((b) => ({ ...b }));
   if (commande) {
     const lot = l.quantite_lot ?? 1;
@@ -234,6 +255,8 @@ export interface ComplementStock {
   reference?: string;
   fiche_technique?: string;
   dimensions?: Dimensions;
+  /** Cotes de façade (pièce qui sort du boîtier), à reprendre dans la fiche par le projet Inventaire. */
+  facade?: CotesFacade;
   quantite?: string;
   emplacement?: string;
   /** Tiroir de la fiche (T3, P1…), envoyé avec les signalements. */
@@ -288,6 +311,7 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
         x.boitier = auto.boitier;
       }
     }
+    if (c.facade) x.facade = { ...c.facade };
     if (c.stock?.quantite) x.quantite = c.stock.quantite;
     if (c.stock?.emplacement) x.emplacement = c.stock.emplacement;
     if (c.commande) {
@@ -331,6 +355,7 @@ export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock
     if (x.reference) f.reference = x.reference;
     if (x.fiche_technique) f.fiche_technique = x.fiche_technique;
     if (x.dimensions) f.dimensions = { ...f.dimensions, ...x.dimensions };
+    if (x.facade) f.facade = { ...f.facade, ...x.facade };
     if (x.quantite) {
       f.quantite = x.quantite;
       f.statut = "complété dans l'EAO (à valider)";
