@@ -547,6 +547,35 @@ export function tailleFace(k: Cotes, f: FaceBoitier): P2 {
   return [k.Wo, k.Hfond];
 }
 
+/**
+ * Silhouette réelle d'une paroi vue de l'extérieur, en (u, v) de la face (Florian, 13.12.2026 : l'esquisse suit la
+ * forme demandée) : dessus bombé du galet au-dessus de la paroi, socle incliné du pupitre sous le plancher.
+ * Le rectangle de la paroi (0..U, 0..Hfond) reste la zone où l'on place les ouvertures.
+ */
+export function silhouetteFace(k: Cotes, f: FaceBoitier): { dessus?: P2[]; socle?: P2[] } {
+  if (f === "dessus" || f === "dessous") return {};
+  const [U] = tailleFace(k, f);
+  const res: { dessus?: P2[]; socle?: P2[] } = {};
+  if (k.dome) {
+    const { rd, h } = k.dome;
+    const n = 12;
+    const gauche: P2[] = [];
+    for (let i = 0; i <= n; i++) {
+      const z = (h * i) / n;
+      gauche.push([retraitDome(rd, z), k.Hfond + z]);
+    }
+    res.dessus = [...gauche, ...gauche.slice().reverse().map(([u, v]) => [U - u, v] as P2)];
+  }
+  if (k.socle) {
+    const tg = Math.tan((k.socle.angle * Math.PI) / 180);
+    const haut = (y: number) => k.socle!.h0 + y * tg;
+    // hauteur du socle sous chaque bord de la face : y = 0 à l'avant, y = Wo à l'arrière ; gauche vue de dehors : u = Wo - y
+    const [ha, hb] = f === "avant" ? [haut(0), haut(0)] : f === "arriere" ? [haut(k.Wo), haut(k.Wo)] : f === "gauche" ? [haut(k.Wo), haut(0)] : [haut(0), haut(k.Wo)];
+    res.socle = [[0, 0], [U, 0], [U, -hb], [0, -ha]];
+  }
+  return res;
+}
+
 /** Zone permise pour le centre d'une ouverture sur sa face (bords, coins arrondis, rebord du couvercle). */
 export function zonePermise(k: Cotes, o: Ouverture): { u0: number; u1: number; v0: number; v1: number } {
   const [U] = tailleFace(k, o.face);

@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validerProjet, type Projet } from "../../src/lib/projet.ts";
-import { alertesBoitier, contourPlan, cotes, fichierBoitier, geometrie, initialiserBoitier, materielBoitier, modeleDemande, reproposerOuvertures } from "../../src/lib/boitier.ts";
+import { alertesBoitier, contourPlan, cotes, fichierBoitier, geometrie, initialiserBoitier, materielBoitier, silhouetteFace, tailleFace, modeleDemande, reproposerOuvertures } from "../../src/lib/boitier.ts";
 import { estFerme, volume } from "../../src/lib/maillage.ts";
 import { avecInstructions, noterInstructions } from "../../src/lib/instructions.ts";
 import { construireInviteBoitier, lireReponseBoitier, appliquerReponseBoitier } from "../../src/lib/boitier-ia.ts";
@@ -135,4 +135,28 @@ test("clips : un grand boîtier reste vissé, le membre peut forcer clips ou vis
   assert.equal(k.fermetureAuto, false);
   assert.equal(validerProjet(p).valide, true);
   for (const m of geometrie(p).couvercle) assert.ok(estFerme(m), m.nom);
+});
+
+test("esquisse à la forme réelle (Florian, 13.12.2026) : socle du pupitre sous les parois, dessus bombé du galet", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  enForme(p, "pupitre");
+  const k = cotes(p);
+  const h1 = k.socle!.h0 + k.Wo * Math.tan((k.socle!.angle * Math.PI) / 180);
+  const hauteurs = (f: "avant" | "arriere" | "gauche" | "droite") => silhouetteFace(k, f).socle!.slice(2).map(([, v]) => -v);
+  assert.deepEqual(hauteurs("avant"), [k.socle!.h0, k.socle!.h0]);
+  for (const v of hauteurs("arriere")) assert.ok(Math.abs(v - h1) < 1e-9);
+  // côté gauche vu de dehors : l'arrière (haut) est à gauche ; côté droit : à droite
+  const [gd, gg] = hauteurs("gauche");
+  assert.ok(gg! > gd!);
+  const [dd, dg] = hauteurs("droite");
+  assert.ok(dd! > dg!);
+  assert.equal(silhouetteFace(k, "dessus").socle, undefined);
+  const g = lire("exemple-1-temoin-led.json");
+  enForme(g, "galet");
+  const kg = cotes(g);
+  const d = silhouetteFace(kg, "avant").dessus!;
+  const [U] = tailleFace(kg, "avant");
+  assert.ok(Math.abs(Math.max(...d.map(([, v]) => v)) - kg.zHaut) < 0.01, "le bombé monte jusqu'au sommet du boîtier");
+  assert.ok(d.every(([u]) => u >= 0 && u <= U));
+  assert.equal(silhouetteFace(kg, "avant").socle, undefined);
 });
