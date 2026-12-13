@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirExemple, toutDeplier, reinitialiser } from "./outils.ts";
 import { readFileSync } from "node:fs";
 
 async function sansDebord(page: Page) {
@@ -15,6 +15,7 @@ test.beforeEach(async ({ page }) => {
 
 test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3MF", async ({ page }) => {
   await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
+  await reinitialiser(page, 8);
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
   await expect(b).toContainText("Mesure d'abord ta carte montée");

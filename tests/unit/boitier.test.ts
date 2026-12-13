@@ -5,7 +5,13 @@ import { reinitialiserDepuis, validerProjet, type Projet } from "../../src/lib/p
 import { alertesBoitier, appliquerSortie, chicane, cotes, ouverturesAVerifier, reperesAVerifier, gabaritSortie, surelevations, fichierBoitier, geometrie, hauteurPiece, initialiserBoitier, materielBoitier, ouverturesDecoupees, pilesALoger } from "../../src/lib/boitier.ts";
 import { estFerme, volume } from "../../src/lib/maillage.ts";
 
-const lire = (n: string): Projet => JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8"));
+// les exemples ont leur boîtier (étape 8) : ces tests repartent sans boîtier
+const lire = (n: string): Projet => {
+  const p = JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8")) as Projet;
+  delete p.boitier;
+  p.verifications = p.verifications.filter((v) => v.etape !== "boitier");
+  return p;
+};
 const REVEIL = "exemple-3-reveil-lever-de-soleil.json";
 
 test("boîtier du réveil : ouvertures proposées sans chevauchement, cotes, alerte USB", () => {

@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { ouvrirExemple, toutDeplier } from "./outils.ts";
+import { ouvrirAvantMontage, ouvrirExemple, reinitialiser, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -14,6 +14,7 @@ test.beforeEach(async ({ page }) => {
 
 test("étape 6 : ordre de soudure, contrôles, mise sous tension débloquée, sortie de stock", async ({ page }) => {
   await ouvrirExemple(page, "Exemple simple : témoin LED");
+  await reinitialiser(page, 6);
   const m = page.locator("#montage");
   await expect(m.locator("#soudure")).toContainText("Ordre de soudure");
   await expect(m.locator("#soudure")).toContainText("R1");
@@ -32,7 +33,7 @@ test("étape 6 : ordre de soudure, contrôles, mise sous tension débloquée, so
 });
 
 test("retrait des pièces du stock : bouton après la recherche de pièces et après le montage", async ({ page }) => {
-  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
+  await ouvrirAvantMontage(page, "exemple-2-thermostat-ventilateur.json");
   for (const id of ["#retrait-pieces", "#retrait-montage"]) {
     const r = page.locator(id);
     await expect(r).toContainText("Retrait des pièces du stock");

@@ -28,7 +28,7 @@ export const SLIDES: Slide[] = [
   {
     titre: "Ton projet tient dans un fichier",
     texte: `<p>Donne un nom à ta carte et clique sur <b>Nouveau projet</b>. Tout ton travail tient dans un seul fichier <code>.json</code>.</p>
-      <p>Pense à <b>Enregistrer</b> : tu pourras le rouvrir plus tard ou le montrer à un·e animateur·ice. Les trois exemples te montrent un projet rempli jusqu'au montage.</p>`,
+      <p>Pense à <b>Enregistrer</b> : tu pourras le rouvrir plus tard ou le montrer à un·e animateur·ice. Les trois exemples te montrent un projet rempli jusqu'au boîtier (étape 8), prêt à imprimer.</p>`,
     pose: POSES.pointe,
   },
   {

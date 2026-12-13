@@ -9,7 +9,13 @@ import { avecInstructions, noterInstructions } from "../../src/lib/instructions.
 import { construireInviteBoitier, lireReponseBoitier, appliquerReponseBoitier } from "../../src/lib/boitier-ia.ts";
 import { construireInviteSchema } from "../../src/lib/schema.ts";
 
-const lire = (n: string): Projet => JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8"));
+// les exemples ont leur boîtier (étape 8) : ces tests repartent sans boîtier
+const lire = (n: string): Projet => {
+  const p = JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8")) as Projet;
+  delete p.boitier;
+  p.verifications = p.verifications.filter((v) => v.etape !== "boitier");
+  return p;
+};
 
 function enForme(p: Projet, m: "galet" | "pupitre" | "pans"): void {
   const b = initialiserBoitier(p);

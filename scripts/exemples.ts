@@ -1,5 +1,6 @@
-// Construit les projets d'exemple de la page d'accueil, remplis jusqu'à l'étape 6 « Montage et tests »
-// (pré-étude, pièces, schéma, carte placée et routée, contrôles des étapes 4 et 5 cochés) pour tester sans tout ressaisir.
+// Construit les projets d'exemple de la page d'accueil, remplis jusqu'à l'étape 8 « Boîtier » (Florian, 13.12.2026) :
+// pré-étude, pièces, schéma, carte placée et routée, gravure, montage et tests (retrait du stock compris),
+// programme de l'Arduino (exemple 3), boîtier dessiné (mesures, forme, ouvertures) ; il reste l'impression.
 // Usage : node scripts/exemples.ts  (écrit exemples/exemple-1-*.json, exemple-2-*.json et exemple-3-*.json)
 // Demandes de Florian, 5.12.2026 et 12.12.2026 (« jusqu'à la phase montage »).
 import { readFileSync, writeFileSync } from "node:fs";
@@ -10,6 +11,11 @@ import { cocher, controlerERC } from "../src/lib/schema.ts";
 import { concerneSecteur } from "../src/lib/pre-etude.ts";
 import { CONTROLES_CNC } from "../src/lib/gcode.ts";
 import { controlerDRC } from "../src/lib/drc.ts";
+import { controlesAvantTension, enregistrerSortie, enregistrerValidation230, etapesMiseSousTension, ordreSoudure, sortieDeStock } from "../src/lib/assemblage.ts";
+import { carteProgrammable, controlesProgrammation, enregistrerProgramme, lireReponseProgramme } from "../src/lib/programmation.ts";
+import { APERCU_OK, ESQUISSE_OK, MESURES_OK, alertesBoitier, cotes, initialiserBoitier, mesuresParDefaut, reproposerOuvertures } from "../src/lib/boitier.ts";
+import { etatsEtapes } from "../src/lib/etapes.ts";
+import type { FicheInventaire } from "../src/lib/pieces.ts";
 
 const DATE = "2026-12-05T08:00:00Z";
 const ici = (f: string) => new URL(`../exemples/${f}`, import.meta.url);
@@ -234,6 +240,47 @@ function temoin(): Projet {
   return p;
 }
 
+const fiches = (JSON.parse(readFileSync(new URL("../inventaire/inventaire-fablab.json", import.meta.url), "utf8")) as { composants: FicheInventaire[] }).composants;
+
+/** Étape 6 : soudure, contrôles avant tension, mise sous tension, retrait du stock. */
+function monter(p: Projet): void {
+  for (const e of ordreSoudure(p)) for (const x of e.pieces) cocher(p, `Soudé : ${x.ref}`, true, "montage");
+  for (const c of [...controlesAvantTension(p), ...etapesMiseSousTension(p)]) cocher(p, c.libelle, true, "montage");
+  if (concerneSecteur(p)) enregistrerValidation230(p, "Membre expérimenté·e (exemple)", new Date(DATE));
+  enregistrerSortie(p, sortieDeStock(p, fiches), "montage", new Date(DATE));
+  p.historique.push({ date: DATE, etape: "montage", action: "Carte soudée, contrôlée et mise sous tension (exemple)", par: "membre" });
+}
+
+/** Étape 7 : programme complet (écrit pour l'exemple, broches du schéma) et contrôles cochés. */
+function programmer(p: Projet): void {
+  if (!carteProgrammable(p)) return;
+  const code = readFileSync(new URL("./exemple-3-reveil.ino", import.meta.url), "utf8");
+  const r = lireReponseProgramme(p, code);
+  if (!r.ok || r.avertissements.length) throw new Error(`Programme de l'exemple : ${[...r.erreurs, ...r.avertissements].join(" ")}`);
+  enregistrerProgramme(p, r.code!, r.bibliotheques, "ia", new Date(DATE));
+  for (const c of controlesProgrammation(p)) cocher(p, c, true, "programmation");
+}
+
+/** Étape 8 : boîtier imprimé, mesures prises, forme choisie, esquisse et aperçu vérifiés ; l'impression reste à faire. */
+function boitier(p: Projet, forme: { modele?: "galet" | "pupitre" | "pans"; demande?: string }): void {
+  p.boitier = { choix: "imprime", mesures: { ...mesuresParDefaut(p), confirme: true } };
+  const b = initialiserBoitier(p);
+  if (forme.modele) {
+    b.forme = "particuliere";
+    b.modele_forme = forme.modele;
+    if (forme.demande) b.forme_demandee = forme.demande;
+    reproposerOuvertures(p);
+  }
+  for (const c of [MESURES_OK, ESQUISSE_OK, APERCU_OK]) cocher(p, c, true, "boitier");
+  p.historique.push({ date: DATE, etape: "boitier", action: "Boîtier dessiné, prêt à imprimer (exemple)", par: "membre" });
+}
+
+const FORMES: Record<string, Parameters<typeof boitier>[1]> = {
+  "exemple-1-temoin-led.json": { modele: "galet", demande: "Un petit galet tout rond" },
+  "exemple-2-thermostat-ventilateur.json": { modele: "pupitre", demande: "Pupitre incliné pour lire les barres de LED" },
+  "exemple-3-reveil-lever-de-soleil.json": {},
+};
+
 let erreurs = 0;
 for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2-thermostat-ventilateur.json", thermostat()], ["exemple-3-reveil-lever-de-soleil.json", reveil()]] as const) {
   placerEtRouter(p, undefined, new Date(DATE));
@@ -247,6 +294,9 @@ for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2
     { date: DATE, etape: "carte", action: "Carte imprimée à l'échelle 1 et contrôlée (exemple)", par: "membre" },
     { date: DATE, etape: "cnc", action: "Carte gravée, percée et détourée sur la Wegstr (exemple)", par: "membre" },
   );
+  monter(p);
+  programmer(p);
+  boitier(p, FORMES[fichier]!);
   const v = validerProjet(p);
   const erc = controlerERC(p);
   const drc = controlerDRC(p);
@@ -254,6 +304,9 @@ for (const [fichier, p] of [["exemple-1-temoin-led.json", temoin()], ["exemple-2
   for (const e of v.erreurs) console.log(`  schéma JSON : ${e}`);
   for (const e of erc) console.log(`  ERC ${e.niveau} : ${e.message}`);
   for (const e of drc.filter((x) => x.niveau === "erreur")) console.log(`  DRC : ${e.message}`);
+  const k = cotes(p);
+  console.log(`  boîtier ${k.Lo} × ${k.Wo} × ${k.zHaut} mm, ${p.boitier!.ouvertures!.length} ouvertures ; étapes : ${Object.entries(etatsEtapes(p)).map(([e, x]) => `${e} ${x}`).join(", ")}`);
+  for (const a of alertesBoitier(p)) console.log(`  boîtier : ${a}`);
   erreurs += v.erreurs.length;
   writeFileSync(ici(fichier), JSON.stringify(p, null, 2) + "\n");
 }

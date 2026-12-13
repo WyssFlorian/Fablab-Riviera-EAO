@@ -184,7 +184,7 @@ function gabarit(): string {
           <button class="btn discret" type="button" id="enregistrer" disabled>Enregistrer</button>
         </div>
         <div class="exemples">
-          <p class="note">Ou ouvre un exemple rempli jusqu'à l'étape 6 (montage et tests) :</p>
+          <p class="note">Ou ouvre un exemple rempli jusqu'à l'étape 8 (boîtier prêt à imprimer) :</p>
           <ul>
             <li><button class="btn discret" type="button" id="exemple-1">Exemple simple : témoin LED</button> <span class="note">pile 9 V, résistance, LED</span></li>
             <li><button class="btn discret" type="button" id="exemple-2">Exemple intermédiaire : thermostat</button> <span class="note">sonde NTC, barres de LED, seuil réglable, ventilateur 5 V</span></li>

@@ -10,7 +10,13 @@ import { vueComposants, groupesVueComposants } from "../../src/lib/vue-composant
 import { reagencerSelonBoitier } from "../../src/lib/etape-carte.ts";
 import { composantsPlaces } from "../../src/lib/carte.ts";
 
-const lire = (n: string): Projet => JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8"));
+// les exemples ont leur boîtier (étape 8) : ces tests repartent sans boîtier
+const lire = (n: string): Projet => {
+  const p = JSON.parse(readFileSync(new URL(`../../exemples/${n}`, import.meta.url), "utf8")) as Projet;
+  delete p.boitier;
+  p.verifications = p.verifications.filter((v) => v.etape !== "boitier");
+  return p;
+};
 
 test("esquisse : grille, magnétisme sur une autre ouverture, alignements", () => {
   const p = lire("exemple-3-reveil-lever-de-soleil.json");

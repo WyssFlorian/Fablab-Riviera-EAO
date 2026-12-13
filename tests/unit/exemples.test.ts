@@ -33,7 +33,7 @@ test("DRC : une broche reliée sans pastille (empreinte trop petite) est une err
   assert.match(manque[0]!.message, /J1\.9 \(net VIN\)/);
 });
 
-test("exemples prêts pour l'étape 6 : carte imprimée et fraisage contrôlé, montage pas encore commencé", async () => {
+test("exemples remplis jusqu'à l'étape 8 : gravure, montage, programme, boîtier dessiné (impression à faire)", async () => {
   const { IMPRESSION } = await import("../../src/lib/etape-carte.ts");
   const { CONTROLES_CNC } = await import("../../src/lib/gcode.ts");
   const { estCoche } = await import("../../src/lib/schema.ts");
@@ -41,6 +41,12 @@ test("exemples prêts pour l'étape 6 : carte imprimée et fraisage contrôlé, 
     const p = lire(f);
     assert.ok(estCoche(p, IMPRESSION, "carte"), f);
     assert.ok(estCoche(p, CONTROLES_CNC.multimetre, "cnc"), f);
-    assert.ok(!p.verifications.some((v) => v.etape === "montage"), f);
+    assert.ok(p.verifications.some((v) => v.etape === "montage" && v.statut === "ok"), f);
+    assert.equal(p.boitier?.choix, "imprime", f);
+    assert.ok(p.boitier?.mesures?.confirme && p.boitier.ouvertures?.length, f);
+    assert.ok(!p.verifications.some((v) => v.etape === "boitier" && /Inserts laiton posés/.test(v.message)), `${f} : impression pas encore faite`);
   }
+  const reveil = lire("exemple-3-reveil-lever-de-soleil.json");
+  assert.match(reveil.programme!.code, /PIN_RUBAN = 6/);
+  assert.equal(lire("exemple-2-thermostat-ventilateur.json").boitier!.modele_forme, "pupitre");
 });
