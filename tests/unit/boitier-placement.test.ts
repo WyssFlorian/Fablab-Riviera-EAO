@@ -3,7 +3,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validerProjet, type Projet } from "../../src/lib/projet.ts";
-import { aligner, ciblesCarte, cotes, initialiserBoitier, magnetiser, matiereConseillee, zonePermise } from "../../src/lib/boitier.ts";
+import { aligner, ciblesCarte, cotes, fichiersModifiables, geometrie, initialiserBoitier, magnetiser, matiereConseillee, zonePermise } from "../../src/lib/boitier.ts";
+import { fichierStep, fichierStl } from "../../src/lib/step.ts";
+import { pave } from "../../src/lib/maillage.ts";
 import { vueComposants, groupesVueComposants } from "../../src/lib/vue-composants.ts";
 import { reagencerSelonBoitier } from "../../src/lib/etape-carte.ts";
 import { composantsPlaces } from "../../src/lib/carte.ts";
@@ -79,4 +81,25 @@ test("matière : PLA par défaut, ASA en extérieur, PETG pour la chaleur ou la 
   p.boitier!.materiau = "PETG (ou PLA pour un premier essai)";
   p.besoins.contraintes.remarques = "";
   assert.equal(initialiserBoitier(p).materiau, "PLA", "l'ancien conseil par défaut est remplacé");
+});
+
+test("format modifiable : STEP à faces planes (arêtes partagées), STL binaire, archive de 5 fichiers", () => {
+  const cube = pave("Cube", 0, 0, 0, 10, 10, 10);
+  const step = fichierStep([cube], "Cube");
+  assert.match(step, /^ISO-10303-21;/);
+  assert.equal((step.match(/ADVANCED_FACE/g) ?? []).length, 6);
+  assert.equal((step.match(/EDGE_CURVE/g) ?? []).length, 12, "chaque arête partagée par deux faces");
+  assert.equal((step.match(/VERTEX_POINT/g) ?? []).length, 8);
+  assert.match(step, /SI_UNIT\(\.MILLI\.,\.METRE\.\)/);
+  const stl = fichierStl([cube], "Cube");
+  assert.equal(new DataView(stl.buffer).getUint32(80, true), 12);
+  assert.equal(stl.length, 84 + 12 * 50);
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  initialiserBoitier(p);
+  const z = fichiersModifiables(p);
+  const texte = new TextDecoder("latin1").decode(z);
+  for (const f of ["-fond.step", "-couvercle.step", "-fond.stl", "-couvercle.stl", "LISEZMOI.txt"]) assert.ok(texte.includes(f), f);
+  // un solide STEP par volume du fond
+  const g = geometrie(p);
+  assert.equal((fichierStep(g.fond, "fond").match(/MANIFOLD_SOLID_BREP/g) ?? []).length, g.fond.length);
 });

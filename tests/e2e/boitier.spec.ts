@@ -42,6 +42,13 @@ test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3
   const octets = readFileSync((await d.path())!);
   expect(octets.readUInt32LE(0)).toBe(0x04034b50);
   expect(octets.toString("latin1")).toContain("3D/3dmodel.model");
+  const modifiable = page.waitForEvent("download");
+  await b.getByRole("button", { name: "Télécharger le boîtier modifiable (STEP pour Fusion 360, STL pour Tinkercad)" }).click();
+  const m = await modifiable;
+  expect(m.suggestedFilename()).toMatch(/^Fablab-Riviera-boitier-.*-modifiable\.zip$/);
+  const z = readFileSync((await m.path())!).toString("latin1");
+  expect(z).toContain("-fond.step");
+  expect(z).toContain("-couvercle.stl");
   await sansDebord(page);
 });
 

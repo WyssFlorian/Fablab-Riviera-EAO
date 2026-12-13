@@ -9,6 +9,11 @@ export interface Maillage {
   nom: string;
   sommets: P3[];
   triangles: [number, number, number][];
+  /**
+   * Faces planes d'origine (extrusions) : chaque face = boucles d'indices de sommets, la première extérieure,
+   * les suivantes des trous ; sens trigonométrique vu de l'extérieur. Sert à l'export STEP modifiable.
+   */
+  faces?: number[][][];
 }
 
 /** Repère d'une extrusion : point = origine + u·U + v·V + w·W (w = épaisseur). */
@@ -206,8 +211,26 @@ export function extruder(nom: string, contour: P2[], trous: P2[][], w0: number, 
     }
     debut += ring.length;
   }
+  // faces planes : dessus (w1), dessous (w0), et un quadrilatère par côté
+  const boucles: number[][] = [];
+  debut = 0;
+  for (const ring of anneaux) {
+    boucles.push(ring.map((_, i) => debut + i));
+    debut += ring.length;
+  }
+  const faces: number[][][] = [boucles.map((b) => b.map((i) => i + n)), boucles.map((b) => [...b].reverse())];
+  for (const b of boucles) for (let i = 0; i < b.length; i++) {
+    const a = b[i]!;
+    const c = b[(i + 1) % b.length]!;
+    faces.push([[a, c, c + n, a + n]]);
+  }
   const inverse = (determinant(r) < 0) !== (w1 < w0);
-  return { nom, sommets, triangles: inverse ? triangles.map(([a, b, c]) => [a, c, b]) : triangles };
+  return {
+    nom,
+    sommets,
+    triangles: inverse ? triangles.map(([a, b, c]) => [a, c, b]) : triangles,
+    faces: inverse ? faces.map((f) => f.map((b) => [...b].reverse())) : faces,
+  };
 }
 
 /** Pavé aligné sur les axes. */

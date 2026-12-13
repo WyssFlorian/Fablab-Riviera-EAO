@@ -24,6 +24,7 @@ import {
   MATIERES,
   matiereConseillee,
   nomFichierBoitier,
+  fichiersModifiables,
   ciblesCarte,
   ouverturesAVerifier,
   ouverturesDecoupees,
@@ -383,6 +384,8 @@ export class BoitierUI {
         </div>
         <ul class="verifs montage">${this.caseCoche(p, APERCU_OK)}</ul>
         <div class="ligne"><button class="btn" type="button" data-r="telecharger">Télécharger le fichier 3MF (fond et couvercle)</button></div>
+        <div class="ligne"><button class="btn discret" type="button" data-r="modifiable">Télécharger le boîtier modifiable (STEP pour Fusion 360, STL pour Tinkercad)</button></div>
+        <p class="note">Une archive .zip : fond et couvercle en STEP (Fusion 360, FreeCAD, Onshape) et en STL (Tinkercad), avec un mode d'emploi.</p>
         <p class="note" data-r="etat-3mf" aria-live="polite">${dansArtefact() ? "Ici, le fichier arrive dans une archive .zip : ouvre-la, le fichier .3mf est dedans." : ""}</p>
         <h4>À prévoir</h4>
         <ul class="liste-simple">${materielBoitier(p).map((x) => `<li>${echapper(x)}</li>`).join("")}</ul>
@@ -603,6 +606,11 @@ export class BoitierUI {
     q('[data-r="eclate"]')?.addEventListener("click", () => {
       this.eclate = !this.eclate;
       this.rendre();
+    });
+    q('[data-r="modifiable"]')?.addEventListener("click", async () => {
+      const etat = q<HTMLElement>('[data-r="etat-3mf"]');
+      const err = await enregistrerFichier(`${nomFichierBoitier(p)}-modifiable.zip`, fichiersModifiables(p), "application/zip");
+      if (etat && err) etat.textContent = err;
     });
     q('[data-r="telecharger"]')?.addEventListener("click", async () => {
       const etat = q<HTMLElement>('[data-r="etat-3mf"]');

@@ -30,7 +30,9 @@ import {
   type Maillage,
   type P2,
   type Repere,
+  zip,
 } from "./maillage.ts";
+import { fichierStep, fichierStl } from "./step.ts";
 
 export type Boitier = NonNullable<Projet["boitier"]>;
 export type Ouverture = NonNullable<Boitier["ouvertures"]>[number];
@@ -1141,6 +1143,34 @@ export function fichierBoitier(p: Projet): Uint8Array {
     ],
     `${p.meta.titre} : boîtier Fablab-Riviera`,
   );
+}
+
+/**
+ * Fichiers modifiables (Florian, 13.12.2026) : STEP pour Fusion 360, FreeCAD ou Onshape, STL pour Tinkercad ;
+ * fond et couvercle à leur place (couvercle fermé, pas retourné), un volume par élément (paroi, colonne…).
+ */
+export function fichiersModifiables(p: Projet, date = new Date()): Uint8Array {
+  const g = geometrie(p);
+  const nom = nomFichierBoitier(p);
+  const enc = new TextEncoder();
+  const lisez = [
+    `${nom} : boîtier en format modifiable (Fablab-Riviera EAO, licence CC BY-SA 4.0).`,
+    "",
+    "- Fusion 360, FreeCAD, Onshape : ouvre les fichiers .step (fond et couvercle).",
+    "  Chaque paroi, colonne, appui... est un corps séparé : sélectionne-les tous puis « Combiner » (Fusion 360)",
+    "  ou « Union » (FreeCAD) pour n'avoir qu'un seul corps par pièce.",
+    "- Tinkercad : importe les fichiers .stl (fond, puis couvercle) ; ajoute ou retire des formes, puis exporte.",
+    "- Fond et couvercle sont à leur place, couvercle fermé : retourne le couvercle avant de l'imprimer.",
+    "- Cotes en mm. Ouvertures et inserts à confirmer avec tes pièces (voir l'étape 8 de la page).",
+    "",
+  ].join("\r\n");
+  return zip([
+    { nom: `${nom}-fond.step`, donnees: enc.encode(fichierStep(g.fond, `${nom}-fond`, date)) },
+    { nom: `${nom}-couvercle.step`, donnees: enc.encode(fichierStep(g.couvercle, `${nom}-couvercle`, date)) },
+    { nom: `${nom}-fond.stl`, donnees: fichierStl(g.fond, `${nom} fond`) },
+    { nom: `${nom}-couvercle.stl`, donnees: fichierStl(g.couvercle, `${nom} couvercle`) },
+    { nom: "LISEZMOI.txt", donnees: enc.encode(lisez) },
+  ]);
 }
 
 export function nomFichierBoitier(p: Projet): string {
