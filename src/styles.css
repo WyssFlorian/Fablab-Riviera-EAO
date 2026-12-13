@@ -373,3 +373,21 @@ table.ouvertures-boitier td:first-child input { min-width: 10rem; }
 table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
 .apercu-3d svg { width: 100%; height: auto; max-height: 460px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
 .liste-simple { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
+/* étape 8 : grille, magnétisme et alignements de l'esquisse */
+.grille-esquisse line { stroke: #dfe5ec; stroke-width: .2; }
+.grille-esquisse line.fort { stroke: #c9d2dc; stroke-width: .3; }
+.grille-esquisse line.axe { stroke: #9fb3c8; stroke-width: .3; stroke-dasharray: 1.5 1; }
+.face-boitier svg .guide { stroke: #c2185b; stroke-width: .4; stroke-dasharray: 1 .6; pointer-events: none; }
+.outils-esquisse { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0 12px; }
+.outils-esquisse .champ-court { display: flex; gap: 6px; align-items: center; font-size: .9rem; }
+.outils-esquisse .aligner { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .9rem; min-width: 0; }
+.outils-esquisse .aligner span { overflow-wrap: anywhere; }
+.texte-alerte { color: var(--bad); }
+.legende-3d { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .82rem; color: var(--muted); }
+.pastille-l { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 2px; }
+.pastille-l.carte { background: #28825a; }
+.pastille-l.facade { background: #8c64d2; }
+.pastille-l.collision { background: #d72d23; }
+.pastille-l.fil { background: linear-gradient(90deg, #c82828 33%, #1e1e1e 33% 66%, #e6b414 66%); }
+.reagencer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
+.reagencer .btn { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }

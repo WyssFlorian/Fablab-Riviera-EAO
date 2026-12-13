@@ -73,3 +73,28 @@ test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec 
   await expect(page.locator("#montage .a-verifier-liste")).toContainText("Compléter la fiche de");
   await sansDebord(page);
 });
+
+test("étape 8 : grille et alignement, vue des composants en 3D, réagencement de la carte", async ({ page }) => {
+  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  const b = page.locator("#boitier");
+  await b.getByLabel("Imprimer en 3D").check();
+  await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
+  await expect(b.locator(".grille-esquisse").first()).toBeAttached();
+  // choisir la LED dans le tableau, puis l'aligner au milieu du couvercle
+  const ligne = b.locator("tr[data-ligne]").filter({ has: page.locator('input[value*="LED"]') });
+  await ligne.locator('input[data-cle="nom"]').focus();
+  await expect(b.locator(".outils-esquisse")).toContainText("Aligner « Trou du support de LED D1 »");
+  await b.getByRole("button", { name: "Milieu", exact: true }).click();
+  const largeur = Number((await b.locator('[data-face-svg="dessus"]').getAttribute("data-largeur"))!);
+  await expect.poll(async () => Number(await b.locator("tr[data-ligne]").filter({ has: page.locator('input[value*="LED"]') }).locator('input[data-cle="x_mm"]').inputValue())).toBeCloseTo(largeur / 2, 1);
+  // vue des composants
+  await b.getByRole("button", { name: "Voir les composants en 3D" }).click();
+  await expect(b.locator("#boitier-composants svg polygon").first()).toBeVisible();
+  await expect(b.locator("#boitier-composants")).toContainText("Aucune pièce ne se touche");
+  // réagencer : deux clics
+  await b.getByRole("button", { name: "Réagencer la carte d'après le boîtier" }).click();
+  await expect(b.locator(".reagencer")).toContainText("Si ta carte est déjà gravée ou soudée");
+  await b.getByRole("button", { name: "Confirmer : réagencer la carte et refaire les étapes 4 à 6" }).click();
+  await expect(b.locator(".reagencer .message.succes")).toContainText("Carte réagencée", { timeout: 20000 });
+  await sansDebord(page);
+});

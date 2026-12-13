@@ -12,7 +12,7 @@
 // du boîtier (sonde, moteur, ruban, alimentation) passe par un presse-étoupe, un connecteur à visser ou une
 // encoche en haut de la paroi, serré par une languette du couvercle (passage en S quand la place le permet).
 import type { Composant, Projet } from "./projet.ts";
-import { composantsPlaces, estDeporte, netsSecteur, raccordsFils, type ComposantPlace } from "./carte.ts";
+import { composantsPlaces, estDeporte, netsSecteur, raccordsFils, type Cible, type ComposantPlace } from "./carte.ts";
 import { cocher, estMecanique } from "./schema.ts";
 import { carteProgrammable } from "./programmation.ts";
 import type { CoteAVerifier } from "./a-verifier.ts";
@@ -66,7 +66,7 @@ const PILOTE = /pilote|driver|lm391\d|max72\d\d|uln2003|ampli/i;
 const BARRE = /bargraph|barre de \d* ?led|afficheur|7 segments/i;
 const estLed = (t: string) => /\bled\b/i.test(t) && !/ruban|bande|strip|ws28|matrice|module/i.test(t);
 /** LED ou barre de LED soudée sur la carte : elle doit monter jusqu'au couvercle. */
-function affleurante(c: Composant): "led" | "barre" | undefined {
+export function affleurante(c: Composant): "led" | "barre" | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   if (PILOTE.test(t)) return undefined;
   if (BARRE.test(t)) return "barre";
@@ -156,7 +156,7 @@ export function hauteurPiece(c: Composant): number {
   return 8;
 }
 
-function piecesCarte(p: Projet): ComposantPlace[] {
+export function piecesCarte(p: Projet): ComposantPlace[] {
   try {
     return composantsPlaces(p);
   } catch {
@@ -596,6 +596,64 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   return { ouvertures: res, alertes };
 }
 
+// ---------- réagencement de la carte d'après le boîtier (Florian, 13.12.2026) ----------
+
+const BORD_DE: Partial<Record<FaceBoitier, Cible["bord"]>> = { avant: "bas", arriere: "haut", gauche: "gauche", droite: "droite" };
+
+/** Point de la carte sous une ouverture (paroi : point du bord de la carte en face). */
+export function versCarte(p: Projet, k: Cotes, o: Ouverture): { x: number; y: number; bord?: Cible["bord"] } {
+  const Lc = p.carte.largeur_mm ?? k.L;
+  const Wc = p.carte.hauteur_mm ?? k.W;
+  const [bx, by] =
+    o.face === "dessus" || o.face === "dessous" ? [o.x_mm, o.y_mm] : o.face === "avant" ? [o.x_mm, 0] : o.face === "arriere" ? [k.Lo - o.x_mm, k.Wo] : o.face === "gauche" ? [0, k.Wo - o.x_mm] : [k.Lo, o.x_mm];
+  const x = Math.min(Math.max(bx - k.bx0, 0), Lc);
+  const y = Math.min(Math.max(k.W - (by - k.by0), 0), Wc);
+  return { x, y, ...(BORD_DE[o.face] ? { bord: BORD_DE[o.face] } : {}) };
+}
+
+/**
+ * Places voulues des pièces de la carte d'après les ouvertures : prises et pièces vues à travers le couvercle
+ * sous leur ouverture (prises tournées vers leur paroi), borniers des pièces posées par fils au plus près d'elles.
+ */
+export function ciblesCarte(p: Projet, k = cotes(p)): Cible[] {
+  const ouv = p.boitier?.ouvertures ?? [];
+  const surCarte = new Set(p.carte.placements.map((x) => x.ref));
+  const parRef = new Map(p.composants.map((c) => [c.ref, c]));
+  const res = new Map<string, Cible>();
+  for (const o of ouv) {
+    const c = o.ref ? parRef.get(o.ref) : undefined;
+    if (!c || !surCarte.has(c.ref) || estDeporte(c)) continue;
+    const pt = versCarte(p, k, o);
+    res.set(c.ref, { ref: c.ref, x: pt.x, y: pt.y, poids: pt.bord ? 4 : 3, ...(pt.bord ? { bord: pt.bord } : {}) });
+  }
+  let groupes: ReturnType<typeof raccordsFils>["groupes"] = [];
+  try {
+    groupes = raccordsFils(p).groupes;
+  } catch {
+    /* schéma incomplet */
+  }
+  for (const g of groupes) {
+    const pts = g.refs.flatMap((r) => ouv.filter((o) => o.ref === r).map((o) => versCarte(p, k, o)));
+    const arrivee = [...(g.bornier ? [g.bornier] : []), ...g.connecteurs].find((r) => surCarte.has(r) && !res.has(r));
+    if (!pts.length || !arrivee) continue;
+    res.set(arrivee, { ref: arrivee, x: pts.reduce((s, q) => s + q.x, 0) / pts.length, y: pts.reduce((s, q) => s + q.y, 0) / pts.length, poids: 1.5 });
+  }
+  return [...res.values()];
+}
+
+/** Après un réagencement : les ouvertures des pièces de la carte suivent leur nouvelle place (face gardée si possible). */
+export function suivreCarte(p: Projet): void {
+  const b = p.boitier;
+  if (!b?.ouvertures) return;
+  const prop = ouverturesProposees(p).ouvertures;
+  const surCarte = new Set(p.carte.placements.map((x) => x.ref));
+  b.ouvertures = b.ouvertures.map((o) => {
+    if (!o.ref || !surCarte.has(o.ref)) return o;
+    const n = prop.find((x) => x.ref === o.ref && x.face === o.face) ?? prop.find((x) => x.ref === o.ref);
+    return n ? { ...o, face: n.face, x_mm: n.x_mm, y_mm: n.y_mm } : o;
+  });
+}
+
 /** Crée le boîtier du projet avec ses valeurs de départ (mesures à confirmer, ouvertures proposées). */
 export function initialiserBoitier(p: Projet): Boitier {
   if (!p.boitier) p.boitier = {};
@@ -705,6 +763,111 @@ export function alertesBoitier(p: Projet): string[] {
 }
 
 /** Encombrement d'une ouverture sur sa face, pièce comprise (écran avec ses fixations). */
+// ---------- placement dans l'esquisse : grille, magnétisme, alignements (Florian, 13.12.2026) ----------
+
+export const PAS_GRILLE = [0.5, 1, 2.5, 5] as const;
+const AIMANT_MM = 2;
+
+/** Ligne vers laquelle une ouverture a été attirée (repère de la face), pour l'afficher pendant le glisser. */
+export interface Guide {
+  u?: number;
+  v?: number;
+}
+
+/**
+ * Position d'une ouverture après grille et magnétisme : son centre ou ses bords s'accrochent au milieu de la
+ * face, aux bords de la zone permise et aux centres et bords des autres ouvertures de la face (à moins de 2 mm).
+ */
+export function magnetiser(p: Projet, k: Cotes, i: number, u: number, v: number, pas: number, aimant: boolean): { u: number; v: number; guides: Guide[] } {
+  const ouv = p.boitier?.ouvertures ?? [];
+  const o = ouv[i]!;
+  const z = zonePermise(k, o);
+  const [U, V] = tailleFace(k, o.face);
+  const [l, h] = encombrement(o);
+  const guides: Guide[] = [];
+  const accroche = (x: number, cibles: { c: number; g: number }[], demi: number): { x: number; g?: number } => {
+    let best: { x: number; g: number; d: number } | undefined;
+    for (const { c, g } of cibles)
+      for (const [dx, nx] of [[0, c], [-demi, c + demi], [demi, c - demi]] as const) {
+        const d = Math.abs(x + dx - c);
+        if (d <= AIMANT_MM && (!best || d < best.d)) best = { x: nx, g, d };
+      }
+    return best ? { x: best.x, g: best.g } : { x };
+  };
+  let ru = u;
+  let rv = v;
+  let su = false;
+  let sv = false;
+  if (aimant) {
+    const autres = ouv.filter((x, j) => j !== i && x.face === o.face);
+    const cu = [{ c: U / 2, g: U / 2 }, ...autres.flatMap((a) => [a.x_mm, a.x_mm - encombrement(a)[0] / 2, a.x_mm + encombrement(a)[0] / 2].map((c) => ({ c, g: c })))];
+    const cv = [{ c: V / 2, g: V / 2 }, ...autres.flatMap((a) => [a.y_mm, a.y_mm - encombrement(a)[1] / 2, a.y_mm + encombrement(a)[1] / 2].map((c) => ({ c, g: c })))];
+    const au = accroche(u, cu, l / 2);
+    const av = accroche(v, cv, h / 2);
+    if (au.g !== undefined) {
+      ru = au.x;
+      su = true;
+      guides.push({ u: au.g });
+    }
+    if (av.g !== undefined) {
+      rv = av.x;
+      sv = true;
+      guides.push({ v: av.g });
+    }
+    // bords de la zone permise
+    if (!su && Math.abs(u - z.u0) <= AIMANT_MM) [ru, su] = [z.u0, true];
+    if (!su && Math.abs(u - z.u1) <= AIMANT_MM) [ru, su] = [z.u1, true];
+    if (!sv && Math.abs(v - z.v0) <= AIMANT_MM) [rv, sv] = [z.v0, true];
+    if (!sv && Math.abs(v - z.v1) <= AIMANT_MM) [rv, sv] = [z.v1, true];
+  }
+  const grille = (x: number) => Math.round(x / pas) * pas;
+  if (!su) ru = grille(ru);
+  if (!sv) rv = grille(rv);
+  const borne = (x: number, a: number, b: number) => Math.min(Math.max(x, Math.min(a, b)), Math.max(a, b));
+  ru = borne(ru, z.u0, z.u1);
+  rv = borne(rv, z.v0, z.v1);
+  return { u: Math.round(ru * 100) / 100, v: Math.round(rv * 100) / 100, guides };
+}
+
+export type Alignement = "gauche" | "milieu" | "droite" | "haut" | "centre" | "bas";
+export const ALIGNEMENTS: { id: Alignement; nom: string }[] = [
+  { id: "gauche", nom: "Gauche" },
+  { id: "milieu", nom: "Milieu" },
+  { id: "droite", nom: "Droite" },
+  { id: "haut", nom: "Haut" },
+  { id: "centre", nom: "Centre" },
+  { id: "bas", nom: "Bas" },
+];
+
+/**
+ * Aligne une ouverture sur sa face (gauche, milieu, droite ; haut, centre, bas de la zone permise).
+ * Avec plusieurs ouvertures choisies, les suivantes s'alignent sur la première (bords ou centre), qui ne bouge pas.
+ */
+export function aligner(p: Projet, indices: number[], sens: Alignement, k = cotes(p)): void {
+  const ouv = p.boitier?.ouvertures ?? [];
+  const liste = indices.map((i) => ouv[i]).filter((o): o is Ouverture => !!o);
+  const ref = liste[0];
+  if (!ref) return;
+  const horiz = sens === "gauche" || sens === "milieu" || sens === "droite";
+  const cibles = liste.length === 1 ? liste : liste.slice(1).filter((o) => o.face === ref.face);
+  const [lr, hr] = encombrement(ref);
+  for (const o of cibles) {
+    if (!horiz && estEncoche(o)) continue; // l'encoche reste en haut de la paroi
+    const z = zonePermise(k, o);
+    const [U, V] = tailleFace(k, o.face);
+    const [l, h] = encombrement(o);
+    const seule = liste.length === 1;
+    if (sens === "gauche") o.x_mm = seule ? z.u0 : ref.x_mm - lr / 2 + l / 2;
+    else if (sens === "droite") o.x_mm = seule ? z.u1 : ref.x_mm + lr / 2 - l / 2;
+    else if (sens === "milieu") o.x_mm = seule ? U / 2 : ref.x_mm;
+    else if (sens === "haut") o.y_mm = seule ? z.v1 : ref.y_mm + hr / 2 - h / 2;
+    else if (sens === "bas") o.y_mm = seule ? z.v0 : ref.y_mm - hr / 2 + h / 2;
+    else o.y_mm = seule ? V / 2 : ref.y_mm;
+    o.x_mm = Math.round(Math.min(Math.max(o.x_mm, Math.min(z.u0, z.u1)), Math.max(z.u0, z.u1)) * 100) / 100;
+    o.y_mm = Math.round(Math.min(Math.max(o.y_mm, Math.min(z.v0, z.v1)), Math.max(z.v0, z.v1)) * 100) / 100;
+  }
+}
+
 export function encombrement(o: Ouverture): P2 {
   if (o.fixations) return [Math.max(o.largeur_mm, o.fixations.entraxe_x_mm + 5), Math.max(o.hauteur_mm, o.fixations.entraxe_y_mm + 5)];
   return [o.largeur_mm, o.hauteur_mm];
@@ -776,7 +939,7 @@ export interface Geometrie {
 }
 
 /** Parois planes : repère (u le long de la face vue de l'extérieur, v vers le haut, w vers l'intérieur). */
-function paroisDe(k: Cotes): { f: FaceBoitier; S: number; r: Repere; nom: string }[] {
+export function paroisDe(k: Cotes): { f: FaceBoitier; S: number; r: Repere; nom: string }[] {
   const { Lo, Wo } = k;
   return [
     { f: "avant", S: Lo, nom: "Paroi avant", r: { origine: [0, 0, 0], u: [1, 0, 0], v: [0, 0, 1], w: [0, 1, 0] } },

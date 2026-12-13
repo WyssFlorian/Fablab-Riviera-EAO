@@ -1,6 +1,7 @@
 // Enchaînement de l'étape 4 : placement, routage, contrôle et check-list.
 import type { Projet } from "./projet.ts";
 import { composantsCarte, netsSecteur, placerAutomatiquement, regles, type Regles } from "./carte.ts";
+import { ciblesCarte, mesuresParDefaut, suivreCarte } from "./boitier.ts";
 
 const f1 = (v: number) => v.toLocaleString("fr-CH", { maximumFractionDigits: 2 });
 import { concerneSecteur } from "./pre-etude.ts";
@@ -61,6 +62,46 @@ export function placerEtRouter(p: Projet, nouvellesRegles?: Partial<Regles>, mai
   p.carte.hauteur_mm = pl.hauteur;
   p.carte.placements = pl.placements;
   return { ...enregistrerRoutage(p, debut, "Placement automatique et routage", maintenant), horsCarte: pl.horsCarte };
+}
+
+export interface BilanReagencement extends Bilan {
+  deplaces: string[];
+  tailleChangee: boolean;
+  horsCarte: string[];
+}
+
+/**
+ * Réagence la carte d'après le boîtier (Florian, 13.12.2026) : prises et pièces vues à travers le couvercle sous
+ * leurs ouvertures, tournées vers leur paroi ; puis routage, et les étapes 5 et 6 sont à refaire (gravure, montage).
+ * Les ouvertures des pièces de la carte suivent leur nouvelle place ; celles des pièces posées par fils restent.
+ */
+export function reagencerSelonBoitier(p: Projet, maintenant = new Date()): BilanReagencement {
+  const debut = Date.now();
+  const cibles = ciblesCarte(p);
+  const avant = new Map(p.carte.placements.map((x) => [x.ref, x]));
+  const taille = p.carte.largeur_mm && p.carte.hauteur_mm ? { largeur: p.carte.largeur_mm, hauteur: p.carte.hauteur_mm } : undefined;
+  let pl = placerAutomatiquement(p, regles(p), { cibles, taille });
+  if (pl.horsCarte.length && taille) pl = placerAutomatiquement(p, regles(p), { cibles }); // carte trop petite : elle grandit
+  const tailleChangee = !!taille && (pl.largeur !== taille.largeur || pl.hauteur !== taille.hauteur);
+  p.carte.largeur_mm = pl.largeur;
+  p.carte.hauteur_mm = pl.hauteur;
+  p.carte.placements = pl.placements;
+  const deplaces = pl.placements.filter((x) => {
+    const a = avant.get(x.ref);
+    return !a || Math.abs(a.x - x.x) > 0.01 || Math.abs(a.y - x.y) > 0.01 || a.rotation !== x.rotation;
+  }).map((x) => x.ref);
+  const bilan = enregistrerRoutage(p, debut, `Réagencement d'après le boîtier (${deplaces.length} pièce${deplaces.length > 1 ? "s" : ""} déplacée${deplaces.length > 1 ? "s" : ""}) et routage`, maintenant);
+  // étapes 5 et 6 : la carte a changé, gravure, soudure, contrôles et validation 230 V sont à refaire
+  delete p.fabrication.reglages_cnc;
+  p.fabrication.fichiers = p.fabrication.fichiers.filter((f) => f.type !== "gcode");
+  p.verifications = p.verifications.filter((v) => v.etape !== "cnc" && v.etape !== "montage");
+  // étape 8 : mesures à refaire si la carte change de taille ; ouvertures des pièces de la carte recalées
+  if (p.boitier) {
+    if (tailleChangee || !p.boitier.mesures) p.boitier.mesures = { ...mesuresParDefaut(p), ...(p.boitier.mesures && !tailleChangee ? p.boitier.mesures : {}) };
+    if (tailleChangee) p.verifications = p.verifications.filter((v) => v.etape !== "boitier");
+    suivreCarte(p);
+  }
+  return { ...bilan, deplaces, tailleChangee, horsCarte: pl.horsCarte };
 }
 
 /** Garde le placement, refait seulement le routage (après un changement de règles). */
