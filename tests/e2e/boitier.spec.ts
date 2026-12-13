@@ -129,6 +129,14 @@ test("étape 8 : forme particulière générée (galet, pupitre) et instructions
   const zone = b.locator('[data-r="dialogue-boitier"]');
   await expect(zone).toContainText("Régénérer le boîtier avec Claude");
   await expect(zone.locator('[data-r="invite"]')).toHaveValue(/mets le bouton SW1 au centre du dessus/);
+  // basculer la vue 3D vers le haut et vers le bas (Florian, 13.12.2026)
+  const svg = async () => (await b.locator("#boitier-apercu .apercu-3d").innerHTML()).length;
+  const av = await svg();
+  await b.getByRole("button", { name: "Tourner le boîtier vers le bas (voir plus par-dessous)" }).click();
+  await b.getByRole("button", { name: "Tourner le boîtier vers le bas (voir plus par-dessous)" }).click();
+  await expect.poll(svg).not.toBe(av);
+  for (let i = 0; i < 5; i++) await b.getByRole("button", { name: "Tourner le boîtier vers le haut (voir plus par-dessus)" }).click();
+  await expect(b.getByRole("button", { name: "Tourner le boîtier vers le haut (voir plus par-dessus)" })).toBeDisabled();
   await sansDebord(page);
 });
 
