@@ -27,6 +27,7 @@ import {
   reperesAVerifier,
   reproposerOuvertures,
   SORTIES,
+  estPrise,
   tailleFace,
   versBoite,
   zonePermise,
@@ -153,7 +154,7 @@ export class BoitierUI {
           <label class="champ"><span>Référence du boîtier</span><input type="text" data-commerce="reference" value="${echapper(b.commerce?.reference ?? "")}" maxlength="120" /></label>
           <label class="champ"><span>Lien de l'article</span><input type="url" data-commerce="lien" value="${echapper(b.commerce?.lien ?? "")}" placeholder="https://" /></label>
         </div>
-        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}${o.sortie ? ` (${o.sortie === "presse_etoupe" ? "presse-étoupe" : o.sortie === "connecteur" ? "connecteur à visser" : "encoche en haut de la paroi"})` : ""}, ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
+        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}${o.sortie ? ` (${SORTIES.find((x) => x.id === o.sortie)!.nom.toLowerCase()})` : ""}, ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
       </div>`;
   }
 
@@ -217,7 +218,7 @@ export class BoitierUI {
       <td>${sel("face", FACES.map((f) => [f.id, f.nom]), o.face)}</td>
       <td>${sel("forme", [["rond", "Rond"], ["rectangle", "Rectangle"], ["grille", "Grille"]], o.forme)}</td>
       <td>${sel("sortie", [["", "Aucune"], ...SORTIES.map((x): [string, string] => [x.id, x.nom])], o.sortie ?? "")}</td>
-      <td>${o.sortie ? num("cable_mm", o.cable_mm ?? CABLE_DEFAUT) : ""}</td>
+      <td>${o.sortie && !estPrise(o.sortie) ? num("cable_mm", o.cable_mm ?? CABLE_DEFAUT) : ""}</td>
       <td>${num("largeur_mm", o.largeur_mm)}</td>
       <td>${num("hauteur_mm", o.hauteur_mm)}</td>
       <td>${num("x_mm", o.x_mm)}</td>

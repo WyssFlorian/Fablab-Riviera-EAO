@@ -352,7 +352,7 @@
                   "traversantes": { "type": "boolean" }
                 }
               },
-              "sortie": { "enum": ["presse_etoupe", "connecteur", "encoche"] },
+              "sortie": { "enum": ["presse_etoupe", "connecteur", "encoche", "prise_male", "prise_male_fusible", "prise_femelle"] },
               "cable_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 30 }
             }
           }
