@@ -206,3 +206,15 @@ test("esquisse à la forme réelle : pupitre posé sur son socle, galet bombé",
   await expect(b.locator('[data-face-svg="avant"] .face-forme')).toHaveCount(1);
   await expect(b.locator('figure[data-face="avant"] figcaption')).toContainText("sous le dessus bombé");
 });
+
+test("étape 8.3 : « Actualiser ma demande » applique la description modifiée de la forme", async ({ page }) => {
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
+  const f = page.locator("#boitier-forme");
+  await expect(f.locator('[data-r="modele-forme"]')).toHaveValue("galet");
+  await f.locator('[data-r="forme-demandee"]').fill("Un petit pupitre incliné vers moi");
+  await f.getByRole("button", { name: "Actualiser ma demande" }).click();
+  await expect(f.locator('[data-r="msg-forme"]')).toContainText("Pupitre incliné");
+  await expect(f.locator('[data-r="modele-forme"]')).toHaveValue("pupitre");
+  await expect(page.locator('[data-face-svg="gauche"] .face-socle')).toHaveCount(1);
+  await sansDebord(page);
+});

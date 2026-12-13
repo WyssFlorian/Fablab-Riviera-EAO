@@ -149,3 +149,13 @@ test("un projet sur le secteur 230 V affiche l'avertissement et les exigences", 
   await expect(page.locator("#dialogue-ia #invite")).toHaveValue(/230 V est autorisée/);
   await sansDebord(page);
 });
+
+test("« Actualiser ma demande » sous les champs de texte de la pré-étude", async ({ page }) => {
+  await page.goto("/");
+  await nouveauProjet(page);
+  const q = page.locator("#questionnaire");
+  await q.locator("textarea[data-q]").first().fill("Une veilleuse pour la chambre des enfants");
+  await q.getByRole("button", { name: "Actualiser ma demande" }).click();
+  await expect(q.locator('[data-r="msg-actualiser"]')).toContainText("cahier des charges et invite mis à jour");
+  await sansDebord(page);
+});
