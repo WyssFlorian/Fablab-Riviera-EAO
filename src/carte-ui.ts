@@ -77,7 +77,7 @@ export class Carte {
     const r = regles(p);
     const secteur = concerneSecteur(p);
     this.racine.innerHTML = `
-      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un membre expérimenté vérifie l'isolement de la carte. À l'étape 5, un fraisage d'isolement enlève le cuivre autour des pistes du secteur.</div>${blocPlan230(p) ? `<div class="panneau">${blocPlan230(p)}</div>` : ""}` : ""}
+      ${secteur ? `<div class="danger" role="alert"><b>Secteur 230 V.</b> Les pistes du secteur font au moins 1,5 mm et restent à ${f1(r.ecart_secteur_mm)} mm des autres cuivres (valeur à confirmer avec un·e animateur·ice). Un·e membre expérimenté·e vérifie l'isolement de la carte. À l'étape 5, un fraisage d'isolement enlève le cuivre autour des pistes du secteur.</div>${blocPlan230(p) ? `<div class="panneau">${blocPlan230(p)}</div>` : ""}` : ""}
       ${this.panneauPose(p)}
       <div class="panneau" id="routage">
         <h3>Placer et router</h3>

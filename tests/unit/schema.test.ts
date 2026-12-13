@@ -95,7 +95,7 @@ test("circuit intégré sans découplage : avertissement, puis plus rien avec le
   assert.ok(!controlerERC(p).some((x) => x.message.includes("découplage")));
 });
 
-test("secteur 230 V : fusible et terre exigés, puis contrôle par un membre expérimenté dans la check-list", () => {
+test("secteur 230 V : fusible et terre exigés, puis contrôle par un·e membre expérimenté·e dans la check-list", () => {
   const p = exemple();
   p.besoins.contraintes.tension_v = 230;
   const e = erreurs(p);

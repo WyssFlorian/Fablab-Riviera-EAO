@@ -11,7 +11,7 @@ import { estCoche } from "./schema.ts";
 import type { PropositionCarte } from "./conseil-carte.ts";
 
 export const IMPRESSION = "Carte imprimée à l'échelle 1, composants posés dessus";
-export const ISOLEMENT_SECTEUR = "Isolement secteur de la carte vérifié par un membre expérimenté";
+export const ISOLEMENT_SECTEUR = "Isolement secteur de la carte vérifié par un·e membre expérimenté·e";
 
 /** Au-delà de ce nombre de ponts, la page propose de passer en double face. */
 export const SEUIL_PONTS_DOUBLE_FACE = 3;

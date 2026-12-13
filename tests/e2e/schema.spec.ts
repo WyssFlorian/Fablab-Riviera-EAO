@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -31,7 +32,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#schema");
   await expect(z.locator("#erc")).toContainText("Aucune erreur ni avertissement");
   const svg = z.locator(".schema-svg svg");
@@ -49,9 +50,11 @@ test("l'exemple est dessiné et passe le contrôle électrique", async ({ page }
 });
 
 test("schéma par copier-coller : le contrôle trouve la LED sans résistance", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#schema");
   const d = z.locator("#dialogue-schema");
+  // schéma déjà là : la demande à Claude est repliée sous le résultat
+  await z.getByText("Redemander le schéma à Claude").click();
   await d.getByText("Voir l'invite").click();
   await expect(d.locator("[data-r=invite]")).toHaveValue(/D1/);
   await d.getByLabel("Colle ici toute la réponse de Claude").fill(REPONSE);
@@ -70,18 +73,18 @@ test("projet sur secteur 230 V : avertissement et contrôle obligatoire", async 
   await page.locator("#questionnaire textarea").fill("Allumer une lampe 230 V sur le secteur avec un relais");
   const z = page.locator("#schema");
   await expect(z.locator(".danger")).toContainText("fusible");
-  await expect(z.locator("#controles-schema")).toContainText("contrôlé par un membre expérimenté");
+  await expect(z.locator("#controles-schema")).toContainText("contrôlé par un·e membre expérimenté·e");
   await sansDebord(page);
 });
 
 test("l'exemple sur pile 9 V n'affiche aucun avertissement 230 V", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   await expect(page.locator("#schema #erc")).toContainText("Aucune erreur");
   await expect(page.locator(".danger")).toHaveCount(0);
 });
 
 test("réinitialiser l'étape 3 (deux clics) garde les pièces et efface schéma et carte", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const z = page.locator("#schema");
   await expect(z.locator(".schema-svg svg")).toBeVisible();
   // les borniers X… ajoutés par la page pour les pièces posées par fils suivent le schéma : ils partent avec lui

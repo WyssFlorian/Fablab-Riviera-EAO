@@ -575,3 +575,15 @@ export function dureeMinutes(gcode: string): number {
   }
   return t;
 }
+
+/** « …-2-percage-0.8mm.nc » → « 2 · Perçage 0.8 mm » : libellé court du fichier, le nom complet reste dessous. */
+export function libelleFichierCnc(nom: string): string {
+  const m = /-(\d+)-((?:reperes|isolation|isolement|percage|detourage)[^/]*)\.nc$/.exec(nom);
+  if (!m) return nom;
+  const mots: Record<string, string> = { percage: "Perçage", isolation: "Isolation", isolement: "Isolement", detourage: "Détourage", reperes: "Trous de repère", dessous: "dessous", dessus: "dessus" };
+  const texte = m[2]
+    .split("-")
+    .map((w) => mots[w] ?? w.replace(/^(\d+(?:\.\d+)?)mm$/, "$1 mm"))
+    .join(" ");
+  return `${m[1]} · ${texte.charAt(0).toUpperCase()}${texte.slice(1)}`;
+}

@@ -1,8 +1,13 @@
-// Numéro de version affiché en haut à droite : « V.1.<numéro de la dernière PR fusionnée> ».
-// Calculé à la construction à partir de l'historique git, donc mis à jour à chaque fusion sans rien éditer.
+// Numéro de version affiché en haut à droite, calculé à la construction à partir de l'historique git,
+// donc mis à jour à chaque fusion sans rien éditer.
+// Version 2 (audit UX, 13.12.2026) : « V.2.<n° de la dernière PR − n° de la PR de la version 2.0> ».
+// La PR de la version 2.0 affiche donc V.2.0, les suivantes V.2.1, V.2.2… (un numéro de PR fermée sans fusion
+// fait sauter un chiffre). Avant elle : « V.1.<n° de PR> ».
 import { execFileSync } from "node:child_process";
 
-export const MAJEURE = 1;
+export const MAJEURE = 2;
+/** Numéro de la PR qui a introduit la version 2.0. */
+export const PR_VERSION_2 = 83;
 
 /** Cherche le numéro de PR le plus récent dans des messages de commit (du plus récent au plus ancien). */
 export function numeroPR(messages) {
@@ -15,7 +20,8 @@ export function numeroPR(messages) {
 
 export function versionDepuisMessages(messages) {
   const n = numeroPR(messages);
-  return n === undefined ? `V.${MAJEURE}.dev` : `V.${MAJEURE}.${n}`;
+  if (n === undefined) return `V.${MAJEURE}.dev`;
+  return n >= PR_VERSION_2 ? `V.2.${n - PR_VERSION_2}` : `V.1.${n}`;
 }
 
 /** Version de la construction en cours. EAO_VERSION permet de la forcer. */

@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 import { readFileSync } from "node:fs";
 
 const INVENTAIRE = readFileSync(new URL("../donnees/inventaire-test.json", import.meta.url));
@@ -220,7 +221,7 @@ test("pièce commandée sans lien : le statut change quand même", async ({ page
 });
 
 test("pièces identiques groupées sur une ligne (thermostat : U1, U2)", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const liste = page.locator("#liste-pieces");
   const groupe = liste.locator("li.groupe", { hasText: "LM3914" });
   await expect(groupe).toHaveCount(1);
@@ -236,7 +237,7 @@ test("pièces identiques groupées sur une ligne (thermostat : U1, U2)", async (
 });
 
 test("remplacer une résistance : valeurs proches du stock, à commander, mode combiner", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   await page.getByRole("button", { name: "Remplacer R5" }).click();
   const d = page.locator("dialog");
   await expect(d.locator(".suggestions-valeur")).toContainText("Valeurs les plus proches dans le stock (1 MΩ voulu)");
@@ -251,7 +252,7 @@ test("remplacer une résistance : valeurs proches du stock, à commander, mode c
 });
 
 test("liste de pièces : image du code (bagues, marquage) et du boîtier", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const liste = page.locator("#liste-pieces");
   const r1 = liste.locator("li", { has: page.locator(".ref", { hasText: /^R1$/ }) });
   await expect(r1.getByRole("img", { name: /Bagues : rouge, rouge, rouge, or/ })).toBeVisible();
@@ -262,7 +263,7 @@ test("liste de pièces : image du code (bagues, marquage) et du boîtier", async
 });
 
 test("liste de pièces : quantité non garantie et pièce pas encore rangée", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const d1 = page.locator("#liste-pieces li", { hasText: "1N4007" });
   await expect(d1.locator(".note-stock")).toContainText("Quantité non garantie");
   await expect(d1.locator(".note-stock")).toContainText("pas encore de case dans le tiroir T2");

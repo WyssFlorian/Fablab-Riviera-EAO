@@ -145,7 +145,7 @@ test("un projet sur le secteur 230 V affiche l'avertissement et les exigences", 
   await expect(alerte).toContainText("secteur 230 V");
   await expect(alerte).toContainText("Fusible obligatoire");
   await expect(alerte).toContainText("Mise à la terre");
-  await expect(alerte).toContainText("membre expérimenté avant la première mise sous tension");
+  await expect(alerte).toContainText("membre expérimenté·e avant la première mise sous tension");
   await expect(page.locator("#dialogue-ia #invite")).toHaveValue(/230 V est autorisée/);
   await sansDebord(page);
 });

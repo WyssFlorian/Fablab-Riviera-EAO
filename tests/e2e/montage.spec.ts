@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -12,7 +13,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("étape 6 : ordre de soudure, contrôles, mise sous tension débloquée, sortie de stock", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const m = page.locator("#montage");
   await expect(m.locator("#soudure")).toContainText("Ordre de soudure");
   await expect(m.locator("#soudure")).toContainText("R1");
@@ -31,7 +32,7 @@ test("étape 6 : ordre de soudure, contrôles, mise sous tension débloquée, so
 });
 
 test("retrait des pièces du stock : bouton après la recherche de pièces et après le montage", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   for (const id of ["#retrait-pieces", "#retrait-montage"]) {
     const r = page.locator(id);
     await expect(r).toContainText("Retrait des pièces du stock");
@@ -44,7 +45,7 @@ test("retrait des pièces du stock : bouton après la recherche de pièces et ap
 });
 
 test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de montage à l'étape 6", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const cnc = page.locator("#implantation-cnc");
   await expect(cnc.locator("svg .piece-impl").first()).toBeVisible();
   await expect(cnc.locator('svg circle[fill="#1f4e8c"]')).toHaveCount(0);
@@ -59,7 +60,7 @@ test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de mont
 });
 
 test("ordre de soudure : valeur et dessin de chaque pièce, ponts décrits par composant et broche", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const s = page.locator("#montage #soudure");
   const r1 = s.locator("li", { hasText: "R1 Résistance" }).first();
   await expect(r1.locator(".valeur")).toHaveText("2,2 kΩ");

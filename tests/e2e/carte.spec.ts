@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 
 async function sansDebord(page: Page) {
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -13,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("l'exemple est placé, routé, contrôlé, et les fichiers Gerber se téléchargent", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#carte");
   await z.getByRole("button", { name: "Placer et router" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("3 pistes, 0 pont");
@@ -30,7 +31,7 @@ test("l'exemple est placé, routé, contrôlé, et les fichiers Gerber se télé
 });
 
 test("placement proposé par Claude en copier-coller", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#carte");
   await z.getByRole("button", { name: "Placer et router" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");
@@ -47,7 +48,7 @@ test("placement proposé par Claude en copier-coller", async ({ page }) => {
 });
 
 test("exemple intermédiaire : thermostat rempli jusqu'à la carte routée", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   await expect(page.locator("#messages")).toContainText("Thermostat à ventilateur");
   await expect(page.locator("#liste-pieces")).toContainText("LM3914");
   await expect(page.locator("#liste-pieces")).toContainText("Barre de 10 LED");
@@ -61,7 +62,7 @@ test("exemple intermédiaire : thermostat rempli jusqu'à la carte routée", asy
 
 test("trop de ponts : passage en double face puis retour en simple face", async ({ page }) => {
   test.setTimeout(60_000);
-  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const z = page.locator("#carte");
   // l'exemple est enregistré en double face (prêt pour le montage) : retour en simple face d'abord
   await expect(z.locator('[data-r="faces"]')).toContainText("des deux côtés");
@@ -82,7 +83,7 @@ test("trop de ponts : passage en double face puis retour en simple face", async 
 });
 
 test("une pièce cochée « par fils » quitte la carte et laisse un bornier", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const z = page.locator("#carte");
   await z.getByRole("button", { name: "Placer et router" }).click();
   await expect(z.locator('[data-r="msg-routage"]')).toContainText("pistes");

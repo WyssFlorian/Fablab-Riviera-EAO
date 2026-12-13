@@ -72,13 +72,13 @@ test("contrôles avant tension, puis mise sous tension seulement quand tout est 
   assert.ok(etapes.some((e) => /^Fonction testée/.test(e)));
 });
 
-test("230 V : contrôles en plus et validation obligatoire d'un membre expérimenté", () => {
+test("230 V : contrôles en plus et validation obligatoire d'un·e membre expérimenté·e", () => {
   const p = exemple("exemple-1-temoin-led.json");
   p.besoins.contraintes.tension_v = 230;
   const ctl = controlesAvantTension(p);
   assert.ok(ctl.some((c) => /230 V : fusible/.test(c.libelle)));
   for (const c of ctl) cocher(p, c.libelle, true, "montage");
-  assert.deepEqual(pretPourTension(p).manque, ["Contrôle du 230 V par un membre expérimenté"]);
+  assert.deepEqual(pretPourTension(p).manque, ["Contrôle du 230 V par un·e membre expérimenté·e"]);
   enregistrerValidation230(p, "  Florian ", new Date("2026-12-11T18:00:00Z"));
   assert.match(validation230(p)!, /^Florian, le 11/);
   assert.equal(pretPourTension(p).pret, true);

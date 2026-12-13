@@ -76,7 +76,7 @@ test("l'invite contient le besoin, les règles du Fablab et le format attendu", 
   assert.match(invite, /230 V est autorisée/);
   assert.match(invite, /fusible/);
   assert.match(invite, /terre/);
-  assert.match(invite, /membre expérimenté avant la première mise sous tension/);
+  assert.match(invite, /membre expérimenté·e avant la première mise sous tension/);
   assert.match(invite, /```json/);
   assert.match(invite, /questions_ouvertes/);
   assert.match(invite, /tutoiement/);
@@ -147,9 +147,9 @@ test("un projet sur le 230 V n'est pas bloqué mais reçoit les exigences de sé
   assert.equal(secu.length, 5);
   assert.ok(secu.some((m) => /Fusible/.test(m)));
   assert.ok(secu.some((m) => /terre/.test(m)));
-  assert.ok(secu.some((m) => /membre expérimenté avant la première mise sous tension/.test(m)));
+  assert.ok(secu.some((m) => /membre expérimenté·e avant la première mise sous tension/.test(m)));
   assert.equal(validerProjet(p).valide, true);
-  assert.ok(controlerPreEtude(p).some((c) => /membre expérimenté/.test(c.libelle) && !c.ok));
+  assert.ok(controlerPreEtude(p).some((c) => /membre expérimenté·e/.test(c.libelle) && !c.ok));
 
   // Les exigences survivent au cahier des charges de l'IA, sans doublon.
   integrerCahier(p, { resume: "Lampe", fonctions: [], contraintes: {}, questions_ouvertes: [], points_a_verifier: ["Autre"] });

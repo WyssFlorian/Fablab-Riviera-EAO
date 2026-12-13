@@ -1,6 +1,6 @@
 {
   "name": "fablab-riviera-eao",
-  "version": "0.2.0",
+  "version": "2.0.0",
   "private": true,
   "description": "Fablab-Riviera EAO : créer une carte électronique à partir d'un besoin exprimé en langage courant.",
   "type": "module",

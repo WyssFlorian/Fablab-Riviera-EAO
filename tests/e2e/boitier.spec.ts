@@ -1,4 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
+import { ouvrirExemple, toutDeplier } from "./outils.ts";
 import { readFileSync } from "node:fs";
 
 async function sansDebord(page: Page) {
@@ -13,7 +14,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3MF", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
   await expect(b).toContainText("Mesure d'abord ta carte montée");
@@ -53,7 +54,7 @@ test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3
 });
 
 test("étape 8 : boîtier du commerce, dimensions intérieures à chercher", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const b = page.locator("#boitier");
   await b.getByLabel("Acheter un boîtier du commerce").check();
   await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
@@ -63,7 +64,7 @@ test("étape 8 : boîtier du commerce, dimensions intérieures à chercher", asy
 });
 
 test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec lien vers la fiche", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
   await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
@@ -82,7 +83,7 @@ test("étape 8 : sortie de câble en encoche, cotes à vérifier en orange avec 
 });
 
 test("étape 8 : grille et alignement, vue des composants en 3D, réagencement de la carte", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple simple : témoin LED" }).click();
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
   await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
@@ -107,7 +108,7 @@ test("étape 8 : grille et alignement, vue des composants en 3D, réagencement d
 });
 
 test("étape 8 : forme particulière générée (galet, pupitre) et instructions pour Claude", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   const b = page.locator("#boitier");
   await b.getByLabel("Imprimer en 3D").check();
   await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
@@ -141,7 +142,7 @@ test("étape 8 : forme particulière générée (galet, pupitre) et instructions
 });
 
 test("instructions supplémentaires à la fin des étapes 2, 3, 4, 7 et 8", async ({ page }) => {
-  await page.getByRole("button", { name: "Exemple Arduino : réveil lever de soleil" }).click();
+  await ouvrirExemple(page, "Exemple Arduino : réveil lever de soleil");
   await page.locator("#boitier").getByLabel("Imprimer en 3D").check();
   await page.locator("#boitier").getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
   for (const [id, etape] of [["#pieces", "pieces"], ["#schema", "schema"], ["#carte", "carte"], ["#programmation", "programmation"], ["#boitier", "boitier"]])
