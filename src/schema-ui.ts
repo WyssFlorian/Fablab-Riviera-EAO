@@ -10,6 +10,8 @@ import { accesMoteur, schemaRobuste, type ReponseSchemaKiCad } from "./lib/moteu
 import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
 import { adresseRelais } from "./lib/relais.ts";
 import { nomFichier } from "./lib/projet.ts";
+import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
+import { avecInstructions } from "./lib/instructions.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 
 export interface LienSchema {
@@ -41,12 +43,13 @@ export class Schema {
       <div class="panneau" id="dialogue-schema"></div>
       <div class="panneau" id="erc"></div>
       <div class="panneau" id="dessin-schema"></div>
-      <div class="panneau" id="controles-schema"></div>`;
+      <div class="panneau" id="controles-schema"></div>
+      ${panneauInstructions(p, "schema")}`;
     this.dialogue = new DialogueIA(this.racine.querySelector("#dialogue-schema")!, this.lien.etatIA, {
       tache: "schema",
       titre: "Demander le schéma à Claude",
       intro: "Claude relie les pièces de ta liste selon ton cahier des charges : il donne les broches de chaque composant et les liaisons. La page contrôle ensuite le résultat et le dessine.",
-      invite: () => construireInviteSchema(this.lien.projet()!),
+      invite: () => avecInstructions(construireInviteSchema(this.lien.projet()!), this.lien.projet()!, "schema"),
       avant: () => (this.lien.projet()?.composants.length ? null : "Choisis d'abord les pièces (étape 2)."),
       traiter: (texte) => {
         const projet = this.lien.projet()!;
@@ -63,6 +66,7 @@ export class Schema {
       },
     });
     this.dialogue.rendre();
+    brancherInstructions(this.racine, p, "schema", { modifie: () => { this.lien.modifie(); this.dialogue?.majInvite(); }, lancer: () => this.dialogue?.lancer() });
     this.rendreResultat();
   }
 

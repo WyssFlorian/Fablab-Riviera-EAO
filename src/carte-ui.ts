@@ -16,6 +16,8 @@ import { appliquerPropositionCarte, changerFaces, controlerCarte, doubleFaceCons
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
 import { cocher } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
+import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
+import { avecInstructions } from "./lib/instructions.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 
 export interface LienCarte {
@@ -93,7 +95,8 @@ export class Carte {
       <div class="panneau" id="apercu-carte"></div>
       <div class="panneau" id="drc"></div>
       <div class="panneau" id="dialogue-carte"></div>
-      <div class="panneau" id="controles-carte"></div>`;
+      <div class="panneau" id="controles-carte"></div>
+      ${panneauInstructions(p, "carte")}`;
 
     this.racine.querySelectorAll<HTMLInputElement>("[data-pose]").forEach((i) =>
       i.addEventListener("change", () => {
@@ -149,7 +152,7 @@ export class Carte {
       tache: "carte",
       titre: "Demander à Claude un meilleur placement",
       intro: "Claude voit les composants, les liaisons et les problèmes de la carte, et propose un placement. La page re-route et recontrôle : Claude ne trace jamais les pistes lui-même.",
-      invite: () => construireInviteCarte(this.lien.projet()!),
+      invite: () => avecInstructions(construireInviteCarte(this.lien.projet()!), this.lien.projet()!, "carte"),
       avant: () => (this.lien.projet()?.carte.placements.length ? null : "Lance d'abord « Placer et router »."),
       traiter: (texte) => {
         const projet = this.lien.projet()!;
@@ -166,6 +169,7 @@ export class Carte {
       },
     });
     this.dialogue.rendre();
+    brancherInstructions(this.racine, p, "carte", { modifie: () => { this.lien.modifie(); this.dialogue?.majInvite(); }, lancer: () => this.dialogue?.lancer(), avant: () => (p.carte.placements.length ? null : "Lance d'abord « Placer et router ».") });
     this.rendreResultat();
   }
 

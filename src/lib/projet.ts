@@ -140,6 +140,12 @@ export interface Projet {
     mesures?: { longueur_mm: number; largeur_mm: number; epaisseur_mm: number; dessus_mm: number; dessous_mm: number; confirme: boolean };
     forme?: "simple" | "particuliere";
     forme_demandee?: string;
+    /** Forme particulière générée par la page (Florian, 13.12.2026) ; « libre » = boîte simple à reprendre en CAO. */
+    modele_forme?: "galet" | "pupitre" | "pans" | "libre";
+    /** Galet : rayon de l'arrondi du dessus (mm). */
+    arrondi_dessus_mm?: number;
+    /** Pupitre : angle du socle incliné (degrés). */
+    pupitre_angle_deg?: number;
     rayon_mm?: number;
     objet?: "carte" | "appareil";
     interieur?: { largeur_mm?: number; profondeur_mm?: number; hauteur_mm?: number };
@@ -175,6 +181,8 @@ export interface Projet {
   };
   /** Programme de la carte (étape 7) : écrit par Claude ou par le membre, broches reprises du schéma. */
   programme?: { carte: string; code: string; bibliotheques: string[]; par: "ia" | "membre"; date: string };
+  /** Instructions supplémentaires du membre pour régénérer une étape avec Claude (Florian, 13.12.2026). */
+  instructions?: Partial<Record<"pieces" | "schema" | "carte" | "programmation" | "boitier", string>>;
   /** Pièces retirées du stock du Fablab (confirmées à l'étape 2 ou 6), pour ne pas les compter deux fois. */
   retraits_stock?: { date: string; etape: "pieces" | "montage"; lignes: { inventaire_id: string; quantite: number }[] }[];
   verifications: Verification[];

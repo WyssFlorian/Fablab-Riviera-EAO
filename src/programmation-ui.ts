@@ -17,6 +17,8 @@ import {
   texteRole,
 } from "./lib/programmation.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
+import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
+import { avecInstructions } from "./lib/instructions.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 
 export interface LienProgrammation {
@@ -107,7 +109,8 @@ export class Programmation {
         <h3>5. Tester les fonctions une par une</h3>
         <p class="astuce"><b>Astuce :</b> si une fonction ne marche pas, ouvre le moniteur série et ajoute des <code>Serial.println</code> : tu vois où le programme passe. Tu peux aussi demander à Claude en collant le message d'erreur.</p>
         <ul class="verifs montage">${controles.slice(3).map((c) => this.caseCoche(p, c)).join("") || `<li class="note">Ajoute des fonctions à la pré-étude pour avoir la liste des tests.</li>`}</ul>
-      </div>`;
+      </div>
+      ${panneauInstructions(p, "programmation")}`;
 
     this.racine.querySelectorAll<HTMLInputElement>("[data-coche]").forEach((i) =>
       i.addEventListener("change", () => {
@@ -156,7 +159,7 @@ export class Programmation {
       titre: "Demander le programme à Claude",
       libelleCollee: "Colle ici toute la réponse de Claude, ou seulement le programme",
       intro: "Claude voit ta pré-étude, les broches de ton schéma et les pièces, et écrit un programme commenté en français.",
-      invite: () => construireInviteProgramme(this.lien.projet()!),
+      invite: () => avecInstructions(construireInviteProgramme(this.lien.projet()!), this.lien.projet()!, "programmation"),
       avant: () => (brochesProgramme(this.lien.projet()!).length ? null : "Aucune broche de la carte n'est reliée au schéma : termine d'abord le schéma."),
       traiter: (texte) => {
         const r = lireReponseProgramme(p, texte);
@@ -183,5 +186,6 @@ export class Programmation {
       },
     });
     this.dialogue.rendre();
+    brancherInstructions(this.racine, p, "programmation", { modifie: () => { this.lien.modifie(); this.dialogue?.majInvite(); }, lancer: () => this.dialogue?.lancer() });
   }
 }

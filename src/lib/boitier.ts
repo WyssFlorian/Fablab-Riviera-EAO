@@ -207,6 +207,64 @@ export function pilesALoger(p: Projet): Pile[] {
   return p.composants.filter((c) => !surCarte.has(c.ref) || estDeporte(c)).map(pileDe).filter((x): x is Pile => !!x);
 }
 
+// ---------- formes particulières (Florian, 13.12.2026) ----------
+
+export type ModeleForme = "galet" | "pupitre" | "pans" | "libre";
+
+export const MODELES_FORME: { id: ModeleForme; nom: string; detail: string }[] = [
+  { id: "galet", nom: "Galet", detail: "très arrondi vu de dessus, dessus bombé ; fond plat pour qu'il tienne posé" },
+  { id: "pupitre", nom: "Pupitre incliné", detail: "boîte simple posée sur un socle en biais, imprimé à part : la façade est tournée vers toi" },
+  { id: "pans", nom: "Pans coupés", detail: "angles coupés en biais (allure octogonale)" },
+  { id: "libre", nom: "Autre forme", detail: "la page dessine une boîte simple ; télécharge le boîtier modifiable et adapte-le dans Fusion 360, FreeCAD ou Tinkercad" },
+];
+
+/** Forme reconnue dans la description du membre. */
+export function modeleDemande(texte = ""): ModeleForme {
+  const t = texte.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/pupitre|incline|pente|en biais|pupitre|lutrin|console/.test(t)) return "pupitre";
+  if (/galet|ovale|oval|bombe|arrondi|rond|organique|doux|savon|oeuf/.test(t)) return "galet";
+  if (/pans? coupes?|octogon|hexagon|chanfrein|biseau/.test(t)) return "pans";
+  return "libre";
+}
+
+/** Forme particulière effective (choix du membre, sinon d'après sa description). */
+export function modeleForme(b: Projet["boitier"]): ModeleForme | undefined {
+  if (b?.forme !== "particuliere") return undefined;
+  return b.modele_forme ?? modeleDemande(b.forme_demandee);
+}
+
+/** Profil du dessus bombé : arc jusqu'à 45°, puis pente à 45° (imprimable à l'envers sans support). */
+export function retraitDome(rd: number, z: number): number {
+  const za = rd * Math.SQRT1_2;
+  if (z <= za) return rd - Math.sqrt(Math.max(0, rd * rd - z * z));
+  return rd * (1 - Math.SQRT1_2) + (z - za);
+}
+
+/** Distance depuis l'angle extérieur (en x et en y) d'un point de la diagonale à q mm à l'intérieur du contour. */
+function pointCoin(plan: Cotes["plan"], R: number, q: number): number {
+  if (plan === "pans") return Math.max(q, (R + q * Math.SQRT2) / 2);
+  return q >= R ? q : R - (R - q) * Math.SQRT1_2;
+}
+
+/** Le point (x, y), compté depuis un angle extérieur, est-il à au moins d mm à l'intérieur du contour ? */
+function dansContour(plan: Cotes["plan"], R: number, x: number, y: number, d: number): boolean {
+  if (x < d || y < d) return false;
+  if (plan === "pans") return (x + y - R) * Math.SQRT1_2 >= d - 1e-9;
+  if (x >= R || y >= R) return true;
+  return Math.hypot(R - x, R - y) <= R - d + 1e-9;
+}
+
+/** Contour du boîtier vu de dessus, rentré de d mm. */
+export function contourPlan(k: Pick<Cotes, "Lo" | "Wo" | "R" | "plan">, d = 0): P2[] {
+  const r = k.R - d;
+  if (k.plan === "pans") {
+    const c = Math.max(0.05, k.R - d * (Math.SQRT2 - 1));
+    const [x0, y0, x1, y1] = [d, d, k.Lo - d, k.Wo - d];
+    return [[x0 + c, y0], [x1 - c, y0], [x1, y0 + c], [x1, y1 - c], [x1 - c, y1], [x0 + c, y1], [x0, y1 - c], [x0, y0 + c]];
+  }
+  return rectArrondi(d, d, k.Lo - d, k.Wo - d, Math.max(0, r), 8);
+}
+
 // ---------- cotes ----------
 
 export interface Cotes {
@@ -220,6 +278,15 @@ export interface Cotes {
   tf: number;
   R: number;
   Hi: number;
+  /** Contour vu de dessus : angles arrondis (rayon R) ou pans coupés (côté R). */
+  plan: "arrondi" | "pans";
+  /** Galet : dessus bombé (hauteur h au-dessus du fond, retrait du plateau). */
+  dome?: { rd: number; h: number; retrait: number };
+  /** Pupitre : socle incliné imprimé à part. */
+  socle?: { angle: number; h0: number };
+  /** Dessous du plateau du couvercle et sommet du boîtier. */
+  zDessous: number;
+  zHaut: number;
   /** Carte dans le boîtier : coin avant gauche, dessous de la carte. */
   bx0: number;
   by0: number;
@@ -242,7 +309,7 @@ export interface Cotes {
 }
 
 /** Bord de carte le plus proche d'une pièce placée (repère carte : y vers le bas = vers l'avant du boîtier). */
-function bordProche(q: ComposantPlace, L: number, W: number): { face: FaceBoitier; distance: number } {
+function bordProche(q: ComposantPlace, L: number, W: number, tient: (f: FaceBoitier) => boolean = () => true): { face: FaceBoitier; distance: number } {
   const d: [FaceBoitier, number][] = [
     ["gauche", q.boite.x0],
     ["droite", L - q.boite.x1],
@@ -250,7 +317,8 @@ function bordProche(q: ComposantPlace, L: number, W: number): { face: FaceBoitie
     ["avant", W - q.boite.y1],
   ];
   d.sort((a, b) => a[1] - b[1]);
-  return { face: d[0]![0], distance: Math.max(0, d[0]![1]) };
+  const choix = d.find(([f]) => tient(f)) ?? d[0]!;
+  return { face: choix[0], distance: Math.max(0, choix[1]) };
 }
 
 const estPriseCarte = (c: Composant) => /jack|embase\s*dc|coaxial|usb|iec|rj45|d-?sub/i.test(c.designation);
@@ -275,10 +343,42 @@ export function cotes(p: Projet): Cotes {
   const surY = faces.length - surX;
   const axe: "x" | "y" = surX <= surY ? "x" : "y";
   const marge = dp + 1;
-  const mx = axe === "x" ? marge : jeu;
-  const my = axe === "y" ? marge : jeu;
+  let mx = axe === "x" ? marge : jeu;
+  let my = axe === "y" ? marge : jeu;
   const piles = pilesALoger(p);
-  const R = Math.max(t + 0.6, b.rayon_mm ?? 4);
+  let R = Math.max(t + 0.6, b.rayon_mm ?? 4);
+  const modele = modeleForme(b);
+  const plan: Cotes["plan"] = modele === "pans" ? "pans" : "arrondi";
+  let dome: Cotes["dome"];
+  let qPoste = 0;
+  if (modele === "galet" || modele === "pans") {
+    // colonnes dans les angles, sur la diagonale ; la carte s'écarte jusqu'à ce qu'elle tienne dans le contour
+    if (modele === "galet") {
+      const rd = b.arrondi_dessus_mm ?? Math.round(Math.min(10, Math.max(3, Math.min(L, W) / 6)));
+      const h = Math.max(tc + 0.5, rd * Math.SQRT1_2 + rd * 0.5);
+      dome = { rd, h: r1(h), retrait: retraitDome(rd, h) };
+    }
+    qPoste = Math.max(t + dp / 2 - 0.3, dome ? dome.retrait + t + ins.passage_mm / 2 + 0.6 : 0);
+    const extraPiles = piles.reduce((s, x) => s + 1.6 + x.p + 1, 0);
+    // marges en x et en y cherchées séparément : la plus petite boîte où la carte et les colonnes tiennent
+    let meilleur: { mx: number; my: number; R: number; aire: number } | undefined;
+    const R0 = R;
+    for (let ax = jeu; ax < 60; ax += 0.5)
+      for (let ay = jeu; ay < 60; ay += 0.5) {
+        const Lo = L + 2 * ax + 2 * t;
+        const Wo = W + 2 * ay + 2 * t + extraPiles;
+        const aire = Lo * Wo;
+        if (meilleur && aire >= meilleur.aire) continue;
+        const court = Math.min(Lo, Wo);
+        let r = modele === "galet" ? Math.max(R0, court * 0.3) : Math.max(R0, court * 0.2);
+        r = Math.min(r, court / 2 - 1);
+        const sc = pointCoin(plan, r, qPoste);
+        const [x0, y0] = [t + ax, t + ay];
+        const ecart = Math.hypot(Math.max(0, x0 - sc), Math.max(0, y0 - sc));
+        if (dansContour(plan, r, x0, y0, t + 0.3) && ecart >= dp / 2 + 0.5) meilleur = { mx: ax, my: ay, R: r, aire };
+      }
+    if (meilleur) ({ mx, my, R } = meilleur);
+  }
   const Li = L + 2 * mx;
   let Wi = W + 2 * my;
   const pilesY: Cotes["piles"] = [];
@@ -298,7 +398,7 @@ export function cotes(p: Projet): Cotes {
   const Lo = Li + 2 * t;
   const Wo = Wi + 2 * t;
   const base: Cotes = {
-    Lo, Wo, Hfond: tf + Hi, tc, t, tf, R, Hi, bx0: t + mx, by0: t + my, bz, L, W, e: m.epaisseur_mm, H: m.dessus_mm, appui, jeu,
+    Lo, Wo, Hfond: tf + Hi, tc, t, tf, R, Hi, plan, dome, zDessous: 0, zHaut: 0, bx0: t + mx, by0: t + my, bz, L, W, e: m.epaisseur_mm, H: m.dessus_mm, appui, jeu,
     postes: [], dp, axe, piles: pilesY, insert: ins, hauteurPar,
   };
   // pièces de façade (écran, boutons) qui descendent sous le couvercle au-dessus de la carte
@@ -328,7 +428,10 @@ export function cotes(p: Projet): Cotes {
   }
   base.Hi = r1(Hi);
   base.Hfond = r1(tf + Hi);
-  const c = t + dp / 2 - 0.3;
+  base.zHaut = r1(base.Hfond + (dome ? dome.h : tc));
+  base.zDessous = r1(base.zHaut - tc);
+  if (modele === "pupitre") base.socle = { angle: b.pupitre_angle_deg ?? 15, h0: 4 };
+  const c = modele === "galet" || modele === "pans" ? pointCoin(plan, R, qPoste) : t + dp / 2 - 0.3;
   base.postes = [[c, c], [Lo - c, c], [Lo - c, Wo - c], [c, Wo - c]];
   return base;
 }
@@ -368,7 +471,7 @@ export function zonePermise(k: Cotes, o: Ouverture): { u0: number; u1: number; v
   const dw = o.largeur_mm / 2;
   const dh = o.hauteur_mm / 2;
   if (o.face === "dessus" || o.face === "dessous") {
-    const m = k.t + REBORD_E + 1.5;
+    const m = Math.max(k.t + REBORD_E + 1.5, k.dome && o.face === "dessus" ? k.dome.retrait + 2 : 0);
     return { u0: m + dw, u1: k.Lo - m - dw, v0: m + dh, v1: k.Wo - m - dh };
   }
   if (estEncoche(o)) {
@@ -491,12 +594,15 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
       else if (/bornier|borne à vis/i.test(t) && !borniersInternes.has(q.c.ref)) {
         // bornier de la carte où arrive un câble venu de l'extérieur (sonde, alimentation…) : sortie au plus près
         const secteur = (p.netlist?.nets ?? []).some((n) => secteurs.has(n.nom) && n.connexions.some((x) => x.ref === q.c.ref));
-        const { face } = bordProche(q, Lc, Wc);
-        const [cx, cy] = versBoite(k, (q.boite.x0 + q.boite.x1) / 2, (q.boite.y0 + q.boite.y1) / 2);
-        const u = face === "avant" ? cx : face === "arriere" ? k.Lo - cx : face === "gauche" ? k.Wo - cy : cy;
         const cable = secteur ? 6.5 : CABLE_DEFAUT;
         const pe = gabaritSortie("presse_etoupe", cable);
-        const sortie: Sortie = secteur || pe.h <= k.Hfond - REBORD_H - 1.5 - k.tf - 1 ? "presse_etoupe" : "encoche";
+        // paroi la plus proche où la sortie tient en largeur (colonnes et angles arrondis compris)
+        const bout = Math.max(k.R + 1, k.t + k.dp + 1.5);
+        const { face } = bordProche(q, Lc, Wc, (f) => !modeleForme(p.boitier) || (f === "avant" || f === "arriere" ? k.Lo : k.Wo) - 2 * bout >= Math.min(pe.l, cable + 0.6) + 0.5);
+        const [cx, cy] = versBoite(k, (q.boite.x0 + q.boite.x1) / 2, (q.boite.y0 + q.boite.y1) / 2);
+        const u = face === "avant" ? cx : face === "arriere" ? k.Lo - cx : face === "gauche" ? k.Wo - cy : cy;
+        const plat = (face === "avant" || face === "arriere" ? k.Lo : k.Wo) - 2 * k.R - 2;
+        const sortie: Sortie = secteur || (pe.h <= k.Hfond - REBORD_H - 1.5 - k.tf - 1 && pe.l <= plat) ? "presse_etoupe" : "encoche";
         res.push({ nom: `Sortie du câble du bornier ${q.c.ref}`, ref: q.c.ref, face, forme: pe.forme, largeur_mm: pe.l, hauteur_mm: pe.h, x_mm: r1(u), y_mm: r1(Math.max(k.bz + k.e + 6, k.tf + 1 + pe.h / 2)), sortie, cable_mm: cable });
       }
     }
@@ -778,9 +884,20 @@ export function alertesBoitier(p: Projet): string[] {
     if (estPrise(o.sortie)) res.push(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un membre expérimenté avant la première mise sous tension.`);
     if (estEncoche(o) && !chicane(p, k, o).length) res.push(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
   }
-  if (k.R > Math.min(k.Lo, k.Wo) / 3) res.push("Rayon des angles trop grand pour ce boîtier : réduis-le.");
+  const modele = modeleForme(b);
+  if (!modele && k.R > Math.min(k.Lo, k.Wo) / 3) res.push("Rayon des angles trop grand pour ce boîtier : réduis-le.");
+  // forme particulière : les ouvertures du dessus et du dessous doivent rester dans le contour (angles arrondis ou coupés)
+  for (const o of ouv) {
+    if (o.face !== "dessus" && o.face !== "dessous") continue;
+    const [l, h] = encombrement(o);
+    const d = o.face === "dessus" && k.dome ? k.dome.retrait + 1 : k.t + 1;
+    const coins: P2[] = [[o.x_mm - l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm + h / 2], [o.x_mm - l / 2, o.y_mm + h / 2]];
+    if (coins.some(([x, y]) => !dansContour(k.plan, k.R, Math.min(x, k.Lo - x), Math.min(y, k.Wo - y), d))) res.push(`« ${o.nom} » touche le bord ${k.plan === "pans" ? "d'un pan coupé" : "arrondi"} du ${o.face === "dessus" ? "dessus" : "fond"} : rapproche-la du centre.`);
+  }
   if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un membre expérimenté avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
-  if (b.forme === "particuliere") res.push("Forme particulière demandée : la page dessine une boîte simple aux angles arrondis comme point de départ ; la forme voulue est à adapter avec un·e membre (à confirmer).");
+  if (modele === "libre") res.push("Forme particulière que la page ne sait pas encore dessiner : elle part d'une boîte simple. Télécharge le boîtier modifiable (STEP ou STL) et adapte-le dans Fusion 360, FreeCAD ou Tinkercad, avec un·e membre si besoin (à confirmer).");
+  if (modele === "galet") res.push("Galet : le couvercle bombé s'imprime à l'envers sans support (pente de 45° au plus) ; la façade du dessus reste plate là où sont les ouvertures. Rendu en marches de 0,6 mm, à poncer ou lisser si tu veux (à confirmer).");
+  if (modele === "pupitre" && k.socle) res.push(`Pupitre : socle incliné à ${k.socle.angle}° imprimé à part, face plate sur le plateau, puis collé sous le fond (à confirmer).`);
   return res;
 }
 
@@ -958,6 +1075,8 @@ export interface Geometrie {
   cotes: Cotes;
   fond: Maillage[];
   couvercle: Maillage[];
+  /** Pupitre : socle incliné, imprimé à part. */
+  socle: Maillage[];
 }
 
 /** Parois planes : repère (u le long de la face vue de l'extérieur, v vers le haut, w vers l'intérieur). */
@@ -998,7 +1117,7 @@ export function reperesAVerifier(p: Projet, k = cotes(p)): { fond: Maillage[]; c
   for (const { index } of ouverturesAVerifier(p)) {
     const o = ouv[index]!;
     const [ext, int] = cadre(o);
-    if (o.face === "dessus") res.couvercle.push(extruder("À vérifier", ext, [int], k.Hfond + k.tc, k.Hfond + k.tc + 0.4));
+    if (o.face === "dessus") res.couvercle.push(extruder("À vérifier", ext, [int], k.zHaut, k.zHaut + 0.4));
     else {
       const x = paroisDe(k).find((w) => w.f === o.face);
       if (x) res.fond.push(extruder("À vérifier", ext, [int], -0.4, 0, x.r));
@@ -1016,9 +1135,10 @@ export function geometrie(p: Projet): Geometrie {
   const couvercle: Maillage[] = [];
   // plancher (logements de patins dans la première couche)
   const trousDessous = trousFace(p, k, "dessous", (u, v) => [Lo - u, v]);
-  const patins: P2[][] = b.pieds === "aucun" ? [] : [[12, 12], [Lo - 12, 12], [Lo - 12, Wo - 12], [12, Wo - 12]].map(([x, y]) => cercle(x!, y!, 5.25, 32));
-  fond.push(extruder("Plancher (patins)", rectArrondi(0, 0, Lo, Wo, R), [...trousDessous, ...patins], 0, 1));
-  fond.push(extruder("Plancher", rectArrondi(0, 0, Lo, Wo, R), trousDessous, 1, tf));
+  const pp = k.plan === "arrondi" && R < 8 ? 12 : pointCoin(k.plan, R, 7);
+  const patins: P2[][] = b.pieds === "aucun" ? [] : [[pp, pp], [Lo - pp, pp], [Lo - pp, Wo - pp], [pp, Wo - pp]].map(([x, y]) => cercle(x!, y!, 5.25, 32));
+  fond.push(extruder("Plancher (patins)", contourPlan(k), [...trousDessous, ...patins], 0, 1));
+  fond.push(extruder("Plancher", contourPlan(k), trousDessous, 1, tf));
   // parois planes, percées
   const parois = paroisDe(k);
   const encoches = (f: FaceBoitier) => ouverturesDecoupees(p, f, k).filter(estEncoche).sort((a, c) => c.x_mm - a.x_mm);
@@ -1030,8 +1150,16 @@ export function geometrie(p: Projet): Geometrie {
     fond.push(extruder(x.nom, contour, trousFace(p, k, x.f, (u, v) => [u, v]), 0, t, x.r));
   }
   // coins arrondis
-  const coins: [number, number, number][] = [[R, R, 180], [Lo - R, R, 270], [Lo - R, Wo - R, 0], [R, Wo - R, 90]];
-  for (const [cx, cy, a] of coins) fond.push(extruder("Coin", secteurAnneau(cx, cy, R, R - t, a, a + 90), [], 0, Hfond));
+  if (k.plan === "pans") {
+    // pan coupé : bande entre le contour extérieur et le contour intérieur, dans chaque angle
+    const e = R + t * (Math.SQRT2 - 1);
+    const local: P2[] = [[R + 0.05, 0], [e + 0.05, t], [t, e + 0.05], [0, R + 0.05]];
+    const vers: ((q: P2) => P2)[] = [([x, y]) => [x, y], ([x, y]) => [Lo - x, y], ([x, y]) => [Lo - x, Wo - y], ([x, y]) => [x, Wo - y]];
+    for (const f of vers) fond.push(extruder("Pan coupé", local.map(f), [], 0, Hfond));
+  } else {
+    const coins: [number, number, number][] = [[R, R, 180], [Lo - R, R, 270], [Lo - R, Wo - R, 0], [R, Wo - R, 90]];
+    for (const [cx, cy, a] of coins) fond.push(extruder("Coin", secteurAnneau(cx, cy, R, R - t, a, a + 90), [], 0, Hfond));
+  }
   // colonnes d'angle, percées pour l'insert laiton
   for (const [x, y] of k.postes) fond.push(tube("Colonne (insert laiton)", x, y, k.dp / 2, k.insert.trou_mm / 2, tf - 0.01, Hfond));
   // appuis de la carte (coins) et butées
@@ -1046,18 +1174,35 @@ export function geometrie(p: Projet): Geometrie {
   }
   // logements de piles : cloison et maintien sous le couvercle
   for (const { pile, y0, y1 } of k.piles) {
-    fond.push(pave(`Cloison du logement (${pile.nom})`, t - 0.01, y0 - 1.6, tf - 0.01, Lo - t + 0.01, y0, Math.min(Hfond - REBORD_H - 0.5, tf + pile.h * 0.6)));
+    const xi = xInterieur(k, y0);
+    fond.push(pave(`Cloison du logement (${pile.nom})`, xi - 0.01, y0 - 1.6, tf - 0.01, Lo - xi + 0.01, y0, Math.min(Hfond - REBORD_H - 0.5, tf + pile.h * 0.6)));
     const yc = (y0 + y1) / 2;
-    couvercle.push(pave(`Maintien de la pile (${pile.nom})`, Lo / 2 - 8, yc - 1, tf + pile.h + 0.5, Lo / 2 + 8, yc + 1, Hfond + 0.01));
+    couvercle.push(pave(`Maintien de la pile (${pile.nom})`, Lo / 2 - 8, yc - 1, tf + pile.h + 0.5, Lo / 2 + 8, yc + 1, k.zDessous + 0.01));
   }
   // couvercle : plaque percée (ouvertures du dessus, vis)
   const trousDessus = [...trousFace(p, k, "dessus", (u, v) => [u, v]), ...k.postes.map(([x, y]) => cercle(x, y, k.insert.passage_mm / 2, 24))];
-  couvercle.push(extruder("Couvercle", rectArrondi(0, 0, Lo, Wo, R), trousDessus, Hfond, Hfond + tc));
+  if (k.dome) {
+    // dessus bombé : anneaux empilés qui rentrent avec la hauteur, puis le plateau percé
+    const { rd, h, retrait } = k.dome;
+    const n = Math.max(4, Math.ceil(h / 0.6));
+    const bordRebord = t + 0.3 + REBORD_E + 0.2;
+    for (let i = 0; i < n; i++) {
+      const z0 = (h * i) / n;
+      const z1 = (h * (i + 1)) / n;
+      const d = retraitDome(rd, z1);
+      const dSuivant = i + 1 < n ? retraitDome(rd, (h * (i + 2)) / n) : retrait;
+      const dInt = Math.max(dSuivant + t, bordRebord);
+      couvercle.push(extruder("Dessus bombé", contourPlan(k, d), [contourPlan(k, dInt).reverse()], Hfond + z0, Hfond + z1 + 0.01));
+    }
+    couvercle.push(extruder("Couvercle", contourPlan(k, retrait), trousDessus, k.zDessous, k.zHaut));
+    // bossages des vis : de la colonne jusqu'au plateau
+    for (const [x, y] of k.postes) couvercle.push(tube("Bossage de vis", x, y, k.dp / 2, k.insert.passage_mm / 2, Hfond, k.zDessous + 0.01));
+  } else couvercle.push(extruder("Couvercle", contourPlan(k), trousDessus, Hfond, Hfond + tc));
   // rebord de centrage, entre les colonnes
   const j = 0.3;
   const zr = Hfond - REBORD_H;
-  const xa = t + k.dp + 1;
-  const ya = t + k.dp + 1;
+  const xa = k.plan === "pans" || k.dome ? Math.max(R + 1, t + 1) : t + k.dp + 1;
+  const ya = xa;
   // une paroi en (u, profondeur w depuis l'extérieur) → x, y du boîtier
   const versXY = (f: FaceBoitier, u: number, w: number): P2 =>
     f === "avant" ? [u, w] : f === "arriere" ? [Lo - u, Wo - w] : f === "gauche" ? [w, Wo - u] : [Lo - w, u];
@@ -1082,19 +1227,40 @@ export function geometrie(p: Projet): Geometrie {
       const cable = o.cable_mm ?? CABLE_DEFAUT;
       const fondEncoche = Hfond - o.hauteur_mm;
       couvercle.push(bloc(`Languette serre-câble (${o.ref ?? o.nom})`, f, o.x_mm - o.largeur_mm / 2 + 0.2, o.x_mm + o.largeur_mm / 2 - 0.2, 0, t + j + REBORD_E, fondEncoche + cable - SERRAGE, Hfond + 0.01));
-      for (const [x, y] of chicane(p, k, o)) couvercle.push(tube(`Passage en S (${o.ref ?? o.nom})`, x, y, 2.5, 0, fondEncoche - 1, Hfond + 0.01, 20));
+      for (const [x, y] of chicane(p, k, o)) couvercle.push(tube(`Passage en S (${o.ref ?? o.nom})`, x, y, 2.5, 0, fondEncoche - 1, k.zDessous + 0.01, 20));
     }
   }
   // presseurs : tiennent la carte quand le couvercle est vissé
-  for (const [x, y] of presseurs(p, k)) couvercle.push(tube("Presseur de la carte", x, y, 2.5, 0, k.bz + k.e + 0.3, Hfond + 0.01, 20));
+  for (const [x, y] of presseurs(p, k)) couvercle.push(tube("Presseur de la carte", x, y, 2.5, 0, k.bz + k.e + 0.3, k.zDessous + 0.01, 20));
   // fixations des écrans sous le couvercle (vis autotaraudeuses)
   for (const o of b.ouvertures ?? []) {
     if (o.face !== "dessus" || !o.fixations || o.fixations.traversantes) continue;
     const { entraxe_x_mm: ex, entraxe_y_mm: ey, trou_mm } = o.fixations;
     for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]])
-      couvercle.push(tube(`Fixation de ${o.ref ?? "l'écran"}`, o.x_mm + (sx! * ex) / 2, o.y_mm + (sy! * ey) / 2, 2.6, trou_mm / 2, Hfond - 5, Hfond + 0.01, 20));
+      couvercle.push(tube(`Fixation de ${o.ref ?? "l'écran"}`, o.x_mm + (sx! * ex) / 2, o.y_mm + (sy! * ey) / 2, 2.6, trou_mm / 2, k.zDessous - 5, k.zDessous + 0.01, 20));
   }
-  return { cotes: k, fond, couvercle };
+  return { cotes: k, fond, couvercle, socle: socle(k) };
+}
+
+/** Pupitre : socle en biais sous le boîtier (avant bas, arrière haut), vu assemblé sous le plancher. */
+function socle(k: Cotes): Maillage[] {
+  if (!k.socle) return [];
+  const { angle, h0 } = k.socle;
+  const h1 = h0 + k.Wo * Math.tan((angle * Math.PI) / 180);
+  // profil dans le plan (y, z), extrudé le long de x ; évidé pour économiser la matière
+  const r: Repere = { origine: [0, 0, 0], u: [0, 1, 0], v: [0, 0, 1], w: [1, 0, 0] };
+  const profil: P2[] = [[0, -h0], [k.Wo, -h1], [k.Wo, 0], [0, 0]];
+  const res = [extruder("Socle incliné (côté)", profil, [], 0, 8, r), extruder("Socle incliné (côté)", profil, [], k.Lo - 8, k.Lo, r)];
+  res.push(extruder("Socle incliné (traverse)", [[0, -h0], [8, -h0 - 8 * Math.tan((angle * Math.PI) / 180)], [8, 0], [0, 0]], [], 7.99, k.Lo - 7.99, r));
+  res.push(extruder("Socle incliné (traverse)", [[k.Wo - 8, -h1 + 8 * Math.tan((angle * Math.PI) / 180)], [k.Wo, -h1], [k.Wo, 0], [k.Wo - 8, 0]], [], 7.99, k.Lo - 7.99, r));
+  return res;
+}
+
+/** Bord intérieur gauche (x) du boîtier à la hauteur y du plan. */
+function xInterieur(k: Cotes, y: number): number {
+  const yy = Math.min(y, k.Wo - y);
+  for (let x = k.t; x < k.Lo / 2; x += 0.25) if (dansContour(k.plan, k.R, x, yy, k.t)) return x;
+  return k.t;
 }
 
 /** Le câble est pincé de 0,4 mm par la languette (à confirmer selon le câble). */
@@ -1135,11 +1301,13 @@ export function presseurs(p: Projet, k = cotes(p)): P2[] {
 export function fichierBoitier(p: Projet): Uint8Array {
   const g = geometrie(p);
   const k = g.cotes;
-  const couvercle = g.couvercle.map((m) => deplacer(retourner(m, k.Hfond + k.tc, k.Wo), k.Lo + 10, 0, 0));
+  const couvercle = g.couvercle.map((m) => deplacer(retourner(m, k.zHaut, k.Wo), k.Lo + 10, 0, 0));
+  const socle = g.socle.map((m) => deplacer(retourner(m, 0, k.Wo), 0, k.Wo + 10, 0));
   return fichier3mf(
     [
       { nom: "Fond du boîtier", volumes: g.fond },
       { nom: "Couvercle du boîtier (imprimé à l'envers)", volumes: couvercle },
+      ...(socle.length ? [{ nom: "Socle incliné du pupitre (imprimé face plate en bas)", volumes: socle }] : []),
     ],
     `${p.meta.titre} : boîtier Fablab-Riviera`,
   );
@@ -1169,6 +1337,12 @@ export function fichiersModifiables(p: Projet, date = new Date()): Uint8Array {
     { nom: `${nom}-couvercle.step`, donnees: enc.encode(fichierStep(g.couvercle, `${nom}-couvercle`, date)) },
     { nom: `${nom}-fond.stl`, donnees: fichierStl(g.fond, `${nom} fond`) },
     { nom: `${nom}-couvercle.stl`, donnees: fichierStl(g.couvercle, `${nom} couvercle`) },
+    ...(g.socle.length
+      ? [
+          { nom: `${nom}-socle.step`, donnees: enc.encode(fichierStep(g.socle, `${nom}-socle`, date)) },
+          { nom: `${nom}-socle.stl`, donnees: fichierStl(g.socle, `${nom} socle`) },
+        ]
+      : []),
     { nom: "LISEZMOI.txt", donnees: enc.encode(lisez) },
   ]);
 }
@@ -1185,8 +1359,9 @@ export function materielBoitier(p: Projet): string[] {
   const v = k.insert.vis;
   const res = [
     `4 inserts laiton à chaud ${v} (trou de ${k.insert.trou_mm} mm, profondeur ${k.insert.profondeur_mm} mm, à confirmer selon les inserts du Fablab)`,
-    `4 vis ${v} × ${Math.max(6, Math.round(k.tc + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
+    `4 vis ${v} × ${Math.max(6, Math.round(k.zHaut - k.Hfond + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
   ];
+  if (k.socle) res.push(`Socle incliné à ${k.socle.angle}° imprimé à part, collé sous le fond (colle ou adhésif double face, à confirmer)`);
   if (b.pieds !== "aucun") res.push("4 patins caoutchouc adhésifs Ø 10 mm (logements de 1 mm sous le fond)");
   const ecrans = (b.ouvertures ?? []).filter((o) => o.fixations && !o.fixations.traversantes);
   for (const o of (b.ouvertures ?? []).filter((x) => x.fixations?.traversantes)) res.push(`4 vis pour fixer ${o.ref ?? "la pièce"} à travers la paroi (vis de ventilateur ou M3, longueur à confirmer)`);
