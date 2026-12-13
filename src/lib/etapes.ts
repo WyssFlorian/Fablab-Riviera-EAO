@@ -2,7 +2,7 @@
 // et au repli des étapes terminées. Fonctions pures, sans DOM.
 import { ORDRE_ETAPES, type Etape, type Projet } from "./projet.ts";
 import { carteProgrammable } from "./programmation.ts";
-import { MESSAGE_SORTIE } from "./assemblage.ts";
+import { montageTermine } from "./assemblage.ts";
 
 export type EtatEtape = "a_faire" | "en_cours" | "faite" | "sans_objet";
 
@@ -22,8 +22,7 @@ export function etatsEtapes(p: Projet): Record<Etape, EtatEtape> {
   // Le G-code est calculé par la page : l'étape est faite quand les contrôles à la machine sont cochés.
   const cnc: EtatEtape = !carteFaite ? "a_faire" : verifsOk(p, "cnc") ? "faite" : "en_cours";
   // fini quand le retrait du stock est confirmé, même sans pièce du stock à retirer (rien n'est alors enregistré)
-  const montageFini =
-    (p.retraits_stock ?? []).some((r) => r.etape === "montage") || p.verifications.some((v) => v.etape === "montage" && v.statut === "ok" && v.message === MESSAGE_SORTIE);
+  const montageFini = montageTermine(p);
   const montage: EtatEtape = montageFini ? "faite" : verifsOk(p, "montage") ? "en_cours" : "a_faire";
   const programmation: EtatEtape = p.composants.length && !carteProgrammable(p) ? "sans_objet" : p.programme ? "faite" : "a_faire";
   const bt = p.boitier;

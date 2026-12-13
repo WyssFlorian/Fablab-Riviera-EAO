@@ -329,7 +329,7 @@
     {
       "etape": "montage",
       "statut": "ok",
-      "message": "Retrait des pièces du stock confirmé"
+      "message": "Exemple : aucune pièce retirée du stock"
     },
     {
       "etape": "boitier",
@@ -370,12 +370,6 @@
       "date": "2026-12-05T08:00:00Z",
       "etape": "cnc",
       "action": "Carte gravée, percée et détourée sur la Wegstr (exemple)",
-      "par": "membre"
-    },
-    {
-      "date": "2026-12-05T08:00:00.000Z",
-      "etape": "montage",
-      "action": "Retrait des pièces du stock confirmé : 0 pièce sur 0 fiche",
       "par": "membre"
     },
     {

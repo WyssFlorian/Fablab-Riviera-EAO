@@ -1733,7 +1733,7 @@
     {
       "etape": "montage",
       "statut": "ok",
-      "message": "Retrait des pièces du stock confirmé"
+      "message": "Exemple : aucune pièce retirée du stock"
     },
     {
       "etape": "programmation",
@@ -1834,12 +1834,6 @@
       "par": "membre"
     },
     {
-      "date": "2026-12-05T08:00:00.000Z",
-      "etape": "montage",
-      "action": "Retrait des pièces du stock confirmé : 19 pièces sur 12 fiches",
-      "par": "membre"
-    },
-    {
       "date": "2026-12-05T08:00:00Z",
       "etape": "montage",
       "action": "Carte soudée, contrôlée et mise sous tension (exemple)",
@@ -1856,62 +1850,6 @@
       "etape": "boitier",
       "action": "Boîtier dessiné, prêt à imprimer (exemple)",
       "par": "membre"
-    }
-  ],
-  "retraits_stock": [
-    {
-      "date": "2026-12-05T08:00:00.000Z",
-      "etape": "montage",
-      "lignes": [
-        {
-          "inventaire_id": "v2-t1-030",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "t4-barrettes-femelles-ci-20-contacts-20261203",
-          "quantite": 2
-        },
-        {
-          "inventaire_id": "nl-178-barrettes-de-broches-males-140",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t1-033",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t3-157",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t2-048",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t2-145",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t2-084",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "at3-037-rubans-led-rgb-adressables-ws2",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "at-124-boutons-poussoirs-rouge-noir-g",
-          "quantite": 3
-        },
-        {
-          "inventaire_id": "v2-t1-034",
-          "quantite": 1
-        },
-        {
-          "inventaire_id": "v2-t4-204",
-          "quantite": 5
-        }
-      ]
     }
   ],
   "programme": {
