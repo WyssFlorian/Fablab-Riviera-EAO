@@ -80,6 +80,8 @@ export class BoitierUI {
   /** Inclinaison de la vue (degrés) : 90 = vu de dessus, −90 = vu de dessous (Florian, 13.12.2026). */
   private elevation = 28;
   private eclate = true;
+  /** Message après « Actualiser ma demande » (forme particulière), gardé d'un rendu à l'autre. */
+  private msgForme = "";
   /** Ouvertures choisies (la première sert de référence pour aligner les suivantes). */
   private selection: number[] = [];
   private get choisie(): number | null {
@@ -251,7 +253,10 @@ export class BoitierUI {
           <label class="choix"><input type="radio" name="boitier-forme" value="simple" ${b.forme !== "particuliere" ? "checked" : ""}> Boîte simple aux angles arrondis (conseillé)</label>
           <label class="choix"><input type="radio" name="boitier-forme" value="particuliere" ${b.forme === "particuliere" ? "checked" : ""}> Forme particulière</label>
         </div>
-        ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label>${this.choixModele(p, b)}` : ""}
+        ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label>
+        <div class="ligne"><button class="btn discret" type="button" data-r="actualiser-forme">Actualiser ma demande</button></div>
+        ${this.msgForme ? `<div class="message succes" data-r="msg-forme" aria-live="polite">${echapper(this.msgForme)}</div>` : ""}
+        ${this.choixModele(p, b)}` : ""}
         <div class="ligne matiere-boitier">
           <label class="champ court avance"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
           <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
@@ -569,16 +574,31 @@ export class BoitierUI {
         this.modifie();
       }),
     );
-    q<HTMLTextAreaElement>('[data-r="forme-demandee"]')?.addEventListener("change", (e) => {
-      const v = (e.target as HTMLTextAreaElement).value.trim();
+    // description de la forme : appliquée en quittant le champ, ou par « Actualiser ma demande » (Florian, 13.12.2026)
+    const zoneForme = q<HTMLTextAreaElement>('[data-r="forme-demandee"]');
+    const boutonForme = q<HTMLButtonElement>('[data-r="actualiser-forme"]');
+    const appliquerForme = (expres: boolean) => {
+      const v = zoneForme!.value.trim();
       const b = initialiserBoitier(p);
       const avant = modeleForme(b);
+      const texteAvant = b.forme_demandee ?? "";
+      if (!expres && v === texteAvant) return;
       if (v) b.forme_demandee = v;
       else delete b.forme_demandee;
       delete b.modele_forme;
-      if (modeleForme(b) !== avant) reproposerOuvertures(p);
+      const apres = modeleForme(b)!;
+      if (apres !== avant) reproposerOuvertures(p);
+      const nom = MODELES_FORME.find((x) => x.id === apres)!.nom;
+      this.msgForme = expres
+        ? `Demande actualisée : forme générée « ${nom} »${apres !== avant ? ", taille du boîtier et ouvertures recalculées" : ""}.${apres === "libre" ? " La page dessine une boîte simple ; adapte-la ensuite dans le fichier modifiable." : ""}`
+        : "";
       this.modifie();
+    };
+    zoneForme?.addEventListener("focusout", (e) => {
+      if ((e as FocusEvent).relatedTarget === boutonForme) return; // le bouton s'en charge (sinon le clic serait perdu)
+      appliquerForme(false);
     });
+    boutonForme?.addEventListener("click", () => appliquerForme(true));
     q<HTMLSelectElement>('[data-r="modele-forme"]')?.addEventListener("change", (e) => {
       const b = initialiserBoitier(p);
       b.modele_forme = (e.target as HTMLSelectElement).value as ModeleForme;

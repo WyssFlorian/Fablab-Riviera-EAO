@@ -26,6 +26,11 @@ test("étape 7 : réveil Arduino Nano, broches du schéma, test de vie, programm
   await zone.blur();
   await expect(prog.locator('[data-r="msg-prog"]')).toContainText("PIN_RUBAN vaut 8");
   await expect(prog.locator('[data-r="telecharger-complet"]')).toBeEnabled();
+  // « Actualiser le programme » (Florian, 13.12.2026) : vérifie et enregistre sans quitter le champ
+  await zone.fill("const uint8_t PIN_RUBAN = 9;\nvoid setup() {}\nvoid loop() {}");
+  await prog.getByRole("button", { name: "Actualiser le programme" }).click();
+  await expect(prog.locator('[data-r="msg-prog"]')).toContainText("Programme actualisé");
+  await expect(prog.locator('[data-r="code-complet"]')).toHaveValue(/PIN_RUBAN = 9/);
   await sansDebord(page);
 });
 

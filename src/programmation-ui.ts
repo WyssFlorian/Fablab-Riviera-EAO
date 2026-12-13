@@ -99,6 +99,7 @@ export class Programmation {
         ${libs.length ? `<p class="note"><b>Bibliothèques probables</b> (Croquis → Inclure une bibliothèque → Gérer les bibliothèques, puis chercher le nom ; nom exact à confirmer) : ${libs.map((b) => `${echapper(b.nom)} pour ${echapper(b.pour)}`).join(" ; ")}.</p>` : ""}
         ${p.programme ? `<details class="redemander"><summary>Redemander le programme à Claude</summary><div data-r="dialogue-prog"></div></details>` : `<div data-r="dialogue-prog"></div>`}
         <label class="champ large"><span>Programme (.ino)</span><textarea class="code" rows="16" data-r="code-complet" spellcheck="false" placeholder="Le programme de Claude arrive ici. Tu peux aussi coller le tien.">${echapper(code)}</textarea></label>
+        <div class="ligne"><button class="btn discret" type="button" data-r="actualiser-programme">Actualiser le programme</button></div>
         ${p.programme?.bibliotheques.length ? `<p class="note"><b>À installer :</b> ${p.programme.bibliotheques.map(echapper).join(", ")}.</p>` : ""}
         <div class="messages" data-r="msg-prog" aria-live="polite">${this.avertissements.map((a) => `<div class="message avertissement">${echapper(a)}</div>`).join("")}</div>
         <div class="ligne"><button class="btn discret" type="button" data-r="telecharger-complet" ${code ? "" : "disabled"}>Télécharger ${echapper(nomCroquis(p))}.ino</button></div>
@@ -137,8 +138,11 @@ export class Programmation {
     const zoneCode = this.racine.querySelector<HTMLTextAreaElement>('[data-r="code-complet"]')!;
     // programme collé ou modifié à la main : l'ancien message du copier-coller (« Invite copiée… ») n'a plus lieu d'être
     zoneCode.addEventListener("input", () => this.dialogue?.message("succes", ""));
-    zoneCode.addEventListener("change", () => {
+    const boutonCode = this.racine.querySelector<HTMLButtonElement>('[data-r="actualiser-programme"]')!;
+    // programme modifié : vérifié et enregistré en quittant le champ, ou par « Actualiser le programme » (Florian, 13.12.2026)
+    const appliquerCode = (expres: boolean) => {
       const v = zoneCode.value.trim();
+      if (!expres && v === (p.programme?.code ?? "").trim()) return;
       if (!v) {
         delete p.programme;
       } else {
@@ -148,7 +152,16 @@ export class Programmation {
       }
       this.lien.modifie();
       this.rendre();
+      if (expres) {
+        const z = this.racine.querySelector('[data-r="msg-prog"]');
+        if (z) z.insertAdjacentHTML("afterbegin", `<div class="message succes">Programme actualisé et revérifié contre le schéma.</div>`);
+      }
+    };
+    zoneCode.addEventListener("focusout", (e) => {
+      if ((e as FocusEvent).relatedTarget === boutonCode) return;
+      appliquerCode(false);
     });
+    boutonCode.addEventListener("click", () => appliquerCode(true));
     this.racine.querySelector('[data-r="telecharger-complet"]')?.addEventListener("click", async () => {
       const err = await enregistrerFichier(`${nomCroquis(p)}.ino`, p.programme?.code ?? zoneCode.value, "text/plain");
       const z = this.racine.querySelector('[data-r="msg-prog"]');

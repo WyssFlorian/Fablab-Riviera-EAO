@@ -127,6 +127,7 @@ export class PreEtude {
       <h3 id="question-courante">${echapper(q.question)}</h3>
       <div class="astuce visible"><b>Pourquoi on te le demande :</b> ${echapper(q.aide)}</div>
       ${this.champ(q, false)}
+      ${q.type === "texte" || q.type === "lignes" ? `<div class="ligne"><button class="btn discret" type="button" data-r="actualiser-demande">Actualiser ma demande</button><span class="note" data-r="msg-actualiser" aria-live="polite"></span></div>` : ""}
       <div class="ligne navigation">
         <button class="btn discret" type="button" id="q-precedent" ${this.pas === 0 ? "disabled" : ""}>Précédent</button>
         <button class="btn" type="button" id="q-suivant">${dernier ? "Terminer" : "Suivant"}</button>
@@ -136,7 +137,8 @@ export class PreEtude {
   private gabaritCompact(): string {
     return `
       <h3>Besoin et contraintes</h3>
-      <div class="grille-compacte">${QUESTIONS.map((q) => `<div class="cellule ${q.type === "texte" || q.type === "lignes" ? "large" : ""}">${this.champ(q, true)}</div>`).join("")}</div>`;
+      <div class="grille-compacte">${QUESTIONS.map((q) => `<div class="cellule ${q.type === "texte" || q.type === "lignes" ? "large" : ""}">${this.champ(q, true)}</div>`).join("")}</div>
+      <div class="ligne"><button class="btn discret" type="button" data-r="actualiser-demande">Actualiser ma demande</button><span class="note" data-r="msg-actualiser" aria-live="polite"></span></div>`;
   }
 
   private lierQuestionnaire(): void {
@@ -156,6 +158,21 @@ export class PreEtude {
     };
     zone.addEventListener("input", maj);
     zone.addEventListener("change", maj);
+    // « Actualiser ma demande » (Florian, 13.12.2026) : reprend tous les champs, recalcule le cahier et l'invite
+    zone.querySelector('[data-r="actualiser-demande"]')?.addEventListener("click", () => {
+      zone.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>("[data-q]").forEach((c) => {
+        if (c instanceof HTMLInputElement && c.type === "radio" && !c.checked) return;
+        this.reponses[c.dataset.q!] = c.value;
+      });
+      const p = this.lien.projet();
+      if (!p) return;
+      appliquerReponses(p, this.reponses);
+      this.lien.modifie();
+      this.rendreCahier();
+      this.majInvite();
+      const m = zone.querySelector<HTMLElement>('[data-r="msg-actualiser"]');
+      if (m) m.textContent = "Demande actualisée : cahier des charges et invite mis à jour.";
+    });
     zone.querySelector("#q-precedent")?.addEventListener("click", () => this.allerA(this.pas - 1));
     zone.querySelector("#q-suivant")?.addEventListener("click", () => {
       if (this.pas === QUESTIONS.length - 1) {
