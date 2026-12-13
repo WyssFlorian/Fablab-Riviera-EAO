@@ -75,6 +75,8 @@ const n1 = (x: number) => String(Math.round(x * 10) / 10).replace(".", ",");
 
 export class BoitierUI {
   private azimut = -35;
+  /** Inclinaison de la vue (degrés) : 90 = vu de dessus, −90 = vu de dessous (Florian, 13.12.2026). */
+  private elevation = 28;
   private eclate = true;
   /** Ouvertures choisies (la première sert de référence pour aligner les suivantes). */
   private selection: number[] = [];
@@ -391,13 +393,15 @@ export class BoitierUI {
       return `<div class="panneau" id="boitier-composants">${tete}
         <p>${nb ? `<b class="texte-alerte">${nb} collision${nb > 1 ? "s" : ""} détectée${nb > 1 ? "s" : ""}.</b> ` : "Aucune collision détectée. "}${v.fils.length} fil${v.fils.length > 1 ? "s" : ""} à préparer.</p>
         <div class="ligne"><button class="btn" type="button" data-r="vue-composants">Voir les composants en 3D</button></div></div>`;
-    const svg = apercuSvg(groupesVueComposants(p, v), this.azimut, 32, 640, 420, "Vue 3D des composants dans le boîtier");
+    const svg = apercuSvg(groupesVueComposants(p, v), this.azimut, this.elevation, 640, 420, "Vue 3D des composants dans le boîtier");
     return `<div class="panneau" id="boitier-composants">${tete}
         <div class="apercu-3d">${svg}</div>
         <p class="legende-3d"><span class="pastille-l carte"></span> carte et ses pièces <span class="pastille-l facade"></span> pièces du couvercle et des parois <span class="pastille-l collision"></span> collision <span class="pastille-l fil"></span> fils</p>
         <div class="ligne">
           <button class="btn discret" type="button" data-r="tourner-g-comp" aria-label="Tourner la vue des composants à gauche">↺ Tourner</button>
           <button class="btn discret" type="button" data-r="tourner-d-comp" aria-label="Tourner la vue des composants à droite">Tourner ↻</button>
+          <button class="btn discret" type="button" data-r="basculer-haut-comp" aria-label="Tourner la vue des composants vers le haut (voir plus par-dessus)" ${this.elevation >= 90 ? "disabled" : ""}>▲ Haut</button>
+          <button class="btn discret" type="button" data-r="basculer-bas-comp" aria-label="Tourner la vue des composants vers le bas (voir plus par-dessous)" ${this.elevation <= -90 ? "disabled" : ""}>Bas ▼</button>
           <button class="btn discret" type="button" data-r="vue-composants">Masquer la vue</button>
         </div>
         <div class="messages">
@@ -422,7 +426,7 @@ export class BoitierUI {
         { volumes: g.socle, couleur: [140, 170, 120], dz: this.eclate ? -10 : 0 },
       ],
       this.azimut,
-      28,
+      this.elevation,
     );
     return `
       <div class="panneau" id="boitier-apercu">
@@ -432,6 +436,8 @@ export class BoitierUI {
         <div class="ligne">
           <button class="btn discret" type="button" data-r="tourner-g" aria-label="Tourner à gauche">↺ Tourner</button>
           <button class="btn discret" type="button" data-r="tourner-d" aria-label="Tourner à droite">Tourner ↻</button>
+          <button class="btn discret" type="button" data-r="basculer-haut" aria-label="Tourner le boîtier vers le haut (voir plus par-dessus)" ${this.elevation >= 90 ? "disabled" : ""}>▲ Haut</button>
+          <button class="btn discret" type="button" data-r="basculer-bas" aria-label="Tourner le boîtier vers le bas (voir plus par-dessous)" ${this.elevation <= -90 ? "disabled" : ""}>Bas ▼</button>
           <button class="btn discret" type="button" data-r="eclate">${this.eclate ? "Fermer le couvercle" : "Ouvrir le couvercle"}</button>
         </div>
         <ul class="verifs montage">${this.caseCoche(p, APERCU_OK)}</ul>
@@ -667,6 +673,12 @@ export class BoitierUI {
     for (const [r, d] of [["tourner-g-comp", -30], ["tourner-d-comp", 30]] as const)
       q(`[data-r="${r}"]`)?.addEventListener("click", () => {
         this.azimut += d;
+        this.rendre();
+      });
+    for (const [r, d] of [["basculer-haut", 30], ["basculer-bas", -30], ["basculer-haut-comp", 30], ["basculer-bas-comp", -30]] as const)
+      q(`[data-r="${r}"]`)?.addEventListener("click", () => {
+        // 28 → 58 → 88 puis 90 (dessus) ; vers le bas jusqu'à −90 (dessous)
+        this.elevation = Math.max(-90, Math.min(90, this.elevation + d));
         this.rendre();
       });
     q('[data-r="eclate"]')?.addEventListener("click", () => {
