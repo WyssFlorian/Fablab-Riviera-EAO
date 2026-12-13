@@ -43,3 +43,13 @@ test("G-code : libellé court du fichier", () => {
   assert.equal(libelleFichierCnc("Fablab-Riviera-EAO-x-0-reperes.nc"), "0 · Trous de repère");
   assert.equal(libelleFichierCnc("Fablab-Riviera-EAO-pile-9-v-1-isolement-230V-dessous.nc"), "1 · Isolement 230V dessous");
 });
+
+test("étapes : un exemple est monté sans aucun retrait du stock (Florian, 13.12.2026)", async () => {
+  const { estExemple } = await import("../../src/lib/assemblage.ts");
+  for (const nom of ["exemple-1-temoin-led", "exemple-2-thermostat-ventilateur", "exemple-3-reveil-lever-de-soleil"]) {
+    const p = exemple(nom);
+    assert.ok(estExemple(p), nom);
+    assert.equal(p.retraits_stock, undefined, nom);
+    assert.equal(etatsEtapes(p).montage, "faite", nom);
+  }
+});

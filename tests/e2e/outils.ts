@@ -23,11 +23,15 @@ export async function reinitialiser(page: Page, n: number): Promise<void> {
   await toutDeplier(page);
 }
 
-/** Ouvre un exemple tel qu'il était avant le montage (étape 6), retraits du stock compris, par « Ouvrir un fichier ». */
+/**
+ * Ouvre un exemple tel qu'il était avant le montage (étape 6), par « Ouvrir un fichier », comme un projet de membre :
+ * un exemple ne retire jamais de pièces du stock, la copie prend donc un autre identifiant.
+ */
 export async function ouvrirAvantMontage(page: Page, fichier: string): Promise<void> {
   const p = JSON.parse(readFileSync(new URL(`../../exemples/${fichier}`, import.meta.url), "utf8"));
   p.verifications = p.verifications.filter((v: { etape: string }) => !["montage", "programmation", "boitier"].includes(v.etape));
   delete p.retraits_stock;
+  p.meta.id = `essai-${p.meta.id}`;
   delete p.programme;
   delete p.boitier;
   await page.locator("#ouvrir").setInputFiles({ name: fichier, mimeType: "application/json", buffer: Buffer.from(JSON.stringify(p)) });

@@ -6,7 +6,7 @@ import { controlerERC } from "./schema.ts";
 import { controlerDRC } from "./drc.ts";
 import { IMPRESSION } from "./etape-carte.ts";
 import { carteProgrammable, PROGRAMME_TELEVERSE, TEST_DE_VIE } from "./programmation.ts";
-import { MESSAGE_SORTIE } from "./assemblage.ts";
+import { montageTermine } from "./assemblage.ts";
 
 export interface Action {
   /** Ce que le membre fait maintenant, en une phrase. */
@@ -43,7 +43,7 @@ export function prochaineAction(p: Projet | null, etape: Etape): Action | undefi
     case "montage": {
       const soudees = p.verifications.some((v) => v.etape === "montage" && v.statut === "ok" && v.message.startsWith("Soudé :"));
       if (!soudees) return { texte: "Soude les pièces dans l'ordre des numéros, de la plus basse à la plus haute, et coche chacune.", cible: "#soudure", libelle: "Ordre de soudure" };
-      if (!estCoche(p, MESSAGE_SORTIE, "montage")) return { texte: "Fais les contrôles avant de brancher, puis la mise sous tension pas à pas. À la fin, confirme le retrait des pièces du stock.", cible: "#controles-montage", libelle: "Contrôles avant tension" };
+      if (!montageTermine(p)) return { texte: "Fais les contrôles avant de brancher, puis la mise sous tension pas à pas. À la fin, confirme le retrait des pièces du stock.", cible: "#controles-montage", libelle: "Contrôles avant tension" };
       return { texte: "Carte montée et testée : bravo !", cible: "#tension", libelle: "Voir les tests" };
     }
     case "programmation":

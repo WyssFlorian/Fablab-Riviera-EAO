@@ -3,7 +3,7 @@
 // compléments, reprise par un·e animateur·ice pour le projet Inventaire.
 import type { Projet } from "./lib/projet.ts";
 import type { FicheInventaire } from "./lib/pieces.ts";
-import { complementsSortie, enregistrerSortie, sortieDeStock, type EtapeRetrait } from "./lib/assemblage.ts";
+import { complementsSortie, enregistrerSortie, estExemple, sortieDeStock, type EtapeRetrait } from "./lib/assemblage.ts";
 import { deposerComplements } from "./lib/relais.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
@@ -23,6 +23,8 @@ const TEXTES: Record<EtapeRetrait, { intro: string; deja: string }> = {
 export function panneauRetrait(p: Projet, fiches: FicheInventaire[], etape: EtapeRetrait): string {
   const lignes = sortieDeStock(p, fiches);
   const id = `retrait-${etape}`;
+  if (estExemple(p))
+    return `<div class="panneau retrait-stock" id="${id}"><h3>Retrait des pièces du stock</h3><p class="note">Projet d'exemple : aucune pièce n'est retirée du stock. Pour ton propre projet, crée un nouveau projet : le retrait se confirme ici.</p></div>`;
   if (!lignes.length)
     return `<div class="panneau retrait-stock" id="${id}"><h3>Retrait des pièces du stock</h3><p class="note">Aucune pièce du stock du Fablab dans ce projet.</p></div>`;
   const reste = lignes.some((l) => l.quantite > 0);

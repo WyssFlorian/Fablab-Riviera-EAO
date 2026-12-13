@@ -11,11 +11,10 @@ import { cocher, controlerERC } from "../src/lib/schema.ts";
 import { concerneSecteur } from "../src/lib/pre-etude.ts";
 import { CONTROLES_CNC } from "../src/lib/gcode.ts";
 import { controlerDRC } from "../src/lib/drc.ts";
-import { controlesAvantTension, enregistrerSortie, enregistrerValidation230, etapesMiseSousTension, ordreSoudure, sortieDeStock } from "../src/lib/assemblage.ts";
+import { controlesAvantTension, enregistrerValidation230, etapesMiseSousTension, MESSAGE_EXEMPLE, ordreSoudure } from "../src/lib/assemblage.ts";
 import { carteProgrammable, controlesProgrammation, enregistrerProgramme, lireReponseProgramme } from "../src/lib/programmation.ts";
 import { APERCU_OK, ESQUISSE_OK, MESURES_OK, alertesBoitier, cotes, initialiserBoitier, mesuresParDefaut, reproposerOuvertures } from "../src/lib/boitier.ts";
 import { etatsEtapes } from "../src/lib/etapes.ts";
-import type { FicheInventaire } from "../src/lib/pieces.ts";
 
 const DATE = "2026-12-05T08:00:00Z";
 const ici = (f: string) => new URL(`../exemples/${f}`, import.meta.url);
@@ -240,14 +239,14 @@ function temoin(): Projet {
   return p;
 }
 
-const fiches = (JSON.parse(readFileSync(new URL("../inventaire/inventaire-fablab.json", import.meta.url), "utf8")) as { composants: FicheInventaire[] }).composants;
 
 /** Étape 6 : soudure, contrôles avant tension, mise sous tension, retrait du stock. */
 function monter(p: Projet): void {
   for (const e of ordreSoudure(p)) for (const x of e.pieces) cocher(p, `Soudé : ${x.ref}`, true, "montage");
   for (const c of [...controlesAvantTension(p), ...etapesMiseSousTension(p)]) cocher(p, c.libelle, true, "montage");
   if (concerneSecteur(p)) enregistrerValidation230(p, "Membre expérimenté·e (exemple)", new Date(DATE));
-  enregistrerSortie(p, sortieDeStock(p, fiches), "montage", new Date(DATE));
+  // un exemple ne retire jamais de pièces du stock (Florian, 13.12.2026)
+  cocher(p, MESSAGE_EXEMPLE, true, "montage");
   p.historique.push({ date: DATE, etape: "montage", action: "Carte soudée, contrôlée et mise sous tension (exemple)", par: "membre" });
 }
 

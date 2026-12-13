@@ -45,6 +45,16 @@ test("retrait des pièces du stock : bouton après la recherche de pièces et ap
   await sansDebord(page);
 });
 
+test("un exemple ouvert ne propose aucun retrait du stock", async ({ page }) => {
+  await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
+  for (const id of ["#retrait-pieces", "#retrait-montage"]) {
+    const r = page.locator(id);
+    await expect(r).toContainText("Projet d'exemple : aucune pièce n'est retirée du stock");
+    await expect(r.getByRole("button", { name: "Confirmer le retrait des pièces du stock" })).toHaveCount(0);
+  }
+  await expect(page.locator('[data-pastille="montage"]')).toHaveAttribute("data-statut", "faite");
+});
+
 test("schéma d'implantation à l'étape 5, puis numéroté dans l'ordre de montage à l'étape 6", async ({ page }) => {
   await ouvrirExemple(page, "Exemple intermédiaire : thermostat");
   const cnc = page.locator("#implantation-cnc");

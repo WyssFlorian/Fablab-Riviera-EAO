@@ -358,6 +358,14 @@ export function sortieDeStock(p: Projet, fiches: FicheInventaire[]): LigneSortie
 }
 
 export const MESSAGE_SORTIE = "Retrait des pièces du stock confirmé";
+// Florian (13.12.2026) : ouvrir un exemple ne retire jamais de pièces du stock.
+export const MESSAGE_EXEMPLE = "Exemple : aucune pièce retirée du stock";
+/** Projet d'exemple livré avec la page (identifiant « exemple-… ») : pas de retrait du stock. */
+export const estExemple = (p: Projet): boolean => p.meta.id.startsWith("exemple-");
+/** Montage fini : retrait du stock confirmé (même sans pièce du stock), ou exemple monté sans retrait. */
+export const montageTermine = (p: Projet): boolean =>
+  (p.retraits_stock ?? []).some((r) => r.etape === "montage") ||
+  p.verifications.some((v) => v.etape === "montage" && v.statut === "ok" && (v.message === MESSAGE_SORTIE || v.message === MESSAGE_EXEMPLE));
 export type EtapeRetrait = "pieces" | "montage";
 
 /** Compléments à envoyer à la file privée : une ligne par fiche, avec la quantité retirée. */
