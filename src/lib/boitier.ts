@@ -312,6 +312,12 @@ export interface Cotes {
   axe: "x" | "y";
   piles: { pile: Pile; y0: number; y1: number }[];
   insert: { vis: "M2" | "M2.5" | "M3"; trou_mm: number; profondeur_mm: number; passage_mm: number };
+  /** Fermeture du couvercle : vis dans des inserts laiton, ou clips (boîtier trop petit pour les colonnes). */
+  fermeture: "vis" | "clips";
+  /** Choisie par la page (réglage « automatique ») plutôt que par le membre. */
+  fermetureAuto: boolean;
+  /** Clips : fenêtre dans la paroi f, centrée en u, où s'accroche le crochet de la languette du couvercle. */
+  clips: { f: FaceBoitier; u: number }[];
   /** Ce qui fixe la hauteur intérieure. */
   hauteurPar: string;
 }
@@ -331,7 +337,26 @@ function bordProche(q: ComposantPlace, L: number, W: number, tient: (f: FaceBoit
 
 const estPriseCarte = (c: Composant) => /jack|embase\s*dc|coaxial|usb|iec|rj45|d-?sub/i.test(c.designation);
 
-export function cotes(p: Projet): Cotes {
+// Florian (13.12.2026) : quand le boîtier devient trop petit pour être fermé avec des vis, proposer des clips.
+// Réglage « automatique » : clips si le boîtier à vis fait 40 mm de large ou moins (les colonnes de 8 mm y prennent
+// trop de place), ou si les colonnes l'agrandissent de plus de 25 % (surface vue de dessus).
+const SEUIL_CLIPS = 1.25;
+const PETIT_POUR_VIS = 40;
+/** Clip : fenêtre de la paroi (largeur, hauteur) et languette du couvercle ; cotes à confirmer par un essai d'impression. */
+export const CLIP = { l: 8, h: 1.8, crochet: 0.8, languette: 1.4 } as const;
+/** Hauteur (z) du centre de la fenêtre d'un clip, sous le rebord du couvercle. */
+const zClip = (k: Pick<Cotes, "Hfond">) => k.Hfond - REBORD_H - 2.2;
+
+export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
+  const choix = forcer ?? p.boitier?.fermeture ?? "auto";
+  if (choix === "auto") {
+    const vis = cotes(p, "vis");
+    const clips = cotes(p, "clips");
+    const ok = clips.Hi >= 10 && clips.clips.length > 0;
+    const petit = Math.min(vis.Lo, vis.Wo) <= PETIT_POUR_VIS || vis.Lo * vis.Wo > SEUIL_CLIPS * clips.Lo * clips.Wo;
+    return ok && petit ? { ...clips, fermetureAuto: true } : { ...vis, fermetureAuto: true };
+  }
+  const avecClips = choix === "clips";
   const b = p.boitier ?? {};
   const m = b.mesures ?? mesuresParDefaut(p);
   const t = b.paroi_mm ?? 2;
@@ -350,7 +375,8 @@ export function cotes(p: Projet): Cotes {
   const surX = faces.filter((f) => f === "gauche" || f === "droite").length;
   const surY = faces.length - surX;
   const axe: "x" | "y" = surX <= surY ? "x" : "y";
-  const marge = dp + 1;
+  // clips : pas de colonnes, seulement la place des butées de la carte
+  const marge = avecClips ? 2.5 : dp + 1;
   let mx = axe === "x" ? marge : jeu;
   let my = axe === "y" ? marge : jeu;
   const piles = pilesALoger(p);
@@ -366,11 +392,12 @@ export function cotes(p: Projet): Cotes {
       const h = Math.max(tc + 0.5, rd * Math.SQRT1_2 + rd * 0.5);
       dome = { rd, h: r1(h), retrait: retraitDome(rd, h) };
     }
-    qPoste = Math.max(t + dp / 2 - 0.3, dome ? dome.retrait + t + ins.passage_mm / 2 + 0.6 : 0);
+    qPoste = avecClips ? 0 : Math.max(t + dp / 2 - 0.3, dome ? dome.retrait + t + ins.passage_mm / 2 + 0.6 : 0);
     const extraPiles = piles.reduce((s, x) => s + 1.6 + x.p + 1, 0);
     // marges en x et en y cherchées séparément : la plus petite boîte où la carte et les colonnes tiennent
     let meilleur: { mx: number; my: number; R: number; aire: number } | undefined;
     const R0 = R;
+    const k0axe = axe;
     for (let ax = jeu; ax < 60; ax += 0.5)
       for (let ay = jeu; ay < 60; ay += 0.5) {
         const Lo = L + 2 * ax + 2 * t;
@@ -383,7 +410,10 @@ export function cotes(p: Projet): Cotes {
         const sc = pointCoin(plan, r, qPoste);
         const [x0, y0] = [t + ax, t + ay];
         const ecart = Math.hypot(Math.max(0, x0 - sc), Math.max(0, y0 - sc));
-        if (dansContour(plan, r, x0, y0, t + 0.3) && ecart >= dp / 2 + 0.5) meilleur = { mx: ax, my: ay, R: r, aire };
+        const tient = avecClips
+          ? dansContour(plan, r, x0 - (k0axe === "x" ? 2.5 : 0), y0 - (k0axe === "y" ? 2.5 : 0), t + 0.3)
+          : dansContour(plan, r, x0, y0, t + 0.3) && ecart >= dp / 2 + 0.5;
+        if (tient) meilleur = { mx: ax, my: ay, R: r, aire };
       }
     if (meilleur) ({ mx, my, R } = meilleur);
   }
@@ -407,7 +437,7 @@ export function cotes(p: Projet): Cotes {
   const Wo = Wi + 2 * t;
   const base: Cotes = {
     Lo, Wo, Hfond: tf + Hi, tc, t, tf, R, Hi, plan, dome, zDessous: 0, zHaut: 0, bx0: t + mx, by0: t + my, bz, L, W, e: m.epaisseur_mm, H: m.dessus_mm, appui, jeu,
-    postes: [], dp, axe, piles: pilesY, insert: ins, hauteurPar,
+    postes: [], dp, axe, piles: pilesY, insert: ins, hauteurPar, fermeture: avecClips ? "clips" : "vis", fermetureAuto: false, clips: [],
   };
   // pièces de façade (écran, boutons) qui descendent sous le couvercle au-dessus de la carte
   for (const o of b.ouvertures ?? []) {
@@ -440,8 +470,51 @@ export function cotes(p: Projet): Cotes {
   base.zDessous = r1(base.zHaut - tc);
   if (modele === "pupitre") base.socle = { angle: b.pupitre_angle_deg ?? 15, h0: 4 };
   const c = modele === "galet" || modele === "pans" ? pointCoin(plan, R, qPoste) : t + dp / 2 - 0.3;
-  base.postes = [[c, c], [Lo - c, c], [Lo - c, Wo - c], [c, Wo - c]];
+  base.postes = avecClips ? [] : [[c, c], [Lo - c, c], [Lo - c, Wo - c], [c, Wo - c]];
+  if (avecClips) base.clips = positionsClips(base, b.ouvertures ?? []);
   return base;
+}
+
+/**
+ * Clips sur deux parois opposées (les plus longues d'abord, sur leur partie droite), un ou deux par paroi,
+ * décalés pour ne pas toucher les ouvertures déjà placées sur la paroi.
+ */
+function positionsClips(k: Cotes, ouvertures: Ouverture[]): { f: FaceBoitier; u: number }[] {
+  if (zClip(k) - CLIP.h / 2 < k.tf + 3) return [];
+  const marge = k.R + 1 + CLIP.l / 2;
+  const paires: [FaceBoitier, FaceBoitier, number][] = [["avant", "arriere", k.Lo], ["gauche", "droite", k.Wo]];
+  paires.sort((a, b) => b[2] - a[2]);
+  const libre = (f: FaceBoitier, u: number) =>
+    !ouvertures.some((o) => o.face === f && touche(k, u, o.x_mm, estEncoche(o) ? k.Hfond - o.hauteur_mm / 2 : o.y_mm, ...encombrement(o)));
+  let repli: { f: FaceBoitier; u: number }[] = [];
+  for (const [f1, f2, S] of paires) {
+    if (S - 2 * marge < 0) continue;
+    const voulus = S - 2 * marge > 50 ? [S / 3, (2 * S) / 3] : [S / 2];
+    const res: { f: FaceBoitier; u: number }[] = [];
+    let ok = true;
+    for (const f of [f1, f2])
+      for (const u of voulus) {
+        // place libre la plus proche, par pas de 0,5 mm, sur la partie droite de la paroi
+        let trouve: number | undefined;
+        for (let d = 0; d <= S && trouve === undefined; d += 0.5)
+          for (const x of [u - d, u + d]) if (x >= marge && x <= S - marge && libre(f, x) && !res.some((c) => c.f === f && Math.abs(c.u - x) < CLIP.l + 4)) trouve ??= x;
+        if (trouve === undefined) ok = false;
+        res.push({ f, u: r1(trouve ?? u) });
+      }
+    if (ok) return res;
+    if (!repli.length) repli = res;
+  }
+  return repli;
+}
+
+/** La fenêtre d'un clip centrée en u touche-t-elle une ouverture (centre u, v ; encombrement l × h) de la même paroi ? */
+function touche(k: Pick<Cotes, "Hfond">, uClip: number, u: number, v: number, l: number, h: number): boolean {
+  return Math.abs(uClip - u) < (CLIP.l + l) / 2 + 2 && Math.abs(zClip(k) - v) < (CLIP.h + h) / 2 + 1.5;
+}
+
+/** Une ouverture de paroi (centre u, v ; encombrement l × h) touche-t-elle la fenêtre d'un clip ? */
+export function toucheClip(k: Cotes, f: FaceBoitier, u: number, v: number, l: number, h: number): boolean {
+  return k.clips.some((c) => c.f === f && touche(k, c.u, u, v, l, h));
 }
 
 /** Carte → boîtier (x, y en mm). Le bord haut de la carte (y = 0) est vers l'arrière. */
@@ -899,6 +972,8 @@ export function alertesBoitier(p: Projet): string[] {
       for (const [px, py] of k.postes)
         if (Math.abs(o.x_mm - px) < o.largeur_mm / 2 + k.dp / 2 + 0.5 && Math.abs(o.y_mm - py) < o.hauteur_mm / 2 + k.dp / 2 + 0.5)
           res.push(`« ${o.nom} » touche une vis du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du coin.`);
+    if (PAROIS.includes(o.face) && toucheClip(k, o.face, o.x_mm, estEncoche(o) ? k.Hfond - o.hauteur_mm / 2 : o.y_mm, ...encombrement(o)))
+      res.push(`« ${o.nom} » touche un clip du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du clip.`);
   }
   for (let i = 0; i < ouv.length; i++)
     for (let j = i + 1; j < ouv.length; j++) {
@@ -1083,6 +1158,7 @@ export function ouverturesDecoupees(p: Projet, f: FaceBoitier, k = cotes(p)): Ou
     if (o.x_mm < z.u0 - 0.01 || o.x_mm > z.u1 + 0.01 || o.y_mm < z.v0 - 0.01 || o.y_mm > z.v1 + 0.01) continue;
     if (res.some((x) => Math.abs(x.x_mm - o.x_mm) < (x.largeur_mm + o.largeur_mm) / 2 + 0.8 && Math.abs(x.y_mm - o.y_mm) < (x.hauteur_mm + o.hauteur_mm) / 2 + 0.8)) continue;
     if (f === "dessus" && k.postes.some(([px, py]) => Math.abs(o.x_mm - px) < o.largeur_mm / 2 + k.dp / 2 + 0.5 && Math.abs(o.y_mm - py) < o.hauteur_mm / 2 + k.dp / 2 + 0.5)) continue;
+    if (PAROIS.includes(f) && toucheClip(k, f, o.x_mm, estEncoche(o) ? k.Hfond - o.hauteur_mm / 2 : o.y_mm, ...encombrement(o))) continue;
     res.push(o);
   }
   return res;
@@ -1179,7 +1255,9 @@ export function geometrie(p: Projet): Geometrie {
     const contour: P2[] = [[R - 0.05, 0], [x.S - R + 0.05, 0], [x.S - R + 0.05, Hfond]];
     for (const o of encoches(x.f)) contour.push(...encoche(o.x_mm, Hfond, o.largeur_mm, o.hauteur_mm).reverse());
     contour.push([R - 0.05, Hfond]);
-    fond.push(extruder(x.nom, contour, trousFace(p, k, x.f, (u, v) => [u, v]), 0, t, x.r));
+    // clips : fenêtre où s'accroche le crochet du couvercle (on l'ouvre en poussant le crochet avec un petit tournevis)
+    const fenetres = k.clips.filter((c) => c.f === x.f).map((c) => rectangle(c.u - CLIP.l / 2, zClip(k) - CLIP.h / 2, c.u + CLIP.l / 2, zClip(k) + CLIP.h / 2));
+    fond.push(extruder(x.nom, contour, [...trousFace(p, k, x.f, (u, v) => [u, v]), ...fenetres], 0, t, x.r));
   }
   // coins arrondis
   if (k.plan === "pans") {
@@ -1248,10 +1326,26 @@ export function geometrie(p: Projet): Geometrie {
     const S = f === "avant" || f === "arriere" ? Lo : Wo;
     const a0 = f === "avant" || f === "arriere" ? xa : ya;
     let debut = a0;
-    for (const o of encoches(f).reverse()) {
-      const c0 = o.x_mm - o.largeur_mm / 2 - 2.5;
+    // le rebord s'interrompt au droit des encoches et des clips (la languette du clip doit pouvoir plier)
+    const coupures = [
+      ...encoches(f).map((o) => ({ u: o.x_mm, l: o.largeur_mm + 5 })),
+      ...k.clips.filter((c) => c.f === f).map((c) => ({ u: c.u, l: CLIP.l + 2 })),
+    ].sort((a, c) => a.u - c.u);
+    for (const o of coupures) {
+      const c0 = o.u - o.l / 2;
       if (c0 - debut > 2) couvercle.push(bloc("Rebord", f, debut, c0, t + j, t + j + REBORD_E, zr, Hfond + 0.01));
-      debut = Math.max(debut, o.x_mm + o.largeur_mm / 2 + 2.5);
+      debut = Math.max(debut, o.u + o.l / 2);
+    }
+    // clips : languette qui descend le long de la paroi, crochet en biseau (en marches) qui entre dans la fenêtre
+    const zc = zClip(k);
+    for (const c of k.clips.filter((x) => x.f === f)) {
+      const [u0, u1] = [c.u - CLIP.l / 2 + 0.4, c.u + CLIP.l / 2 - 0.4];
+      couvercle.push(bloc("Languette du clip", f, u0, u1, t + j, t + j + CLIP.languette, zc - CLIP.h / 2 - 0.6, Hfond + 0.01));
+      const marches = 3;
+      for (let i = 0; i < marches; i++) {
+        const avance = (CLIP.crochet * (i + 1)) / marches;
+        couvercle.push(bloc("Crochet du clip", f, u0, u1, t - avance, t + j + 0.01, zc - CLIP.h / 2 + 0.2 + i * 0.25, zc + CLIP.h / 2 - 0.3));
+      }
     }
     if (S - a0 - debut > 2) couvercle.push(bloc("Rebord", f, debut, S - a0, t + j, t + j + REBORD_E, zr, Hfond + 0.01));
     // encoche : languette du couvercle qui descend serrer le câble, puis passage en S sous le couvercle
@@ -1361,7 +1455,9 @@ export function fichiersModifiables(p: Projet, date = new Date()): Uint8Array {
     "  ou « Union » (FreeCAD) pour n'avoir qu'un seul corps par pièce.",
     "- Tinkercad : importe les fichiers .stl (fond, puis couvercle) ; ajoute ou retire des formes, puis exporte.",
     "- Fond et couvercle sont à leur place, couvercle fermé : retourne le couvercle avant de l'imprimer.",
-    "- Cotes en mm. Ouvertures et inserts à confirmer avec tes pièces (voir l'étape 8 de la page).",
+    g.cotes.fermeture === "clips"
+      ? "- Cotes en mm. Ouvertures et jeu des clips à confirmer avec tes pièces et un essai d'impression (voir l'étape 8 de la page)."
+      : "- Cotes en mm. Ouvertures et inserts à confirmer avec tes pièces (voir l'étape 8 de la page).",
     "",
   ].join("\r\n");
   return zip([
@@ -1389,10 +1485,15 @@ export function materielBoitier(p: Projet): string[] {
   const b = p.boitier ?? {};
   const k = cotes(p);
   const v = k.insert.vis;
-  const res = [
-    `4 inserts laiton à chaud ${v} (trou de ${k.insert.trou_mm} mm, profondeur ${k.insert.profondeur_mm} mm, à confirmer selon les inserts du Fablab)`,
-    `4 vis ${v} × ${Math.max(6, Math.round(k.zHaut - k.Hfond + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
-  ];
+  const res =
+    k.fermeture === "clips"
+      ? [
+          `Couvercle fermé par ${k.clips.length} clips imprimés, sans vis ni insert${k.fermetureAuto ? " (boîtier trop petit pour les colonnes des vis)" : ""}. Pour l'ouvrir : pousse chaque crochet par sa fenêtre avec un petit tournevis (jeux à confirmer par un essai d'impression)`,
+        ]
+      : [
+          `4 inserts laiton à chaud ${v} (trou de ${k.insert.trou_mm} mm, profondeur ${k.insert.profondeur_mm} mm, à confirmer selon les inserts du Fablab)`,
+          `4 vis ${v} × ${Math.max(6, Math.round(k.zHaut - k.Hfond + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
+        ];
   if (k.socle) res.push(`Socle incliné à ${k.socle.angle}° imprimé à part, collé sous le fond (colle ou adhésif double face, à confirmer)`);
   if (b.pieds !== "aucun") res.push("4 patins caoutchouc adhésifs Ø 10 mm (logements de 1 mm sous le fond)");
   const ecrans = (b.ouvertures ?? []).filter((o) => o.fixations && !o.fixations.traversantes);
@@ -1435,14 +1536,23 @@ export const ESQUISSE_OK = "Ouvertures vérifiées sur l'esquisse (écran, bouto
 export const APERCU_OK = "Aperçu 3D vérifié avant l'impression";
 
 export function controlesBoitier(p: Projet): string[] {
-  const res = [
-    MESURES_OK,
-    ESQUISSE_OK,
-    APERCU_OK,
-    "Premier essai : coin du fond imprimé seul pour vérifier inserts et jeux (à confirmer)",
-    "Inserts laiton posés au fer à souder, droits et affleurants",
-    "Carte posée sur ses appuis, couvercle vissé : la carte ne bouge pas et tout se démonte",
-  ];
+  const clips = p.boitier ? cotes(p).fermeture === "clips" : false;
+  const res = clips
+    ? [
+        MESURES_OK,
+        ESQUISSE_OK,
+        APERCU_OK,
+        "Premier essai : un clip et sa fenêtre imprimés seuls pour vérifier le jeu (à confirmer)",
+        "Carte posée sur ses appuis, couvercle clipsé : la carte ne bouge pas, et le couvercle s'ouvre au tournevis",
+      ]
+    : [
+        MESURES_OK,
+        ESQUISSE_OK,
+        APERCU_OK,
+        "Premier essai : coin du fond imprimé seul pour vérifier inserts et jeux (à confirmer)",
+        "Inserts laiton posés au fer à souder, droits et affleurants",
+        "Carte posée sur ses appuis, couvercle vissé : la carte ne bouge pas et tout se démonte",
+      ];
   if (netsSecteur(p).size) res.push("Boîtier 230 V fermé, aucune partie sous tension accessible, contrôlé par un·e membre expérimenté·e");
   return res;
 }

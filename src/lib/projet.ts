@@ -153,6 +153,8 @@ export interface Projet {
     paroi_mm?: number;
     jeu_mm?: number;
     couvercle?: "emboite" | "visse" | "clipse" | "aucun";
+    /** Fermeture du couvercle (Florian, 13.12.2026) : automatique (clips si le boîtier est trop petit pour les vis), vis ou clips. */
+    fermeture?: "auto" | "vis" | "clips";
     fixation_carte?: "appuis" | "entretoises" | "glissieres" | "colle" | "aucune";
     insert?: { vis: "M2" | "M2.5" | "M3"; trou_mm?: number; profondeur_mm?: number };
     pieds?: "patins" | "aucun";

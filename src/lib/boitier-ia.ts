@@ -10,7 +10,7 @@ import { sectionInstructions } from "./instructions.ts";
 type Boitier = NonNullable<Projet["boitier"]>;
 
 /** Champs du boîtier que Claude peut changer. */
-const CHAMPS = ["forme", "modele_forme", "forme_demandee", "rayon_mm", "arrondi_dessus_mm", "pupitre_angle_deg", "paroi_mm", "jeu_mm", "hauteur_interieure_mm", "pieds", "materiau", "ouvertures"] as const;
+const CHAMPS = ["forme", "modele_forme", "forme_demandee", "rayon_mm", "arrondi_dessus_mm", "pupitre_angle_deg", "fermeture", "paroi_mm", "jeu_mm", "hauteur_interieure_mm", "pieds", "materiau", "ouvertures"] as const;
 
 export function construireInviteBoitier(p: Projet): string {
   const b = initialiserBoitier(p);
@@ -40,6 +40,7 @@ export function construireInviteBoitier(p: Projet): string {
     "",
     "## Règles",
     "- Les LED ressortent toujours du boîtier (trou du support de LED).",
+    "- Fermeture : \"auto\" (clips si les colonnes des vis agrandissent trop le boîtier), \"vis\" (inserts laiton) ou \"clips\".",
     "- Câble 230 V : presse-étoupe ou prise secteur (prise_male en entrée, avec ou sans porte-fusible, prise_femelle en sortie), jamais d'encoche.",
     "- Les ouvertures ne se chevauchent pas et restent dans leur zone permise.",
     "- Matière : PLA, sauf contrainte (extérieur : ASA ; chaleur, choc ou 230 V : PETG).",

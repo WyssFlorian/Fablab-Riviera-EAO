@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { validerProjet, type Projet } from "../../src/lib/projet.ts";
-import { alertesBoitier, contourPlan, cotes, fichierBoitier, geometrie, initialiserBoitier, modeleDemande, reproposerOuvertures } from "../../src/lib/boitier.ts";
+import { alertesBoitier, contourPlan, cotes, fichierBoitier, geometrie, initialiserBoitier, materielBoitier, modeleDemande, reproposerOuvertures } from "../../src/lib/boitier.ts";
 import { estFerme, volume } from "../../src/lib/maillage.ts";
 import { avecInstructions, noterInstructions } from "../../src/lib/instructions.ts";
 import { construireInviteBoitier, lireReponseBoitier, appliquerReponseBoitier } from "../../src/lib/boitier-ia.ts";
@@ -103,4 +103,36 @@ test("boîtier régénéré par Claude : champs permis appliqués, réponse inva
   assert.equal(r.explication, "Voilà un galet.");
   const mauvais = lireReponseBoitier('```json\n{"boitier":{"modele_forme":"cube"}}\n```', p);
   assert.equal(mauvais.ok, false);
+});
+
+test("clips (Florian, 13.12.2026) : le galet du témoin LED, trop petit pour des vis, se ferme par clips", () => {
+  const p = lire("exemple-1-temoin-led.json");
+  enForme(p, "galet");
+  const k = cotes(p);
+  assert.equal(k.fermeture, "clips");
+  assert.equal(k.fermetureAuto, true);
+  assert.equal(k.postes.length, 0, "pas de colonnes");
+  assert.ok(k.clips.length >= 2);
+  const g = geometrie(p);
+  assert.equal(g.couvercle.filter((m) => m.nom === "Languette du clip").length, k.clips.length);
+  assert.ok(!g.couvercle.some((m) => m.nom === "Bossage de vis") && !g.fond.some((m) => /Colonne/.test(m.nom)));
+  for (const m of [...g.fond, ...g.couvercle]) assert.ok(estFerme(m) && volume(m) > 0, m.nom);
+  assert.ok(!alertesBoitier(p).some((a) => /clip/.test(a)), "aucune ouverture sur un clip");
+  assert.match(materielBoitier(p)[0]!, /clips/);
+  // sans clips, il faudrait un boîtier plus grand pour loger les colonnes des vis
+  const vis = cotes(p, "vis");
+  assert.equal(vis.postes.length, 4);
+  assert.ok(vis.Lo * vis.Wo > k.Lo * k.Wo);
+  assert.ok(fichierBoitier(p).length > 1000);
+});
+
+test("clips : un grand boîtier reste vissé, le membre peut forcer clips ou vis", () => {
+  const p = lire("exemple-2-thermostat-ventilateur.json");
+  assert.equal(cotes(p).fermeture, "vis");
+  initialiserBoitier(p).fermeture = "clips";
+  const k = cotes(p);
+  assert.equal(k.fermeture, "clips");
+  assert.equal(k.fermetureAuto, false);
+  assert.equal(validerProjet(p).valide, true);
+  for (const m of geometrie(p).couvercle) assert.ok(estFerme(m), m.nom);
 });

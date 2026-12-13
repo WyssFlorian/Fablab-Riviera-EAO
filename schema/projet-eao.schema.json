@@ -307,6 +307,7 @@
         "paroi_mm": { "type": "number", "minimum": 0.8, "maximum": 10 },
         "jeu_mm": { "type": "number", "minimum": 0, "maximum": 5 },
         "couvercle": { "enum": ["emboite", "visse", "clipse", "aucun"] },
+        "fermeture": { "enum": ["auto", "vis", "clips"] },
         "fixation_carte": { "enum": ["appuis", "entretoises", "glissieres", "colle", "aucune"] },
         "insert": {
           "type": "object",
