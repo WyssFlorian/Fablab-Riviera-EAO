@@ -2302,9 +2302,9 @@
    "nom": "Boîtiers 2×18650 avec interrupteur",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "emplacement": "T7-Bas (bac)",
+   "quantite": "4 commandés (3 en stock)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1
   },
   {
@@ -8141,6 +8141,21 @@
    "repere": {
     "x": 72.5,
     "y": 30.6,
+    "precision": "manuel"
+   }
+  },
+  {
+   "id": "at3-037-boitiers-2x18650-avec-interrupteur",
+   "nom": "Boîtiers 2×18650 avec interrupteur",
+   "valeur": "2 × 18650, interrupteur",
+   "famille": "Alimentation & énergie",
+   "tiroir": "T7",
+   "emplacement": "T7-Bas (bac)",
+   "quantite": "3",
+   "statut": "vérifié sur place",
+   "repere": {
+    "x": 43.5,
+    "y": 80.4,
     "precision": "manuel"
    }
   },
