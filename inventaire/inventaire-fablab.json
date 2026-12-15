@@ -1010,9 +1010,9 @@
    "nom": "Variateur de fréquence monophasé→triphasé 750 W (RS485)",
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T11-Gauche (vrac)",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 27.85
   },
   {
@@ -1310,9 +1310,9 @@
    "nom": "Capteur de température infrarouge GY-906 (MLX90614)",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "P2 à ranger",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "MLX90614",
    "fiche_technique": "https://www.melexis.com/-/media/files/documents/datasheets/mlx90614-datasheet-melexis.pdf",
    "prix_estimatif_chf": 5.9
@@ -1498,9 +1498,9 @@
    "nom": "Capteurs capacitifs d'humidité du sol",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T1 R1-C6",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 0.75
   },
   {
@@ -1801,9 +1801,9 @@
    "nom": "Driver pas-à-pas EasyDriver A3967",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "P2 R4-C7",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "A3967",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=A3967",
    "prix_estimatif_chf": 2.25
@@ -1920,9 +1920,9 @@
    "nom": "Assortiment de fusibles thermiques 10 A (75 pièces)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T3 R4-C2",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 8.15
   },
   {
@@ -1930,9 +1930,9 @@
    "nom": "Fusibles thermiques 10 A 65 °C (lot de 5)",
    "famille": "Protection",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T3 R4-C2",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 0.65
   },
   {
@@ -8191,6 +8191,21 @@
    }
   },
   {
+   "id": "at3-038-vis-opitec-3x12-3x25",
+   "nom": "Vis Opitec 3×12 et 3×25 mm (boîtes de 70)",
+   "valeur": "3×12 mm, 3×25 mm",
+   "famille": "Fixation & isolation",
+   "tiroir": "T8",
+   "emplacement": "T8-Haut (bac)",
+   "quantite": "2 boîtes",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 43.5,
+    "y": 14,
+    "precision": "manuel"
+   }
+  },
+  {
    "id": "at3-039-ruban-led-adressable-etanche-g",
    "nom": "Ruban LED adressable étanche (gaine silicone)",
    "famille": "Affichage & LEDs",
@@ -13839,7 +13854,7 @@
   },
   {
    "id": "v2-t7-279",
-   "nom": "Variateur de fréquence pour moteur triphasé 550W (non ouverte)",
+   "nom": "Variateur de fréquence monophasé→triphasé 750 W, RS485 (non ouvert)",
    "famille": "Alimentation & énergie",
    "tiroir": "T11",
    "emplacement": "T11-Gauche (vrac)",
