@@ -31,17 +31,6 @@
    }
   },
   {
-   "id": "nl-002-mini-voltmetres-oled-0-5-dc-0-",
-   "nom": "Mini voltmètres OLED 0,5\" DC 0-30 V",
-   "valeur": "DC 3.5-30V",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "T1 R2-C3",
-   "quantite": "4 + 2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.5
-  },
-  {
    "id": "nl-004-module-driver-led-a-courant-co",
    "nom": "Module driver LED à courant constant PT4115",
    "valeur": "600 mA",
@@ -66,24 +55,11 @@
    "famille": "Connecteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R7-C1 (« Connecteurs XT60 / XT30 (batterie) »)",
-   "quantite": "1 commandé",
+   "quantite": "10 paires commandées",
    "statut": "commandé, peut-être en tiroir",
    "reference": "MR30",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MR30",
    "prix_estimatif_chf": 7.2
-  },
-  {
-   "id": "nl-007-connecteurs-xt60-male-femelle-",
-   "nom": "Connecteurs XT60 mâle/femelle (5 paires)",
-   "valeur": "5 paires",
-   "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R7-C1 (« Connecteurs XT60 / XT30 (batterie) »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "XT60",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XT60",
-   "prix_estimatif_chf": 1.15
   },
   {
    "id": "nl-009-triacs-bta41-800b-40-a-800-v-t",
@@ -217,26 +193,13 @@
    }
   },
   {
-   "id": "nl-019-modules-chargeur-li-ion-tp4056",
-   "nom": "Modules chargeur Li-ion TP4056 USB-C avec protection (lot de 10)",
-   "valeur": "10 pcs",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C3 (« Modules chargeur Li-ion TP4056 »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "TP4056",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TP4056",
-   "prix_estimatif_chf": 2.9
-  },
-  {
    "id": "nl-022-fiches-dc-5-52-1-mm-males-a-bo",
    "nom": "Fiches DC 5,5×2,1 mm mâles à bornier (lot de 5)",
    "valeur": "5521 mâle",
    "famille": "Connecteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R2-C4 (« Embases DC jack 5,5 / 2,1 mm »)",
-   "quantite": "2 commandés",
+   "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.5
   },
@@ -295,7 +258,7 @@
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
    "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "1 commandé",
+   "quantite": "5 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 3.15
   },
@@ -305,7 +268,7 @@
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "2 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "prix_estimatif_chf": 5.2
   },
@@ -332,22 +295,9 @@
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
    "emplacement": "Probablement P2 R1-C4 (« Modules LED COB 230 V et petits drivers LED »)",
-   "quantite": "1 commandé",
+   "quantite": "20 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.35
-  },
-  {
-   "id": "nl-036-modules-bouton-tactile-capacit",
-   "nom": "Modules bouton tactile capacitif TTP223 (lot de 10)",
-   "valeur": "10 pcs",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R7-C2 (« Modules tactiles capacitifs TTP223 (BoardCore) »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "TTP223",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TTP223",
-   "prix_estimatif_chf": 1.1
   },
   {
    "id": "nl-041-shield-moteur-l293d-pour-ardui",
@@ -367,18 +317,6 @@
    }
   },
   {
-   "id": "nl-042-sondes-de-temperature-ds18b20-",
-   "nom": "Sondes de température DS18B20 étanches inox",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R3-C5 (« Sondes de température étanches DS18B20 (sachet) »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "DS18B20",
-   "fiche_technique": "https://www.analog.com/media/en/technical-documentation/data-sheets/DS18B20.pdf",
-   "prix_estimatif_chf": 1.9
-  },
-  {
    "id": "nl-043-electrovannes-12-v-dc-1-2-norm",
    "nom": "Électrovannes 12 V DC 1/2\" normalement fermées",
    "valeur": "DC12V 1/2\"",
@@ -396,7 +334,7 @@
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
    "emplacement": "Probablement T7 bac (« Accus Li-ion 18650 / 14500 et petites batteries LiPo »)",
-   "quantite": "1 commandé",
+   "quantite": "8 commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "18650",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=18650",
@@ -440,30 +378,6 @@
    "prix_estimatif_chf": 1.45
   },
   {
-   "id": "nl-060-controleurs-pour-bandes-ws2812",
-   "nom": "Contrôleurs pour bandes WS2812 USB/DC avec télécommande RF",
-   "valeur": "17/21 touches",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T8 bacs (« Contrôleurs et télécommandes RF / IR pour rubans LED »)",
-   "quantite": "10 + 16 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "WS2812B",
-   "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
-   "prix_estimatif_chf": 2.7
-  },
-  {
-   "id": "nl-062-supports-de-pile-aa-avec-inter",
-   "nom": "Supports de pile AA avec interrupteur",
-   "valeur": "1×AA",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T7 bac (« Boîtiers de piles AA avec câble et interrupteur »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.1
-  },
-  {
    "id": "nl-068-filaments-led-cob-3-v-flexible",
    "nom": "Filaments LED COB 3 V flexibles 300 mm rouge, vert, bleu & blanc chaud",
    "valeur": "Rouge, bleu, blanc, vert",
@@ -478,16 +392,6 @@
     "y": 73.6,
     "precision": "manuel"
    }
-  },
-  {
-   "id": "nl-069-connecteurs-rapides-pour-bande",
-   "nom": "Connecteurs rapides pour bandes LED 3 broches 10 mm (lot de 20)",
-   "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T8 bac (« Connecteurs de ruban LED 3 broches avec câble »)",
-   "quantite": "1 + 2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 6.5
   },
   {
    "id": "nl-070-ecrans-oled-0-91-i2c-12832-ssd",
@@ -506,16 +410,6 @@
     "y": 22.5,
     "precision": "manuel"
    }
-  },
-  {
-   "id": "nl-073-interrupteurs-a-bascule-ronds-",
-   "nom": "Interrupteurs à bascule ronds ON-OFF 2 broches (noirs)",
-   "famille": "Interrupteurs & boutons",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R4-C3 (« Interrupteurs à bascule ronds blancs et noirs »)",
-   "quantite": "15 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.15
   },
   {
    "id": "nl-075-bandes-led-ws2812b-5050-60-led",
@@ -585,32 +479,6 @@
    "prix_estimatif_chf": 0.6
   },
   {
-   "id": "nl-084-alimentation-etanche-ip67-24-v",
-   "nom": "Alimentation étanche IP67 24 V 50 W",
-   "valeur": "11.02",
-   "famille": "Alimentation & énergie",
-   "tiroir": "P1",
-   "emplacement": "P1 divers",
-   "quantite": "1",
-   "statut": "vérifié sur place",
-   "prix_estimatif_chf": 11,
-   "repere": {
-    "x": 11.5,
-    "y": 60.9,
-    "precision": "manuel"
-   }
-  },
-  {
-   "id": "nl-085-variateur-de-frequence-monopha",
-   "nom": "Variateur de fréquence monophasé→triphasé 750 W (RS485)",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "T11-Gauche (vrac)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 27.85
-  },
-  {
    "id": "nl-086-variateur-scr-220-v-4000-w",
    "nom": "Variateur SCR 220 V 4000 W",
    "famille": "Alimentation & énergie",
@@ -622,37 +490,6 @@
    "repere": {
     "x": 23.2,
     "y": 50.4,
-    "precision": "manuel"
-   }
-  },
-  {
-   "id": "nl-087-relais-statiques-ssr-25da-25-a",
-   "nom": "Relais statiques SSR-25DA 25 A",
-   "valeur": "DA",
-   "famille": "Relais",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C2 (« Relais statiques EARU SSR-25 DA »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "SSR-25DA",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=SSR-25DA",
-   "prix_estimatif_chf": 3.05
-  },
-  {
-   "id": "nl-088-capteur-de-poussiere-optique-g",
-   "nom": "Capteur de poussière optique (GP2Y1010)",
-   "valeur": "5",
-   "famille": "Modules & capteurs",
-   "tiroir": "P1",
-   "emplacement": "Probablement P1 à ranger",
-   "quantite": "1",
-   "statut": "vérifié sur place",
-   "reference": "GP2Y1010AU0F",
-   "fiche_technique": "https://global.sharp/products/device/lineup/data/pdf/datasheet/gp2y1010au_e.pdf",
-   "prix_estimatif_chf": 3.15,
-   "repere": {
-    "x": 43,
-    "y": 40.5,
     "precision": "manuel"
    }
   },
@@ -800,19 +637,6 @@
    "prix_estimatif_chf": 8.7
   },
   {
-   "id": "nl-105-servomoteurs-mg996r",
-   "nom": "Servomoteurs MG996R",
-   "valeur": "180°",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R3-C2 (« Servomoteurs Tower Pro MG996R et Feetech »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "MG996R",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MG996R",
-   "prix_estimatif_chf": 2.85
-  },
-  {
    "id": "nl-106-driver-de-moteur-pas-a-pas-tb6",
    "nom": "Driver de moteur pas-à-pas TB6600 4 A",
    "famille": "Modules & capteurs",
@@ -830,48 +654,11 @@
    "famille": "Interrupteurs & boutons",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R5-C1 (« Interrupteurs à bascule carrés (noirs) »)",
-   "quantite": "1 commandé",
+   "quantite": "30 commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "KCD11",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KCD11",
    "prix_estimatif_chf": 2.8
-  },
-  {
-   "id": "nl-109-interrupteurs-a-bascule-ronds-",
-   "nom": "Interrupteurs à bascule ronds 6 A (2 et 3 broches)",
-   "famille": "Interrupteurs & boutons",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R4-C3 (« Interrupteurs à bascule ronds blancs et noirs »)",
-   "quantite": "20 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 0.3
-  },
-  {
-   "id": "nl-111-capteur-de-temperature-infraro",
-   "nom": "Capteur de température infrarouge GY-906 (MLX90614)",
-   "famille": "Modules & capteurs",
-   "tiroir": "P2",
-   "emplacement": "P2 à ranger",
-   "quantite": "1",
-   "statut": "vérifié sur place",
-   "reference": "MLX90614",
-   "fiche_technique": "https://www.melexis.com/-/media/files/documents/datasheets/mlx90614-datasheet-melexis.pdf",
-   "prix_estimatif_chf": 5.9,
-   "repere": {
-    "x": 80.4,
-    "y": 45.9,
-    "precision": "manuel"
-   }
-  },
-  {
-   "id": "nl-112-fiches-iec-c13-c14-a-cabler",
-   "nom": "Fiches IEC C13/C14 à câbler",
-   "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R1-C3 (« Fiches et prolongateurs IEC C13 / C14 »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.55
   },
   {
    "id": "nl-113-embases-iec-c13-c14-pour-panne",
@@ -899,19 +686,9 @@
    "famille": "Prototypage",
    "tiroir": "NL",
    "emplacement": "Probablement T4 R7-C3 (« Barrettes de broches femelles »)",
-   "quantite": "2 commandés",
+   "quantite": "40 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.55
-  },
-  {
-   "id": "nl-117-mini-pompes-a-eau-submersibles",
-   "nom": "Mini pompes à eau submersibles brushless 12 V",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R1-C3 (« Pompes à eau brushless 12 V »)",
-   "quantite": "3 + 4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 4.4
   },
   {
    "id": "nl-119-buzzers-actifs-5-v-126-5-mm-lo",
@@ -920,7 +697,7 @@
    "famille": "Modules & capteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T1 R1-C2 (2) (« Buzzers, haut-parleurs et disques piézo »)",
-   "quantite": "1 commandé",
+   "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.55
   },
@@ -943,41 +720,6 @@
    }
   },
   {
-   "id": "nl-122-modules-peltier-tec1-12710-404",
-   "nom": "Modules Peltier TEC1-12710 40×40 mm",
-   "valeur": "TEC1-12710",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R3-C4 (« Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs »)",
-   "quantite": "8 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "TEC1-12710",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TEC1-12710",
-   "prix_estimatif_chf": 2.85
-  },
-  {
-   "id": "nl-123-ventilateurs-radiaux-4010-12-v",
-   "nom": "Ventilateurs radiaux 4010 12 V",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R3-C3 (« Ventilateurs radiaux (blowers) »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.45
-  },
-  {
-   "id": "nl-124-drivers-moteur-double-bts7960-",
-   "nom": "Drivers moteur double BTS7960 43 A",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C5 (« Modules drivers de moteur à borniers »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "reference": "BTS7960",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=BTS7960",
-   "prix_estimatif_chf": 2.8
-  },
-  {
    "id": "nl-125-disques-piezoelectriques",
    "nom": "Disques piézoélectriques",
    "famille": "Modules & capteurs",
@@ -993,7 +735,7 @@
    "famille": "Prototypage",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "10 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "prix_estimatif_chf": 3.25
   },
@@ -1024,7 +766,7 @@
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
    "emplacement": "Probablement T1 R3-C2 (2) (« Assortiment de LEDs 3 et 5 mm (rouge, vert, bleu, jaune, blanc) »)",
-   "quantite": "1 commandé",
+   "quantite": "300 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 3.55
   },
@@ -1035,7 +777,7 @@
    "famille": "Semi-conducteurs",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "50 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "reference": "AMS1117",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=AMS1117",
@@ -1060,7 +802,7 @@
    "famille": "Potentiomètres",
    "tiroir": "NL",
    "emplacement": "Probablement T2 R6-C1…C5 (« Potentiomètres rotatifs à axe et commutateurs »)",
-   "quantite": "3 commandés",
+   "quantite": "15 commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "RK097N",
    "fiche_technique": "https://tech.alpsalpine.com/e/products/detail/RK097111080J/",
@@ -1089,7 +831,7 @@
    "famille": "Résistances",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "100 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "prix_estimatif_chf": 0.45,
    "vignette": {
@@ -1105,7 +847,7 @@
    "famille": "Condensateurs",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "50 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "prix_estimatif_chf": 1,
    "vignette": {
@@ -1176,7 +918,7 @@
    "famille": "Potentiomètres",
    "tiroir": "NL",
    "emplacement": "Probablement T2 R6-C1…C5 (« Potentiomètres rotatifs à axe et commutateurs »)",
-   "quantite": "2 commandés",
+   "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.8
   },
@@ -1246,18 +988,6 @@
    }
   },
   {
-   "id": "nl-147-pate-thermique-hy510-et-autres",
-   "nom": "Pâte thermique (HY510 et autres)",
-   "famille": "Fixation & isolation",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R4-C4 (« Pâte thermique HY510, colle thermique et pads thermiques »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "HY510",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HY510",
-   "prix_estimatif_chf": 1.2
-  },
-  {
    "id": "nl-148-drivers-moteur-dc-2-voies-1-5-",
    "nom": "Drivers moteur DC 2 voies 1,5 A (MX1508)",
    "famille": "Modules & capteurs",
@@ -1268,19 +998,6 @@
    "reference": "MX1508",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MX1508",
    "prix_estimatif_chf": 1.2
-  },
-  {
-   "id": "nl-151-shields-cnc-v4-pour-arduino-na",
-   "nom": "Shields CNC V4 pour Arduino Nano (A4988/DRV8825)",
-   "valeur": "V4",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R5-C4 (« Carte CNC Shield / RAMPS et barrettes »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "A4988",
-   "fiche_technique": "https://www.allegromicro.com/-/media/files/datasheets/a4988-datasheet.pdf",
-   "prix_estimatif_chf": 1.45
   },
   {
    "id": "nl-152-drivers-pas-a-pas-tmc2208",
@@ -1300,24 +1017,6 @@
    }
   },
   {
-   "id": "nl-153-driver-pas-a-pas-easydriver-a3",
-   "nom": "Driver pas-à-pas EasyDriver A3967",
-   "valeur": "1.67",
-   "famille": "Modules & capteurs",
-   "tiroir": "P2",
-   "emplacement": "P2 R4-C7",
-   "quantite": "4",
-   "statut": "vérifié sur place",
-   "reference": "A3967",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=A3967",
-   "prix_estimatif_chf": 2.25,
-   "repere": {
-    "x": 84.9,
-    "y": 67.8,
-    "precision": "manuel"
-   }
-  },
-  {
    "id": "nl-154-cartes-support-pour-drivers-dr",
    "nom": "Cartes support pour drivers DRV8825/A4988",
    "famille": "Modules & capteurs",
@@ -1330,24 +1029,12 @@
    "prix_estimatif_chf": 0.65
   },
   {
-   "id": "nl-156-micromoteurs-n20-a-reducteur",
-   "nom": "Micromoteurs N20 à réducteur",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R5-C1 (« Micromoteurs N20 à réducteur »)",
-   "quantite": "6 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "N20",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=N20",
-   "prix_estimatif_chf": 1.1
-  },
-  {
    "id": "nl-157-diodes-1n4007-lot-de-100",
    "nom": "Diodes 1N4007 (lot de 100)",
    "famille": "Semi-conducteurs",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "100 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "reference": "1N4007",
    "fiche_technique": "https://www.vishay.com/docs/88503/1n4001.pdf",
@@ -1403,7 +1090,7 @@
    "famille": "Protection",
    "tiroir": "NL",
    "emplacement": "T3 R4-C2",
-   "quantite": "1 commandé",
+   "quantite": "75 commandés",
    "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 8.15
   },
@@ -1413,7 +1100,7 @@
    "famille": "Protection",
    "tiroir": "NL",
    "emplacement": "T3 R4-C2",
-   "quantite": "1 commandé",
+   "quantite": "5 commandés",
    "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 0.65
   },
@@ -1423,19 +1110,9 @@
    "famille": "Protection",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R6-C1 (« Porte-fusibles automobiles / interrupteur lumineux »)",
-   "quantite": "1 commandé",
+   "quantite": "50 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 2.7
-  },
-  {
-   "id": "nl-164-porte-fusibles-de-panneau-lot-",
-   "nom": "Porte-fusibles de panneau (lot de 10)",
-   "famille": "Protection",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R4-C1 (« Porte-fusibles de panneau 5×20 mm »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1.7
   },
   {
    "id": "nl-165-fusibles-ceramique-520-mm-temp",
@@ -1443,31 +1120,9 @@
    "famille": "Protection",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R6-C2 (« Coffret fusibles verre 5×20 mm 0,2 A à 20 A »)",
-   "quantite": "1 commandé",
+   "quantite": "100 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 4.45
-  },
-  {
-   "id": "nl-166-fusibles-verre-520-mm-rapides-",
-   "nom": "Fusibles verre 5×20 mm rapides assortis (100 pièces)",
-   "famille": "Protection",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R5-C2 (« Coffret fusibles verre 5×20 mm 1 A à 15 A »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 2.2
-  },
-  {
-   "id": "nl-167-voltmetres-amperemetres-numeri",
-   "nom": "Voltmètres-ampèremètres numériques 0-100 V 10 A",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C2 (« Voltmètres-ampèremètres numériques 0-100 V / 10 A (DSN-VC288) »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "DSN-VC288",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DSN-VC288",
-   "prix_estimatif_chf": 1.1
   },
   {
    "id": "nl-169-sondes-thermocouple-type-k-1-m",
@@ -1494,29 +1149,6 @@
    "prix_estimatif_chf": 2.35
   },
   {
-   "id": "nl-171-ecrans-lcd-204-avec-module-i2c",
-   "nom": "Écrans LCD 20×4 avec module I2C",
-   "valeur": "Bleu",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R2-C1 (« Écran LCD 20×4 avec interface I2C »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "HD44780",
-   "fiche_technique": "https://www.sparkfun.com/datasheets/LCD/HD44780.pdf",
-   "prix_estimatif_chf": 3.4
-  },
-  {
-   "id": "nl-172-generateur-de-signal-tension-c",
-   "nom": "Générateur de signal tension/courant 4-20 mA",
-   "famille": "Outils",
-   "tiroir": "NL",
-   "emplacement": "T6 (bac transparent)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 12.85
-  },
-  {
    "id": "nl-173-modules-optocoupleur-pc817-2-v",
    "nom": "Modules optocoupleur PC817 2 voies",
    "famille": "Modules & capteurs",
@@ -1534,7 +1166,7 @@
    "famille": "Connecteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R2-C4 (« Embases DC jack 5,5 / 2,1 mm »)",
-   "quantite": "2 commandés",
+   "quantite": "20 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.35
   },
@@ -1562,7 +1194,7 @@
    "famille": "Condensateurs",
    "tiroir": "NL",
    "emplacement": "Probablement T2 Coffret condensateurs 2 pF à 220 pF (« Condensateurs céramiques de faible valeur »)",
-   "quantite": "1 commandé",
+   "quantite": "300 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.5
   },
@@ -1582,21 +1214,9 @@
    "famille": "Prototypage",
    "tiroir": "NL",
    "emplacement": "Probablement T4 R7-C4 (« Barrettes de broches mâles »)",
-   "quantite": "1 commandé",
+   "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.1
-  },
-  {
-   "id": "nl-179-mini-inverseurs-a-levier-mts-1",
-   "nom": "Mini inverseurs à levier MTS-103 / MTS-203 (lots de 10)",
-   "famille": "Interrupteurs & boutons",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R4-C4…C5 (« Interrupteurs à levier miniatures »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "MTS-103",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MTS-103",
-   "prix_estimatif_chf": 2.45
   },
   {
    "id": "nl-180-capuchons-de-potentiometre-axe",
@@ -1604,34 +1224,9 @@
    "famille": "Potentiomètres",
    "tiroir": "NL",
    "emplacement": "Probablement T2 R5-C3 (« Boutons de potentiomètre à capuchon de couleur »)",
-   "quantite": "2 commandés",
+   "quantite": "24 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.9
-  },
-  {
-   "id": "nl-181-embases-iec-c14-avec-interrupt",
-   "nom": "Embases IEC C14 avec interrupteur et fusible 10 A",
-   "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R1-C7 (« Embases secteur IEC C14 avec interrupteur et fusible »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "IEC C14",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=IEC+C14",
-   "prix_estimatif_chf": 0.8
-  },
-  {
-   "id": "nl-182-potentiometres-10-tours-3590s-",
-   "nom": "Potentiomètres 10 tours 3590S 10 kΩ",
-   "valeur": "10 kΩ",
-   "famille": "Potentiomètres",
-   "tiroir": "NL",
-   "emplacement": "Probablement T2 R5-C1 (« Potentiomètres multitours 10 tours (bleus, Bourns / Vishay) »)",
-   "quantite": "20 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "3590S",
-   "fiche_technique": "https://www.bourns.com/docs/Product-Datasheets/3590.pdf",
-   "prix_estimatif_chf": 1
   },
   {
    "id": "nl-183-sondes-ntc-10-k-b3950-etanches",
@@ -1727,27 +1322,6 @@
    "prix_estimatif_chf": 4.35
   },
   {
-   "id": "nl-194-modules-relais-4-canaux-5-v",
-   "nom": "Modules relais 4 canaux 5 V",
-   "valeur": "5V",
-   "famille": "Relais",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C4 (« Modules 4 relais 5 V »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 9.15
-  },
-  {
-   "id": "nl-196-boitiers-218650-avec-interrupt",
-   "nom": "Boîtiers 2×18650 avec interrupteur",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "T7-Bas (bac)",
-   "quantite": "4 commandés (3 en stock)",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 1
-  },
-  {
    "id": "nl-197-modules-alimentation-ac-dc-12-",
    "nom": "Modules alimentation AC-DC 12 V 2 A (carte nue)",
    "valeur": "12V2A",
@@ -1757,18 +1331,6 @@
    "quantite": "2 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.05
-  },
-  {
-   "id": "nl-199-thermostat-numerique-xh-w3001-",
-   "nom": "Thermostat numérique XH-W3001 220 V",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R1-C3 (« Régulateur de température XH-W3001 (boîtier) »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "XH-W3001",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XH-W3001",
-   "prix_estimatif_chf": 2.75
   },
   {
    "id": "nl-202-telecommandes-relais-rf-433-mh",
@@ -1791,7 +1353,7 @@
    "famille": "Prototypage",
    "tiroir": "NL",
    "emplacement": "Probablement T4 R7-C3 (« Barrettes de broches femelles »)",
-   "quantite": "1 commandé",
+   "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.9
   },
@@ -1801,7 +1363,7 @@
    "famille": "Connecteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T3 R2-C3 (« Câbles avec connecteurs JST / Dupont »)",
-   "quantite": "1 commandé",
+   "quantite": "50 jeux commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "KF2510",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=KF2510",
@@ -1877,23 +1439,11 @@
    "famille": "Semi-conducteurs",
    "tiroir": "NL",
    "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "1 commandé",
+   "quantite": "5 commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "XL6009",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XL6009",
    "prix_estimatif_chf": 4.4
-  },
-  {
-   "id": "nl-213-cartes-arduino-uno-r3-ch340g",
-   "nom": "Cartes Arduino Uno R3 (CH340G)",
-   "famille": "Microcontrôleurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R5-C2 (« Arduino Uno R3 »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "ATmega328P",
-   "fiche_technique": "https://www.microchip.com/en-us/product/ATmega328P",
-   "prix_estimatif_chf": 2.95
   },
   {
    "id": "nl-214-module-relais-statique-4-canau",
@@ -1908,30 +1458,6 @@
    "prix_estimatif_chf": 9.65
   },
   {
-   "id": "nl-215-connecteurs-circulaires-gx16-3",
-   "nom": "Connecteurs circulaires GX16 3 broches (5 paires)",
-   "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T3 R2-C1 (« Connecteurs circulaires type aviation GX16 »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "GX16",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GX16",
-   "prix_estimatif_chf": 4.3
-  },
-  {
-   "id": "nl-216-modules-bluetooth-hc-05-lot-de",
-   "nom": "Modules Bluetooth HC-05 (lot de 4)",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C3 (« Modules Bluetooth HC-05/HC-06, convertisseurs de niveau, modules à borniers »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "reference": "HC-05",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HC-05",
-   "prix_estimatif_chf": 12
-  },
-  {
    "id": "nl-218-amplificateur-pour-cellule-de-",
    "nom": "Amplificateur pour cellule de charge 0-10 V / 4-20 mA",
    "famille": "Modules & capteurs",
@@ -1942,32 +1468,12 @@
    "prix_estimatif_chf": 22.4
   },
   {
-   "id": "nl-219-assortiment-de-visserie-et-ent",
-   "nom": "Assortiment de visserie et entretoises nylon M2,5/M3 (210 pièces)",
-   "famille": "Fixation & isolation",
-   "tiroir": "NL",
-   "emplacement": "Probablement T4 bac transparent (« Coffrets d'entretoises nylon noires M2 / M3 (200 pcs) »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 9
-  },
-  {
-   "id": "nl-220-capteurs-infrarouges-d-obstacl",
-   "nom": "Capteurs infrarouges d'obstacle",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C2 (« Modules capteurs d'obstacle infrarouge »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
-   "prix_estimatif_chf": 0.25
-  },
-  {
    "id": "nl-221-mini-convertisseurs-abaisseurs",
    "nom": "Mini convertisseurs abaisseurs 3 A (lot de 5)",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
    "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "1 commandé",
+   "quantite": "5 commandés",
    "statut": "commandé, peut-être en tiroir",
    "reference": "MP1584",
    "fiche_technique": "https://www.monolithicpower.com/en/mp1584.html",
@@ -2058,7 +1564,7 @@
    "famille": "Moteurs & actionneurs",
    "tiroir": "NL",
    "emplacement": "à localiser",
-   "quantite": "1 commandé",
+   "quantite": "3 commandés",
    "statut": "commandé (non vérifié en tiroir)",
    "prix_estimatif_chf": 2.45
   },
@@ -5733,7 +5239,7 @@
    "valeur": "env. 15 × 10 cm",
    "famille": "Alimentation & énergie",
    "tiroir": "P2",
-   "emplacement": "à ranger",
+   "emplacement": "R2-C5 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5761,7 +5267,7 @@
    "nom": "Prises d'alimentation, 3 gros modèles",
    "famille": "Connecteurs",
    "tiroir": "T3",
-   "emplacement": "à ranger",
+   "emplacement": "R1-C4 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5803,7 +5309,7 @@
    "nom": "Borniers à ressort et à vis (mini)",
    "famille": "Connecteurs",
    "tiroir": "T4",
-   "emplacement": "à ranger",
+   "emplacement": "R7-C1 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5817,7 +5323,7 @@
    "nom": "Blocs DIP de 3 et 6 interrupteurs",
    "famille": "Interrupteurs & boutons",
    "tiroir": "T3",
-   "emplacement": "à ranger",
+   "emplacement": "R6-C5 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5831,7 +5337,7 @@
    "nom": "Supports de relais",
    "famille": "Relais",
    "tiroir": "T1",
-   "emplacement": "à ranger",
+   "emplacement": "R2-C1 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5865,7 +5371,7 @@
    "nom": "Bornes à souder 2×, 3×, 4×, 6× (L+N)",
    "famille": "Connecteurs",
    "tiroir": "T4",
-   "emplacement": "à ranger",
+   "emplacement": "R5-C2 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5879,7 +5385,7 @@
    "nom": "Connecteurs fiche banane",
    "famille": "Connecteurs",
    "tiroir": "T5",
-   "emplacement": "à ranger",
+   "emplacement": "R3-C3 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -5893,7 +5399,7 @@
    "nom": "Relais temporisés à souder",
    "famille": "Relais",
    "tiroir": "T1",
-   "emplacement": "à ranger",
+   "emplacement": "R1-C3 (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "repere": {
@@ -6720,7 +6226,7 @@
    "quantite": "1",
    "statut": "vérifié sur place",
    "reference": "GP2Y1010AU0F",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=GP2Y1010AU0F",
+   "fiche_technique": "https://global.sharp/products/device/lineup/data/pdf/datasheet/gp2y1010au_e.pdf",
    "repere": {
     "x": 38.2,
     "y": 46.5,
@@ -6783,7 +6289,7 @@
    "nom": "Modules encodeur rotatif KY-040 avec bouton",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "à ranger",
+   "emplacement": "R4-C5 (à ranger)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "KY-040",
@@ -7130,23 +6636,9 @@
    }
   },
   {
-   "id": "at2-045-mini-camera-wi-fi",
-   "nom": "Mini caméra transmission vidéo 5.8G 48CH pour drone",
-   "valeur": "12",
-   "famille": "Modules & capteurs",
-   "tiroir": "P2",
-   "emplacement": "P2-Droite (divers)",
-   "quantite": "1",
-   "statut": "vérifié sur place",
-   "repere": {
-    "x": 80.4,
-    "y": 45.6,
-    "precision": "manuel"
-   }
-  },
-  {
    "id": "at2-046-alimentation-led-etanche-24-v-",
    "nom": "Alimentation LED étanche 24 V 50 W IP67",
+   "valeur": "11.02",
    "famille": "Alimentation & énergie",
    "tiroir": "P1",
    "emplacement": "P1-Gauche (divers)",
@@ -7634,11 +7126,14 @@
   {
    "id": "at3-040-controleurs-et-telecommandes-r",
    "nom": "Contrôleurs et télécommandes RF / IR pour rubans LED",
+   "valeur": "17/21 touches",
    "famille": "Affichage & LEDs",
    "tiroir": "T8",
    "emplacement": "T8-Droite (bacs)",
    "quantite": "~4",
    "statut": "vérifié sur place",
+   "reference": "WS2812B",
+   "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "repere": {
     "x": 79.8,
     "y": 33.9,
@@ -8348,34 +7843,6 @@
    }
   },
   {
-   "id": "p1-camera-ronde-noire-a-identifier",
-   "nom": "Mini caméra ronde noire (à identifier)",
-   "famille": "Modules & capteurs",
-   "tiroir": "P1",
-   "emplacement": "P1-Bas-droite (divers)",
-   "quantite": "1",
-   "statut": "vu dans le vrac (photo)",
-   "repere": {
-    "x": 77,
-    "y": 85,
-    "precision": "zone"
-   }
-  },
-  {
-   "id": "p1-capteur-rond-blanc-a-identifier",
-   "nom": "Capteur rond blanc à câble 4 fils (à identifier)",
-   "famille": "Modules & capteurs",
-   "tiroir": "P1",
-   "emplacement": "P1-Centre-haut (sachet)",
-   "quantite": "1",
-   "statut": "vu dans le vrac (photo)",
-   "repere": {
-    "x": 50,
-    "y": 32,
-    "precision": "zone"
-   }
-  },
-  {
    "id": "p1-recepteurs-relais-433-mhz",
    "nom": "Récepteurs relais radio 433 MHz 230 V (boîtier blanc et carte nue)",
    "valeur": "433,92 MHz, AC 220 V",
@@ -8560,6 +8027,7 @@
   {
    "id": "v2-l1-302",
    "nom": "Écran LCD 20×4 avec interface I2C",
+   "valeur": "Bleu",
    "famille": "Affichage & LEDs",
    "tiroir": "P2",
    "emplacement": "R2-C1",
@@ -8636,6 +8104,7 @@
   {
    "id": "v2-l1-307",
    "nom": "Servomoteurs Tower Pro MG996R et Feetech",
+   "valeur": "180°",
    "famille": "Moteurs & actionneurs",
    "tiroir": "P2",
    "emplacement": "R3-C2",
@@ -8666,6 +8135,7 @@
   {
    "id": "v2-l1-309",
    "nom": "Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs",
+   "valeur": "TEC1-12710",
    "famille": "Alimentation & énergie",
    "tiroir": "P2",
    "emplacement": "R3-C4",
@@ -8788,6 +8258,7 @@
   {
    "id": "v2-l1-318",
    "nom": "Driver moteur pas à pas A3967 EasyDriver V44",
+   "valeur": "1.67",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R4-C7",
@@ -8993,6 +8464,7 @@
   {
    "id": "v2-t1-007",
    "nom": "Modules 4 relais 5 V",
+   "valeur": "5V",
    "famille": "Relais",
    "tiroir": "T1",
    "emplacement": "R1-C4",
@@ -9065,6 +8537,7 @@
   {
    "id": "v2-t1-012",
    "nom": "Modules chargeur Li-ion TP4056",
+   "valeur": "10 pcs",
    "famille": "Alimentation & énergie",
    "tiroir": "T1",
    "emplacement": "R2-C3",
@@ -9368,6 +8841,7 @@
   {
    "id": "v2-t1-032",
    "nom": "Carte CNC Shield / RAMPS et barrettes",
+   "valeur": "V4",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
    "emplacement": "R5-C4",
@@ -9843,11 +9317,14 @@
   {
    "id": "v2-t2-065",
    "nom": "Potentiomètres multitours 10 tours (bleus, Bourns / Vishay)",
+   "valeur": "10 kΩ",
    "famille": "Potentiomètres",
    "tiroir": "T2",
    "emplacement": "R5-C1",
    "quantite": "~10",
    "statut": "compté sur photo",
+   "reference": "3590S",
+   "fiche_technique": "https://www.bourns.com/docs/Product-Datasheets/3590.pdf",
    "repere": {
     "x": 13,
     "y": 73,
@@ -11765,6 +11242,8 @@
    "emplacement": "R4-C4…C5",
    "quantite": "~40",
    "statut": "compté sur photo",
+   "reference": "MTS-103",
+   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=MTS-103",
    "repere": {
     "x": 61.5,
     "y": 45,
@@ -12000,6 +11479,7 @@
   {
    "id": "v2-t3-185",
    "nom": "Connecteurs XT60 / XT30 (batterie)",
+   "valeur": "5 paires",
    "famille": "Connecteurs",
    "tiroir": "T3",
    "emplacement": "R7-C1",
@@ -12047,6 +11527,7 @@
   {
    "id": "v2-t3-188",
    "nom": "Modules tactiles capacitifs TTP223 (BoardCore)",
+   "valeur": "10 pcs",
    "famille": "Modules & capteurs",
    "tiroir": "T3",
    "emplacement": "R7-C2",
