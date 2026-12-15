@@ -7025,8 +7025,8 @@
    "reference": "ESP32",
    "fiche_technique": "https://www.espressif.com/sites/default/files/documentation/esp32_datasheet_en.pdf",
    "repere": {
-    "x": 66.7,
-    "y": 55.4,
+    "x": 54.1,
+    "y": 36.9,
     "precision": "manuel"
    }
   },
