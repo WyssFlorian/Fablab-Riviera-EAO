@@ -4,7 +4,7 @@
 // du stock et garder les compléments saisis pour ne pas les redemander.
 // Le stock appartient au projet Inventaire : l'EAO prépare les compléments, il ne modifie pas l'inventaire.
 import type { Composant, Dimensions, Projet } from "./projet.ts";
-import { extraireJSON, type FicheInventaire } from "./pieces.ts";
+import { STATUT_FICHE_INTROUVABLE, extraireJSON, type FicheInventaire } from "./pieces.ts";
 import { choisirEmpreinte } from "./empreintes.ts";
 import { familleSymbole } from "./schema.ts";
 import { COTES_FAMILLE, cotesFacade, familleFacade, lireFacade, type CotesFacade } from "./facade.ts";
@@ -321,6 +321,8 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
       const reste = c.commande.quantite_commandee - utilisees(p, c);
       if (reste > 0) x.reste_en_stock = reste;
     }
+    // fiche retirée ou fusionnée par l'inventaire : signalée, jamais recréée (projet Inventaire, 15.12.2026)
+    if (c.source === "inventaire" && c.inventaire_id && !f && inv.length && !x.statut) x.statut = STATUT_FICHE_INTROUVABLE;
     const utile = Object.keys(x).some((k) => !["inventaire_id", "nom", "projet", "saisi_le"].includes(k));
     const cle = x.inventaire_id ?? `${x.nom}|${x.reference ?? ""}`;
     if (utile && !vus.has(cle)) {

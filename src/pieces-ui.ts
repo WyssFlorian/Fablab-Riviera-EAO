@@ -346,8 +346,11 @@ export class Pieces {
       const nomRefs = refs.join(", ");
       const quantite = g.reduce((t, x) => t + x.quantite, 0);
       const f = c.inventaire_id ? parId.get(c.inventaire_id) : undefined;
+      const disparue = c.source === "inventaire" && !!c.inventaire_id && !f && this.fiches.length > 0;
       const ou =
-        c.source === "inventaire"
+        disparue
+          ? `<span class="puce warn">Fiche retirée de l'inventaire</span> <span class="note">Cette pièce n'a plus de fiche (retirée ou fusionnée lors d'une mise à jour de l'inventaire) : choisis-la à nouveau avec « Remplacer ». Le signalement part avec les compléments pour le stock.</span>`
+          : c.source === "inventaire"
           ? `<span class="puce ok">${echapper(f ? emplacement(f) : "Inventaire")}</span>`
           : c.source === "web"
             ? `<span class="puce warn">À commander</span> ${liensRecherche(`${c.designation} ${c.valeur ?? ""}`)
