@@ -31,9 +31,9 @@
    "valeur": "DC 3.5-30V",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T1 R2-C3",
    "quantite": "4 + 2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "prix_estimatif_chf": 1.5
   },
   {
@@ -55,9 +55,9 @@
    "valeur": "600 mA",
    "famille": "Alimentation & énergie",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "P2 R1-C4",
    "quantite": "10 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "PT4115",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PT4115",
    "prix_estimatif_chf": 0.6
@@ -2014,9 +2014,9 @@
    "nom": "Modules MAX6675 + thermocouple K",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T1 R2-C7",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "MAX6675",
    "fiche_technique": "https://www.analog.com/media/en/technical-documentation/data-sheets/MAX6675.pdf",
    "prix_estimatif_chf": 2.35
@@ -2049,9 +2049,9 @@
    "nom": "Modules optocoupleur PC817 2 voies",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "T1 R3-C3",
    "quantite": "4 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "PC817",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PC817",
    "prix_estimatif_chf": 0.45
@@ -2621,9 +2621,9 @@
    "nom": "Écran TFT 3,2\" 320×480 + Mega 2560",
    "famille": "Affichage & LEDs",
    "tiroir": "NL",
-   "emplacement": "à localiser",
+   "emplacement": "P2 R2-C2",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "commandé, retrouvé en tiroir (à confirmer)",
    "reference": "ATmega2560",
    "fiche_technique": "https://ww1.microchip.com/downloads/en/devicedoc/atmel-2549-8-bit-avr-microcontroller-atmega640-1280-1281-2560-2561_datasheet.pdf",
    "prix_estimatif_chf": 13.3
@@ -8333,11 +8333,11 @@
   },
   {
    "id": "at3-049-chargeur-usb-secteur",
-   "nom": "Chargeur USB secteur",
+   "nom": "Chargeurs USB secteur et blocs d'alimentation (blancs Huawei, bloc noir)",
    "famille": "Alimentation & énergie",
    "tiroir": "P1",
    "emplacement": "P1-Bas-droite (bac)",
-   "quantite": "1",
+   "quantite": "~4",
    "statut": "vérifié sur place",
    "repere": {
     "x": 83.2,
@@ -8941,6 +8941,63 @@
    "statut": "commande en cours, emplacement à confirmer"
   },
   {
+   "id": "p1-camera-ronde-noire-a-identifier",
+   "nom": "Mini caméra ronde noire (à identifier)",
+   "famille": "Modules & capteurs",
+   "tiroir": "P1",
+   "emplacement": "P1-Bas-droite (divers)",
+   "quantite": "1",
+   "statut": "vu dans le vrac (photo)",
+   "repere": {
+    "x": 77,
+    "y": 85,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "p1-capteur-rond-blanc-a-identifier",
+   "nom": "Capteur rond blanc à câble 4 fils (à identifier)",
+   "famille": "Modules & capteurs",
+   "tiroir": "P1",
+   "emplacement": "P1-Centre-haut (sachet)",
+   "quantite": "1",
+   "statut": "vu dans le vrac (photo)",
+   "repere": {
+    "x": 50,
+    "y": 32,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "p1-recepteurs-relais-433-mhz",
+   "nom": "Récepteurs relais radio 433 MHz 230 V (boîtier blanc et carte nue)",
+   "valeur": "433,92 MHz, AC 220 V",
+   "famille": "Modules & capteurs",
+   "tiroir": "P1",
+   "emplacement": "P1-Haut-droite (divers)",
+   "quantite": "2",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 63,
+    "y": 20,
+    "precision": "zone"
+   }
+  },
+  {
+   "id": "p1-transistors-to3-vrac",
+   "nom": "Transistors de puissance TO-3 (boîtier métal, RCA et autres)",
+   "famille": "Semi-conducteurs",
+   "tiroir": "P1",
+   "emplacement": "P1-Haut-gauche (bac central)",
+   "quantite": "~25",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 33,
+    "y": 40,
+    "precision": "zone"
+   }
+  },
+  {
    "id": "p2-capteurdetemperatureir3-5viicgy906bc-mx92yb56",
    "nom": "Capteur de température IR 3-5V IIC GY906 BCC",
    "valeur": "GY906 BCC",
@@ -9187,15 +9244,15 @@
    "id": "v2-l1-310",
    "nom": "Sondes de température étanches DS18B20 (sachet)",
    "famille": "Modules & capteurs",
-   "tiroir": "T1",
+   "tiroir": "P2",
    "emplacement": "R3-C5",
-   "quantite": "~5",
+   "quantite": "2 sachets (~4 sondes)",
    "statut": "vérifié sur place",
    "reference": "DS18B20",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=DS18B20",
    "repere": {
-    "x": 75.7,
-    "y": 29,
+    "x": 69,
+    "y": 50,
     "precision": "manuel"
    }
   },
@@ -9368,14 +9425,14 @@
   },
   {
    "id": "v2-l1-323",
-   "nom": "Shield moteur Arduino (L298P)",
+   "nom": "Driver moteur double BTS7960 43 A (module IBT-2)",
+   "valeur": "43 A",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R5-C6",
    "quantite": "1",
    "statut": "compté sur photo",
-   "reference": "L298",
-   "fiche_technique": "https://www.st.com/resource/en/datasheet/l298.pdf",
+   "reference": "BTS7960",
    "repere": {
     "x": 76,
     "y": 81,
