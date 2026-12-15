@@ -28,6 +28,18 @@ test("façade : familles reconnues, pièces qui restent dans le boîtier exclues
   assert.equal(familleFacade(piece("Ruban LED WS2812B")), undefined);
   assert.equal(familleFacade(piece("LM3914 pilote de barre de LED")), undefined);
   assert.equal(familleFacade(piece("Résistance", "1 kΩ")), undefined);
+  // Un mot de façade qui qualifie une autre pièce ne doit pas décider (bug : « Boîtiers 2×18650 avec interrupteur » lu comme interrupteur à levier).
+  assert.equal(familleFacade(piece("Boîtiers 2×18650 avec interrupteur")), undefined);
+  assert.equal(familleFacade(piece("Boîtiers de piles AA avec câble et interrupteur", "2 à 4 × AA")), undefined);
+  assert.equal(familleFacade(piece("Supports de pile bouton CR2032 avec interrupteur")), undefined);
+  assert.equal(familleFacade(piece("Piles bouton lithium CR2032", "3 V")), undefined);
+  assert.equal(familleFacade(piece("Chargeur USB-C pour piles bouton LIR2032")), undefined);
+  assert.equal(familleFacade(piece("Mini interrupteurs PIR DPMF20s")), undefined);
+  assert.equal(familleFacade(piece("Blocs secteur 5 V 1 A (jack 5,5×2,5 mm)")), undefined);
+  assert.equal(familleFacade(piece("Fiches jack 6,35 mm / XLR")), undefined);
+  assert.equal(familleFacade(piece("Mini voltmètres OLED 0,5\"")), undefined);
+  assert.equal(familleFacade(piece("Potentiomètres RK097N avec interrupteur")), "potentiometre");
+  assert.equal(familleFacade(piece("Mini inverseurs à levier MTS-103")), "interrupteur");
   assert.equal(standardFacade(piece("Écran LCD 2004"))!.cotes.fixation_entraxe_x_mm, 93);
   assert.equal(standardFacade(piece("Potentiomètre 9 mm RV09"))!.cotes.profondeur_mm, 12);
 });

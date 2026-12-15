@@ -119,9 +119,23 @@ const STANDARDS: Standard[] = [
 
 const texte = (c: Pick<Composant, "designation" | "valeur" | "reference">) => `${c.designation} ${c.valeur ?? ""} ${c.reference ?? ""}`;
 
+/** Pièces dont le nom contient un mot de façade sans en être une : piles et supports de pile, chargeurs, alimentations, capteurs, câbles, accessoires. */
+const HORS_FACADE = new RegExp(
+  [
+    "\\bpiles?\\b", "\\baccus?\\b", "batterie", "18650", "supports? de ", "bo[îi]tiers?", "chargeur", "alimentation", "blocs? secteur", "fiches? (jack|secteur)", "à cl[ée]", "adaptateur",
+    "\\bpir\\b", "d[ée]tecteur", "capteur", "variateur", "voltm[èe]tre", "amp[èe]rem[èe]tre", "thermom[èe]tre", "wattm[èe]tre", "testeur",
+    "ampoule", "filament", "projecteur", "\\bbarre\\b", "ruban", "\\bkit\\b", "c[âa]ble", "cordon", "cadres?\\b", "capuchon", "boutons? de potentiom",
+    "microscope", "iec|\\bc14\\b", "porte-fusible", "p[ée]dale", "[ée]tanche", "connect[ée]", "smart", "encodeur", "joystick", "module interrupteur",
+    "interrupteur de protection", "interrupteur de tiroir", "klaxon", "avertisseur", "tactile capacitif", "ttp223", "relais",
+  ].join("|"),
+  "i",
+);
+
 /** Famille de façade d'une pièce (ou rien : pièce qui reste dans le boîtier). */
 export function familleFacade(c: Pick<Composant, "designation" | "valeur" | "reference">): FamilleFacade | undefined {
-  const t = texte(c);
+  // Un mot de façade qui qualifie une autre pièce (« boîtier 2×18650 avec interrupteur », « piles bouton ») ne décide pas.
+  const t = texte(c).replace(/\b(avec|à|et|sans)\s+(un\s+|une\s+|des\s+)?(interrupteur|bouton|poussoir|led|jack|afficheur|écran)s?\b/gi, " ");
+  if (HORS_FACADE.test(t)) return undefined;
   if (/ajustable|trimmer|dip\b|pilote|driver|lm391\d|max72\d\d/i.test(t)) return undefined;
   if (/potentiom/i.test(t)) return "potentiometre";
   if (/lcd|1602|2004|oled|ssd1306|[ée]cran/i.test(t)) return "ecran";
