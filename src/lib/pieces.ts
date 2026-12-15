@@ -427,7 +427,7 @@ export function chercher(inv: FicheInventaire[], requete: string, max = 30): Fic
 /** Quantité « inconnue » dans l'inventaire : la pièce est présente, mais personne ne l'a comptée. */
 export const quantiteNonGarantie = (f: FicheInventaire) => /inconnu/i.test(f.quantite ?? "");
 /** Pièce récupérée qui n'a pas encore de case dans son tiroir. */
-export const aRanger = (f: FicheInventaire) => /^\s*[àa] ranger\b/i.test(f.emplacement ?? "");
+export const aRanger = (f: FicheInventaire) => /^\s*[àa] ranger\b|\(\s*[àa] ranger\s*\)\s*$/i.test(f.emplacement ?? "");
 
 /** Quantité à afficher (« ~20 », « quantité non garantie »). */
 export function quantiteAffichee(f: FicheInventaire): string | undefined {
