@@ -4285,7 +4285,7 @@
    "famille": "Régulateurs & références",
    "tiroir": "P1",
    "emplacement": "à ranger",
-   "quantite": "~6",
+   "quantite": "~10",
    "statut": "vérifié sur place",
    "reference": "LM340T15",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM340T15",
@@ -4339,7 +4339,7 @@
    "famille": "Régulateurs & références",
    "tiroir": "P1",
    "emplacement": "à ranger",
-   "quantite": "~7",
+   "quantite": "~10",
    "statut": "vérifié sur place",
    "reference": "LM340T5",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM340T5",
@@ -5036,7 +5036,7 @@
    "famille": "Régulateurs & références",
    "tiroir": "P1",
    "emplacement": "à ranger",
-   "quantite": "~8",
+   "quantite": "~12",
    "statut": "vérifié sur place",
    "reference": "LM320T-12",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM320T-12",
@@ -5086,7 +5086,7 @@
    "famille": "Régulateurs & références",
    "tiroir": "P1",
    "emplacement": "à ranger",
-   "quantite": "~7",
+   "quantite": "~9",
    "statut": "vérifié sur place",
    "reference": "LM320T-5.0",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LM320T-5.0",
@@ -5187,7 +5187,7 @@
    "famille": "Semi-conducteurs",
    "tiroir": "P1",
    "emplacement": "à ranger",
-   "quantite": "~8",
+   "quantite": "~24",
    "statut": "vérifié sur place",
    "reference": "MJ2955",
    "fiche_technique": "https://www.onsemi.com/download/data-sheet/pdf/mj2955-d.pdf",
@@ -8551,20 +8551,6 @@
    }
   },
   {
-   "id": "p1-transistors-to3-vrac",
-   "nom": "Transistors de puissance TO-3 (boîtier métal, RCA et autres)",
-   "famille": "Semi-conducteurs",
-   "tiroir": "P1",
-   "emplacement": "P1-Haut-gauche (bac central)",
-   "quantite": "~25",
-   "statut": "compté sur photo",
-   "repere": {
-    "x": 33,
-    "y": 40,
-    "precision": "zone"
-   }
-  },
-  {
    "id": "p2-capteurdetemperatureir3-5viicgy906bc-mx92yb56",
    "nom": "Capteur de température IR 3-5V IIC GY906 BCC",
    "valeur": "GY906 BCC",
@@ -8579,6 +8565,20 @@
     "x": 81.9,
     "y": 48,
     "precision": "manuel"
+   }
+  },
+  {
+   "id": "p2-cartes-mq-sans-capteur",
+   "nom": "Cartes capteur gaz « MH MQ Sensor » sans élément (2)",
+   "famille": "Modules & capteurs",
+   "tiroir": "P2",
+   "emplacement": "P2 à ranger",
+   "quantite": "2",
+   "statut": "compté sur photo",
+   "repere": {
+    "x": 80,
+    "y": 20,
+    "precision": "zone"
    }
   },
   {
