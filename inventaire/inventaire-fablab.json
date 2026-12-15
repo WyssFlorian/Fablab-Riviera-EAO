@@ -54,13 +54,18 @@
    "nom": "Module driver LED à courant constant PT4115",
    "valeur": "600 mA",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "P2 R1-C4",
-   "quantite": "10 commandés",
-   "statut": "commandé, retrouvé en tiroir (à confirmer)",
+   "tiroir": "P2",
+   "emplacement": "R1-C4",
+   "quantite": "9",
+   "statut": "vérifié sur place",
    "reference": "PT4115",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PT4115",
-   "prix_estimatif_chf": 0.6
+   "prix_estimatif_chf": 0.6,
+   "repere": {
+    "x": 73,
+    "y": 16,
+    "precision": "case"
+   }
   },
   {
    "id": "nl-006-connecteurs-amass-mr30-male-fe",
@@ -7251,9 +7256,9 @@
    "quantite": "1",
    "statut": "compté sur photo",
    "repere": {
-    "x": 68,
-    "y": 30,
-    "precision": "zone"
+    "x": 70.3,
+    "y": 36,
+    "precision": "manuel"
    }
   },
   {
@@ -7329,12 +7334,12 @@
   },
   {
    "id": "at2-048-filaments-led-cob-flexibles-sa",
-   "nom": "Filaments LED COB flexibles (sachets)",
+   "nom": "Filaments LED COB flexibles rouge, vert, bleu et blanc",
    "valeur": "300 mm",
    "famille": "Affichage & LEDs",
    "tiroir": "P1",
    "emplacement": "P1-Bas (divers)",
-   "quantite": "2 sachets",
+   "quantite": "4 sachets de 10",
    "statut": "vérifié sur place",
    "repere": {
     "x": 56.9,
@@ -8582,6 +8587,38 @@
    }
   },
   {
+   "id": "p2-led-3w-blanc-chaud-16mm-20261215",
+   "nom": "LED à puce 3 W pré-soudée, blanc chaud 3000 K, 16 mm, fil 10 cm",
+   "valeur": "3 W · 3000 K",
+   "famille": "Affichage & LEDs",
+   "tiroir": "P2",
+   "emplacement": "R1-C4",
+   "quantite": "5",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 2.95,
+   "repere": {
+    "x": 73,
+    "y": 16,
+    "precision": "case"
+   }
+  },
+  {
+   "id": "p2-led-3w-rouge-620nm-20mm-20261215",
+   "nom": "LED à puce 3 W pré-soudée, rouge 620 nm, 20 mm, fil 10 cm",
+   "valeur": "3 W · 620 nm",
+   "famille": "Affichage & LEDs",
+   "tiroir": "P2",
+   "emplacement": "R1-C4",
+   "quantite": "4",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 3.5,
+   "repere": {
+    "x": 73,
+    "y": 16,
+    "precision": "case"
+   }
+  },
+  {
    "id": "t4-barrettes-femelles-ci-20-contacts-20261203",
    "nom": "Barrettes femelles pour CI, 20 contacts",
    "valeur": "3 A, 150 V",
@@ -8673,12 +8710,12 @@
   },
   {
    "id": "v2-l1-301",
-   "nom": "Modules LED COB 230 V et petits drivers LED",
+   "nom": "Modules LED COB 230 V",
    "famille": "Affichage & LEDs",
    "tiroir": "P2",
    "emplacement": "R1-C4",
-   "quantite": "~10",
-   "statut": "compté sur photo",
+   "quantite": "2",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 73,
     "y": 16,
@@ -8733,7 +8770,7 @@
   },
   {
    "id": "v2-l1-305",
-   "nom": "Cartouches chauffantes 12-24 V",
+   "nom": "Corps de chauffe 230 V",
    "famille": "Alimentation & énergie",
    "tiroir": "P2",
    "emplacement": "R2-C5",
@@ -8825,12 +8862,12 @@
   },
   {
    "id": "v2-l1-312",
-   "nom": "Contacts / bornes à sertir en vrac",
-   "famille": "Connecteurs",
+   "nom": "Micro-moteur pas à pas planétaire 4 mm DC 5V 2 phases 4 fils",
+   "famille": "Moteurs & actionneurs",
    "tiroir": "P2",
    "emplacement": "R4-C1",
-   "quantite": "~50",
-   "statut": "compté sur photo",
+   "quantite": "20",
+   "statut": "vérifié sur place",
    "repere": {
     "x": 11,
     "y": 65,
@@ -8961,7 +8998,7 @@
   },
   {
    "id": "v2-l1-321",
-   "nom": "Motoréducteurs DC",
+   "nom": "Actuateurs linéaires DC",
    "famille": "Moteurs & actionneurs",
    "tiroir": "P2",
    "emplacement": "R5-C3",
