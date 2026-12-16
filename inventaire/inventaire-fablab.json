@@ -12902,6 +12902,22 @@
     "y": 70,
     "precision": "zone"
    }
+  },
+  {
+   "id": "nl-ssr-radiateurs-10-40a",
+   "nom": "Radiateurs pour relais statique SSR 10-40 A (80×60×50 mm)",
+   "famille": "Relais",
+   "tiroir": "T7",
+   "emplacement": "R1-C2",
+   "quantite": "4",
+   "statut": "vérifié sur place",
+   "reference": "SSR-10DA / SSR-40DA",
+   "prix_estimatif_chf": 2.9,
+   "repere": {
+    "x": 36,
+    "y": 23,
+    "precision": "manuel"
+   }
   }
  ],
  "tiroirs": [
