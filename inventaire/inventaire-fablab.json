@@ -1,5 +1,5 @@
 {
- "date": "2026-12-15",
+ "date": "2026-12-16",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -207,23 +207,32 @@
    "id": "nl-023-chargeur-usb-c-pour-piles-bout",
    "nom": "Chargeur USB-C pour piles bouton LIR2032 / LIR1632 (573A)",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "tiroir": "T7",
+   "quantite": "1",
+   "statut": "vérifié sur place",
    "reference": "LIR2032",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=LIR2032",
-   "prix_estimatif_chf": 2.7
+   "prix_estimatif_chf": 2.7,
+   "repere": {
+    "x": 36,
+    "y": 47.4,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-024-batteries-lipo-1s-avec-chargeu",
-   "nom": "Batteries LiPo 1S avec chargeur (avion RC)",
+   "nom": "Batteries LiPo 1S",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
+   "tiroir": "T7",
    "emplacement": "à localiser",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 2.6
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 2.6,
+   "repere": {
+    "x": 21.5,
+    "y": 51.5,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-025-piles-bouton-rechargeables-lir",
@@ -253,24 +262,34 @@
   },
   {
    "id": "nl-027-convertisseurs-dc-dc-abaisseur",
-   "nom": "Convertisseurs DC-DC abaisseurs 5-30 V → 5 V 3 A (lot de 5)",
-   "valeur": "5 V",
+   "nom": "Convertisseurs DC-DC abaisseurs 5-30 V → 5 V 3 A",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "5 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 3.15
+   "tiroir": "T1",
+   "emplacement": "R2-C4",
+   "quantite": "2",
+   "statut": "vérifié sur place",
+   "reference": "5-30 V → 5 V 3 A",
+   "prix_estimatif_chf": 3.15,
+   "repere": {
+    "x": 45.8,
+    "y": 30.4,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-028-batteries-lipo-502030-3-7-v-25",
-   "nom": "Batteries LiPo 502030 3,7 V 250 mAh (lot de 2)",
+   "nom": "Batteries LiPo 502030 3,7 V 250 mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 5.2
+   "tiroir": "T7",
+   "quantite": "1",
+   "statut": "vérifié sur place",
+   "reference": "502030 3,7V 250mAh",
+   "prix_estimatif_chf": 5.2,
+   "repere": {
+    "x": 20.4,
+    "y": 50.7,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-029-interrupteurs-usb-a-detecteur-",
@@ -317,17 +336,6 @@
    }
   },
   {
-   "id": "nl-043-electrovannes-12-v-dc-1-2-norm",
-   "nom": "Électrovannes 12 V DC 1/2\" normalement fermées",
-   "valeur": "DC12V 1/2\"",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R2-C4 (« Mini pompe à air et électrovanne »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 14.9
-  },
-  {
    "id": "nl-046-accus-li-ion-18650-19800-mah-l",
    "nom": "Accus Li-ion 18650 « 19800 mAh » (lot de 8)",
    "valeur": "8 pcs",
@@ -344,13 +352,17 @@
    "id": "nl-056-boitiers-pile-bouton-cr2032-av",
    "nom": "Boîtiers pile bouton CR2032 avec fils",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "10 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "tiroir": "T8",
+   "quantite": "9",
+   "statut": "vérifié sur place",
    "reference": "CR2032",
    "fiche_technique": "https://www.farnell.com/datasheets/1496885.pdf",
-   "prix_estimatif_chf": 1.75
+   "prix_estimatif_chf": 1.75,
+   "repere": {
+    "x": 60.9,
+    "y": 13.9,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-057-bandes-led-adressables-ws2812b",
@@ -463,7 +475,7 @@
    "tiroir": "NL",
    "emplacement": "à localiser",
    "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
+   "statut": "vérifié sur place",
    "prix_estimatif_chf": 10.75
   },
   {
@@ -502,18 +514,6 @@
    "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 1.65
-  },
-  {
-   "id": "nl-090-pompe-a-eau-brushless-12-v-jt-",
-   "nom": "Pompe à eau brushless 12 V JT-750D",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R1-C3 (« Pompes à eau brushless 12 V »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, peut-être en tiroir",
-   "reference": "JT-750D",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=JT-750D",
-   "prix_estimatif_chf": 12.7
   },
   {
    "id": "nl-091-modules-encodeur-rotatif-ky-04",
@@ -568,16 +568,6 @@
    }
   },
   {
-   "id": "nl-096-bandes-led-rvb-12-v-5-m-avec-a",
-   "nom": "Bandes LED RVB 12 V 5 m avec alimentation",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 4.85
-  },
-  {
    "id": "nl-099-module-max31865-pour-sonde-pt1",
    "nom": "Module MAX31865 pour sonde PT100/PT1000",
    "famille": "Modules & capteurs",
@@ -612,18 +602,6 @@
    }
   },
   {
-   "id": "nl-102-colle-silicone-thermoconductri",
-   "nom": "Colle silicone thermoconductrice (RTV-905 et autres)",
-   "famille": "Fixation & isolation",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R4-C4 (« Pâte thermique HY510, colle thermique et pads thermiques »)",
-   "quantite": "1 + 1 + 4 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "reference": "RTV-905",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=RTV-905",
-   "prix_estimatif_chf": 1.4
-  },
-  {
    "id": "nl-103-bandes-led-ws2812b-144-led-m-1",
    "nom": "Bandes LED WS2812B 144 LED/m (1 m)",
    "valeur": "PCB noir",
@@ -635,18 +613,6 @@
    "reference": "WS2812B",
    "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
    "prix_estimatif_chf": 8.7
-  },
-  {
-   "id": "nl-106-driver-de-moteur-pas-a-pas-tb6",
-   "nom": "Driver de moteur pas-à-pas TB6600 4 A",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R5-C5 (« Module driver pas-à-pas avec dissipateur »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, peut-être en tiroir",
-   "reference": "TB6600",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=TB6600HG",
-   "prix_estimatif_chf": 8.05
   },
   {
    "id": "nl-108-interrupteurs-a-bascule-kcd11-",
@@ -671,16 +637,6 @@
    "prix_estimatif_chf": 0.25
   },
   {
-   "id": "nl-115-adaptateurs-secteur-iec-c14-c5",
-   "nom": "Adaptateurs secteur IEC C14 → C5",
-   "famille": "Câblage & fils",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "3 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 2.55
-  },
-  {
    "id": "nl-116-barrettes-de-broches-males-fem",
    "nom": "Barrettes de broches mâles/femelles 2,54 mm (20 pièces)",
    "famille": "Prototypage",
@@ -692,14 +648,19 @@
   },
   {
    "id": "nl-119-buzzers-actifs-5-v-126-5-mm-lo",
-   "nom": "Buzzers actifs 5 V 12×6,5 mm (lot de 10)",
-   "valeur": "5V",
+   "nom": "Buzzers actifs 5 V 12×6,5 mm",
    "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C2 (2) (« Buzzers, haut-parleurs et disques piézo »)",
-   "quantite": "10 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 1.55
+   "tiroir": "T1",
+   "emplacement": "R1-C2",
+   "quantite": "10",
+   "statut": "vérifié sur place",
+   "reference": "5V",
+   "prix_estimatif_chf": 1.55,
+   "repere": {
+    "x": 27.4,
+    "y": 49.4,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-120-cartes-nodemcu-v3-esp8266-ch34",
@@ -721,34 +682,35 @@
   },
   {
    "id": "nl-125-disques-piezoelectriques",
-   "nom": "Disques piézoélectriques",
+   "nom": "Disque piézoélectrique",
    "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C2 (2) (« Buzzers, haut-parleurs et disques piézo »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 1.1
-  },
-  {
-   "id": "nl-126-barrettes-de-broches-tulipe-14",
-   "nom": "Barrettes de broches tulipe 1×40 (lot de 10)",
-   "famille": "Prototypage",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "10 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 3.25
+   "tiroir": "T1",
+   "emplacement": "R1-C2",
+   "quantite": "1",
+   "statut": "vérifié sur place",
+   "reference": "5V",
+   "prix_estimatif_chf": 1.1,
+   "repere": {
+    "x": 27.7,
+    "y": 47.2,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-127-barrettes-femelles-au-pas-de-1",
-   "nom": "Barrettes femelles au pas de 1,27 mm",
-   "valeur": "50P",
+   "nom": "Barrettes femelles mâle pas 1,27 mm",
+   "valeur": "0,02",
    "famille": "Prototypage",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 2.7
+   "tiroir": "T4",
+   "quantite": "40",
+   "statut": "vérifié sur place",
+   "reference": "20 pin male",
+   "prix_estimatif_chf": 2.7,
+   "repere": {
+    "x": 48.3,
+    "y": 81,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-128-capteurs-capacitifs-d-humidite",
@@ -826,18 +788,22 @@
   },
   {
    "id": "nl-134-resistances-couche-metal-1-4-w",
-   "nom": "Résistances couche métal 1/4 W 1 % 10 kΩ (lot de 100)",
+   "nom": "Résistances couche métal 1/4 W 1 % 10 kΩ",
    "valeur": "10 kΩ",
    "famille": "Résistances",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "100 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "tiroir": "T2",
+   "quantite": "90",
+   "statut": "vérifié sur place",
    "prix_estimatif_chf": 0.45,
    "vignette": {
     "svg": "<svg viewBox=\"0 0 72 32\" aria-hidden=\"true\"><line x1=\"2\" y1=\"16\" x2=\"70\" y2=\"16\" stroke=\"#9aa0a6\" stroke-width=\"1.6\"/><rect x=\"15\" y=\"9\" width=\"42\" height=\"14\" rx=\"5\" fill=\"#8fb8e0\" stroke=\"#6b5b3e\" stroke-width=\".6\"/><rect x=\"20\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/><rect x=\"24.4\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"28.8\" y=\"9\" width=\"3\" height=\"14\" fill=\"#111\"/><rect x=\"33.2\" y=\"9\" width=\"3\" height=\"14\" fill=\"#d42020\"/><rect x=\"45\" y=\"9\" width=\"3\" height=\"14\" fill=\"#7b3f00\"/></svg>",
     "texte": "Bagues : marron, noir, noir, rouge, marron (10 kΩ, ± 1 %). Lire en partant de la bague la plus proche d'une extrémité.",
     "code": "marron-noir-noir-rouge-marron"
+   },
+   "repere": {
+    "x": 75.1,
+    "y": 47.7,
+    "precision": "manuel"
    }
   },
   {
@@ -859,7 +825,6 @@
   {
    "id": "nl-138-mini-thermometres-numeriques-0",
    "nom": "Mini thermomètre numérique 0,28\" avec sonde NTC",
-   "valeur": "1.82",
    "famille": "Affichage & LEDs",
    "tiroir": "T1",
    "quantite": "1",
@@ -874,25 +839,33 @@
   {
    "id": "nl-139-modules-afficheur-7-segments-a",
    "nom": "Modules afficheur 7 segments à 74HC595",
-   "valeur": "3 chiffres",
    "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C1 (2) (« Modules afficheur 7 segments 4 chiffres »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, peut-être en tiroir",
+   "tiroir": "T1",
+   "emplacement": "R1-C1",
+   "quantite": "2",
+   "statut": "vérifié sur place",
    "reference": "74HC595",
    "fiche_technique": "https://www.ti.com/lit/ds/symlink/sn74hc595.pdf",
-   "prix_estimatif_chf": 1.2
+   "prix_estimatif_chf": 1.2,
+   "repere": {
+    "x": 17.3,
+    "y": 42,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-140-afficheurs-7-segments-4-chiffr",
    "nom": "Afficheurs 7 segments 4 chiffres 0,36\" blancs",
    "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C1 (2) (« Modules afficheur 7 segments 4 chiffres »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 1
+   "tiroir": "T1",
+   "quantite": "3",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 1,
+   "repere": {
+    "x": 18.7,
+    "y": 43.1,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-141-modules-registre-a-decalage-74",
@@ -921,16 +894,6 @@
    "quantite": "10 commandés",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 0.8
-  },
-  {
-   "id": "nl-143-alimentation-etanche-12-v-41-7",
-   "nom": "Alimentation étanche 12 V 41,7 A 500 W",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 22.85
   },
   {
    "id": "nl-144-camera-fpv-caddx-beetle-v1-5-8",
@@ -1248,14 +1211,20 @@
   {
    "id": "nl-184-cartes-mega-2560-pro-ch340g",
    "nom": "Cartes Mega 2560 PRO (CH340G)",
+   "valeur": "7,01",
    "famille": "Microcontrôleurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R2-C2 (« Arduino Mega 2560 (clone, en sachet) et carte en sachet »)",
-   "quantite": "4 commandés",
-   "statut": "commandé, peut-être en tiroir",
+   "tiroir": "P2",
+   "emplacement": "R2-C2",
+   "quantite": "4",
+   "statut": "vérifié sur place",
    "reference": "ATmega2560",
    "fiche_technique": "https://www.microchip.com/en-us/product/ATmega2560",
-   "prix_estimatif_chf": 6.15
+   "prix_estimatif_chf": 6.15,
+   "repere": {
+    "x": 42.2,
+    "y": 31.5,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-185-variateurs-pwm-pour-moteur-dc-",
@@ -1269,15 +1238,19 @@
   },
   {
    "id": "nl-188-accus-18650-9900-19800-mah-bas",
-   "nom": "Accus 18650 « 9900-19800 mAh » (bas de gamme)",
+   "nom": "Accus Li-ion 18650 3,7V 16800mAh",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "reference": "18650",
+   "tiroir": "T7",
+   "quantite": "4",
+   "statut": "vérifié sur place",
+   "reference": "18650 3,7V 16800mAh",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=18650",
-   "prix_estimatif_chf": 6
+   "prix_estimatif_chf": 6,
+   "repere": {
+    "x": 26.8,
+    "y": 29.1,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-189-driver-moteur-double-pont-en-h",
@@ -1288,16 +1261,6 @@
    "quantite": "1 commandé",
    "statut": "commandé, peut-être en tiroir",
    "prix_estimatif_chf": 13.2
-  },
-  {
-   "id": "nl-191-kit-refroidisseur-thermoelectr",
-   "nom": "Kit refroidisseur thermoélectrique Peltier",
-   "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R3-C4 (« Modules Peltier TEC1-12710 et boîtiers dissipateurs noirs »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 9.95
   },
   {
    "id": "nl-192-pince-a-sertir-sn-48b-600-coss",
@@ -1313,24 +1276,33 @@
   },
   {
    "id": "nl-193-modules-chargeur-booster-li-io",
-   "nom": "Modules chargeur/booster Li-ion 5 V et 12 V",
+   "nom": "Carte de charge et de décharge de batterie au lithium 3,7 V TP4056 avec protection USB Type-C, pour batteries",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "2 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 4.35
+   "tiroir": "T1",
+   "quantite": "9",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 4.35,
+   "repere": {
+    "x": 37.4,
+    "y": 34.3,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-197-modules-alimentation-ac-dc-12-",
    "nom": "Modules alimentation AC-DC 12 V 2 A (carte nue)",
-   "valeur": "12V2A",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C5 (« Alimentations AC-DC à découpage nues (cartes) »)",
-   "quantite": "2 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 1.05
+   "tiroir": "T1",
+   "emplacement": "R2-C5",
+   "quantite": "2",
+   "statut": "vérifié sur place",
+   "reference": "12V 2A",
+   "prix_estimatif_chf": 1.05,
+   "repere": {
+    "x": 54.2,
+    "y": 31.2,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-202-telecommandes-relais-rf-433-mh",
@@ -1400,13 +1372,17 @@
    "id": "nl-209-motoreducteurs-jgb37-550-12-v",
    "nom": "Motoréducteurs JGB37-550 12 V",
    "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement P2 R5-C3 (« Motoréducteurs DC »)",
-   "quantite": "2 + 4 commandés",
-   "statut": "commandé, peut-être en tiroir",
+   "tiroir": "T7",
+   "quantite": "2",
+   "statut": "vérifié sur place",
    "reference": "JGB37-550",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=JGB37-550",
-   "prix_estimatif_chf": 16.5
+   "prix_estimatif_chf": 16.5,
+   "repere": {
+    "x": 62.6,
+    "y": 54.7,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-210-modules-chargeur-abaisseur-cc-",
@@ -1427,57 +1403,50 @@
    "id": "nl-211-mini-convertisseurs-abaisseurs",
    "nom": "Mini convertisseurs abaisseurs 4,5-24 V → 5 V 3 A",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "10 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 0.6
-  },
-  {
-   "id": "nl-212-regulateurs-xl6009e1-to-263-lo",
-   "nom": "Régulateurs XL6009E1 TO-263 (lot de 5)",
-   "famille": "Semi-conducteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "5 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "reference": "XL6009",
-   "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=XL6009",
-   "prix_estimatif_chf": 4.4
+   "tiroir": "T1",
+   "emplacement": "R2-C4",
+   "quantite": "5",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 0.6,
+   "repere": {
+    "x": 46.6,
+    "y": 30.8,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-214-module-relais-statique-4-canau",
    "nom": "Module relais statique 4 canaux 5 A",
    "famille": "Relais",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R1-C4 (« Modules 4 relais statiques Omron G3MB (jaunes) »)",
-   "quantite": "1 commandé",
-   "statut": "commandé, peut-être en tiroir",
+   "tiroir": "T1",
+   "emplacement": "R1-C4",
+   "quantite": "2",
+   "statut": "vérifié sur place",
    "reference": "G3MB-202P",
    "fiche_technique": "https://omronfs.omron.com/en_US/ecb/products/pdf/en-g3mb.pdf",
-   "prix_estimatif_chf": 9.65
-  },
-  {
-   "id": "nl-218-amplificateur-pour-cellule-de-",
-   "nom": "Amplificateur pour cellule de charge 0-10 V / 4-20 mA",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "1 commandé",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 22.4
+   "prix_estimatif_chf": 9.65,
+   "repere": {
+    "x": 63.1,
+    "y": 14.4,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-221-mini-convertisseurs-abaisseurs",
-   "nom": "Mini convertisseurs abaisseurs 3 A (lot de 5)",
+   "nom": "Mini convertisseurs abaisseurs 3 A MP1584",
    "famille": "Alimentation & énergie",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R2-C4 (« Convertisseurs DC-DC abaisseurs / élévateurs (LM2596, XL6009…) »)",
-   "quantite": "5 commandés",
-   "statut": "commandé, peut-être en tiroir",
+   "tiroir": "T1",
+   "emplacement": "R2-C4",
+   "quantite": "3",
+   "statut": "vérifié sur place",
    "reference": "MP1584",
    "fiche_technique": "https://www.monolithicpower.com/en/mp1584.html",
-   "prix_estimatif_chf": 1.95
+   "prix_estimatif_chf": 1.95,
+   "repere": {
+    "x": 46.9,
+    "y": 31.5,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-222-protoshield-uno-avec-mini-brea",
@@ -1560,13 +1529,18 @@
   },
   {
    "id": "nl-227-accouplements-flexibles-66-35-",
-   "nom": "Accouplements flexibles 6×6,35 mm (lot de 3)",
+   "nom": "Accouplements flexibles 6×6,35 mm",
+   "valeur": "0,9",
    "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "3 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
-   "prix_estimatif_chf": 2.45
+   "tiroir": "P2",
+   "quantite": "2",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 2.45,
+   "repere": {
+    "x": 26.3,
+    "y": 70.5,
+    "precision": "manuel"
+   }
   },
   {
    "id": "at-000-transistor-bc238b",
@@ -7830,7 +7804,7 @@
    "tiroir": "NL",
    "emplacement": "à localiser",
    "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
+   "statut": "vérifié sur place",
    "reference": "LM3914N-1",
    "fiche_technique": "https://www.ti.com/lit/gpn/lm3914",
    "dimensions": {
