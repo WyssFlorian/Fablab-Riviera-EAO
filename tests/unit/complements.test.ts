@@ -224,3 +224,18 @@ test("fiche générique : le boîtier de la pièce l'emporte sur les cotes de la
   const sansBoitier: Composant = { ...dip8, designation: "Support de circuit intégré" };
   assert.deepEqual(dimensionsAuto(sansBoitier, f), { dimensions: f.dimensions, standard: false });
 });
+
+test("fiche retirée ou fusionnée par l'inventaire (15.12.2026) : signalée, jamais recréée", async () => {
+  const { fichesIntrouvables, STATUT_FICHE_INTROUVABLE } = await import("../../src/lib/pieces.ts");
+  const p = exemple();
+  const c = p.composants.find((x) => x.source === "inventaire")!;
+  c.inventaire_id = "fiche-retiree-pr97";
+  const inv: FicheInventaire[] = [{ id: "autre-fiche", nom: "Autre", famille: "divers", tiroir: "T1" }];
+  assert.deepEqual(fichesIntrouvables(p.composants, []), [], "rien tant que l'inventaire n'est pas chargé");
+  assert.ok(fichesIntrouvables(p.composants, inv).some((x) => x.ref === c.ref));
+  const cs = complementsStock(p, inv);
+  const x = cs.find((k) => k.inventaire_id === c.inventaire_id)!;
+  assert.equal(x.statut, STATUT_FICHE_INTROUVABLE);
+  assert.ok(STATUT_FICHE_INTROUVABLE.length <= 80);
+  assert.equal(x.ajout_manuel, undefined);
+});

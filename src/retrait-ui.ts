@@ -7,6 +7,7 @@ import { complementsSortie, enregistrerSortie, estExemple, sortieDeStock, type E
 import { NOTE_SANS_RELAIS, libelleEnvoi, merciTransmission, sansRelais, transmettreComplements } from "./lib/transmission.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
+import { fichesIntrouvables } from "./lib/pieces.ts";
 
 const TEXTES: Record<EtapeRetrait, { intro: string; deja: string }> = {
   pieces: {
@@ -24,10 +25,15 @@ export function panneauRetrait(p: Projet, fiches: FicheInventaire[], etape: Etap
   const lignes = sortieDeStock(p, fiches);
   const id = `retrait-${etape}`;
   const exemple = estExemple(p);
+  // pièces dont la fiche a disparu de l'inventaire : pas de retrait possible, à signaler (Inventaire, 15.12.2026)
+  const perdues = fichesIntrouvables(p.composants, fiches);
+  const notePerdues = perdues.length
+    ? `<p class="message avertissement">Plus de fiche dans l'inventaire pour ${echapper(perdues.map((c) => c.ref).join(", "))} (retirée ou fusionnée) : leur retrait ne peut pas être compté. Remplace-les à l'étape 2 (« Remplacer »), ou signale-le à un·e animateur·ice.</p>`
+    : "";
   if (exemple && !lignes.length)
     return `<div class="panneau retrait-stock" id="${id}"><h3>Retrait des pièces du stock</h3><p class="note">Projet d'exemple : aucune pièce n'est retirée du stock.</p></div>`;
   if (!lignes.length)
-    return `<div class="panneau retrait-stock" id="${id}"><h3>Retrait des pièces du stock</h3><p class="note">Aucune pièce du stock du Fablab dans ce projet.</p></div>`;
+    return `<div class="panneau retrait-stock" id="${id}"><h3>Retrait des pièces du stock</h3>${notePerdues}<p class="note">Aucune ${perdues.length ? "autre " : ""}pièce du stock du Fablab dans ce projet.</p></div>`;
   const reste = lignes.some((l) => l.quantite > 0);
   const dejaCol = lignes.some((l) => l.deja > 0);
   const corps = (contenu: string) =>
@@ -40,6 +46,7 @@ export function panneauRetrait(p: Projet, fiches: FicheInventaire[], etape: Etap
       : contenu;
   return `<div class="panneau retrait-stock" id="${id}">
     <h3>Retrait des pièces du stock</h3>
+    ${notePerdues}
     ${corps(`<p class="astuce"><b>Astuce :</b> ${TEXTES[etape].intro} L'envoi part dans une file privée, reprise par un·e animateur·ice.</p>
     <table class="sortie"><thead><tr><th>Pièce</th><th>Tiroir</th><th>Pour</th>${dejaCol ? "<th>Déjà retiré</th>" : ""}<th>À retirer</th></tr></thead><tbody>${lignes
       .map(

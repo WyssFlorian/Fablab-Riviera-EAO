@@ -424,6 +424,18 @@ export function chercher(inv: FicheInventaire[], requete: string, max = 30): Fic
     .map((x) => x.f);
 }
 
+/**
+ * Pièces prises dans l'inventaire dont la fiche n'existe plus (retirée ou fusionnée par le projet Inventaire,
+ * 15.12.2026) : à signaler et à remplacer, jamais à recréer. Rien tant que l'inventaire n'est pas chargé.
+ */
+export function fichesIntrouvables(composants: Composant[], inv: FicheInventaire[]): Composant[] {
+  if (!inv.length) return [];
+  const ids = new Set(inv.map((f) => f.id));
+  return composants.filter((c) => c.source === "inventaire" && !!c.inventaire_id && !ids.has(c.inventaire_id));
+}
+/** Statut envoyé à l'inventaire pour une fiche introuvable (≤ 80 caractères, champ du relais). */
+export const STATUT_FICHE_INTROUVABLE = "fiche introuvable (retirée ou fusionnée) : à signaler, ne pas recréer";
+
 /** Quantité « inconnue » dans l'inventaire : la pièce est présente, mais personne ne l'a comptée. */
 export const quantiteNonGarantie = (f: FicheInventaire) => /inconnu/i.test(f.quantite ?? "");
 /** Pièce récupérée qui n'a pas encore de case dans son tiroir. */
