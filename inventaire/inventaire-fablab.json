@@ -1,5 +1,5 @@
 {
- "date": "2026-12-16",
+ "date": "2026-12-17",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -925,7 +925,9 @@
    "dimensions": {
     "longueur_mm": 34.2,
     "largeur_mm": 25.6,
-    "pas_mm": 2.54
+    "pas_mm": 2.54,
+    "entraxe_rangees_mm": 22.86,
+    "diametre_percage_mm": 1
    },
    "repere": {
     "x": 73,
