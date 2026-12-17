@@ -213,7 +213,7 @@ function pileDe(c: Composant): Pile | undefined {
 /** Piles reliées par fils (pas soudées sur la carte) : elles ont besoin d'un logement. */
 export function pilesALoger(p: Projet): Pile[] {
   const surCarte = new Set(p.carte.placements.map((x) => x.ref));
-  return p.composants.filter((c) => !surCarte.has(c.ref) || estDeporte(c)).map(pileDe).filter((x): x is Pile => !!x);
+  return p.composants.filter((c) => !surCarte.has(c.ref) || estDeporte(c, p.composants)).map(pileDe).filter((x): x is Pile => !!x);
 }
 
 // ---------- formes particulières (Florian, 13.12.2026) ----------
@@ -781,7 +781,7 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   // « (prise 3 fils) » ne fait pas d'un ventilateur une pièce mécanique : on juge le nom sans ses précisions
   const estSecteur = (c: Composant) => (p.netlist?.nets ?? []).some((n) => secteurs.has(n.nom) && n.connexions.some((x) => x.ref === c.ref));
   const mecanique = (c: Composant) => estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") });
-  const facade = p.composants.filter((c) => !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
+  const facade = p.composants.filter((c) => !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c, p.composants) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
   const contexte = `${p.besoins.description} ${p.besoins.fonctions.join(" ")}`;
   const modeles = facade.map((c) => ({ c, m: modeleFacade(c, contexte) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
   // trop haut pour la paroi (ventilateur de 40 mm dans un boîtier bas) : sur le couvercle
@@ -874,7 +874,7 @@ export function ciblesCarte(p: Projet, k = cotes(p)): Cible[] {
   const res = new Map<string, Cible>();
   for (const o of ouv) {
     const c = o.ref ? parRef.get(o.ref) : undefined;
-    if (!c || !surCarte.has(c.ref) || estDeporte(c)) continue;
+    if (!c || !surCarte.has(c.ref) || estDeporte(c, p.composants)) continue;
     const pt = versCarte(p, k, o);
     res.set(c.ref, { ref: c.ref, x: pt.x, y: pt.y, poids: pt.bord ? 4 : 3, ...(pt.bord ? { bord: pt.bord } : {}) });
   }
@@ -1259,7 +1259,7 @@ export function ouverturesAVerifier(p: Projet): (CoteAVerifier & { index: number
     const c = o.ref ? p.composants.find((x) => x.ref === o.ref) : undefined;
     if (!c) return;
     const q = places.get(c.ref);
-    if (q && !estDeporte(c)) {
+    if (q && !estDeporte(c, p.composants)) {
       if (q.empreinte.approx) res.push({ ref: c.ref, index, quoi: `« ${o.nom} » placée sur une empreinte supposée : position et taille à vérifier` });
     } else if (familleFacade(c) && familleFacade(c) !== "led") {
       // pièce de façade : ce sont ses cotes de façade (découpe, profondeur, fixations) qui comptent

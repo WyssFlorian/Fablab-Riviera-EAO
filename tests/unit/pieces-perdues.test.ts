@@ -46,7 +46,8 @@ test("une seconde liste de pièces ne renomme ni ne double les pièces reliées"
   assert.ok(!p.verifications.some((v) => /n'est plus dans la liste/.test(v.message)));
 });
 
-test("une pièce reliée qui disparaît de la liste est signalée, pas remplacée par une autre", () => {
+// 17.12.2026 (projet du feu) : la nouvelle liste fait foi ; la pièce disparue sort de la liste et du schéma, nommée.
+test("une pièce reliée qui disparaît de la liste est signalée et retirée, pas remplacée par une autre", () => {
   const p = creerProjet("Tempéreuse");
   integrerPieces(p, liste(), inv);
   relierTout(p);
@@ -54,8 +55,9 @@ test("une pièce reliée qui disparaît de la liste est signalée, pas remplacé
   const l = liste();
   l.pieces = l.pieces.filter((x) => !/DS18B20/.test(x.designation));
   integrerPieces(p, l, inv);
-  assert.equal(p.composants.find((c) => c.ref === sonde.ref)?.designation, sonde.designation, "la sonde garde son nom");
-  assert.ok(p.verifications.some((v) => v.message.startsWith(`${sonde.ref} (`) && /n'est plus dans la liste/.test(v.message)));
+  assert.equal(p.composants.find((c) => c.ref === sonde.ref), undefined, "aucune autre pièce ne prend la place de la sonde");
+  assert.ok(!p.netlist.nets.some((n) => n.connexions.some((x) => x.ref === sonde.ref)), "la sonde sort aussi du schéma");
+  assert.ok(p.verifications.some((v) => v.message.startsWith(`${sonde.ref} (${sonde.designation})`) && /n'est plus dans la liste/.test(v.message)));
 });
 
 test("aucune pièce électrique ne disparaît du schéma sans être nommée", () => {

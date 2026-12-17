@@ -70,13 +70,13 @@ export class Carte {
         <h3>Sur la carte ou reliée par des fils ?</h3>
         <p class="astuce"><b>Astuce :</b> coche « par fils » pour une pièce qui reste hors de la carte : piles, LED ou ruban déporté, bouton ou potentiomètre en façade du boîtier, moteur… La page met à sa place un bornier au bord de la carte, où arrivent ses fils. La carte devient plus petite. Les résistances de moins de 1 W, les diodes et les circuits à plus de 4 pattes restent toujours sur la carte.</p>
         <p class="debutant-seul">La page a déjà choisi pour toi : ${(() => {
-          const d = pieces.filter(estDeporte).map((c) => `<b>${echapper(c.ref)}</b>`);
+          const d = pieces.filter((c) => estDeporte(c, p.composants)).map((c) => `<b>${echapper(c.ref)}</b>`);
           return d.length ? `${d.join(", ")} ${d.length > 1 ? "sont reliées" : "est reliée"} par fils, le reste est soudé sur la carte` : "toutes les pièces sont soudées sur la carte";
         })()}. Tu peux garder ce choix.</p>
         <details class="personnaliser"${ouvertEnConfirme()}>
           <summary>${pieces.length} pièce${pieces.length > 1 ? "s" : ""} : changer le choix</summary>
         <ul class="liste-pose">${pieces
-          .map((c) => `<li><label><input type="checkbox" data-pose="${echapper(c.ref)}" ${estDeporte(c) ? "checked" : ""}> par fils</label> <b>${echapper(c.ref)}</b> ${echapper(c.designation)}</li>`)
+          .map((c) => `<li><label><input type="checkbox" data-pose="${echapper(c.ref)}" ${estDeporte(c, p.composants) ? "checked" : ""}> par fils</label> <b>${echapper(c.ref)}</b> ${echapper(c.designation)}</li>`)
           .join("")}</ul>
         </details>
         ${groupes.length ? `<p class="note">Raccords :</p><ul class="liste">${groupes.join("")}</ul>` : ""}
