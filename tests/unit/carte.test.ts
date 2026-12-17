@@ -32,6 +32,19 @@ test("empreintes : DIP-8 numérotée en U, LED cathode sur la pastille 1, résis
   assert.equal(choisirEmpreinte({ ref: "J1", designation: "Bornier 3 points", quantite: 1, source: "inventaire", broches: [1, 2, 3].map((n) => ({ numero: String(n), nom: String(n) })) }).pastilles.length, 3);
 });
 
+test("empreintes : carte ESP sans cotes = deux rangées de broches, pas une rangée de 10 cm", () => {
+  const broches = (n: number) => Array.from({ length: n }, (_, i) => ({ numero: String(i + 1), nom: String(i + 1) }));
+  const esp = choisirEmpreinte({ ref: "U1", designation: "Cartes adaptateur à borniers pour ESP8266 (NodeMCU)", quantite: 1, source: "inventaire", broches: broches(38) });
+  assert.equal(esp.pastilles.length, 38);
+  assert.ok(esp.approx);
+  const xs = esp.pastilles.map((p) => p.x);
+  assert.equal(Math.max(...xs) - Math.min(...xs), 22.86);
+  assert.ok(esp.corps.y1 - esp.corps.y0 < 55);
+  // un petit capteur garde sa rangée unique
+  const capteur = choisirEmpreinte({ ref: "U2", designation: "Module capteur HC-SR04", quantite: 1, source: "inventaire", broches: broches(4) });
+  assert.equal(new Set(capteur.pastilles.map((p) => p.y)).size, 1);
+});
+
 test("placement : tout dans la carte, sans chevauchement", () => {
   const p = p555();
   const r = placerAutomatiquement(p);

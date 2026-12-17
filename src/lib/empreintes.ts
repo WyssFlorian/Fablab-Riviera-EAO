@@ -204,7 +204,12 @@ function empreinteStandard(c: Composant): Empreinte {
       return approx(n >= 4 && n % 2 === 0 ? dip(n, 12.7) : enLigne(n, 5.08, 1.0, "Relais", 8));
     case "U":
       if (/arduino nano/i.test(t) && n === 30) return module(30, 15.24);
-      if (/module|esp|arduino|capteur|hc-|dht/i.test(t)) return approx(enLigne(n, PAS, 1.0, `Module ${n} broches 2,54 mm`, 6));
+      if (/module|esp|arduino|capteur|hc-|dht|nodemcu/i.test(t)) {
+        // carte à microcontrôleur (NodeMCU, ESP32…) : deux rangées de broches, jamais une seule rangée de 10 cm.
+        // Écarts courants, à confirmer avec la pièce : ESP32 DevKit 25,4 mm, NodeMCU 22,86 mm (v3 « LoLin » : 27,94 mm).
+        if (n >= 10 && n % 2 === 0) return approx(module(n, /esp32/i.test(t) ? 25.4 : /esp|nodemcu|wemos/i.test(t) ? 22.86 : 15.24));
+        return approx(enLigne(n, PAS, 1.0, `Module ${n} broches 2,54 mm`, 6));
+      }
       if (n >= 4 && n % 2 === 0) return dip(n, n > 28 ? 15.24 : 7.62);
       return n === 3 ? approx(to220()) : approx(enLigne(n, PAS));
     default:
