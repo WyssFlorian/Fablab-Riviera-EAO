@@ -35,6 +35,30 @@ function encadrer(pastilles: Pastille[], marge = 1.2): Empreinte["corps"] {
   return { x0: Math.min(...xs) - marge, y0: Math.min(...ys) - marge, x1: Math.max(...xs) + marge, y1: Math.max(...ys) + marge };
 }
 
+/** Rangées de broches : 2 colonnes (x distincts) = rangées verticales, 2 lignes = rangées horizontales. */
+function sensDesRangees(pastilles: Pastille[]): "x" | "y" | undefined {
+  if (pastilles.length < 4) return undefined;
+  const r = (v: number) => Math.round(v * 100);
+  const xs = new Set(pastilles.map((p) => r(p.x)));
+  const ys = new Set(pastilles.map((p) => r(p.y)));
+  if (xs.size === 2 && ys.size > 2) return "y";
+  if (ys.size === 2 && xs.size > 2) return "x";
+  return undefined;
+}
+
+/**
+ * Corps de longueur × largeur centré sur les pastilles. La longueur suit les rangées de broches (carte ESP, DIP…),
+ * sinon le plus grand côté des pastilles.
+ */
+function corpsCentre(pastilles: Pastille[], longueur: number, largeur: number): Empreinte["corps"] {
+  const c = encadrer(pastilles, 1.2);
+  const cx = (c.x0 + c.x1) / 2;
+  const cy = (c.y0 + c.y1) / 2;
+  const sens = sensDesRangees(pastilles) ?? (c.x1 - c.x0 >= c.y1 - c.y0 ? "x" : "y");
+  const [lx, ly] = sens === "x" ? [longueur, largeur] : [largeur, longueur];
+  return { x0: cx - lx / 2, y0: cy - ly / 2, x1: cx + lx / 2, y1: cy + ly / 2 };
+}
+
 export function axiale(entraxe: number, percage = 0.8, nom = `Axial ${entraxe} mm`, corps = 2.4): Empreinte {
   const p = [pad(1, 0, 0, percage), pad(2, entraxe, 0, percage)];
   return { nom, pastilles: p, corps: { x0: 1.6, y0: -corps / 2 - 0.4, x1: entraxe - 1.6, y1: corps / 2 + 0.4 }, approx: false };
@@ -109,12 +133,7 @@ export function empreinteDepuisMontage(m: Montage, nom = "Pièce de l'inventaire
     const proche = Math.min(...brutes.filter((r) => r !== q).map((r) => Math.hypot(r.x - q.x, r.y - q.y)), Infinity);
     return { ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.4, proche - 0.5)) };
   });
-  let corps = encadrer(pastilles, 1.2);
-  if (d?.longueur_mm && d.largeur_mm) {
-    const cx = (corps.x0 + corps.x1) / 2;
-    const cy = (corps.y0 + corps.y1) / 2;
-    corps = { x0: cx - d.longueur_mm / 2, y0: cy - d.largeur_mm / 2, x1: cx + d.longueur_mm / 2, y1: cy + d.largeur_mm / 2 };
-  }
+  const corps = d?.longueur_mm && d.largeur_mm ? corpsCentre(pastilles, d.longueur_mm, d.largeur_mm) : encadrer(pastilles, 1.2);
   return { nom: `${nom.slice(0, 60)} (points de montage de l'inventaire)`, pastilles, corps, approx: false };
 }
 
@@ -130,6 +149,14 @@ export function ajusterAuxDimensions(base: Empreinte, d: Dimensions): Empreinte 
     pastilles = [];
     for (let i = 0; i < m; i++) pastilles.push(pad(i + 1, 0, i * pp, percage));
     for (let i = 0; i < m; i++) pastilles.push(pad(m + i + 1, d.entraxe_rangees_mm, (m - 1 - i) * pp, percage));
+  } else if (pas && n >= 2 && sensDesRangees(base.pastilles) === "y") {
+    // pas connu sans écart entre rangées, mais l'empreinte de base a deux rangées (carte ESP, DIP) : on les garde
+    const xs = base.pastilles.map((q) => q.x);
+    const ecart = Math.max(...xs) - Math.min(...xs);
+    const m = n / 2;
+    pastilles = [];
+    for (let i = 0; i < m; i++) pastilles.push(pad(i + 1, 0, i * pas, percage));
+    for (let i = 0; i < m; i++) pastilles.push(pad(m + i + 1, ecart, (m - 1 - i) * pas, percage));
   } else if (pas && n >= 2) {
     // pas connu sans écart entre rangées : une seule rangée de broches
     pastilles = pastilles.map((q, i) => pad(q.n, i * pas, 0, percage));
@@ -139,15 +166,13 @@ export function ajusterAuxDimensions(base: Empreinte, d: Dimensions): Empreinte 
   if (pasReel) pastilles = pastilles.map((q) => ({ ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.8, pasReel - 0.5)) }));
   let corps = encadrer(pastilles, 1.2);
   if (d.longueur_mm && d.largeur_mm) {
-    const cx = (corps.x0 + corps.x1) / 2;
-    const cy = (corps.y0 + corps.y1) / 2;
-    const largeX = corps.x1 - corps.x0 >= corps.y1 - corps.y0;
-    const [lx, ly] = largeX ? [d.longueur_mm, d.largeur_mm] : [d.largeur_mm, d.longueur_mm];
-    corps = { x0: cx - lx / 2, y0: cy - ly / 2, x1: cx + lx / 2, y1: cy + ly / 2 };
+    corps = corpsCentre(pastilles, d.longueur_mm, d.largeur_mm);
   } else if (!pas && !d.entraxe_rangees_mm) {
     corps = base.corps;
   }
-  const brochesSures = !!pas || !!d.entraxe_rangees_mm || !base.approx || n <= 2;
+  // deux rangées gardées de l'empreinte supposée : leur écart n'est pas sûr
+  const deuxRangeesSupposees = !d.entraxe_rangees_mm && base.approx && sensDesRangees(base.pastilles) === "y";
+  const brochesSures = !deuxRangeesSupposees && (!!pas || !!d.entraxe_rangees_mm || !base.approx || n <= 2);
   return {
     nom: `${base.nom} (cotes de la fiche)`,
     pastilles,
@@ -204,7 +229,7 @@ function empreinteStandard(c: Composant): Empreinte {
       return approx(n >= 4 && n % 2 === 0 ? dip(n, 12.7) : enLigne(n, 5.08, 1.0, "Relais", 8));
     case "U":
       if (/arduino nano/i.test(t) && n === 30) return module(30, 15.24);
-      if (/module|esp|arduino|capteur|hc-|dht|nodemcu/i.test(t)) {
+      if (/module|esp|arduino|capteur|hc-|dht|nodemcu|wemos|d1 mini/i.test(t)) {
         // carte à microcontrôleur (NodeMCU, ESP32…) : deux rangées de broches, jamais une seule rangée de 10 cm.
         // Écarts courants, à confirmer avec la pièce : ESP32 DevKit 25,4 mm, NodeMCU 22,86 mm (v3 « LoLin » : 27,94 mm).
         if (n >= 10 && n % 2 === 0) return approx(module(n, /esp32/i.test(t) ? 25.4 : /esp|nodemcu|wemos/i.test(t) ? 22.86 : 15.24));

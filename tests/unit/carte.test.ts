@@ -45,6 +45,21 @@ test("empreintes : carte ESP sans cotes = deux rangées de broches, pas une rang
   assert.equal(new Set(capteur.pastilles.map((p) => p.y)).size, 1);
 });
 
+test("empreintes : Wemos D1 mini avec les cotes de sa fiche (pas sans écart) = 2 × 8 broches, corps 25,6 × 34,2 mm", () => {
+  const broches = Array.from({ length: 16 }, (_, i) => ({ numero: String(i + 1), nom: String(i + 1) }));
+  const e = choisirEmpreinte({ ref: "U1", designation: "Cartes Wemos D1 mini (ESP8266)", quantite: 1, source: "inventaire", broches, dimensions: { longueur_mm: 34.2, largeur_mm: 25.6, pas_mm: 2.54 } });
+  const xs = e.pastilles.map((p) => p.x);
+  assert.equal(new Set(xs).size, 2);
+  assert.equal(Math.max(...xs) - Math.min(...xs), 22.86);
+  assert.ok(Math.abs(e.corps.x1 - e.corps.x0 - 25.6) < 0.01);
+  assert.ok(Math.abs(e.corps.y1 - e.corps.y0 - 34.2) < 0.01);
+  assert.ok(e.approx, "écart entre rangées supposé : reste à vérifier");
+  // avec l'écart entre rangées dans la fiche, l'empreinte est sûre
+  const sure = choisirEmpreinte({ ref: "U1", designation: "Cartes Wemos D1 mini (ESP8266)", quantite: 1, source: "inventaire", broches, dimensions: { longueur_mm: 34.2, largeur_mm: 25.6, pas_mm: 2.54, entraxe_rangees_mm: 22.86 } });
+  assert.equal(sure.approx, false);
+  assert.ok(Math.abs(sure.corps.y1 - sure.corps.y0 - 34.2) < 0.01);
+});
+
 test("placement : tout dans la carte, sans chevauchement", () => {
   const p = p555();
   const r = placerAutomatiquement(p);
