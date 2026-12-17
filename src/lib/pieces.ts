@@ -828,13 +828,22 @@ export function integrerPieces(p: Projet, l: ListePieces, inv: FicheInventaire[]
     p.composants.push(c);
   }
   p.verifications = p.verifications.filter((v) => !(v.etape === "pieces" && v.statut === "a_verifier"));
-  // pièces reliées dans l'ancien schéma qu'aucune pièce de la nouvelle liste ne reprend : on le dit
-  for (const k of gardes)
-    p.verifications.push({
-      etape: "pieces",
-      statut: "a_verifier",
-      message: `${k.ref} (${k.designation}) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste.`,
-    });
+  // Pièces reliées dans l'ancien schéma qu'aucune pièce de la nouvelle liste ne reprend : la nouvelle liste fait foi
+  // (projet du feu, 17.12.2026 : les LED 10 mm remplacées par des 5 mm restaient dans la liste à côté des nouvelles,
+  // et le schéma suivant devait se débrouiller avec les deux). Elles sortent de la liste et du schéma, et on le dit.
+  if (gardes.length) {
+    const retirees = new Set(gardes.map((k) => k.ref));
+    p.composants = p.composants.filter((c) => !retirees.has(c.ref));
+    for (const n of p.netlist.nets) n.connexions = n.connexions.filter((x) => !retirees.has(x.ref));
+    p.netlist.nets = p.netlist.nets.filter((n) => n.connexions.length > 0);
+    p.carte.placements = p.carte.placements.filter((x) => !retirees.has(x.ref));
+    for (const k of gardes)
+      p.verifications.push({
+        etape: "pieces",
+        statut: "a_verifier",
+        message: `${k.ref} (${k.designation}) n'est plus dans la liste de pièces : retiré de la liste et du schéma. Redemande le schéma à l'étape 3, ou rajoute la pièce si Claude l'a oubliée.`,
+      });
+  }
   for (const m of l.points_a_verifier) p.verifications.push({ etape: "pieces", statut: "a_verifier", message: m });
   p.historique.push({
     date: maintenant.toISOString(),

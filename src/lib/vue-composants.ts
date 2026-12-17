@@ -89,7 +89,7 @@ export function vueComposants(p: Projet, k = cotes(p)): VueComposants {
     const h = hauteurPiece(q.c) + (affleurante(q.c) ? (releve.get(q.c.ref) ?? 0) : 0);
     res.carte.push(boite(q.c.ref, q.c.designation, [ax, ay, ztop], [bx, by, ztop + h]));
   }
-  const surCarte = new Set(places.filter((q) => !estDeporte(q.c)).map((q) => q.c.ref));
+  const surCarte = new Set(places.filter((q) => !estDeporte(q.c, p.composants)).map((q) => q.c.ref));
   for (const o of p.boitier?.ouvertures ?? []) {
     if (o.ref && surCarte.has(o.ref)) continue; // pièce de la carte : déjà dessinée
     const [l, h] = encombrement(o);

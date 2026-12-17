@@ -91,6 +91,21 @@ export function module(n: number, ecart: number): Empreinte {
   return { ...e, nom: `Module ${n} broches, rangées à ${ecart} mm`, corps: { x0: -1.5, y0: -2.5, x1: ecart + 1.5, y1: (n / 2 - 1) * PAS + 2.5 }, approx: true };
 }
 
+/**
+ * Mini module convertisseur (abaisseur, élévateur, chargeur) : 4 pastilles aux coins, entrée d'un côté
+ * (1 = IN+, 2 = IN−), sortie de l'autre (3 = OUT+, 4 = OUT−). Cotes d'un module courant de 22 × 17 mm,
+ * toujours à vérifier avec la pièce (les modules varient d'un vendeur à l'autre).
+ */
+export function moduleConvertisseur(): Empreinte {
+  const L = 19.05;
+  const H = 12.7;
+  const p = [pad(1, 0, H, 1.0), pad(2, 0, 0, 1.0), pad(3, L, H, 1.0), pad(4, L, 0, 1.0)];
+  return { nom: "Module convertisseur 4 pastilles (22 × 17 mm)", pastilles: p, corps: { x0: (L - 22) / 2, y0: (H - 17) / 2, x1: (L + 22) / 2, y1: (H + 17) / 2 }, approx: true };
+}
+
+/** Convertisseur ou chargeur tout fait (petite carte), pas un circuit intégré. */
+const CONVERTISSEUR = /convertisseur|abaisseur|[ée]l[ée]vateur|step.?(up|down)|\bbuck\b|\bboost\b|\bMP1584|\bMT3608|\bLM2596|\bXL\d{4}|\bTP4056|chargeur/i;
+
 function poussoir(): Empreinte {
   const p = [pad(1, 0, 0, 1), pad(2, 6.5, 0, 1), pad(3, 0, 4.5, 1), pad(4, 6.5, 4.5, 1)];
   return { nom: "Bouton poussoir 6 × 6 mm", pastilles: p, corps: { x0: 0.25, y0: -0.75, x1: 6.25, y1: 5.25 }, approx: false };
@@ -229,6 +244,7 @@ function empreinteStandard(c: Composant): Empreinte {
       return approx(n >= 4 && n % 2 === 0 ? dip(n, 12.7) : enLigne(n, 5.08, 1.0, "Relais", 8));
     case "U":
       if (/arduino nano/i.test(t) && n === 30) return module(30, 15.24);
+      if (CONVERTISSEUR.test(t)) return n === 4 ? moduleConvertisseur() : approx(enLigne(n, PAS, 1.0, `Module convertisseur ${n} broches`, 8));
       if (/module|esp|arduino|capteur|hc-|dht|nodemcu|wemos|d1 mini/i.test(t)) {
         // carte à microcontrôleur (NodeMCU, ESP32…) : deux rangées de broches, jamais une seule rangée de 10 cm.
         // Écarts courants, à confirmer avec la pièce : ESP32 DevKit 25,4 mm, NodeMCU 22,86 mm (v3 « LoLin » : 27,94 mm).

@@ -167,7 +167,7 @@ export function deporteParDefaut(c: Composant): boolean {
 
 // Florian (12.12.2026) : interrupteurs et potentiomètres se montent par fils par défaut, sur la façade du boîtier.
 const COMMANDE = /^(interrupteur|inverseur|commutateur|potentiom[eè]tre)/i;
-const REGLAGE_CARTE = /ajustable|trimmer|multitours|dip|pour circuit imprim[ée]|CI|PCB|SMD/i;
+const REGLAGE_CARTE = /ajustable|trimmer|multitours|\bdip\b|pour circuit imprim[ée]|\bCI\b|\bPCB\b|\bSMD\b/i;
 
 /** Puissance lue dans le nom (« 1/4 W », « 0,5 W », « 2 W »), en watts. */
 function puissanceW(t: string): number | undefined {
@@ -189,10 +189,22 @@ export function poseFilsPossible(c: Composant): boolean {
   return true;
 }
 
-export function estDeporte(c: Composant): boolean {
+/**
+ * Pièce reliée par des fils : choisie « par fils », déportée par défaut, ou (avec la liste du projet) pile ou accu
+ * sans choix de pose quand une autre pile, un autre accu ou leur boîtier est déjà relié par des fils. Les accus d'un
+ * boîtier de piles sont dans le boîtier : seule sa sortie arrive sur la carte (projet du feu, 17.12.2026 : le second
+ * 18650 ajouté par Claude recevait un bornier à lui).
+ */
+export function estDeporte(c: Composant, tous?: readonly Composant[]): boolean {
   if (!poseFilsPossible(c)) return false;
-  return c.pose ? c.pose === "fils" : deporteParDefaut(c);
+  if (c.pose) return c.pose === "fils";
+  if (deporteParDefaut(c)) return true;
+  return !!tous && estPileOuBoitier(c) && tous.some((k) => k !== c && estPileOuBoitier(k) && estDeporte(k));
 }
+
+/** Pile, accu ou boîtier/support de piles (« Boîtier 2×18650 avec interrupteur »). */
+const PILE = /^(pile|accu|batterie|cellule)|\b(18650|14500|21700|LiPo|Li-ion)\b|bo[iî]tier (de |à |pour )?(\d\s*[×x]\s*)?(piles?|accus?|18650|AA)/i;
+export const estPileOuBoitier = (c: Composant): boolean => /^BT\d/.test(c.ref) || PILE.test(c.designation.replace(/\([^)]*\)/g, " "));
 
 const CONNECTEUR = /connecteur|bornier|borne à vis|barrette|header|\bjack\b|wago|embase/i;
 const estConnecteur = (c: Composant) => /^(J|X)\d/.test(c.ref) || CONNECTEUR.test(c.designation);
@@ -218,7 +230,7 @@ export interface RaccordsFils {
 
 export function raccordsFils(p: Projet): RaccordsFils {
   const base = composantsAvecBroches(p);
-  const deportes = new Set(base.filter(estDeporte).map((c) => c.ref));
+  const deportes = new Set(base.filter((c) => estDeporte(c, base)).map((c) => c.ref));
   const res: RaccordsFils = { deportes, borniers: [], connexions: [], groupes: [] };
   if (!deportes.size) return res;
   const parRef = new Map(base.map((c) => [c.ref, c]));

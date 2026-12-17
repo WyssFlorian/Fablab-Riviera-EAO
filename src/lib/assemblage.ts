@@ -408,7 +408,7 @@ export function construireInviteDepannage(p: Projet, symptome: string): string {
     `Fonctions attendues : ${p.besoins.fonctions.join(" ; ") || "non précisées"}`,
     "",
     "Pièces (repère, désignation, valeur) :",
-    ...p.composants.filter((c) => c.broches?.length).map((c) => `- ${c.ref} : ${c.designation}${c.valeur ? ` ${c.valeur}` : ""}${estDeporte(c) ? " (reliée par fils)" : ""}`),
+    ...p.composants.filter((c) => c.broches?.length).map((c) => `- ${c.ref} : ${c.designation}${c.valeur ? ` ${c.valeur}` : ""}${estDeporte(c, p.composants) ? " (reliée par fils)" : ""}`),
     "",
     "Liaisons (nets) :",
     ...p.netlist.nets.map((n) => `${n.nom} : ${n.connexions.map((x) => `${x.ref}.${x.broche}`).join(" ")}`),
