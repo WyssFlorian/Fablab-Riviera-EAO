@@ -5,7 +5,8 @@
 // Le stock appartient au projet Inventaire : l'EAO prépare les compléments, il ne modifie pas l'inventaire.
 import type { Composant, Dimensions, Projet } from "./projet.ts";
 import { STATUT_FICHE_INTROUVABLE, extraireJSON, type FicheInventaire } from "./pieces.ts";
-import { choisirEmpreinte } from "./empreintes.ts";
+import { choisirEmpreinte, empreinteKicadComposant } from "./empreintes.ts";
+import { correspondanceKicad, type EmpreinteKicad } from "./kicad.ts";
 import { familleSymbole } from "./schema.ts";
 import { COTES_FAMILLE, cotesFacade, familleFacade, lireFacade, type CotesFacade } from "./facade.ts";
 
@@ -278,6 +279,8 @@ export interface ComplementStock {
   ajout_manuel?: boolean;
   famille?: string;
   remarque?: string;
+  /** Empreinte KiCad trouvée pour la pièce (nouvelle pièce, ou fiche qui n'en a pas encore). */
+  kicad?: EmpreinteKicad;
   /** Repère corrigé sur la photo du tiroir (en % de la photo). */
   repere?: { x: number; y: number; precision: "manuel" };
   projet: string;
@@ -324,6 +327,9 @@ export function complementsStock(p: Projet, inv: FicheInventaire[], maintenant =
     // fiche retirée ou fusionnée par l'inventaire : signalée, jamais recréée (projet Inventaire, 15.12.2026)
     if (c.source === "inventaire" && c.inventaire_id && !f && inv.length && !x.statut) x.statut = STATUT_FICHE_INTROUVABLE;
     const utile = Object.keys(x).some((k) => !["inventaire_id", "nom", "projet", "saisi_le"].includes(k));
+    // empreinte KiCad (Florian, 17.12.2026) : jointe à un complément envoyé de toute façon, pour une fiche qui
+    // n'en a pas encore ; elle ne suffit pas à envoyer un complément (le projet Inventaire traite le stock existant)
+    if (utile && !f?.kicad && x.statut !== STATUT_FICHE_INTROUVABLE) x.kicad = empreinteKicadComposant(c);
     const cle = x.inventaire_id ?? `${x.nom}|${x.reference ?? ""}`;
     if (utile && !vus.has(cle)) {
       vus.add(cle);
@@ -362,6 +368,7 @@ export function appliquerComplements(inv: FicheInventaire[], cs: ComplementStock
       f.quantite = x.quantite;
       f.statut = "complété dans l'EAO (à valider)";
     }
+    if (x.kicad && !f.kicad) f.kicad = structuredClone(x.kicad);
     if (x.repere) f.repere = { ...x.repere };
     if (x.introuvable) f.statut = "introuvable à cet emplacement (signalé)";
     if (x.emplacement && !x.introuvable && !x.repere) {
@@ -428,6 +435,7 @@ export function ajoutManuel(s: SaisieAjoutManuel, projet: string, maintenant = n
   const std = boitierStandard([s.boitier, nom, valeur, reference].filter(Boolean).join(" "));
   const boitier = net(s.boitier, 40) ?? std?.nom;
   if (boitier) x.boitier = boitier;
+  x.kicad = correspondanceKicad([boitier, nom, valeur, reference].filter(Boolean).join(" "), famille);
   const d = lireDimensions(s.dimensions);
   if (d) {
     x.dimensions = d;

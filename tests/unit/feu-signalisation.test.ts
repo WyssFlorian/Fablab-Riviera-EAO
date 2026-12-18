@@ -18,7 +18,7 @@ test("mini convertisseur abaisseur : empreinte de module à 4 pastilles, pas un 
   assert.ok(e.approx, "cotes supposées : à vérifier");
   assert.ok(e.corps.x1 - e.corps.x0 > 15 && e.corps.y1 - e.corps.y0 > 10);
   // un vrai circuit intégré à 4 broches paires reste un DIP
-  assert.equal(choisirEmpreinte(comp("U4", "Optocoupleur PC817", 4)).nom, "DIP-4");
+  assert.match(choisirEmpreinte(comp("U4", "Optocoupleur PC817", 4)).nom, /DIP-4/);
 });
 
 function feu(): Projet {

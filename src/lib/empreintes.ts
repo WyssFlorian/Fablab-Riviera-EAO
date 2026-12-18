@@ -3,6 +3,8 @@
 // Les cotes viennent des boîtiers standard ; celles marquées « approx » sont à confirmer avec la pièce en main.
 import type { Composant, Dimensions, Montage } from "./projet.ts";
 import { familleSymbole } from "./schema.ts";
+import { correspondanceKicad, empreinteBrute, nomCourtKicad, type EmpreinteKicad } from "./kicad.ts";
+import { nomPourN } from "./kicad-regles.ts";
 
 export interface Pastille {
   /** Numéro de la pastille dans l'empreinte, de 1 à n. */
@@ -132,9 +134,62 @@ const BORNIER_5MM = /pas (de )?5([,.]0)? ?mm|\b5([,.]0)? ?mm|secteur|230 ?V/i;
 export function choisirEmpreinte(c: Composant): Empreinte {
   const m = c.montage ? empreinteDepuisMontage(c.montage, c.designation, c.dimensions) : undefined;
   if (m) return m;
-  const e = empreinteStandard(c);
-  return c.dimensions ? ajusterAuxDimensions(e, c.dimensions) : e;
+  const base = empreinteStandard(c);
+  const e = c.dimensions ? ajusterAuxDimensions(base, c.dimensions) : base;
+  // Empreinte KiCad (Florian, 17.12.2026) : prise quand elle est sûre, ou pour une carte module (Wemos…) quand
+  // celle de la page n'est qu'une supposition (elle reste alors « à vérifier »). Jamais un CMS ni un nombre de
+  // pastilles différent.
+  const k = empreinteKicadComposant(c);
+  if (k.empreinte && (k.confiance === "sure" || (e.approx && k.empreinte.startsWith("Module:")))) {
+    const kc = empreinteDepuisKicad(k.empreinte, c.broches?.length, c.dimensions);
+    if (kc) return { ...kc, approx: k.confiance !== "sure" };
+  }
+  return e;
 }
+
+/**
+ * Empreinte KiCad d'une pièce du projet : celle de sa fiche (nombre de broches appliqué à une barrette ou un
+ * support), sinon celle que la correspondance trouve d'après sa désignation, sa valeur, sa référence et son boîtier.
+ */
+export function empreinteKicadComposant(c: Composant): EmpreinteKicad {
+  const n = c.broches?.length || undefined;
+  const texte = [c.designation, c.valeur, c.reference, c.empreinte].filter(Boolean).join(" ");
+  if (c.kicad?.empreinte?.includes("{n")) {
+    const nom = n ? nomPourN(c.kicad.empreinte, n) : undefined;
+    return nom ? { ...c.kicad, empreinte: nom } : c.kicad;
+  }
+  if (c.kicad) return c.kicad;
+  // boîtier indiqué directement par son nom KiCad (« Package_DIP:DIP-8_W7.62mm ») : à vérifier
+  if (c.empreinte && empreinteBrute(c.empreinte)) return { empreinte: c.empreinte, confiance: "a_verifier", raison: "empreinte KiCad indiquée dans le projet" };
+  return correspondanceKicad(texte, undefined, n);
+}
+
+/**
+ * Empreinte de la page tirée d'une empreinte KiCad extraite : pastilles aux positions de KiCad (origine = broche 1),
+ * perçages de KiCad, diamètres réduits comme ailleurs pour la gravure. Le corps vient des dimensions de la pièce,
+ * sinon du contour KiCad (calque F.Fab). Rien si l'empreinte manque, est en CMS ou n'a pas `n` pastilles.
+ */
+export function empreinteDepuisKicad(nom: string, n?: number, d?: Dimensions): Empreinte | undefined {
+  const b = empreinteBrute(nom);
+  if (!b || b.cms || !b.pastilles.length) return undefined;
+  if (n && b.pastilles.length !== n) return undefined;
+  const p1 = b.pastilles.find((p) => p.n === "1") ?? b.pastilles[0]!;
+  const numeros = b.pastilles.every((p) => /^\d+$/.test(p.n)) && new Set(b.pastilles.map((p) => p.n)).size === b.pastilles.length;
+  const brutes = b.pastilles.map((p, i) => pad(numeros ? Number(p.n) : i + 1, r3(p.x - p1.x), r3(p.y - p1.y), p.percage || 0.8));
+  const pastilles = brutes.map((q) => {
+    const proche = Math.min(...brutes.filter((r) => r !== q).map((r) => Math.hypot(r.x - q.x, r.y - q.y)), Infinity);
+    return { ...q, diametre: Math.min(q.diametre, Math.max(q.percage + 0.4, proche - 0.5)) };
+  });
+  let corps = encadrer(pastilles, 1.2);
+  if (d?.longueur_mm && d.largeur_mm) corps = corpsCentre(pastilles, d.longueur_mm, d.largeur_mm);
+  else if (b.contour) {
+    const [x0, y0, x1, y1] = b.contour;
+    corps = { x0: r3(x0 - p1.x), y0: r3(y0 - p1.y), x1: r3(x1 - p1.x), y1: r3(y1 - p1.y) };
+  }
+  return { nom: `KiCad ${nomCourtKicad(nom)}`, pastilles, corps, approx: false };
+}
+
+const r3 = (v: number) => Math.round(v * 1000) / 1000 + 0;
 
 /**
  * Empreinte tirée des points de montage relevés dans l'inventaire : une pastille par broche, aux positions de la

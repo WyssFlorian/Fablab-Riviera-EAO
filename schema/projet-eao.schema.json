@@ -100,6 +100,7 @@
           "dimensions": { "$ref": "#/definitions/dimensions" },
           "montage": { "$ref": "#/definitions/montage" },
           "facade": { "$ref": "#/definitions/facade" },
+          "kicad": { "$ref": "#/definitions/kicad" },
           "commande": {
             "description": "Pièce commandée : le lien reste dans le projet et la file privée, jamais dans l'inventaire public.",
             "type": "object",
@@ -446,6 +447,32 @@
     }
   },
   "definitions": {
+    "kicad": {
+      "description": "Empreinte de la bibliothèque officielle KiCad : nom, confiance (sure, a_verifier, sans_objet), raison, cotes en mm.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["confiance"],
+      "properties": {
+        "empreinte": { "type": "string", "maxLength": 120, "pattern": "^[\\w.,+-]+:[\\w.,+{}:-]+$" },
+        "bibliotheque": { "type": "string", "maxLength": 20 },
+        "confiance": { "enum": ["sure", "a_verifier", "sans_objet"] },
+        "raison": { "type": "string", "maxLength": 300 },
+        "cotes": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "pastilles": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "pas_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "entraxe_rangees_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "percage_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "pastille_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "longueur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 500 },
+            "cms": { "type": "boolean" }
+          }
+        }
+      }
+    },
     "dimensions": {
       "description": "Dimensions en mm : corps hors broches, pas des broches, écart entre rangées, perçage.",
       "type": "object",

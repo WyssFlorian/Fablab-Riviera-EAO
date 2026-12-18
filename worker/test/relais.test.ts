@@ -307,3 +307,15 @@ test("compléments : cotes de façade contrôlées (nombres en mm, filetage cour
   const j = (await (await relais.fetch(compl("GET", "/complements", undefined, { "x-code-membre": "abc123" }), e)).json()) as { depots: { complements: Record<string, unknown>[] }[] };
   assert.deepEqual(j.depots[0]!.complements[0]!.facade, { decoupe_diametre_mm: 7.4, profondeur_mm: 19, filetage: "M7 × 0,75" });
 });
+
+test("compléments : empreinte KiCad gardée seulement dans sa forme connue", async () => {
+  const { lireComplement } = await import("../src/index.ts");
+  const kicad = { empreinte: "Package_TO_SOT_THT:TO-92_Inline_Wide", bibliotheque: "KiCad 10.0.8", confiance: "sure", cotes: { pastilles: 3, pas_mm: 2.54, percage_mm: 0.8 } };
+  const ok = lireComplement({ nom: "Transistor BC547", kicad, projet: "Veilleuse", saisi_le: "2026-12-18" });
+  assert.deepEqual((ok as Record<string, unknown>).kicad, kicad);
+  const gabarit = lireComplement({ nom: "Barrette", kicad: { empreinte: "Connector_PinHeader_2.54mm:PinHeader_1x{n:02}_P2.54mm_Vertical", confiance: "sure" } });
+  assert.equal(typeof gabarit, "object");
+  assert.equal(typeof lireComplement({ nom: "X", kicad: { confiance: "peut-être" } }), "string");
+  assert.equal(typeof lireComplement({ nom: "X", kicad: { confiance: "sure", empreinte: "https://exemple.ch/x" } }), "string");
+  assert.equal(typeof lireComplement({ nom: "X", kicad: { confiance: "sure", cotes: { prix: 3 } } }), "string");
+});

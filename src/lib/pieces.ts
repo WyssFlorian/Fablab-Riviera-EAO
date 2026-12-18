@@ -3,6 +3,7 @@
 import { type Composant, type Dimensions, type Montage, type Projet } from "./projet.ts";
 import { concerneSecteur } from "./pre-etude.ts";
 import { lireFacade, type CotesFacade } from "./facade.ts";
+import { lireKicad, type EmpreinteKicad } from "./kicad.ts";
 
 /** Une fiche de l'inventaire, réduite aux champs utiles (pas de prix ni de lien d'achat). */
 export interface FicheInventaire {
@@ -30,6 +31,8 @@ export interface FicheInventaire {
   libre_service?: true;
   /** Petite image de repère (bagues, code, boîtier), dessinée par `npm run vignettes` : la fiche technique fait foi. */
   vignette?: VignettePublique;
+  /** Empreinte de la bibliothèque officielle KiCad (nom, confiance, cotes), ajoutée par `npm run empreintes-kicad`. */
+  kicad?: EmpreinteKicad;
 }
 
 export interface VignettePublique {
@@ -197,6 +200,8 @@ function reprendreMontage(c: Composant, f: FicheInventaire): void {
   if (f.montage) c.montage = structuredClone(f.montage);
   else delete c.montage;
   if (f.dimensions && !c.dimensions) c.dimensions = { ...f.dimensions };
+  if (f.kicad) c.kicad = structuredClone(f.kicad);
+  else delete c.kicad;
 }
 
 /**
@@ -270,6 +275,8 @@ export function reduireInventaire(
     if (facade) fiche.facade = facade;
     const vignette = lireVignette(o.vignette);
     if (vignette) fiche.vignette = vignette;
+    const kicad = lireKicad(o.kicad);
+    if (kicad) fiche.kicad = kicad;
     if (o.libre_service === true) fiche.libre_service = true;
     composants.push(fiche);
   }

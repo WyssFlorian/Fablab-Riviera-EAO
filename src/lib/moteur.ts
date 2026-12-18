@@ -1,6 +1,8 @@
 // Client du moteur robuste (Python sur le PC de l'atelier, joint par le relais puis Cloudflare Tunnel).
 // La page ne dépend jamais de lui : si le moteur ne répond pas, on garde le calcul du navigateur.
-import type { Projet } from "./projet.ts";
+import type { Composant, Projet } from "./projet.ts";
+import { empreinteKicadComposant } from "./empreintes.ts";
+import { VERSION_BIBLIOTHEQUE } from "./kicad-bibliotheque.ts";
 import { toutesPastilles, netsSecteur } from "./carte.ts";
 import { adresseRelais, ErreurRelais } from "./relais.ts";
 import type { PointDRC } from "./drc.ts";
@@ -117,5 +119,18 @@ export interface ReponseSchemaKiCad {
 
 /** Schéma KiCad (.kicad_sch, symboles officiels) et contrôle électrique de KiCad. */
 export function schemaRobuste(p: Projet, codeMembre: string | null, base?: string): Promise<ReponseSchemaKiCad> {
-  return appeler("schema", { projet: p }, codeMembre, base);
+  return appeler("schema", { projet: avecEmpreintesKicad(p) }, codeMembre, base);
+}
+
+/**
+ * Projet envoyé au PC de l'atelier : chaque pièce dont l'empreinte KiCad est sûre et présente dans la version de
+ * KiCad installée porte « empreinte_kicad » (lu par moteur/eao_moteur/kicad.py pour le fichier KiCad).
+ */
+export function avecEmpreintesKicad(p: Projet): Projet {
+  const copie = structuredClone(p);
+  for (const c of copie.composants as (Composant & { empreinte_kicad?: string })[]) {
+    const k = empreinteKicadComposant(c);
+    if (k.confiance === "sure" && k.empreinte && !k.empreinte.includes("{n") && k.bibliotheque === `KiCad ${VERSION_BIBLIOTHEQUE}`) c.empreinte_kicad = k.empreinte;
+  }
+  return copie;
 }
