@@ -1,5 +1,5 @@
 {
- "date": "2026-12-17",
+ "date": "2026-12-18",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -724,26 +724,36 @@
   },
   {
    "id": "nl-129-coffret-leds-3-et-5-mm-5-coule",
-   "nom": "Coffret LEDs 3 et 5 mm 5 couleurs (300 pièces)",
+   "nom": "Coffret LEDs 3 et 5 mm 5 couleurs",
    "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C2 (2) (« Assortiment de LEDs 3 et 5 mm (rouge, vert, bleu, jaune, blanc) »)",
+   "tiroir": "T1",
+   "emplacement": "R3-C2",
    "quantite": "300 commandés",
-   "statut": "commandé, peut-être en tiroir",
-   "prix_estimatif_chf": 3.55
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 3.55,
+   "repere": {
+    "x": 29.9,
+    "y": 69.1,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-130-regulateurs-ams1117-5-0-lot-de",
-   "nom": "Régulateurs AMS1117-5.0 (lot de 50)",
+   "nom": "Régulateurs AMS1117-5.0",
    "valeur": "5.0 V",
    "famille": "Semi-conducteurs",
-   "tiroir": "NL",
+   "tiroir": "T1",
    "emplacement": "à localiser",
-   "quantite": "50 commandés",
-   "statut": "commandé (non vérifié en tiroir)",
+   "quantite": "50",
+   "statut": "vérifié sur place",
    "reference": "AMS1117",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=AMS1117",
-   "prix_estimatif_chf": 0.85
+   "prix_estimatif_chf": 0.85,
+   "repere": {
+    "x": 74.3,
+    "y": 44.4,
+    "precision": "manuel"
+   }
   },
   {
    "id": "nl-131-funduino-nano-3-0-atmega328",
@@ -7693,10 +7703,10 @@
    "nom": "Cosse à souder PCB (languette) 4,8 mm",
    "valeur": "Languette 4,8 mm",
    "famille": "Connecteurs",
-   "tiroir": "NL",
+   "tiroir": "T5",
    "emplacement": "à localiser",
-   "quantite": "100 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
+   "quantite": "100",
+   "statut": "vérifié sur place",
    "dimensions": {
     "longueur_mm": 13,
     "largeur_mm": 5
@@ -7721,15 +7731,19 @@
    "nom": "Embase d'alimentation DC-005 5,5 × 2,1 mm (coudée, PCB)",
    "valeur": "Jack DC 5,5 × 2,1 mm, coudé 90°",
    "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
+   "tiroir": "T3",
+   "quantite": "10",
+   "statut": "vérifié sur place",
    "reference": "DC-005",
    "dimensions": {
     "longueur_mm": 14.2,
     "largeur_mm": 9,
     "hauteur_mm": 11
+   },
+   "repere": {
+    "x": 48.3,
+    "y": 25,
+    "precision": "manuel"
    }
   },
   {
@@ -7737,15 +7751,19 @@
    "nom": "Prise jack 3,5 mm femelle stéréo PJ-322 (PCB)",
    "valeur": "Jack 3,5 mm stéréo, 5 broches",
    "famille": "Connecteurs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "50 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
+   "tiroir": "T3",
+   "quantite": "50",
+   "statut": "vérifié sur place",
    "reference": "PJ-322",
    "dimensions": {
     "longueur_mm": 12.5,
     "largeur_mm": 7,
     "hauteur_mm": 6
+   },
+   "repere": {
+    "x": 74.6,
+    "y": 24.9,
+    "precision": "manuel"
    }
   },
   {
@@ -7753,15 +7771,19 @@
    "nom": "Module joystick 2 axes KY-023 / HW-504 (type PS2)",
    "valeur": "3,3–5 V, 2 axes analogiques + bouton",
    "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "à localiser",
-   "quantite": "5 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
+   "tiroir": "P2",
+   "quantite": "5",
+   "statut": "vérifié sur place",
    "reference": "KY-023",
    "dimensions": {
     "longueur_mm": 35,
     "largeur_mm": 32,
     "pas_mm": 2.54
+   },
+   "repere": {
+    "x": 68.4,
+    "y": 56.2,
+    "precision": "manuel"
    }
   },
   {
