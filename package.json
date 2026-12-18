@@ -15,7 +15,9 @@
     "inventaire": "node scripts/reduire-inventaire.mjs",
     "complements": "node scripts/lire-complements.mjs",
     "exemples": "node scripts/exemples.ts",
-    "vignettes": "node scripts/vignettes-inventaire.ts"
+    "vignettes": "node scripts/vignettes-inventaire.ts",
+    "empreintes-kicad": "node scripts/kicad-inventaire.ts",
+    "kicad-extraire": "node scripts/kicad-extraire.ts"
   },
   "dependencies": {
     "ajv": "8.20.0"

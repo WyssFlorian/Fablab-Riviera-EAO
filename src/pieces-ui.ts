@@ -54,6 +54,8 @@ import { appliquerCombinaison, combinaisons, formaterValeur, genreDe, lireValeur
 import { ecrireCombiner, lireCombiner } from "./lib/preferences.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { vignette } from "./lib/vignettes.ts";
+import { empreinteKicadComposant } from "./lib/empreintes.ts";
+import { nomCourtKicad } from "./lib/kicad.ts";
 import { raccordsFils } from "./lib/carte.ts";
 import { ficheBornier } from "./lib/assemblage.ts";
 import { brancherRetrait, panneauRetrait } from "./retrait-ui.ts";
@@ -367,6 +369,13 @@ export class Pieces {
       const auto = dimensionsAuto(c, f);
       const dims = auto?.dimensions;
       const cotes = dims?.longueur_mm && dims.largeur_mm ? `<span class="note">${dims.longueur_mm} × ${dims.largeur_mm}${dims.hauteur_mm ? ` × ${dims.hauteur_mm}` : ""} mm${auto?.standard ? ` (${echapper(auto.boitier ?? "")} standard)` : ""}</span>` : "";
+      // empreinte KiCad (Florian, 17.12.2026) : visible en mode confirmé
+      const k = empreinteKicadComposant(c);
+      const kicad = k.empreinte
+        ? `<span class="note avance kicad" title="${echapper([k.bibliotheque, k.raison].filter(Boolean).join(" : "))}">Empreinte KiCad : ${echapper(nomCourtKicad(k.empreinte))}${k.confiance === "sure" ? "" : " (à vérifier)"}</span>`
+        : k.confiance === "a_verifier"
+          ? `<span class="note avance kicad" title="${echapper(k.raison ?? "")}">Empreinte KiCad : à vérifier</span>`
+          : "";
       // « Compléter » : saisir ce qui manque sans changer le statut ; la commande se coche dans la fenêtre
       const boutonCompleter =
         c.source === "inventaire" && !manques.length && !c.commande
@@ -377,7 +386,7 @@ export class Pieces {
       const note = ns ? `<span class="note note-stock">${echapper(ns.charAt(0).toUpperCase() + ns.slice(1))}</span>` : "";
       const image = vig ? `<span class="vignette" role="img" aria-label="${echapper(vig.texte)}" title="${echapper(vig.texte)}">${vig.svg}</span>` : "";
       const legende = vig ? `<span class="note code-piece">${echapper(vig.texte)}</span>` : "";
-      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${note}${cotes}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
+      return `<li${g.length > 1 ? ` class="groupe"` : ""}><span class="ref">${echapper(nomRefs)}</span>${image}<div class="fiche"><b>${echapper(c.designation)}</b>${c.valeur ? ` <span class="valeur">${echapper(c.valeur)}</span>` : ""} × ${quantite}<span class="ou">${c.commande ? commande : ou}</span>${legende}${note}${cotes}${kicad}${aCompleter}${c.source === "inventaire" ? this.avert(f) : ""}</div>
         <span class="actions-piece">${c.source === "inventaire" ? this.boutonPhoto(f) : ""}${boutonCompleter}<button class="btn discret" type="button" data-remplacer="${echapper(c.ref)}" aria-label="Remplacer ${echapper(nomRefs)}">Remplacer</button><button class="btn discret" type="button" data-retirer="${echapper(refs.join(","))}" aria-label="Retirer ${echapper(nomRefs)}">Retirer</button></span></li>`;
     });
     // borniers ajoutés par l'étape 4 pour les pièces « par fils » (Florian, 11.12.2026)

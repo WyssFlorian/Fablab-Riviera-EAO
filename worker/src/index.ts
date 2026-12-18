@@ -198,6 +198,7 @@ const CLES_FACADE = [
   "decoupe_diametre_mm", "decoupe_largeur_mm", "decoupe_hauteur_mm", "axe_diametre_mm", "axe_longueur_mm", "ecrou_mm", "panneau_max_mm",
   "hauteur_carte_mm", "profondeur_mm", "module_largeur_mm", "module_hauteur_mm", "fixation_entraxe_x_mm", "fixation_entraxe_y_mm", "fixation_trou_mm",
 ];
+const CLES_COTES_KICAD = ["pastilles", "pas_mm", "entraxe_rangees_mm", "percage_mm", "pastille_mm", "longueur_mm", "largeur_mm"];
 const CHAMPS_TEXTE: Record<string, number> = {
   inventaire_id: 60, nom: 200, valeur: 60, reference: 80, quantite: 60, emplacement: 60, statut: 80, projet: 120, saisi_le: 10,
   famille: 60, boitier: 40, remarque: 300, tiroir: 20,
@@ -267,6 +268,36 @@ export function lireComplement(brut: unknown): Record<string, unknown> | string 
       else return "Cotes de façade invalides.";
     }
     if (Object.keys(propres).length) x.facade = propres;
+  }
+  if (o.kicad !== undefined) {
+    // empreinte de la bibliothèque officielle KiCad (src/lib/kicad.ts) : nom, confiance, raison, cotes en mm
+    const k = o.kicad as Record<string, unknown>;
+    if (!k || typeof k !== "object" || Array.isArray(k) || !["sure", "a_verifier", "sans_objet"].includes(k.confiance as string)) return "Empreinte KiCad invalide.";
+    const propre: Record<string, unknown> = { confiance: k.confiance };
+    if (k.empreinte !== undefined) {
+      if (typeof k.empreinte !== "string" || k.empreinte.length > 120 || !/^[\w.,+-]+:[\w.,+{}:-]+$/.test(k.empreinte)) return "Empreinte KiCad invalide.";
+      propre.empreinte = k.empreinte;
+    }
+    if (k.bibliotheque !== undefined) {
+      if (typeof k.bibliotheque !== "string" || !/^KiCad \d+(\.\d+){0,2}$/.test(k.bibliotheque)) return "Empreinte KiCad invalide.";
+      propre.bibliotheque = k.bibliotheque;
+    }
+    if (k.raison !== undefined) {
+      if (typeof k.raison !== "string" || k.raison.length > 300 || /https?:/.test(k.raison)) return "Empreinte KiCad invalide.";
+      propre.raison = k.raison;
+    }
+    if (k.cotes !== undefined) {
+      const c = k.cotes as Record<string, unknown>;
+      if (!c || typeof c !== "object" || Array.isArray(c)) return "Empreinte KiCad invalide.";
+      const cotes: Record<string, number | boolean> = {};
+      for (const [cle, v] of Object.entries(c)) {
+        if (cle === "cms" && v === true) cotes.cms = true;
+        else if (CLES_COTES_KICAD.includes(cle) && typeof v === "number" && v > 0 && v < 500) cotes[cle] = v;
+        else return "Empreinte KiCad invalide.";
+      }
+      propre.cotes = cotes;
+    }
+    x.kicad = propre;
   }
   return x;
 }

@@ -16,7 +16,7 @@
 
 ## Ce que contient la copie publique
 
-nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) points de montage (`montage`, ci-dessous) et vignette (`vignette` : `svg` de 72 × 32 sans script ni lien, `texte`, `code` facultatif ; dessin de repère produit par `npm run vignettes`, la fiche technique fait foi).
+nom, valeur, famille, tiroir, case (`emplacement`), quantité, statut, référence, fiche technique (https), prix estimatif en CHF, repère sur la photo du tiroir (`repere` : `x` et `y` en % de la photo, `precision` « case », « zone » ou « manuel »), dimensions (`dimensions`, en mm) points de montage (`montage`, ci-dessous), empreinte KiCad (`kicad`, ci-dessous) et vignette (`vignette` : `svg` de 72 × 32 sans script ni lien, `texte`, `code` facultatif ; dessin de repère produit par `npm run vignettes`, la fiche technique fait foi).
 
 ### Points de montage (`montage`)
 
@@ -36,6 +36,24 @@ Position des broches (points de raccordement électriques) et des trous de fixat
 - Les points de montage encore incertains restent dans la source privée (`montage_a_verifier: true`) et ne sont pas publiés.
 
 Le script ne recopie que ces clés ; le test refuse tout autre champ. Une pièce prise dans l'inventaire garde ses points de montage (et ses dimensions) dans le projet, et l'empreinte de la carte les suit.
+
+### Empreinte KiCad (`kicad`)
+
+Empreinte de la bibliothèque officielle KiCad, produite par `npm run empreintes-kicad -- <inventaire.json> <sortie.json>` (règles dans `src/lib/kicad-regles.ts`) :
+
+```json
+"kicad": {
+  "empreinte": "Package_TO_SOT_THT:TO-92_Inline_Wide",
+  "bibliotheque": "KiCad 10.0.8",
+  "confiance": "sure",
+  "cotes": { "pastilles": 3, "pas_mm": 2.54, "percage_mm": 0.8, "pastille_mm": 1.5, "longueur_mm": 4.58, "largeur_mm": 4.23 }
+}
+```
+
+- `confiance` : `sure` (le boîtier découle de la référence), `a_verifier` (choix probable, ou aucune empreinte sûre : alors sans `empreinte`, avec une `raison`), `sans_objet` (pièce qui ne se soude pas sur la carte).
+- Barrettes, supports et borniers : `{n:02}` ou `{n}` dans le nom = nombre de broches choisi dans le projet.
+- Le fichier de sortie propose aussi `montage_propose` (empreinte sûre, fiche sans `montage`) et liste les `ecarts` avec un `montage` existant : à valider avant de les recopier.
+- Licence des cotes : bibliothèque KiCad, CC BY-SA 4.0 (voir `LICENCE.md`).
 
 Pour chaque tiroir : identifiant, libellé, photo (`photos/tiroir-….jpg`) et avertissement éventuel.
 

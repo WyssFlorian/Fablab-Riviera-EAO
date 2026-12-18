@@ -3,6 +3,7 @@
 import Ajv, { type ErrorObject } from "ajv";
 import schema from "../../schema/projet-eao.schema.json" with { type: "json" };
 import type { CotesFacade } from "./facade.ts";
+import type { EmpreinteKicad } from "./kicad.ts";
 
 export const FORMAT = "fablab-riviera-eao";
 export const VERSION_FORMAT = "0.1.0";
@@ -40,6 +41,8 @@ export interface Composant {
   montage?: Montage;
   /** Cotes de façade (pièce qui sort du boîtier) : saisies par le membre ou lues par Claude dans la fiche technique. */
   facade?: CotesFacade;
+  /** Empreinte de la bibliothèque officielle KiCad (reprise de la fiche, ou trouvée à l'ajout de la pièce). */
+  kicad?: EmpreinteKicad;
   /** Pièce commandée : lien de la commande (privé), quantité, statut. */
   commande?: { lien?: string; quantite_commandee: number; statut: string };
   /** Compléments saisis pour une pièce du stock. */
