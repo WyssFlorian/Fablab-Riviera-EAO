@@ -15,6 +15,12 @@ import {
   encombrement,
   ESQUISSE_OK,
   FACES,
+  nomFace,
+  estDebout,
+  appliquerConsignes,
+  consignesBoitier,
+  contourAjout,
+  ajoutDansFace,
   fichierBoitier,
   geometrie,
   initialiserBoitier,
@@ -62,7 +68,8 @@ import { enregistrerFichier } from "./lib/telechargement.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
-import { appliquerReponseBoitier, construireInviteBoitier, lireReponseBoitier } from "./lib/boitier-ia.ts";
+import { appliquerReponseBoitier, consignesNonTenues, construireInviteBoitier, lireReponseBoitier, resumeForme } from "./lib/boitier-ia.ts";
+import type { Maillage } from "./lib/maillage.ts";
 import { listeAVerifier } from "./a-verifier-ui.ts";
 import { lienCompleter } from "./lib/a-verifier.ts";
 
@@ -97,6 +104,9 @@ export class BoitierUI {
   private aimant = true;
   private garderAffichage = false;
   private dialogueBoitier: DialogueIA | null = null;
+  private dialogueForme: DialogueIA | null = null;
+  /** Type du message de la forme (succès, ou avertissement quand la page ne sait pas faire seule). */
+  private typeMsgForme: "succes" | "avertissement" = "succes";
 
   constructor(
     private readonly racine: HTMLElement,
@@ -200,6 +210,34 @@ export class BoitierUI {
     });
     dialogue.rendre();
     this.dialogueBoitier = dialogue;
+    // forme décrite par le membre : générée par Claude (Florian, 19.12.2026), pas seulement reconnue par mots-clés
+    const zoneForme = this.racine.querySelector<HTMLElement>('[data-r="dialogue-forme"]');
+    this.dialogueForme = null;
+    if (zoneForme) {
+      const df = new DialogueIA(zoneForme, this.lien.etatIA, {
+        tache: "boitier",
+        titre: "Générer la forme avec Claude",
+        intro: "Claude lit ta description et sculpte le boîtier : debout ou à plat, taille, visières, anneaux, pied, et place chaque pièce selon tes consignes. La page recalcule le boîtier et vérifie tes consignes.",
+        invite: () => construireInviteBoitier(this.lien.projet()!, "forme"),
+        avant: () => (this.lien.projet()?.boitier?.forme_demandee?.trim() ? null : "Décris d'abord la forme voulue ci-dessus."),
+        traiter: (texte) => {
+          const projet = this.lien.projet()!;
+          const r = lireReponseBoitier(texte, projet);
+          if (!r.ok || !r.boitier) throw new Error(r.erreurs.join(" "));
+          r.boitier.forme = "particuliere";
+          r.boitier.forme_demandee ??= projet.boitier?.forme_demandee;
+          appliquerReponseBoitier(projet, r.boitier);
+          const manque = consignesNonTenues(projet);
+          this.typeMsgForme = manque.length ? "avertissement" : "succes";
+          this.msgForme = `Forme générée par Claude. ${resumeForme(projet)}${manque.length ? ` Consigne${manque.length > 1 ? "s" : ""} pas respectée${manque.length > 1 ? "s" : ""} : ${manque.join(" ; ")}. Corrige dans l'esquisse ou redemande à Claude.` : consignesBoitier(projet).length ? " Toutes tes consignes de placement sont respectées." : ""}`;
+          this.modifie();
+          this.rendre();
+          return { explication: r.explication, message: this.msgForme };
+        },
+      });
+      df.rendre();
+      this.dialogueForme = df;
+    }
     brancherInstructions(this.racine, p, "boitier", { modifie: () => { this.modifie(); this.dialogueBoitier?.majInvite(); }, lancer: () => this.dialogueBoitier?.lancer() });
   }
 
@@ -219,7 +257,7 @@ export class BoitierUI {
           <label class="champ"><span>Référence du boîtier</span><input type="text" data-commerce="reference" value="${echapper(b.commerce?.reference ?? "")}" maxlength="120" /></label>
           <label class="champ"><span>Lien de l'article</span><input type="url" data-commerce="lien" value="${echapper(b.commerce?.lien ?? "")}" placeholder="https://" /></label>
         </div>
-        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}${o.sortie ? ` (${SORTIES.find((x) => x.id === o.sortie)!.nom.toLowerCase()})` : ""}, ${FACES.find((f) => f.id === o.face)!.nom.toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
+        ${ouv.length ? `<h4>Ouvertures à percer</h4><ul class="liste-simple">${ouv.map((o) => `<li>${echapper(o.nom)} : ${o.forme === "rond" ? `trou Ø ${n1(o.largeur_mm)} mm` : o.forme === "grille" ? `grille de trous Ø 2 mm sur ${n1(o.largeur_mm)} mm` : `découpe ${n1(o.largeur_mm)} × ${n1(o.hauteur_mm)} mm`}${o.sortie ? ` (${SORTIES.find((x) => x.id === o.sortie)!.nom.toLowerCase()})` : ""}, ${nomFace(b, o.face).toLowerCase()}</li>`).join("")}</ul><p class="note">Cotes courantes, à vérifier au pied à coulisse sur tes pièces avant de percer.</p>` : ""}
       </div>`;
   }
 
@@ -255,8 +293,10 @@ export class BoitierUI {
         </div>
         ${b.forme === "particuliere" ? `<label class="champ large"><span>Décris la forme voulue (pupitre incliné, galet, forme d'un objet…)</span><textarea rows="3" data-r="forme-demandee" maxlength="1000">${echapper(b.forme_demandee ?? "")}</textarea></label>
         <div class="ligne"><button class="btn discret" type="button" data-r="actualiser-forme">Actualiser ma demande</button></div>
-        ${this.msgForme ? `<div class="message succes" data-r="msg-forme" aria-live="polite">${echapper(this.msgForme)}</div>` : ""}
-        ${this.choixModele(p, b)}` : ""}
+        ${this.msgForme ? `<div class="message ${this.typeMsgForme}" data-r="msg-forme" aria-live="polite">${echapper(this.msgForme)}</div>` : ""}
+        ${this.choixModele(p, b)}
+        ${this.listeAjouts(b)}
+        <div class="dialogue-forme" data-r="dialogue-forme"></div>` : ""}
         <div class="ligne matiere-boitier">
           <label class="champ court avance"><span>Matière</span><select data-r="materiau">${MATIERES.map((m) => `<option value="${m}" ${m === b.materiau ? "selected" : ""}>${m}${m === conseil.matiere ? " (conseillé)" : ""}</option>`).join("")}</select></label>
           <p class="note">Conseil : ${conseil.matiere}, ${echapper(conseil.raison)}.${b.materiau && b.materiau !== conseil.matiere ? ` Tu as choisi ${echapper(b.materiau)}.` : ""}</p>
@@ -281,7 +321,7 @@ export class BoitierUI {
     const k = cotes(p);
     const alertes = alertesBoitier(p);
     const ouv = b.ouvertures ?? [];
-    const faces = FACES.filter((f) => f.id !== "dessous" || ouv.some((o) => o.face === "dessous"));
+    const faces = FACES.filter((f) => f.id !== "dessous" || ouv.some((o) => o.face === "dessous") || (b.ajouts ?? []).some((a) => a.face === "dessous"));
     const verifs = ouverturesAVerifier(p);
     const aVerifier = new Set(verifs.map((x) => x.index));
     return `
@@ -290,7 +330,7 @@ export class BoitierUI {
         <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.zHaut)} mm</b>${k.socle ? `, sur un socle incliné à ${k.socle.angle}°` : ""} (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>
         <p class="note">Fais glisser une ouverture avec la souris ou le doigt<span class="avance">, ou change ses cotes dans le tableau (centre de l'ouverture, mm, face vue de l'extérieur depuis son coin bas gauche)</span>. Pointillés : la carte ; ronds gris : les vis du couvercle ; zone hachurée : interdite.</p>
         ${this.outilsEsquisse(ouv)}
-        <div class="faces-boitier">${faces.map((f) => this.dessinFace(p, k, b, f.id, f.nom)).join("")}</div>
+        <div class="faces-boitier">${faces.map((f) => this.dessinFace(p, k, b, f.id, nomFace(b, f.id))).join("")}</div>
         <div class="defile-tableau avance"><table class="sortie ouvertures-boitier">
           <thead><tr><th>Ouverture</th><th>Face</th><th>Forme</th><th>Sortie de câble</th><th>Câble Ø</th><th>Largeur</th><th>Hauteur</th><th>X</th><th>Y</th><th></th></tr></thead>
           <tbody>${ouv.map((o, i) => this.ligneOuverture(o, i, aVerifier.has(i))).join("")}</tbody>
@@ -342,7 +382,7 @@ export class BoitierUI {
     const num = (cle: keyof Ouverture, v: number) => `<input type="number" inputmode="decimal" step="0.5" data-ouv="${i}" data-cle="${cle}" value="${v}" aria-label="${cle}" />`;
     return `<tr data-ligne="${i}" class="${this.selection.includes(i) ? "choisie" : ""}${aVerifier ? " a-verifier" : ""}">
       <td><input type="text" data-ouv="${i}" data-cle="nom" value="${echapper(o.nom)}" maxlength="120" aria-label="Nom" />${aVerifier && o.ref ? `<a href="${lienCompleter(o.ref)}" class="lien-completer">cotes à vérifier : compléter la fiche de ${echapper(o.ref)}</a>` : ""}</td>
-      <td>${sel("face", FACES.map((f) => [f.id, f.nom]), o.face)}</td>
+      <td>${sel("face", FACES.map((f) => [f.id, nomFace(this.lien.projet()?.boitier, f.id)]), o.face)}</td>
       <td>${sel("forme", [["rond", "Rond"], ["rectangle", "Rectangle"], ["grille", "Grille"]], o.forme)}</td>
       <td>${sel("sortie", [["", "Aucune"], ...SORTIES.map((x): [string, string] => [x.id, x.nom])], o.sortie ?? "")}</td>
       <td>${o.sortie && !estPrise(o.sortie) ? num("cable_mm", o.cable_mm ?? CABLE_DEFAUT) : ""}</td>
@@ -354,6 +394,16 @@ export class BoitierUI {
     </tr>`;
   }
 
+  /** Volumes ajoutés par Claude, avec un bouton pour retirer chacun. */
+  private listeAjouts(b: Boitier): string {
+    const a = b.ajouts ?? [];
+    const pos = estDebout(b) ? `<p class="note">Boîtier <b>debout</b> : posé sur sa face avant, le couvercle devient la façade tournée vers toi.</p>` : "";
+    if (!a.length) return pos;
+    return `${pos}<h4>Volumes ajoutés (imprimés à part, collés)</h4><ul class="liste-simple ajouts-boitier">${a
+      .map((x, i) => `<li>${echapper(x.nom)} : ${x.type === "visiere" ? `visière Ø ${n1(x.largeur_mm)} mm` : x.type === "cylindre" ? `cylindre Ø ${n1(x.largeur_mm)} mm` : `pavé ${n1(x.largeur_mm)} × ${n1(x.hauteur_mm ?? x.largeur_mm)} mm`}, dépasse de ${n1(x.saillie_mm)} mm, ${echapper(nomFace(b, x.face).toLowerCase())} <button class="btn discret" type="button" data-retirer-ajout="${i}" aria-label="Retirer ${echapper(x.nom)}">×</button></li>`)
+      .join("")}</ul>`;
+  }
+
   /** Une face vue de l'extérieur, en mm (y vers le haut). */
   private choixModele(p: Projet, b: Boitier): string {
     const m = modeleForme(b)!;
@@ -361,7 +411,7 @@ export class BoitierUI {
     const info = MODELES_FORME.find((x) => x.id === m)!;
     const k = cotes(p);
     return `<div class="ligne modele-forme">
-        <label class="champ"><span>Forme générée</span><select data-r="modele-forme">${MODELES_FORME.map((x) => `<option value="${x.id}" ${x.id === m ? "selected" : ""}>${x.nom}${x.id === devine && b.forme_demandee ? " (d'après ta description)" : ""}</option>`).join("")}</select></label>
+        <label class="champ"><span>Forme générée</span><select data-r="modele-forme">${MODELES_FORME.map((x) => `<option value="${x.id}" ${x.id === m ? "selected" : ""}>${x.nom}${x.id === devine && b.forme_demandee && x.id !== "libre" ? " (d'après ta description)" : ""}</option>`).join("")}</select></label>
         ${m === "galet" ? `<label class="champ court"><span>Arrondi du dessus (mm)</span><input type="number" step="1" min="2" max="20" data-reglage="arrondi_dessus_mm" value="${k.dome?.rd ?? ""}" /></label>` : ""}
         ${m === "pupitre" ? `<label class="champ court"><span>Inclinaison</span><select data-r="pupitre-angle">${[10, 15, 20, 30].map((a) => `<option value="${a}" ${a === (b.pupitre_angle_deg ?? 15) ? "selected" : ""}>${a}°</option>`).join("")}</select></label>` : ""}
       </div>
@@ -400,6 +450,13 @@ export class BoitierUI {
       el.push(`<rect x="0" y="0" width="${k.R + 1}" height="${V}" class="face-interdit"/><rect x="${U - k.R - 1}" y="0" width="${k.R + 1}" height="${V}" class="face-interdit"/>`);
       el.push(`<rect x="0" y="0" width="${U}" height="${2 + 1.5 + 2}" class="face-interdit"/>`);
       el.push(`<line x1="0" x2="${U}" y1="${Y(k.bz + k.e)}" y2="${Y(k.bz + k.e)}" class="face-carte"/>`);
+    }
+    // volumes ajoutés par Claude (visières, pied…) : contour en tirets, vus de face
+    for (const a of b.ajouts ?? []) {
+      if (a.face !== f) continue;
+      const { contour, trous } = contourAjout(a);
+      const pt = (c: P2[]) => c.map(([u, v]) => `${u.toFixed(2)},${Y(v).toFixed(2)}`).join(" ");
+      el.push(`<g class="ajout-boitier${ajoutDansFace(k, a) ? "" : " refusee"}"><polygon points="${pt(contour)}"/>${trous.map((t) => `<polygon points="${pt(t)}" class="trou"/>`).join("")}<title>${echapper(a.nom)} (dépasse de ${n1(a.saillie_mm)} mm)</title></g>`);
     }
     const coupees = new Set(ouverturesDecoupees(p, f, k));
     const aVerifier = new Set(ouverturesAVerifier(p).map((x) => x.index));
@@ -475,13 +532,19 @@ export class BoitierUI {
     const g = geometrie(p);
     const reperes = reperesAVerifier(p, g.cotes);
     const dz = this.eclate ? g.cotes.Hfond * 0.9 + 10 : 0;
+    // boîtier debout (Florian, 19.12.2026) : montré tel qu'il sera posé, couvercle tourné vers toi
+    const debout = estDebout(b);
+    // debout : la hauteur devient y (vers le haut), le couvercle vient devant (y petit), ouvert vers toi
+    const pose = (ms: Maillage[], d = 0): Maillage[] => ms.map((m) => ({ ...m, sommets: m.sommets.map(([x, y, z]) => [x, g.cotes.zHaut - z - d, y] as [number, number, number]) }));
+    const groupe = (volumes: Maillage[], couleur: [number, number, number], d = 0) => (debout ? { volumes: pose(volumes, d), couleur } : { volumes, couleur, dz: d });
     const svg = apercuSvg(
       [
-        { volumes: g.fond, couleur: [96, 160, 210] },
-        { volumes: g.couvercle, couleur: [190, 200, 210], dz },
-        { volumes: reperes.fond, couleur: [217, 115, 13] },
-        { volumes: reperes.couvercle, couleur: [217, 115, 13], dz },
-        { volumes: g.socle, couleur: [140, 170, 120], dz: this.eclate ? -10 : 0 },
+        groupe(g.fond, [96, 160, 210]),
+        groupe(g.couvercle, [190, 200, 210], dz),
+        groupe(reperes.fond, [217, 115, 13]),
+        groupe(reperes.couvercle, [217, 115, 13], dz),
+        groupe(g.socle, [140, 170, 120], this.eclate ? -10 : 0),
+        groupe(g.ajouts, [120, 190, 150], dz),
       ],
       this.azimut,
       this.elevation,
@@ -588,11 +651,27 @@ export class BoitierUI {
       delete b.modele_forme;
       const apres = modeleForme(b)!;
       if (apres !== avant) reproposerOuvertures(p);
-      const nom = MODELES_FORME.find((x) => x.id === apres)!.nom;
-      this.msgForme = expres
-        ? `Demande actualisée : forme générée « ${nom} »${apres !== avant ? ", taille du boîtier et ouvertures recalculées" : ""}.${apres === "libre" ? " La page dessine une boîte simple ; adapte-la ensuite dans le fichier modifiable." : ""}`
-        : "";
+      else appliquerConsignes(p);
+      if (!expres) {
+        this.msgForme = "";
+        this.modifie();
+        return;
+      }
+      // message honnête (Florian, 19.12.2026) : dire ce que la page a fait seule, et ce qu'elle laisse à Claude
+      const n = consignesBoitier(p).length;
+      const manque = consignesNonTenues(p);
+      const direct = this.lien.etatIA().voie !== "copier-coller";
+      const page =
+        apres === "libre"
+          ? "La page ne sait pas dessiner seule cette forme : pour l'instant c'est une boîte simple."
+          : `La page dessine déjà une forme « ${MODELES_FORME.find((x) => x.id === apres)!.nom} ».`;
+      const cons = n ? ` ${n - manque.length} consigne${n - manque.length > 1 ? "s" : ""} de placement sur ${n} appliquée${n - manque.length > 1 ? "s" : ""}${manque.length ? ` (pas tenue${manque.length > 1 ? "s" : ""} : ${manque.join(" ; ")})` : ""}.` : "";
+      const suite = v ? (direct ? " Claude génère maintenant la forme d'après ta description (ci-dessous)." : " Pour générer la forme décrite, copie l'invite « Générer la forme avec Claude » ci-dessous vers claude.ai, puis colle sa réponse.") : "";
+      this.typeMsgForme = apres === "libre" || manque.length ? "avertissement" : "succes";
+      this.msgForme = `${page}${cons}${suite}`;
       this.modifie();
+      this.rendre();
+      if (v) this.dialogueForme?.lancer("Ta description est dans l'invite : copie-la vers claude.ai, puis colle la réponse ici.");
     };
     zoneForme?.addEventListener("focusout", (e) => {
       if ((e as FocusEvent).relatedTarget === boutonForme) return; // le bouton s'en charge (sinon le clic serait perdu)
@@ -676,6 +755,13 @@ export class BoitierUI {
         if (o.sortie === "encoche" && cle === "face" && o.face === "dessus") o.sortie = "presse_etoupe";
         appliquerSortie(o, cotes(p));
         this.choisie = Number(i.dataset.ouv);
+        this.modifie();
+      }),
+    );
+    tous<HTMLButtonElement>("[data-retirer-ajout]").forEach((x) =>
+      x.addEventListener("click", () => {
+        p.boitier?.ajouts?.splice(Number(x.dataset.retirerAjout), 1);
+        if (p.boitier?.ajouts && !p.boitier.ajouts.length) delete p.boitier.ajouts;
         this.modifie();
       }),
     );

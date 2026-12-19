@@ -363,6 +363,28 @@
             }
           }
         },
+        "orientation": { "enum": ["a_plat", "debout"] },
+        "ajouts": {
+          "type": "array",
+          "maxItems": 30,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nom", "type", "face", "x_mm", "y_mm", "largeur_mm", "saillie_mm"],
+            "properties": {
+              "nom": { "type": "string", "maxLength": 120 },
+              "type": { "enum": ["visiere", "cylindre", "pave"] },
+              "face": { "enum": ["avant", "arriere", "gauche", "droite", "dessus", "dessous"] },
+              "x_mm": { "type": "number" },
+              "y_mm": { "type": "number" },
+              "largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+              "hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+              "saillie_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 150 },
+              "tour_deg": { "type": "number", "minimum": 30, "maximum": 360 },
+              "ref": { "type": "string", "maxLength": 20 }
+            }
+          }
+        },
         "materiau": { "type": "string", "maxLength": 120 },
         "remarques": { "type": "string", "maxLength": 2000 }
       }
