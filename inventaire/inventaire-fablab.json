@@ -63,7 +63,6 @@
   {
    "id": "nl-006-connecteurs-amass-mr30-male-fe",
    "nom": "Connecteurs AMASS MR30 mâle/femelle",
-   "valeur": "10 paires",
    "famille": "Connecteurs",
    "tiroir": "T3",
    "emplacement": "R7-C1",
@@ -410,7 +409,6 @@
   {
    "id": "nl-030-drivers-led-courant-constant-r",
    "nom": "Drivers LED courant constant réglables 30-1500 mA (lot de 20)",
-   "valeur": "20 pcs",
    "famille": "Alimentation & énergie",
    "tiroir": "T1",
    "quantite": "15",
@@ -533,7 +531,6 @@
   {
    "id": "nl-075-bandes-led-ws2812b-5050-60-led",
    "nom": "Bandes LED WS2812B 5050 60 LED/m (5 m)",
-   "valeur": "PCB blanc et noir",
    "famille": "Affichage & LEDs",
    "tiroir": "T8",
    "emplacement": "T8 bacs",
@@ -678,7 +675,6 @@
   {
    "id": "nl-091-modules-encodeur-rotatif-ky-04",
    "nom": "Modules encodeur rotatif KY-040",
-   "valeur": "0.46",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "quantite": "5",
@@ -721,7 +717,6 @@
   {
    "id": "nl-095-modules-capteur-de-pression-bm",
    "nom": "Modules capteur de pression BMP280 3,3 V",
-   "valeur": "0.46",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "quantite": "7",
@@ -784,7 +779,6 @@
   {
    "id": "nl-103-bandes-led-ws2812b-144-led-m-1",
    "nom": "Bandes LED WS2812B 144 LED/m (1 m)",
-   "valeur": "PCB noir",
    "famille": "Affichage & LEDs",
    "tiroir": "T8",
    "emplacement": "T8 bacs",
@@ -936,7 +930,6 @@
   {
    "id": "nl-127-barrettes-femelles-au-pas-de-1",
    "nom": "Barrettes femelles mâle pas 1,27 mm",
-   "valeur": "0,02",
    "famille": "Prototypage",
    "tiroir": "T4",
    "quantite": "40",
@@ -994,7 +987,6 @@
   {
    "id": "nl-130-regulateurs-ams1117-5-0-lot-de",
    "nom": "Régulateurs AMS1117-5.0",
-   "valeur": "5.0 V",
    "famille": "Semi-conducteurs",
    "tiroir": "T1",
    "emplacement": "à localiser",
@@ -1104,7 +1096,6 @@
   {
    "id": "nl-135-condensateurs-multicouches-100",
    "nom": "Condensateurs multicouches 100 nF 50 V (lot de 50)",
-   "valeur": "104",
    "famille": "Condensateurs",
    "tiroir": "T2",
    "quantite": "50 commandés",
@@ -1541,18 +1532,9 @@
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PC817",
    "prix_estimatif_chf": 0.45,
    "kicad": {
-    "confiance": "sure",
-    "empreinte": "Package_DIP:DIP-4_W7.62mm",
+    "confiance": "a_verifier",
     "bibliotheque": "KiCad 10.0.8",
-    "cotes": {
-     "pastilles": 4,
-     "pas_mm": 2.54,
-     "entraxe_rangees_mm": 7.62,
-     "percage_mm": 0.8,
-     "pastille_mm": 1.6,
-     "longueur_mm": 6.35,
-     "largeur_mm": 5.08
-    }
+    "raison": "module à borniers, relié par fils"
    },
    "repere": {
     "x": 54.7,
@@ -1717,7 +1699,6 @@
   {
    "id": "nl-184-cartes-mega-2560-pro-ch340g",
    "nom": "Cartes Mega 2560 PRO (CH340G)",
-   "valeur": "7,01",
    "famille": "Microcontrôleurs",
    "tiroir": "P2",
    "emplacement": "R2-C2",
@@ -2130,7 +2111,6 @@
   {
    "id": "nl-225-ecran-tft-3-2-320480-mega-2560",
    "nom": "Écran TFT 3,2\" 320×480 + ATmega2560",
-   "valeur": "15",
    "famille": "Affichage & LEDs",
    "tiroir": "P2",
    "emplacement": "P2 R2-C2",
@@ -2173,7 +2153,6 @@
   {
    "id": "nl-227-accouplements-flexibles-66-35-",
    "nom": "Accouplements flexibles 6×6,35 mm",
-   "valeur": "0,9",
    "famille": "Moteurs & actionneurs",
    "tiroir": "P2",
    "quantite": "2",
@@ -8818,7 +8797,6 @@
   {
    "id": "at2-046-alimentation-led-etanche-24-v-",
    "nom": "Alimentation LED étanche 24 V 50 W IP67",
-   "valeur": "11.02",
    "famille": "Alimentation & énergie",
    "tiroir": "P1",
    "emplacement": "P1-Gauche (divers)",
@@ -10267,7 +10245,6 @@
   {
    "id": "cmd-cosse-pcb-6-3mm",
    "nom": "Cosse à souder PCB (languette) 6,3 mm",
-   "valeur": "Languette 6,3 mm",
    "famille": "Connecteurs",
    "tiroir": "T5",
    "quantite": "100",
@@ -10290,7 +10267,6 @@
   {
    "id": "cmd-embase-dc-005",
    "nom": "Embase d'alimentation DC-005 5,5 × 2,1 mm (coudée, PCB)",
-   "valeur": "Jack DC 5,5 × 2,1 mm, coudé 90°",
    "famille": "Connecteurs",
    "tiroir": "T3",
    "quantite": "10",
@@ -10324,7 +10300,6 @@
   {
    "id": "cmd-jack-3-5-pj-322",
    "nom": "Prise jack 3,5 mm femelle stéréo PJ-322 (PCB)",
-   "valeur": "Jack 3,5 mm stéréo, 5 broches",
    "famille": "Connecteurs",
    "tiroir": "T3",
    "quantite": "50",
@@ -10348,7 +10323,6 @@
   {
    "id": "cmd-joystick-ky-023",
    "nom": "Module joystick 2 axes KY-023 / HW-504 (type PS2)",
-   "valeur": "3,3–5 V, 2 axes analogiques + bouton",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "quantite": "5",
@@ -10407,7 +10381,6 @@
   {
    "id": "cmd-lm358n",
    "nom": "Double ampli-op LM358 (DIP-8)",
-   "valeur": "LM358N",
    "famille": "Circuits intégrés",
    "tiroir": "P1",
    "quantite": "10",
@@ -11001,7 +10974,6 @@
   {
    "id": "v2-l1-318",
    "nom": "Driver moteur pas à pas A3967 EasyDriver V44",
-   "valeur": "1.67",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R4-C7",

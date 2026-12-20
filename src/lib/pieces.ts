@@ -111,6 +111,18 @@ export function prixEstimatif(texte: unknown): number | undefined {
 
 const MENTION_ACHAT = /ali\s?express|ali-express/i;
 
+/**
+ * « valeur » qui est en fait un prix exact (la base y met parfois le prix unitaire : « 0,72 », « 5.94 », « 10 »).
+ * Un nombre nu avec décimales est un prix ; un entier nu l'est aussi pour une pièce commandée (NL, ae-, cmd-).
+ * Ces valeurs ne sont jamais publiées : seul le prix estimatif en CHF l'est.
+ */
+export function valeurEstUnPrix(valeur: string, achat: boolean): boolean {
+  const v = valeur.trim();
+  return /^\d+[.,]\d+$/.test(v) || (achat && /^\d+$/.test(v));
+}
+
+const estAchat = (id: string, tiroir?: string) => tiroir === "NL" || /^(ae|nl|cmd)-/.test(id);
+
 /** Nom de fichier accepté pour une photo de tiroir publiée avec le site (dossier public/photos). */
 export const FICHIER_PHOTO_TIROIR = /^tiroir-[a-z0-9-]+\.(jpe?g|png|webp)$/;
 
@@ -257,6 +269,7 @@ export function reduireInventaire(
     if (f.fiche_technique && !/^https:\/\//.test(f.fiche_technique)) delete f.fiche_technique;
     for (const c of CHAMPS) if (f[c] && MENTION_ACHAT.test(f[c]!)) delete f[c];
     if (!f.id || !f.nom) continue;
+    if (f.valeur && valeurEstUnPrix(f.valeur, estAchat(o.id as string, f.tiroir))) delete f.valeur;
     f.id = f.id.replace(/^ae-/, "nl-");
     f.famille ??= "Divers";
     f.tiroir ??= "?";
