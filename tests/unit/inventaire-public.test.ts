@@ -141,3 +141,25 @@ test("vignettes : seul un SVG de 72 × 32 sans script ni lien est publié, rien 
   const mauvais = fuitesInventaire({ date: "x", source: "x", composants: [{ ...fiche, vignette: { svg, texte: "t", note: "privé" } }, { ...fiche, id: "z", vignette: { svg: "<svg/>", texte: "t" } }] });
   assert.equal(mauvais.filter((x) => x.includes("vignette illisible")).length, 2);
 });
+
+test("un prix exact dans « valeur » n'est jamais publié", () => {
+  const source = { composants: [
+    { id: "ae-1", nom: "Régulateur", tiroir: "NL", valeur: "0.02", prix_unitaire: "CHF 0.84" },
+    { id: "ae-2", nom: "Boîtiers", tiroir: "NL", valeur: "4", prix_unitaire: "CHF 1.66" },
+    { id: "cmd-3", nom: "Jack", tiroir: "NL", valeur: "0,08" },
+    { id: "t1-4", nom: "Condensateur", tiroir: "T1", valeur: "104" },
+    { id: "t1-5", nom: "Régulateur", tiroir: "T1", valeur: "5.94" },
+    { id: "t1-6", nom: "Résistance", tiroir: "T1", valeur: "4,7 kΩ" },
+  ] };
+  const pub = reduireInventaire(source, "2026-12-20");
+  const par = Object.fromEntries(pub.composants.map((f) => [f.id, f.valeur]));
+  assert.equal(par["nl-1"], undefined);
+  assert.equal(par["nl-2"], undefined);
+  assert.equal(par["cmd-3"], undefined);
+  assert.equal(par["t1-4"], "104");
+  assert.equal(par["t1-5"], undefined);
+  assert.equal(par["t1-6"], "4,7 kΩ");
+  assert.equal(pub.composants.find((f) => f.id === "nl-1")!.prix_estimatif_chf, 0.85);
+  assert.deepEqual(fuitesInventaire(pub), []);
+  assert.ok(fuitesInventaire({ date: "x", source: "x", composants: [{ id: "nl-9", nom: "x", tiroir: "NL", valeur: "0,17" }] }).some((x) => x.includes("prix exact")));
+});

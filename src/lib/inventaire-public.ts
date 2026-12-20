@@ -1,6 +1,6 @@
 // Garde-fou de la copie publique de l'inventaire : rien sur les achats (fournisseur, prix exact, date, lien).
 // Photos de tiroirs et repères autorisés, dans un format strict.
-import { lireMontage, lireVignette, PRECISIONS_REPERE, type Inventaire } from "./pieces.ts";
+import { lireMontage, lireVignette, PRECISIONS_REPERE, valeurEstUnPrix, type Inventaire } from "./pieces.ts";
 import { lireFacade } from "./facade.ts";
 import { lireKicad } from "./kicad.ts";
 
@@ -39,6 +39,7 @@ export function fuitesInventaire(inv: Inventaire | Record<string, unknown>): str
     const id = String(x.id);
     for (const k of Object.keys(x)) if (!CLES_PUBLIQUES.has(k)) f.push(`${id} : champ non autorisé « ${k} »`);
     if (id.startsWith("ae-")) f.push(`${id} : identifiant d'achat`);
+    if (typeof x.valeur === "string" && valeurEstUnPrix(x.valeur, x.tiroir === "NL" || /^(nl|cmd)-/.test(id))) f.push(`${id} : « valeur » ressemble à un prix exact`);
     if (x.prix_estimatif_chf !== undefined && typeof x.prix_estimatif_chf !== "number") f.push(`${id} : prix estimatif non numérique`);
     if (x.fiche_technique !== undefined && !/^https:\/\//.test(String(x.fiche_technique))) f.push(`${id} : fiche technique non https`);
     if (x.repere !== undefined) {
