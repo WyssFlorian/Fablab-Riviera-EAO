@@ -1,0 +1,1891 @@
+{
+  "format": "fablab-riviera-eao",
+  "version": "0.1.0",
+  "meta": {
+    "id": "4996c7cb-f1e7-4869-b5d2-45bbf9ff2040",
+    "titre": "Nouvelle carte",
+    "cree_le": "2026-12-14T05:33:52.238Z",
+    "modifie_le": "2026-12-19T07:24:32.715Z",
+    "mode": "confirme",
+    "moteur": "navigateur"
+  },
+  "besoins": {
+    "description": "Un feu de signalisation à accrocher à une poignée de porte et indique si il est possible de venir dans la pièce.",
+    "fonctions": [
+      "Allumer une LED verte",
+      "Allumer une LED orange",
+      "Allumer une LED rouge",
+      "Détecter une présence",
+      "Changer l'état du feu selon l'heure et le jour de la semaine",
+      "Se régler depuis un smartphone",
+      "Se recharger"
+    ],
+    "contraintes": {
+      "faces": 1,
+      "remarques": "Rechargeable. Réglable par smartphone. Microcontrôleur nécessaire. Basse tension uniquement (pas de secteur).",
+      "alimentation": "Batterie rechargeable"
+    },
+    "questions_reponses": [
+      {
+        "question": "Qu'est-ce que la carte doit produire ou commander ?",
+        "reponse": "Allumer une led vert, une orange et une rouge."
+      },
+      {
+        "question": "Qu'est-ce que la carte doit sentir ou recevoir ?",
+        "reponse": "Capter une présence."
+      },
+      {
+        "question": "La carte a-t-elle besoin d'un microcontrôleur (Arduino, ESP32…) ?",
+        "reponse": "Oui"
+      },
+      {
+        "question": "Reformulation du besoin (IA)",
+        "reponse": "Feu de signalisation à accrocher à une poignée de porte, indiquant si l'on peut entrer dans la pièce. Trois LED (vert, orange, rouge) pilotées par un microcontrôleur, selon un programme horaire et hebdomadaire réglable par smartphone, et une détection de présence. Alimentation par batterie rechargeable."
+      },
+      {
+        "question": "Que doit faire la détection de présence : changer automatiquement la couleur (p. ex. rouge si quelqu'un est dans la pièce), ou seulement informer ? Et comment se combine-t-elle avec le programme horaire ?",
+        "reponse": "Orange si la présence est au milieu de la nuit (cauchemar, pipi), rouge entre 3h et 1h avant l’heure programmée, orange entre 1h et l’heure programmée, verte ensuite. Pas de réaction durant la journée."
+      },
+      {
+        "question": "Que signifient précisément le vert, l'orange et le rouge, et une seule LED est-elle allumée à la fois ?",
+        "reponse": "Comme un feu de circulation. Oui, une seule à la fois."
+      },
+      {
+        "question": "Liaison smartphone : Bluetooth ou Wi-Fi ? Une appli ou une page web te convient-elle ? L'heure vient-elle du smartphone, ou doit-elle être conservée sans lui ?",
+        "reponse": "Égale, choisi pour moi, il faut privilégier l’autonomie"
+      },
+      {
+        "question": "Autonomie visée entre deux recharges, et mode de recharge souhaité (p. ex. USB) ?",
+        "reponse": "1 mois avec max 5 allumage par nuit"
+      },
+      {
+        "question": "Dimensions maximales de la carte, mode de fixation à la poignée et budget approximatif ?",
+        "reponse": "Pas de limite, assez gros pour être bien visible, accroché à la poignée de porte."
+      }
+    ]
+  },
+  "composants": [
+    {
+      "ref": "U1",
+      "designation": "Carte Wemos D1 mini (ESP8266)",
+      "quantite": 1,
+      "source": "inventaire",
+      "pose": "carte",
+      "lien": "https://www.distrelec.ch/search?q=ESP32-DevKitC-32E%204MB%20Espressif",
+      "inventaire_id": "nl-145-cartes-esp8266-wemos-d1-mini-n",
+      "fiche_technique": "https://www.espressif.com/sites/default/files/documentation/0a-esp8266ex_datasheet_en.pdf",
+      "valeur": "D1 mini",
+      "dimensions": {
+        "longueur_mm": 34.2,
+        "largeur_mm": 25.6,
+        "pas_mm": 2.54
+      },
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "RST",
+          "type": "entree"
+        },
+        {
+          "numero": "2",
+          "nom": "A0",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "3",
+          "nom": "D0",
+          "type": "sortie"
+        },
+        {
+          "numero": "4",
+          "nom": "D5",
+          "type": "sortie"
+        },
+        {
+          "numero": "5",
+          "nom": "D6",
+          "type": "sortie"
+        },
+        {
+          "numero": "6",
+          "nom": "D7",
+          "type": "entree"
+        },
+        {
+          "numero": "7",
+          "nom": "D8",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "8",
+          "nom": "3V3",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "9",
+          "nom": "TX",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "10",
+          "nom": "RX",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "11",
+          "nom": "D1",
+          "type": "entree"
+        },
+        {
+          "numero": "12",
+          "nom": "D2",
+          "type": "sortie"
+        },
+        {
+          "numero": "13",
+          "nom": "D3",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "14",
+          "nom": "D4",
+          "type": "non_connectee"
+        },
+        {
+          "numero": "15",
+          "nom": "GND",
+          "type": "masse"
+        },
+        {
+          "numero": "16",
+          "nom": "5V",
+          "type": "alimentation"
+        }
+      ]
+    },
+    {
+      "ref": "BT1",
+      "designation": "Accu Li-ion 18650",
+      "quantite": 2,
+      "source": "inventaire",
+      "valeur": "3,7 V (2 en série = 7,4 V)",
+      "pose": "fils",
+      "inventaire_id": "at3-016-accus-li-ion-18650-14500-et-pe",
+      "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=18650",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "-",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "U2",
+      "designation": "Détecteur de mouvement PIR HC-SR501",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "4,5-20 V, sortie 3,3 V",
+      "pose": "fils",
+      "inventaire_id": "v2-t1-027",
+      "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=HC-SR501",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "VCC",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "OUT",
+          "type": "sortie"
+        },
+        {
+          "numero": "3",
+          "nom": "GND",
+          "type": "masse"
+        }
+      ]
+    },
+    {
+      "ref": "R1",
+      "designation": "Résistance",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "270 Ω",
+      "pose": "carte",
+      "inventaire_id": "v2-t2-083",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "SW1",
+      "designation": "Bouton poussoir noir",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "simple poussoir",
+      "pose": "fils",
+      "inventaire_id": "v2-t3-175",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "J1",
+      "designation": "Barrette femelle 2,54 mm, 20 contacts (à couper à la pince)",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "2,54 mm",
+      "pose": "carte",
+      "inventaire_id": "t4-barrettes-femelles-ci-20-contacts-20261203"
+    },
+    {
+      "ref": "SW3",
+      "designation": "Boîtier 2×18650 avec interrupteur",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "2 × 18650",
+      "pose": "fils",
+      "inventaire_id": "at3-037-boitiers-2x18650-avec-interrupteur",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "U3",
+      "designation": "Mini convertisseur abaisseur → 5 V",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "4,5-24 V → 5 V 3 A",
+      "pose": "carte",
+      "inventaire_id": "nl-211-mini-convertisseurs-abaisseurs",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "IN+",
+          "type": "alimentation"
+        },
+        {
+          "numero": "2",
+          "nom": "IN-",
+          "type": "masse"
+        },
+        {
+          "numero": "3",
+          "nom": "OUT+",
+          "type": "sortie"
+        },
+        {
+          "numero": "4",
+          "nom": "OUT-",
+          "type": "masse"
+        }
+      ]
+    },
+    {
+      "ref": "D4",
+      "designation": "LED verte 5 mm",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "vert",
+      "pose": "fils",
+      "inventaire_id": "v2-t1-041",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "A",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "K",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D5",
+      "designation": "LED orange (ou jaune) 5 mm",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "orange",
+      "pose": "fils",
+      "inventaire_id": "v2-t1-041",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "A",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "K",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "D6",
+      "designation": "LED rouge 5 mm",
+      "quantite": 1,
+      "source": "inventaire",
+      "valeur": "rouge",
+      "pose": "fils",
+      "inventaire_id": "v2-t1-041",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "A",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "K",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "BT2",
+      "designation": "Accu Li-ion 18650",
+      "quantite": 1,
+      "source": "a_definir",
+      "origine": "schema",
+      "valeur": "3,7 V",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "+",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "-",
+          "type": "masse"
+        }
+      ]
+    },
+    {
+      "ref": "R2",
+      "designation": "Résistance",
+      "quantite": 1,
+      "source": "a_definir",
+      "origine": "schema",
+      "valeur": "270 Ω",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "R3",
+      "designation": "Résistance",
+      "quantite": 1,
+      "source": "a_definir",
+      "origine": "schema",
+      "valeur": "270 Ω",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    },
+    {
+      "ref": "F1",
+      "designation": "Fusible réarmable PTC",
+      "quantite": 1,
+      "source": "a_definir",
+      "origine": "schema",
+      "valeur": "600 mA",
+      "broches": [
+        {
+          "numero": "1",
+          "nom": "1",
+          "type": "passive"
+        },
+        {
+          "numero": "2",
+          "nom": "2",
+          "type": "passive"
+        }
+      ]
+    }
+  ],
+  "netlist": {
+    "nets": [
+      {
+        "nom": "GND",
+        "classe": "masse",
+        "connexions": [
+          {
+            "ref": "BT2",
+            "broche": "2"
+          },
+          {
+            "ref": "U3",
+            "broche": "2"
+          },
+          {
+            "ref": "U3",
+            "broche": "4"
+          },
+          {
+            "ref": "U1",
+            "broche": "15"
+          },
+          {
+            "ref": "U2",
+            "broche": "3"
+          },
+          {
+            "ref": "SW1",
+            "broche": "2"
+          },
+          {
+            "ref": "D4",
+            "broche": "2"
+          },
+          {
+            "ref": "D5",
+            "broche": "2"
+          },
+          {
+            "ref": "D6",
+            "broche": "2"
+          }
+        ]
+      },
+      {
+        "nom": "VBAT_MID",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "BT1",
+            "broche": "2"
+          },
+          {
+            "ref": "BT2",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VBAT",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "BT1",
+            "broche": "1"
+          },
+          {
+            "ref": "SW3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VBAT_SW",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "SW3",
+            "broche": "2"
+          },
+          {
+            "ref": "F1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VIN",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "F1",
+            "broche": "2"
+          },
+          {
+            "ref": "U3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "+5V",
+        "classe": "alimentation",
+        "connexions": [
+          {
+            "ref": "U3",
+            "broche": "3"
+          },
+          {
+            "ref": "U1",
+            "broche": "16"
+          },
+          {
+            "ref": "U2",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "PIR_OUT",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U2",
+            "broche": "2"
+          },
+          {
+            "ref": "U1",
+            "broche": "11"
+          }
+        ]
+      },
+      {
+        "nom": "BTN",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "6"
+          },
+          {
+            "ref": "SW1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "WAKE",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "3"
+          },
+          {
+            "ref": "U1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VERT_CMD",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "4"
+          },
+          {
+            "ref": "R1",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "VERT_A",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "R1",
+            "broche": "2"
+          },
+          {
+            "ref": "D4",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "ORANGE_CMD",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "5"
+          },
+          {
+            "ref": "R2",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "ORANGE_A",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "R2",
+            "broche": "2"
+          },
+          {
+            "ref": "D5",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "ROUGE_CMD",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "U1",
+            "broche": "12"
+          },
+          {
+            "ref": "R3",
+            "broche": "1"
+          }
+        ]
+      },
+      {
+        "nom": "ROUGE_A",
+        "classe": "signal",
+        "connexions": [
+          {
+            "ref": "R3",
+            "broche": "2"
+          },
+          {
+            "ref": "D6",
+            "broche": "1"
+          }
+        ]
+      }
+    ]
+  },
+  "carte": {
+    "faces": 1,
+    "placements": [
+      {
+        "ref": "X2",
+        "x": 61.88,
+        "y": 3.4,
+        "rotation": 90
+      },
+      {
+        "ref": "X3",
+        "x": 33.94,
+        "y": 51.660000000000004,
+        "rotation": 90
+      },
+      {
+        "ref": "X4",
+        "x": 33.94,
+        "y": 5.94,
+        "rotation": 90
+      },
+      {
+        "ref": "X5",
+        "x": 26.26,
+        "y": 6,
+        "rotation": 180
+      },
+      {
+        "ref": "X6",
+        "x": 42.77,
+        "y": 6,
+        "rotation": 0
+      },
+      {
+        "ref": "U1",
+        "x": 47.04,
+        "y": 38.93,
+        "rotation": 270
+      },
+      {
+        "ref": "U3",
+        "x": 42.845,
+        "y": 57.49,
+        "rotation": 0
+      },
+      {
+        "ref": "X1",
+        "x": 16.1,
+        "y": 6,
+        "rotation": 180
+      },
+      {
+        "ref": "F1",
+        "x": 11.22,
+        "y": 14.530000000000001,
+        "rotation": 90
+      },
+      {
+        "ref": "R1",
+        "x": 37.24,
+        "y": 44.24,
+        "rotation": 180
+      },
+      {
+        "ref": "R2",
+        "x": 16.3,
+        "y": 39.78,
+        "rotation": 270
+      },
+      {
+        "ref": "R3",
+        "x": 59.480000000000004,
+        "y": 18.19,
+        "rotation": 90
+      }
+    ],
+    "pistes": [
+      {
+        "net": "WAKE",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            47.04,
+            38.93
+          ],
+          [
+            46.5,
+            39.75
+          ],
+          [
+            45.5,
+            40.75
+          ],
+          [
+            43.5,
+            40.75
+          ],
+          [
+            42.5,
+            39.75
+          ],
+          [
+            41.96,
+            38.93
+          ]
+        ]
+      },
+      {
+        "net": "VERT_CMD",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            39.42,
+            38.93
+          ],
+          [
+            39,
+            39.75
+          ],
+          [
+            39,
+            42.25
+          ],
+          [
+            37.75,
+            43.5
+          ],
+          [
+            37.24,
+            44.24
+          ]
+        ]
+      },
+      {
+        "net": "VBAT_SW",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            11.02,
+            6
+          ],
+          [
+            11.25,
+            7.25
+          ],
+          [
+            11.25,
+            13.5
+          ],
+          [
+            11.22,
+            14.53
+          ]
+        ]
+      },
+      {
+        "net": "BTN",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            33.94,
+            56.74
+          ],
+          [
+            34.5,
+            55.5
+          ],
+          [
+            36.25,
+            53.75
+          ],
+          [
+            36.25,
+            50.5
+          ],
+          [
+            34.75,
+            49
+          ],
+          [
+            34.75,
+            39.75
+          ],
+          [
+            34.34,
+            38.93
+          ]
+        ]
+      },
+      {
+        "net": "ORANGE_CMD",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            36.88,
+            38.93
+          ],
+          [
+            36.5,
+            38
+          ],
+          [
+            35.5,
+            37
+          ],
+          [
+            19.25,
+            37
+          ],
+          [
+            17,
+            39.25
+          ],
+          [
+            16.3,
+            39.78
+          ]
+        ]
+      },
+      {
+        "net": "ROUGE_CMD",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            36.88,
+            16.07
+          ],
+          [
+            37.25,
+            17
+          ],
+          [
+            38.25,
+            18
+          ],
+          [
+            58.75,
+            18
+          ],
+          [
+            59.48,
+            18.19
+          ]
+        ]
+      },
+      {
+        "net": "ORANGE_A",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            21.18,
+            6
+          ],
+          [
+            20.75,
+            7.25
+          ],
+          [
+            16.5,
+            11.5
+          ],
+          [
+            16.5,
+            28.75
+          ],
+          [
+            16.3,
+            29.62
+          ]
+        ]
+      },
+      {
+        "net": "PIR_OUT",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            61.88,
+            13.56
+          ],
+          [
+            60.5,
+            13.75
+          ],
+          [
+            36.25,
+            13.75
+          ],
+          [
+            34.75,
+            15.25
+          ],
+          [
+            34.34,
+            16.07
+          ]
+        ]
+      },
+      {
+        "net": "ROUGE_A",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            47.85,
+            6
+          ],
+          [
+            49,
+            6.75
+          ],
+          [
+            53.25,
+            11
+          ],
+          [
+            62.75,
+            11
+          ],
+          [
+            64.25,
+            12.5
+          ],
+          [
+            64.25,
+            23
+          ],
+          [
+            59.75,
+            27.5
+          ],
+          [
+            59.48,
+            28.35
+          ]
+        ]
+      },
+      {
+        "net": "VERT_A",
+        "largeur_mm": 0.6,
+        "face": "dessous",
+        "points": [
+          [
+            33.94,
+            11.02
+          ],
+          [
+            32.75,
+            11.75
+          ],
+          [
+            30.75,
+            11.75
+          ],
+          [
+            26.75,
+            15.75
+          ],
+          [
+            26.75,
+            26.75
+          ],
+          [
+            14.5,
+            39
+          ],
+          [
+            14.5,
+            40.75
+          ],
+          [
+            17.75,
+            44
+          ],
+          [
+            26.25,
+            44
+          ],
+          [
+            27.08,
+            44.24
+          ]
+        ]
+      },
+      {
+        "net": "VIN",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            42.845,
+            44.79
+          ],
+          [
+            42.5,
+            45.75
+          ],
+          [
+            42.5,
+            51.75
+          ],
+          [
+            35,
+            59.25
+          ],
+          [
+            31,
+            59.25
+          ],
+          [
+            11.5,
+            39.75
+          ],
+          [
+            11.5,
+            25.75
+          ],
+          [
+            11.22,
+            24.69
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            61.88,
+            8.48
+          ],
+          [
+            63,
+            9.25
+          ],
+          [
+            65.75,
+            12
+          ],
+          [
+            65.75,
+            40.25
+          ],
+          [
+            62.25,
+            43.75
+          ],
+          [
+            61.895,
+            44.79
+          ]
+        ]
+      },
+      {
+        "net": "+5V",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            65.75,
+            30.5
+          ],
+          [
+            58.75,
+            30.5
+          ],
+          [
+            57.5,
+            29.25
+          ],
+          [
+            57.5,
+            23
+          ],
+          [
+            61.5,
+            19
+          ],
+          [
+            61.5,
+            17.25
+          ],
+          [
+            60.25,
+            16
+          ],
+          [
+            48,
+            16
+          ],
+          [
+            47.04,
+            16.07
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            61.88,
+            3.4
+          ],
+          [
+            60.5,
+            3.5
+          ],
+          [
+            46,
+            3.5
+          ],
+          [
+            44,
+            5.5
+          ],
+          [
+            42.77,
+            6
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            42.77,
+            6
+          ],
+          [
+            35.25,
+            6
+          ],
+          [
+            33.94,
+            5.94
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            33.94,
+            5.94
+          ],
+          [
+            32.75,
+            6
+          ],
+          [
+            26.26,
+            6
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            26.26,
+            6
+          ],
+          [
+            25,
+            5.5
+          ],
+          [
+            23,
+            3.5
+          ],
+          [
+            19,
+            3.5
+          ],
+          [
+            17.25,
+            5.25
+          ],
+          [
+            16.1,
+            6
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            16.1,
+            6
+          ],
+          [
+            15.5,
+            7.25
+          ],
+          [
+            13.5,
+            9.25
+          ],
+          [
+            13.5,
+            19.25
+          ],
+          [
+            9,
+            23.75
+          ],
+          [
+            9,
+            39.5
+          ],
+          [
+            30.5,
+            61
+          ],
+          [
+            38.25,
+            61
+          ],
+          [
+            41.75,
+            57.5
+          ],
+          [
+            42.845,
+            57.49
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            42.845,
+            57.49
+          ],
+          [
+            43.75,
+            57.75
+          ],
+          [
+            61,
+            57.75
+          ],
+          [
+            61.895,
+            57.49
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            42.77,
+            6
+          ],
+          [
+            43.25,
+            7.5
+          ],
+          [
+            43.25,
+            11.25
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            42.845,
+            57.49
+          ],
+          [
+            41.5,
+            57.5
+          ],
+          [
+            40,
+            57.5
+          ]
+        ]
+      },
+      {
+        "net": "GND",
+        "largeur_mm": 1,
+        "face": "dessous",
+        "points": [
+          [
+            33.940000000000005,
+            51.660000000000004
+          ],
+          [
+            33.25,
+            50.25
+          ],
+          [
+            33.25,
+            49.25
+          ],
+          [
+            33,
+            49
+          ]
+        ]
+      }
+    ],
+    "largeur_mm": 68,
+    "hauteur_mm": 68,
+    "ponts": [
+      {
+        "net": "GND",
+        "de": [
+          43.25,
+          11.25
+        ],
+        "a": [
+          44.5,
+          16.07
+        ],
+        "trou_de": true
+      },
+      {
+        "net": "GND",
+        "de": [
+          40,
+          57.5
+        ],
+        "a": [
+          33,
+          49
+        ],
+        "trou_de": true,
+        "trou_a": true
+      }
+    ],
+    "regles": {
+      "piste_mm": 0.6,
+      "piste_alim_mm": 1,
+      "ecart_mm": 0.3,
+      "ecart_secteur_mm": 3,
+      "marge_bord_mm": 1
+    }
+  },
+  "fabrication": {
+    "fichiers": []
+  },
+  "verifications": [
+    {
+      "etape": "pre-etude",
+      "statut": "a_verifier",
+      "message": "Batterie rechargeable : prévoir protection contre surcharge, décharge profonde et court-circuit, et faire valider le circuit de charge par un·e animateur·ice avant la première charge."
+    },
+    {
+      "etape": "pre-etude",
+      "statut": "a_verifier",
+      "message": "Simple face gravée à la CNC : vérifier la faisabilité du routage avec des pistes larges et des composants traversants, quitte à utiliser des modules prêts à l'emploi pour les parties difficiles (radio, charge)."
+    },
+    {
+      "etape": "pre-etude",
+      "statut": "a_verifier",
+      "message": "Liaison sans fil : prévoir la zone de l'antenne dégagée de cuivre et de pièces métalliques, et un boîtier non métallique."
+    },
+    {
+      "etape": "pre-etude",
+      "statut": "a_verifier",
+      "message": "Capteur de présence : confirmer avec un·e animateur·ice la portée et le principe adaptés à une carte portée sur une poignée de porte."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "BT1 (Accu Li-ion 18650) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "D1 (LED verte 10 mm haute luminosité, diffusante) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "D2 (LED orange 10 mm haute luminosité, diffusante) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "D3 (LED rouge 10 mm haute luminosité, diffusante) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "SW2 (Mini interrupteur à levier) est relié dans l'ancien schéma mais n'est plus dans la liste de pièces : redemande le schéma, ou retire-le de la liste."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Vérifie que le boîtier 2×18650 relie bien les accus en série (7,4 V). S'il les met en parallèle (3,7 V), le convertisseur abaisseur ne convient plus : demande à un·e animateur·ice."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "L'assortiment T1 a des LED de 3 et 5 mm mais pas de 10 mm. S'il n'y a pas d'orange, prends une jaune. Pour un feu plus visible, achète des LED 10 mm diffusantes."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Charge les 18650 à part dans un chargeur adapté et ne mélange jamais des accus d'usure différente."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Autonomie d'un mois : il faut que la Wemos dorme (deep sleep) et que le convertisseur consomme peu au repos. Mesure le courant au repos au multimètre (quelques centaines de µA au plus)."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Règle le HC-SR501 (sensibilité, temporisation) avec ses deux potentiomètres, et branche-le sur le 5 V."
+    },
+    {
+      "etape": "schema",
+      "statut": "ok",
+      "message": "Check-list : Toutes les broches déclarées, GND compris"
+    },
+    {
+      "etape": "schema",
+      "statut": "ok",
+      "message": "Check-list : Aucun avertissement du contrôle"
+    },
+    {
+      "etape": "schema",
+      "statut": "ok",
+      "message": "Check-list : Valeurs des résistances relues"
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "D1, D2 et D3 (LED 10 mm) font double emploi avec D4, D5 et D6 (LED 5 mm du stock) : retire-les de la liste, ou garde-les à la place des 5 mm si tu les achètes."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "SW2 (mini interrupteur à levier) ne sert plus, puisque le boîtier SW3 a son interrupteur : retire-le de la liste."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Vérifie que le boîtier SW3 met bien les accus en série (7,4 V) et repère quel fil est le + avant de brancher."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Brochage de la Wemos D1 mini (numéros 1 à 16, de RST à 5V) à contrôler avec la sérigraphie de la pièce."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Le fil D0 → RST sert au réveil après un sommeil profond ; il faut l'enlever pour téléverser le programme si le téléversement échoue."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Réveil par le PIR pendant le sommeil profond : la Wemos ne peut se réveiller que par RST. Une autre solution (sommeil léger ou petit circuit de réveil) est à choisir à l'étape Programmation."
+    },
+    {
+      "etape": "schema",
+      "statut": "a_verifier",
+      "message": "Autonomie d'un mois : mesure la consommation au repos (convertisseur + PIR + Wemos) au multimètre ; elle doit rester sous ~0,5 mA."
+    },
+    {
+      "etape": "schema",
+      "statut": "ok",
+      "message": "Schéma relu avec un·e animateur·ice"
+    },
+    {
+      "etape": "carte",
+      "statut": "a_verifier",
+      "message": "Vérifie l'écart entre les deux rangées de la Wemos (22,86 mm d'axe à axe) sur la pièce avant de graver."
+    },
+    {
+      "etape": "carte",
+      "statut": "a_verifier",
+      "message": "Le convertisseur U3 est dessiné comme un DIP-4, mais le vrai module est plus grand. Mesure-le et la position de ses pastilles IN+/IN-/OUT+/OUT- avant de graver."
+    },
+    {
+      "etape": "carte",
+      "statut": "a_verifier",
+      "message": "BT2 est le second accu : il se trouve dans le boîtier 2×18650, pas sur la carte. Ce bornier ne sert que si tu tires le point milieu des accus jusqu'à la carte. Sinon, demande de le retirer du schéma et relie le − du boîtier au GND par X1."
+    },
+    {
+      "etape": "carte",
+      "statut": "a_verifier",
+      "message": "Le fil D0 → RST (WAKE) relie deux broches de la même rangée de la Wemos : une courte piste suffit."
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Check-list : Broches du code = broches du schéma"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Check-list : Carte et port choisis dans l'IDE"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Check-list : Premier test réussi"
+    },
+    {
+      "etape": "programmation",
+      "statut": "ok",
+      "message": "Carte et port choisis dans l'IDE Arduino"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Carte montée mesurée au pied à coulisse"
+    },
+    {
+      "etape": "boitier",
+      "statut": "ok",
+      "message": "Ouvertures vérifiées sur l'esquisse (écran, boutons, prises)"
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Atelier : Boîtier : choisis entre un boîtier imprimé en 3D (étape 8) et un boîtier du commerce à commander ; compare la taille, le prix et le délai."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Atelier : Barrettes pour enficher U1 : barrettes femelles 2,54 mm de 20 contacts du tiroir T4 (R5-C3 (à côté des supports de CI)), à couper à la pince à la bonne longueur ; compte une barrette par rangée de broches."
+    },
+    {
+      "etape": "pieces",
+      "statut": "a_verifier",
+      "message": "Atelier : Gaine thermorétractable du tiroir T4 : un rouleau pour les petits fils (moins de 4 mm), un pour les câbles de 6 à 13 mm. Entre 4 et 6 mm, il n'y en a pas : à commander si besoin."
+    }
+  ],
+  "historique": [
+    {
+      "date": "2026-12-14T05:33:52.238Z",
+      "etape": "pre-etude",
+      "action": "Projet créé",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-14T05:44:58.786Z",
+      "etape": "pre-etude",
+      "action": "Cahier des charges proposé par l'IA (7 fonctions, 5 questions ouvertes)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-14T05:56:25.944Z",
+      "etape": "pieces",
+      "action": "Liste de pièces proposée par l'IA (12 pièces, 5 dans l'inventaire)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-14T06:15:16.713Z",
+      "etape": "pieces",
+      "action": "Liste de pièces proposée par l'IA (12 pièces, 6 dans l'inventaire)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-14T11:54:03.024Z",
+      "etape": "schema",
+      "action": "Schéma proposé par l'IA (13 nets, 4 composants ajoutés)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-14T12:10:04.487Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 19 pistes, 1 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-14T12:10:50.222Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 16 pistes, 0 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-14T12:12:42.597Z",
+      "etape": "pieces",
+      "action": "U1 remplacé par Cartes NodeMCU v3 ESP8266 (CH340) (inventaire)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-17T00:18:10.264Z",
+      "etape": "pieces",
+      "action": "U1 remplacé par Cartes adaptateur à borniers pour ESP8266 (NodeMCU) (inventaire)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-17T00:25:13.973Z",
+      "etape": "carte",
+      "action": "Placement proposé par l'IA",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-17T00:25:13.973Z",
+      "etape": "carte",
+      "action": "Routage du placement de l'IA : 16 pistes, 2 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-17T00:32:41.322Z",
+      "etape": "pieces",
+      "action": "U1 remplacé par Cartes Wemos D1 mini (ESP8266) (inventaire)",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-17T00:34:42.122Z",
+      "etape": "pieces",
+      "action": "Liste de pièces proposée par l'IA (12 pièces, 12 dans l'inventaire)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-17T00:35:25.940Z",
+      "etape": "schema",
+      "action": "Étape réinitialisée, ainsi que les suivantes",
+      "par": "membre"
+    },
+    {
+      "date": "2026-12-17T00:36:59.748Z",
+      "etape": "schema",
+      "action": "Schéma proposé par l'IA (15 nets, 4 composants ajoutés)",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-17T00:39:11.857Z",
+      "etape": "carte",
+      "action": "Placement proposé par l'IA",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-17T00:39:11.857Z",
+      "etape": "carte",
+      "action": "Routage du placement de l'IA : 24 pistes, 2 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-17T18:11:13.901Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 21 pistes, 0 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-17T18:12:16.706Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 21 pistes, 0 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-17T18:12:28.865Z",
+      "etape": "carte",
+      "action": "Placement automatique et routage : 21 pistes, 0 ponts",
+      "par": "moteur-navigateur"
+    },
+    {
+      "date": "2026-12-19T07:05:21.111Z",
+      "etape": "programmation",
+      "action": "Programme écrit par Claude",
+      "par": "ia"
+    },
+    {
+      "date": "2026-12-19T07:13:36.570Z",
+      "etape": "carte",
+      "action": "Réagencement d'après le boîtier (12 pièces déplacées) et routage : 22 pistes, 2 ponts",
+      "par": "moteur-navigateur"
+    }
+  ],
+  "instructions": {
+    "pieces": "Utilise deux batteries 18650 avec un boîtier, un capteur de mouvement 4,5V, ainsi qu’un ESP du stock. La charge des batteries peut être faite séparément."
+  },
+  "programme": {
+    "carte": "ESP8266",
+    "code": "/*\n  Feu de porte - Fablab-Riviera\n  Carte : ESP8266 (U1)\n\n  Principe :\n  - Une seule LED allumée à la fois (vert / orange / rouge), comme un feu.\n  - Elles ne s'allument que si le capteur PIR détecte une présence.\n  - Réglage depuis le smartphone : appuie sur le bouton, la carte ouvre\n    un Wi-Fi \"Feu-Porte\" et tu règles l'heure et les réveils sur une page web.\n  - Le Wi-Fi est éteint le reste du temps pour économiser la batterie.\n*/\n\n#include <ESP8266WiFi.h>\n#include <ESP8266WebServer.h>\n#include <EEPROM.h>\n\n// ---------- Broches (noms de la carte D0, D1... de l'ESP8266) ----------\n// Si ta carte ne les connaît pas, on les définit nous-mêmes (brochage NodeMCU).\n#ifndef D0\n#define D0 16\n#endif\n#ifndef D1\n#define D1 5\n#endif\n#ifndef D2\n#define D2 4\n#endif\n#ifndef D5\n#define D5 14\n#endif\n#ifndef D6\n#define D6 12\n#endif\n#ifndef D7\n#define D7 13\n#endif\n\nconst uint8_t PIN_WAKE       = D0;  // réservée au réveil du sommeil profond : on n'y touche pas\nconst uint8_t PIN_VERT_CMD   = D5;  // LED verte (via R1)\nconst uint8_t PIN_ORANGE_CMD = D6;  // LED orange (via R2)\nconst uint8_t PIN_BTN        = D7;  // bouton vers la masse : appuyé = LOW\nconst uint8_t PIN_PIR_OUT    = D1;  // sortie du détecteur de mouvement (lue en entrée seulement)\nconst uint8_t PIN_ROUGE_CMD  = D2;  // LED rouge (via R3)\n\n// ---------- Réglages (à confirmer avec toi) ----------\nconst char* WIFI_NOM = \"Feu-Porte\";\nconst char* WIFI_MDP = \"fablab1234\";                         // à confirmer : change-le (8 caractères minimum)\n\nconst unsigned long CONFIG_DUREE_MS    = 300000UL;           // à confirmer : le Wi-Fi reste ouvert 5 min\nconst unsigned long DUREE_ALLUMAGE_MS  = 60000UL;            // à confirmer : la LED reste allumée 1 min après la dernière présence\nconst unsigned long DELAI_PIR_MS       = 60000UL;            // à confirmer : le PIR met ~1 min à se stabiliser après la mise sous tension\nconst uint16_t DUREE_VERT_MIN          = 120;                // à confirmer : vert pendant 2 h après l'heure programmée\nconst uint16_t FENETRE_NUIT_MIN        = 720;                // à confirmer : \"nuit\" = les 12 h avant l'heure programmée\nconst uint16_t REVEIL_PAR_DEFAUT_MIN   = 7 * 60;             // à confirmer : 07:00 si rien n'est réglé\n\n// Sommeil profond : donne la vraie autonomie (~1 mois), mais il faut relier D0 à RST sur la carte !\n// Si D0 n'est pas relié à RST, la carte ne se réveille jamais. Laisse donc \"false\" tant que ce n'est pas câblé.\nconst bool UTILISER_SOMMEIL_PROFOND    = false;              // à confirmer\nconst uint32_t INTERVALLE_SOMMEIL_S    = 3;                  // à confirmer : la carte se réveille toutes les 3 s pour regarder le PIR\n                                                             // (règle le potentiomètre de durée du PIR sur 5 s ou plus, et garde le bouton appuyé 3 s)\nconst uint32_t SURCOUT_REVEIL_MS       = 150;                // à confirmer : durée perdue au réveil, pour garder l'heure juste\n\nconst unsigned long ANTI_REBOND_MS     = 40;\nconst uint16_t PAS_DE_REVEIL           = 0xFFFF;             // valeur = pas de feu ce jour-là\n\n// ---------- Variables ----------\nenum Couleur { AUCUNE, VERT, ORANGE, ROUGE };\n\nconst char* JOURS[7] = { \"Lundi\", \"Mardi\", \"Mercredi\", \"Jeudi\", \"Vendredi\", \"Samedi\", \"Dimanche\" };\n\nstruct Reglages {\n  uint8_t  magic;\n  uint16_t reveil[7];            // minutes depuis minuit, pour lundi..dimanche\n};\nconst uint8_t MAGIC_REGLAGES = 0xA5;\n\nstruct EtatRtc {                 // gardé en mémoire pendant le sommeil profond\n  uint32_t magic;\n  uint32_t epoch;\n  uint32_t msAcc;\n};\nconst uint32_t MAGIC_RTC = 0xF3A12B07;\n\nuint16_t g_reveil[7];\n\n// Horloge : secondes locales depuis 1970, réglées par le smartphone.\n// Elle ne change pas toute seule à l'heure d'été/hiver : refais un réglage deux fois par an.\nuint32_t      g_epoch   = 0;\nuint32_t      g_msAcc   = 0;\nunsigned long g_dernierMs = 0;\nbool          g_heureOk = false;\n\nbool          g_demarrageFroid = true;\nbool          g_allume = false;\nunsigned long g_debutPresenceMs = 0;\n\nbool          g_config = false;\nunsigned long g_configFin = 0;\nbool          g_testActif = false;\nunsigned long g_testDebut = 0;\n\nESP8266WebServer serveur(80);\n\n// ---------- LED ----------\n// On suppose : broche -> résistance -> LED -> masse (allumée = HIGH).\nvoid allumer(Couleur c) {\n  digitalWrite(PIN_VERT_CMD,   c == VERT   ? HIGH : LOW);\n  digitalWrite(PIN_ORANGE_CMD, c == ORANGE ? HIGH : LOW);\n  digitalWrite(PIN_ROUGE_CMD,  c == ROUGE  ? HIGH : LOW);\n}\n\n// ---------- Horloge ----------\nvoid avancerHorloge() {\n  unsigned long maintenant = millis();\n  g_msAcc += (maintenant - g_dernierMs);   // marche aussi après le débordement de millis()\n  g_dernierMs = maintenant;\n  g_epoch += g_msAcc / 1000;\n  g_msAcc %= 1000;\n}\n\nString hhmm(uint16_t minutes) {\n  char b[6];\n  snprintf(b, sizeof(b), \"%02u:%02u\", (unsigned)(minutes / 60), (unsigned)(minutes % 60));\n  return String(b);\n}\n\n// ---------- Réglages en mémoire (EEPROM) ----------\nvoid sauverReglages() {\n  Reglages r;\n  r.magic = MAGIC_REGLAGES;\n  for (int i = 0; i < 7; i++) r.reveil[i] = g_reveil[i];\n  EEPROM.put(0, r);\n  EEPROM.commit();\n}\n\nvoid chargerReglages() {\n  EEPROM.begin(sizeof(Reglages));\n  Reglages r;\n  EEPROM.get(0, r);\n  if (r.magic == MAGIC_REGLAGES) {\n    for (int i = 0; i < 7; i++) g_reveil[i] = r.reveil[i];\n  } else {\n    for (int i = 0; i < 7; i++) g_reveil[i] = REVEIL_PAR_DEFAUT_MIN;\n  }\n}\n\n// ---------- Logique du feu ----------\n// Dis-moi quelle couleur montrer MAINTENANT si quelqu'un est détecté.\nCouleur couleurPourMaintenant() {\n  if (!g_heureOk) return AUCUNE;\n\n  uint32_t jours = g_epoch / 86400UL;\n  long minJ = (long)((g_epoch % 86400UL) / 60);\n  int jourSem = (int)((jours + 3) % 7);          // 1er janvier 1970 = jeudi ; lundi = 0\n\n  // Minutes écoulées depuis la dernière heure programmée (aujourd'hui ou hier)\n  long depuis = 100000;\n  for (int k = 0; k <= 1; k++) {\n    uint16_t w = g_reveil[(jourSem + 7 - k) % 7];\n    if (w != PAS_DE_REVEIL) {\n      long d = minJ + k * 1440L - (long)w;\n      if (d >= 0) { depuis = d; break; }\n    }\n  }\n\n  // Minutes restantes avant la prochaine heure programmée\n  long avant = 100000;\n  for (int k = 0; k <= 7; k++) {\n    uint16_t w = g_reveil[(jourSem + k) % 7];\n    if (w != PAS_DE_REVEIL) {\n      long cible = k * 1440L + (long)w;\n      if (cible > minJ) { avant = cible - minJ; break; }\n    }\n  }\n\n  if (depuis < DUREE_VERT_MIN) return VERT;      // après l'heure programmée\n  if (avant <= 60)  return ORANGE;               // dernière heure avant l'heure programmée\n  if (avant <= 180) return ROUGE;                // entre 3 h et 1 h avant\n  if (avant <= FENETRE_NUIT_MIN) return ORANGE;  // milieu de la nuit\n  return AUCUNE;                                 // la journée : pas de réaction\n}\n\n// ---------- Bouton (anti-rebond) ----------\n// Renvoie true une seule fois à chaque appui.\nbool boutonAppuye() {\n  static bool etatLu = HIGH;\n  static bool etatStable = HIGH;\n  static unsigned long tChangement = 0;\n  bool lu = digitalRead(PIN_BTN);\n  if (lu != etatLu) {\n    etatLu = lu;\n    tChangement = millis();\n  }\n  if ((millis() - tChangement) >= ANTI_REBOND_MS && lu != etatStable) {\n    etatStable = lu;\n    if (etatStable == LOW) return true;\n  }\n  return false;\n}\n\n// ---------- Page web de réglage ----------\nvoid pagePrincipale() {\n  String h;\n  h.reserve(2800);\n  h += F(\"<!DOCTYPE html><html><head><meta charset='utf-8'>\"\n         \"<meta name='viewport' content='width=device-width,initial-scale=1'>\"\n         \"<title>Feu de porte</title></head>\"\n         \"<body style='font-family:sans-serif;max-width:420px;margin:auto;padding:12px'>\"\n         \"<h2>Feu de porte</h2>\");\n  h += F(\"<p>Heure du feu : \");\n  h += g_heureOk ? hhmm((g_epoch % 86400UL) / 60) : String(F(\"non réglée\"));\n  h += F(\"<br>Présence détectée : \");\n  h += (digitalRead(PIN_PIR_OUT) == HIGH) ? F(\"oui\") : F(\"non\");\n  h += F(\" (recharge la page pour actualiser)</p>\");\n  h += F(\"<p><a href='/test'>Tester les LED</a></p>\");\n  h += F(\"<form action='/save' method='get'><p>Heure programmée (laisse vide = pas de feu ce jour-là) :</p>\");\n  for (int i = 0; i < 7; i++) {\n    h += F(\"<p><label>\");\n    h += JOURS[i];\n    h += F(\" <input type='time' name='d\");\n    h += i;\n    h += F(\"' value='\");\n    if (g_reveil[i] != PAS_DE_REVEIL) h += hhmm(g_reveil[i]);\n    h += F(\"'></label></p>\");\n  }\n  h += F(\"<input type='hidden' name='t' id='t'>\"\n         \"<button type='submit' style='font-size:1.1em;padding:8px 14px'>Enregistrer et régler l'heure</button></form>\"\n         \"<script>function m(){document.getElementById('t').value=\"\n         \"Math.floor(Date.now()/1000)-new Date().getTimezoneOffset()*60;}\"\n         \"m();document.forms[0].onsubmit=m;</script></body></html>\");\n  serveur.send(200, \"text/html; charset=utf-8\", h);\n}\n\nvoid pageEnregistrer() {\n  for (int i = 0; i < 7; i++) {\n    String v = serveur.arg(String(\"d\") + i);\n    g_reveil[i] = PAS_DE_REVEIL;\n    if (v.length() >= 5) {\n      int hh = v.substring(0, 2).toInt();\n      int mm = v.substring(3, 5).toInt();\n      if (hh >= 0 && hh < 24 && mm >= 0 && mm < 60) g_reveil[i] = hh * 60 + mm;\n    }\n  }\n  String t = serveur.arg(\"t\");\n  if (t.length() > 0) {\n    uint32_t e = strtoul(t.c_str(), NULL, 10);\n    if (e > 1000000000UL) {                 // on ignore une heure absurde\n      g_epoch = e;\n      g_msAcc = 0;\n      g_dernierMs = millis();\n      g_heureOk = true;\n    }\n  }\n  sauverReglages();\n  String rep = F(\"<!DOCTYPE html><html><head><meta charset='utf-8'>\"\n                 \"<meta name='viewport' content='width=device-width,initial-scale=1'></head>\"\n                 \"<body style='font-family:sans-serif;padding:12px'>\"\n                 \"<h2>C'est enregistré !</h2><p>Le Wi-Fi va se fermer dans quelques secondes.</p>\"\n                 \"<p><a href='/'>Retour</a></p></body></html>\");\n  serveur.send(200, \"text/html; charset=utf-8\", rep);\n  g_configFin = millis() + 20000UL;\n}\n\nvoid pageTest() {\n  g_testActif = true;\n  g_testDebut = millis();\n  serveur.sendHeader(\"Location\", \"/\");\n  serveur.send(303);\n}\n\n// ---------- Mode réglage (Wi-Fi) ----------\nvoid demarrerConfig() {\n  WiFi.forceSleepWake();\n  delay(1);\n  WiFi.mode(WIFI_AP);\n  WiFi.softAP(WIFI_NOM, WIFI_MDP);\n  serveur.begin();\n  g_config = true;\n  g_configFin = millis() + CONFIG_DUREE_MS;\n}\n\nvoid arreterConfig() {\n  serveur.stop();\n  WiFi.softAPdisconnect(true);\n  WiFi.mode(WIFI_OFF);\n  WiFi.forceSleepBegin();                   // radio éteinte = batterie économisée\n  delay(1);\n  g_config = false;\n  g_testActif = false;\n  allumer(AUCUNE);\n}\n\n// ---------- Sommeil profond ----------\nvoid dormir() {\n  avancerHorloge();\n  g_msAcc += SURCOUT_REVEIL_MS;\n  g_epoch += INTERVALLE_SOMMEIL_S + g_msAcc / 1000;\n  g_msAcc %= 1000;\n  EtatRtc e;\n  e.magic = g_heureOk ? MAGIC_RTC : 0;\n  e.epoch = g_epoch;\n  e.msAcc = g_msAcc;\n  ESP.rtcUserMemoryWrite(0, (uint32_t*)&e, sizeof(e));\n  allumer(AUCUNE);\n  ESP.deepSleep(INTERVALLE_SOMMEIL_S * 1000000ULL, WAKE_RF_DEFAULT);\n}\n\n// ---------- setup / loop ----------\nvoid setup() {\n  pinMode(PIN_VERT_CMD, OUTPUT);\n  pinMode(PIN_ORANGE_CMD, OUTPUT);\n  pinMode(PIN_ROUGE_CMD, OUTPUT);\n  allumer(AUCUNE);\n  pinMode(PIN_BTN, INPUT_PULLUP);\n  pinMode(PIN_PIR_OUT, INPUT);\n\n  // Wi-Fi éteint au repos\n  WiFi.persistent(false);\n  WiFi.mode(WIFI_OFF);\n  WiFi.forceSleepBegin();\n  delay(1);\n\n  chargerReglages();\n\n  bool reveilSommeil = (ESP.getResetInfoPtr()->reason == REASON_DEEP_SLEEP_AWAKE);\n  g_demarrageFroid = !reveilSommeil;\n  if (reveilSommeil) {\n    EtatRtc e;\n    ESP.rtcUserMemoryRead(0, (uint32_t*)&e, sizeof(e));\n    if (e.magic == MAGIC_RTC) {\n      g_epoch = e.epoch;\n      g_msAcc = e.msAcc;\n      g_heureOk = true;\n    }\n  }\n  g_dernierMs = millis();\n\n  serveur.on(\"/\", pagePrincipale);\n  serveur.on(\"/save\", pageEnregistrer);\n  serveur.on(\"/test\", pageTest);\n}\n\nvoid loop() {\n  avancerHorloge();\n\n  if (boutonAppuye()) {\n    if (g_config) arreterConfig();\n    else demarrerConfig();\n  }\n\n  // --- Mode réglage : LED orange qui clignote, ou test des LED ---\n  if (g_config) {\n    serveur.handleClient();\n    if ((long)(millis() - g_configFin) >= 0) {\n      arreterConfig();\n      return;\n    }\n    if (g_testActif) {\n      unsigned long e = millis() - g_testDebut;\n      if (e < 1500)      allumer(VERT);\n      else if (e < 3000) allumer(ORANGE);\n      else if (e < 4500) allumer(ROUGE);\n      else { g_testActif = false; allumer(AUCUNE); }\n    } else {\n      allumer(((millis() / 500) % 2) ? ORANGE : AUCUNE);\n    }\n    delay(2);\n    return;\n  }\n\n  // --- Fonctionnement normal ---\n  bool pirPret   = !g_demarrageFroid || (millis() >= DELAI_PIR_MS);\n  bool presence  = (digitalRead(PIN_PIR_OUT) == HIGH);\n  Couleur couleur = couleurPourMaintenant();\n\n  if (presence && pirPret && couleur != AUCUNE) {\n    g_allume = true;\n    g_debutPresenceMs = millis();\n  }\n  if (g_allume && ((millis() - g_debutPresenceMs) >= DUREE_ALLUMAGE_MS || couleur == AUCUNE)) {\n    g_allume = false;\n  }\n  allumer(g_allume ? couleur : AUCUNE);\n\n  // --- Économie d'énergie ---\n  if (UTILISER_SOMMEIL_PROFOND && !g_allume && pirPret && millis() > 100 &&\n      digitalRead(PIN_BTN) == HIGH) {\n    dormir();\n  }\n  delay(10);   // petite pause (10 ms) : le bouton reste réactif\n}",
+    "bibliotheques": [],
+    "par": "ia",
+    "date": "2026-12-19T07:05:21.111Z"
+  },
+  "boitier": {
+    "choix": "imprime",
+    "mesures": {
+      "longueur_mm": 68,
+      "largeur_mm": 68,
+      "epaisseur_mm": 1.6,
+      "dessus_mm": 16,
+      "dessous_mm": 2.5,
+      "confirme": true
+    },
+    "forme": "particuliere",
+    "couvercle": "visse",
+    "fixation_carte": "appuis",
+    "pieds": "patins",
+    "materiau": "PLA",
+    "ouvertures": [
+      {
+        "nom": "Trou du bouton SW1 (Bouton poussoir noir)",
+        "ref": "SW1",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 12,
+        "hauteur_mm": 12,
+        "x_mm": 18,
+        "y_mm": 62.1,
+        "profondeur_mm": 18
+      },
+      {
+        "nom": "Trou du support de LED D4 (LED verte 5 mm)",
+        "ref": "D4",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 6.2,
+        "hauteur_mm": 6.2,
+        "x_mm": 36,
+        "y_mm": 62.1,
+        "profondeur_mm": 8
+      },
+      {
+        "nom": "Trou du support de LED D5 (LED orange)",
+        "ref": "D5",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 6.2,
+        "hauteur_mm": 6.2,
+        "x_mm": 54,
+        "y_mm": 62.1,
+        "profondeur_mm": 8
+      },
+      {
+        "nom": "Trou du support de LED D6 (LED rouge 5 mm)",
+        "ref": "D6",
+        "face": "dessus",
+        "forme": "rond",
+        "largeur_mm": 6.2,
+        "hauteur_mm": 6.2,
+        "x_mm": 72,
+        "y_mm": 62.1,
+        "profondeur_mm": 8
+      },
+      {
+        "nom": "Sortie du câble (presse-étoupe) U2 (Détecteur de mouvement PIR HC-SR501)",
+        "ref": "U2",
+        "face": "arriere",
+        "forme": "rond",
+        "largeur_mm": 12.5,
+        "hauteur_mm": 12.5,
+        "x_mm": 45,
+        "y_mm": 13.5,
+        "sortie": "presse_etoupe",
+        "cable_mm": 5
+      }
+    ],
+    "forme_demandee": "Forme de feu de signalisation routière.\nU2 en haut au dessus des LED\nSW1 en dessous du boîtier."
+  }
+}

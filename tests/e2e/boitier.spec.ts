@@ -218,3 +218,37 @@ test("étape 8.3 : « Actualiser ma demande » applique la description modifiée
   await expect(page.locator('[data-face-svg="gauche"] .face-socle')).toHaveCount(1);
   await sansDebord(page);
 });
+
+test("étape 8.3 : forme décrite générée par Claude, consignes de placement respectées (feu de signalisation)", async ({ page }) => {
+  // projet de Florian (19.12.2026) : « Forme de feu de signalisation routière. U2 en haut au-dessus des LED. SW1 en dessous du boîtier. »
+  const p = JSON.parse(readFileSync(new URL("../donnees/projet-feu-signalisation.json", import.meta.url), "utf8"));
+  await page.goto("/");
+  await page.locator("#ouvrir").setInputFiles({ name: "feu.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(p)) });
+  await toutDeplier(page);
+  const f = page.locator("#boitier-forme");
+  await f.getByRole("button", { name: "Actualiser ma demande" }).click();
+  const msg = f.locator('[data-r="msg-forme"]');
+  await expect(msg).toContainText("ne sait pas dessiner seule cette forme");
+  await expect(msg).toContainText("2 consignes de placement sur 2 appliquées");
+  await expect(msg).not.toContainText("Demande actualisée");
+  await expect(page.locator('figure[data-face="dessous"] [data-glisser]')).toContainText("SW1");
+  const d = f.locator('[data-r="dialogue-forme"]');
+  await expect(d).toContainText("Générer la forme avec Claude");
+  // réponse de Claude collée (voie copier-coller) : feu debout, LED alignées, visières
+  const o = (ref: string, x: number, y: number, face = "dessus") => ({ ...p.boitier.ouvertures.find((q: { ref: string }) => q.ref === ref), face, x_mm: x, y_mm: y });
+  const reponse = {
+    boitier: {
+      forme: "particuliere", modele_forme: "libre", orientation: "debout", interieur: { largeur_mm: 70, profondeur_mm: 150 },
+      ouvertures: [o("D6", 45, 100), o("D5", 45, 72), o("D4", 45, 44), { nom: "Lentille du détecteur U2", ref: "U2", face: "dessus", forme: "rond", largeur_mm: 23.5, hauteur_mm: 23.5, x_mm: 45, y_mm: 133, profondeur_mm: 25 }, o("SW1", 45, 20, "avant")],
+      ajouts: [100, 72, 44].map((y, i) => ({ nom: `Visière ${i + 1}`, type: "visiere", face: "dessus", x_mm: 45, y_mm: y, largeur_mm: 20, saillie_mm: 15, tour_deg: 200 })),
+    },
+  };
+  await d.locator('[data-r="collee"]').fill(`Voici ton feu.\n\`\`\`json\n${JSON.stringify(reponse)}\n\`\`\``);
+  await d.getByRole("button", { name: "Lire la réponse" }).click();
+  await expect(msg).toContainText("Forme générée par Claude");
+  await expect(msg).toContainText("Toutes tes consignes de placement sont respectées");
+  await expect(page.locator('figure[data-face="dessus"] figcaption')).toContainText("Façade");
+  await expect(page.locator('figure[data-face="dessus"] .ajout-boitier')).toHaveCount(3);
+  await expect(f.locator(".ajouts-boitier li")).toHaveCount(3);
+  await sansDebord(page);
+});

@@ -184,6 +184,31 @@ export interface Projet {
       /** Diamètre du câble (mm), pour choisir le presse-étoupe ou l'encoche. */
       cable_mm?: number;
     }[];
+    /**
+     * Forme générée par Claude (Florian, 19.12.2026) : boîtier posé à plat (couvercle en haut, défaut) ou debout sur sa
+     * face avant (le couvercle devient la façade tournée vers toi, la face arrière devient le haut).
+     */
+    orientation?: "a_plat" | "debout";
+    /**
+     * Volumes ajoutés à l'extérieur d'une face (visière, anneau, cylindre, pavé), imprimés à part et collés.
+     * Centre (x_mm, y_mm) comme une ouverture ; saillie_mm = ce qui dépasse de la face.
+     */
+    ajouts?: {
+      nom: string;
+      type: "visiere" | "cylindre" | "pave";
+      face: "avant" | "arriere" | "gauche" | "droite" | "dessus" | "dessous";
+      x_mm: number;
+      y_mm: number;
+      /** Diamètre intérieur (visière), diamètre (cylindre) ou largeur (pavé). */
+      largeur_mm: number;
+      /** Pavé : hauteur sur la face. */
+      hauteur_mm?: number;
+      saillie_mm: number;
+      /** Visière : part du tour couverte, centrée vers le haut de la face (180 = demi-tube, 360 = anneau). */
+      tour_deg?: number;
+      /** Pièce dont l'ouverture est entourée (visière d'une LED). */
+      ref?: string;
+    }[];
     materiau?: string;
     remarques?: string;
   };
