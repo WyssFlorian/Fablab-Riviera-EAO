@@ -20,6 +20,7 @@ import { cocher, estCoche } from "./lib/schema.ts";
 import { brancherAgrandir } from "./zoom-ui.ts";
 import { prochaineAction } from "./lib/accompagnement.ts";
 import { LEXIQUE } from "./lexique.ts";
+import { resumeEtape } from "./resume-etape-ui.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
 import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
@@ -111,7 +112,7 @@ function sectionEtape(m: (typeof MODULES)[number]): string {
         <span class="puce none etat-etape" data-etat="${m.id}"></span>
       </div>
       <div class="resume-etape" data-resume="${m.id}" hidden>
-        <p class="note">Étape repliée : son travail est gardé dans le projet.</p>
+        <div class="resume-contenu" data-resume-contenu="${m.id}"></div>
         <button class="btn discret" type="button" data-ouvrir="${m.id}">Ouvrir l'étape ${m.numero}</button>
       </div>
       <div class="corps-etape" data-corps="${m.id}">
@@ -295,6 +296,32 @@ function appliquerRepli(): void {
     if (resume) resume.hidden = !replie;
     document.getElementById(`etape-${m.id}`)?.classList.toggle("repliee", replie);
   }
+  rendreResumes();
+}
+
+/** Dernier résumé dessiné par étape, pour ne pas tout redessiner à chaque saisie. */
+const clesResumes = new Map<Etape, string>();
+
+/** Résumé court de chaque étape repliée (Florian, 20.12.2026). */
+function rendreResumes(): void {
+  const cle = projet ? JSON.stringify(projet) : "";
+  for (const id of repliees) {
+    const zone = document.querySelector<HTMLElement>(`[data-resume-contenu="${id}"]`);
+    if (!zone || clesResumes.get(id) === cle) continue;
+    clesResumes.set(id, cle);
+    try {
+      zone.innerHTML = resumeEtape(id, projet, {
+        fiches: (inventaireFablab as Inventaire).composants,
+        trajetIsolation: (p) => cnc?.apercuIsolation(p) ?? "",
+        casesMontage: () => {
+          const cases = [...document.querySelectorAll<HTMLInputElement>('#montage input[type="checkbox"][data-coche]')];
+          return { faites: cases.filter((c) => c.checked).length, total: cases.length };
+        },
+      });
+    } catch {
+      zone.innerHTML = `<p class="note">Étape repliée : son travail est gardé dans le projet.</p>`;
+    }
+  }
 }
 
 /** À l'ouverture d'un projet : replie les étapes faites avant l'étape en cours, ouvre l'aide de l'étape en cours. */
@@ -388,6 +415,7 @@ function afficherProjet(): void {
   montage?.rafraichir();
   programmation?.rafraichir();
   boitier?.rafraichir();
+  rendreResumes();
 }
 
 function ouvrirTexte(texte: string, origine: string): void {
