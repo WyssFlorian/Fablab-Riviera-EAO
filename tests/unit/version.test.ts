@@ -20,3 +20,8 @@ test("version 2 : la PR de la 2.0 donne V.2.0, les suivantes V.2.1, V.2.2…", (
   assert.equal(versionDepuisMessages([`Merge pull request #${PR_VERSION_2} from a/b`]), "V.2.0");
   assert.equal(versionDepuisMessages([`Merge pull request #${PR_VERSION_2 + 2} from a/b`]), "V.2.2");
 });
+
+test("version : une PR plus ancienne fusionnée en dernier ne fait pas reculer la version", () => {
+  const messages = ["Merge pull request #109 from a/b", "Merge pull request #113 from a/c", "Merge pull request #111 from a/d"];
+  assert.equal(versionDepuisMessages(messages), "V.2.30");
+});
