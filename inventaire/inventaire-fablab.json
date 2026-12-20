@@ -1541,18 +1541,9 @@
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=PC817",
    "prix_estimatif_chf": 0.45,
    "kicad": {
-    "confiance": "sure",
-    "empreinte": "Package_DIP:DIP-4_W7.62mm",
+    "confiance": "a_verifier",
     "bibliotheque": "KiCad 10.0.8",
-    "cotes": {
-     "pastilles": 4,
-     "pas_mm": 2.54,
-     "entraxe_rangees_mm": 7.62,
-     "percage_mm": 0.8,
-     "pastille_mm": 1.6,
-     "longueur_mm": 6.35,
-     "largeur_mm": 5.08
-    }
+    "raison": "module à borniers, relié par fils"
    },
    "repere": {
     "x": 54.7,
