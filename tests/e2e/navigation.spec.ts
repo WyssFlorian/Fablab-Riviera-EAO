@@ -63,3 +63,25 @@ test("check-list du mode confirmé cochée et gardée dans le projet", async ({ 
   await expect(page.locator('[data-checklist="pre-etude"]').getByLabel("Alimentation et tension connues")).toBeChecked();
   await expect(page.locator("#messages")).toContainText("repris là où tu l'avais laissé");
 });
+
+test("étape repliée : court résumé de son travail (Florian, 20.12.2026)", async ({ page }) => {
+  await page.locator("#exemple-3").click();
+  const resume = (id: string) => page.locator(`[data-resume-contenu="${id}"]`);
+  // les étapes faites avant l'étape en cours sont repliées et résumées
+  await expect(resume("pre-etude")).toContainText("Besoin :");
+  await expect(resume("pieces")).toContainText("composants utilisés");
+  await expect(resume("pieces")).toContainText("à compléter");
+  await expect(resume("pieces")).toContainText("en commande");
+  await expect(resume("schema").locator("svg")).toHaveCount(1);
+  await expect(resume("carte")).toContainText("Trajet de la fraise");
+  await expect(resume("cnc").locator("svg")).toHaveCount(1);
+  await expect(resume("montage")).toContainText("étapes de montage et de test faites");
+  await expect(resume("programmation").locator("textarea.code")).toHaveCount(1);
+  await expect(resume("programmation")).toContainText("tests effectués");
+  // une étape repliée à la main est résumée aussi : le boîtier, en vue 3D
+  await page.locator('[data-pastille="boitier"]').click();
+  await page.locator('[data-replier="boitier"]').click();
+  await expect(resume("boitier").locator("svg")).toHaveCount(1);
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+});

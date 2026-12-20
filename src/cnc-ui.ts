@@ -94,6 +94,13 @@ export class CNC {
     return this.cache.fichiers;
   }
 
+  /** Trajet de la fraise d'isolation (premier fichier), pour le résumé de l'étape 4 repliée ; vide si la carte n'est pas routée. */
+  apercuIsolation(p: Projet): string {
+    if (!(p.carte.placements.length && p.carte.largeur_mm && p.carte.hauteur_mm && p.carte.pistes.length && composantsCarte(p).length)) return "";
+    const f = this.fichiers(p).find((x) => /isolation/.test(x.nom)) ?? this.fichiers(p)[0];
+    return f ? dessinerTrajets(p, f, COULEURS[0]) : "";
+  }
+
   rafraichir(): void {
     const p = this.lien.projet();
     const cle = p ? JSON.stringify([p.carte, p.fabrication.reglages_cnc, p.verifications, p.netlist]) : "";
