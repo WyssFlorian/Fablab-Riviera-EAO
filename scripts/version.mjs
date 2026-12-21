@@ -9,13 +9,18 @@ export const MAJEURE = 2;
 /** Numéro de la PR qui a introduit la version 2.0. */
 export const PR_VERSION_2 = 83;
 
-/** Cherche le numéro de PR le plus récent dans des messages de commit (du plus récent au plus ancien). */
+/**
+ * Plus grand numéro de PR fusionnée dans des messages de commit.
+ * Le plus grand, pas le plus récent : une PR ouverte plus tôt et fusionnée plus tard
+ * ne doit pas faire reculer la version (PR #109 fusionnée après #113 : V.2.26 au lieu de V.2.30, 20.12.2026).
+ */
 export function numeroPR(messages) {
+  let max;
   for (const m of messages) {
     const r = /^Merge pull request #(\d+)\b/m.exec(m) ?? /\(#(\d+)\)\s*$/m.exec(m.split("\n")[0]);
-    if (r) return Number(r[1]);
+    if (r && (max === undefined || Number(r[1]) > max)) max = Number(r[1]);
   }
-  return undefined;
+  return max;
 }
 
 export function versionDepuisMessages(messages) {
