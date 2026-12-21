@@ -1,5 +1,5 @@
 {
- "date": "2026-12-20",
+ "date": "2026-12-21",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -17638,6 +17638,352 @@
     "x": 84,
     "y": 70,
     "precision": "zone"
+   }
+  },
+  {
+   "id": "cmd-max98357a",
+   "nom": "Amplificateur audio I2S classe D 3 W (module)",
+   "valeur": "3 W, 2,5–5,5 V",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "MAX98357A",
+   "prix_estimatif_chf": 0.65
+  },
+  {
+   "id": "cmd-gc9a01",
+   "nom": "Écran rond 1,28 pouce IPS couleur 240×240 (module)",
+   "valeur": "1,28 pouce, 240×240",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "4 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "GC9A01",
+   "prix_estimatif_chf": 3
+  },
+  {
+   "id": "cmd-haut-parleur-3525",
+   "nom": "Haut-parleur carré extra-plat 4 ohms 3 W",
+   "valeur": "4 Ω, 3 W",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "3525",
+   "prix_estimatif_chf": 0.85
+  },
+  {
+   "id": "cmd-nano-v3-0-sans-usb",
+   "nom": "Carte compatible Arduino Nano V3.0 sans USB",
+   "valeur": "ATmega328P, 5 V",
+   "famille": "Microcontrôleurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Nano V3.0 (sans USB)",
+   "prix_estimatif_chf": 2
+  },
+  {
+   "id": "cmd-esp32-s3-n16r8",
+   "nom": "Carte ESP32-S3 Wi-Fi Bluetooth 44 broches USB-C",
+   "valeur": "16 Mo flash, 8 Mo PSRAM",
+   "famille": "Microcontrôleurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "ESP32-S3 N16R8",
+   "prix_estimatif_chf": 3.45
+  },
+  {
+   "id": "cmd-ld2416",
+   "nom": "Radar de présence humaine 24 GHz Bluetooth",
+   "valeur": "24 GHz, portée 7,5 m",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "LD2416",
+   "prix_estimatif_chf": 4.35
+  },
+  {
+   "id": "cmd-camera-usb-esp32-s3-3-en-1",
+   "nom": "Caméra USB 720p grand angle 150° avec micro et haut-parleur",
+   "valeur": "1280×720, 150°",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Caméra USB ESP32-S3 3-en-1",
+   "prix_estimatif_chf": 3.9
+  },
+  {
+   "id": "cmd-pc817b",
+   "nom": "Optocoupleur PC817B",
+   "valeur": "CTR classe B",
+   "famille": "Semi-conducteurs",
+   "tiroir": "NL",
+   "quantite": "50 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "PC817B",
+   "prix_estimatif_chf": 0.1,
+   "dimensions": {
+    "longueur_mm": 4.6,
+    "largeur_mm": 6.5,
+    "hauteur_mm": 3.5,
+    "pas_mm": 2.54,
+    "entraxe_rangees_mm": 7.62
+   }
+  },
+  {
+   "id": "cmd-actionneur-lineaire-6-mm",
+   "nom": "Mini actionneur linéaire course 4 mm, moteur 6 mm",
+   "valeur": "1,5–3,7 V (3 V), poussée 500 g",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Actionneur linéaire 6 mm",
+   "prix_estimatif_chf": 3.6
+  },
+  {
+   "id": "cmd-0-1-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,1 µF 50 V",
+   "valeur": "0,1 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,1 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-0-22-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,22 µF 50 V",
+   "valeur": "0,22 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,22 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-0-47-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,47 µF 50 V",
+   "valeur": "0,47 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,47 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-1-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 1 µF 50 V",
+   "valeur": "1 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "1 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-2-2-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 2,2 µF 50 V",
+   "valeur": "2,2 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "2,2 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-3-3-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 3,3 µF 50 V",
+   "valeur": "3,3 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "3,3 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-4-7-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 4,7 µF 50 V",
+   "valeur": "4,7 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "4,7 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-10-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 10 µF 25 V",
+   "valeur": "10 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "10 µF 25 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-22-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 22 µF 25 V",
+   "valeur": "22 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "22 µF 25 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-33-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 33 µF 16 V",
+   "valeur": "33 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "33 µF 16 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-47-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 47 µF 16 V",
+   "valeur": "47 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "47 µF 16 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-47-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 47 µF 25 V",
+   "valeur": "47 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "47 µF 25 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-100-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 100 µF 16 V",
+   "valeur": "100 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "100 µF 16 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-100-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 100 µF 25 V",
+   "valeur": "100 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "100 µF 25 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-220-uf-10-v-electrolytique",
+   "nom": "Condensateur électrolytique 220 µF 10 V",
+   "valeur": "220 µF 10 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "220 µF 10 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
    }
   }
  ],
