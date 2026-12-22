@@ -123,7 +123,7 @@ function boitier(p: Projet): string {
   return `<div class="resume-dessin apercu-3d">${svg}</div>`;
 }
 
-/** Contenu du résumé d'une étape repliée (le bouton « Ouvrir l'étape » est ajouté par la page). */
+/** Contenu du résumé d'une étape repliée (le bouton « Déplier l'étape » est ajouté par la page). */
 export function resumeEtape(id: Etape, p: Projet | null, o: OutilsResume): string {
   if (!p) return vide("Étape repliée.");
   switch (id) {

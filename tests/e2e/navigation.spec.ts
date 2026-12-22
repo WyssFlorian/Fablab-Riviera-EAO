@@ -28,6 +28,7 @@ test("barre d'étapes : état lu dans le projet, étapes faites repliées, repri
   await expect(page.locator("#schema details.redemander")).not.toHaveAttribute("open", "");
   // « Replier l'étape » puis « Étape suivante »
   await page.locator('[data-replier="schema"]').click();
+  await expect(page.locator(`[data-ouvrir="schema"]`)).toHaveText("Déplier l'étape 3");
   await expect(page.locator('[data-corps="schema"]')).toBeHidden();
   await page.locator('[data-ouvrir="carte"]').click();
   await page.locator('[data-suivante="cnc"]').click();

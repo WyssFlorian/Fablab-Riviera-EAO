@@ -43,7 +43,7 @@ test("placement proposé par Claude en copier-coller", async ({ page }) => {
   await d.getByRole("button", { name: "Lire la réponse" }).click();
   await expect(d.locator("[data-r=messages]")).toContainText("Placement de Claude appliqué");
   await expect(z.locator("#controles-carte")).toContainText("LED au bord de la carte");
-  await expect(z.locator(".carte-svg svg")).toContainText("40 × 20 mm");
+  await expect(z.locator(".carte-svg svg")).toContainText("37.7 × 14 mm"); // format auto : recadrée à 3 mm des composants
   await sansDebord(page);
 });
 
@@ -101,5 +101,30 @@ test("une pièce cochée « par fils » quitte la carte et laisse un bornier", a
   // le bornier rejoint la liste de pièces (étape 2)
   await expect(page.locator("#liste-pieces li.ajoute-fils")).toContainText("X1");
   await expect(page.locator("#liste-pieces li.ajoute-fils")).toContainText("fils vers D1");
+  await sansDebord(page);
+});
+
+test("format de carte auto, trous de fixation et taille fixe (Florian, 22.12.2026)", async ({ page }) => {
+  await ouvrirExemple(page, "Exemple simple : témoin LED");
+  const z = page.locator("#carte");
+  const msg = z.locator('[data-r="msg-routage"]');
+  await expect(z.getByLabel(/Format de carte auto/)).toBeChecked();
+  await z.getByLabel("Distance entre le bord et les composants (mm)").fill("5");
+  await z.getByLabel(/Trous de fixation/).check();
+  await expect(z.locator('[data-r="format-note"]')).toContainText("Ajuster la carte");
+  await expect(z.locator("#apercu-carte .trou-fixation")).toHaveCount(0);
+  await z.getByRole("button", { name: "Ajuster la carte sans déplacer les pièces" }).click();
+  await expect(msg).toContainText("0 pont");
+  await expect(z.locator("#apercu-carte .trou-fixation")).toHaveCount(4);
+  await expect(z.getByLabel("Distance entre le bord et les composants (mm)")).toHaveValue("5");
+  await expect(z.getByRole("button", { name: /NPTH\.drl$/ })).toBeVisible();
+  await expect(z.locator("#drc")).toContainText("dépasse la taille maximale du cahier des charges (30 × 20 mm)");
+  await expect(z.locator("#controles-carte")).toContainText("Contrôle DRC sans erreur");
+  await z.getByLabel(/Format de carte auto/).uncheck();
+  await expect(z.getByLabel("Distance entre le bord et les composants (mm)")).toBeHidden();
+  await z.getByLabel("Largeur (mm)").fill("70");
+  await z.getByLabel("Hauteur (mm)").fill("50");
+  await z.getByRole("button", { name: "Ajuster la carte sans déplacer les pièces" }).click();
+  await expect(msg).toContainText("Carte 70 × 50 mm");
   await sansDebord(page);
 });

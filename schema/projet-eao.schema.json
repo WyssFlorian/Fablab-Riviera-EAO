@@ -163,6 +163,17 @@
         "faces": { "enum": [1, 2] },
         "largeur_mm": { "type": "number", "exclusiveMinimum": 0 },
         "hauteur_mm": { "type": "number", "exclusiveMinimum": 0 },
+        "format": {
+          "description": "Format de la carte. auto : au plus juste autour des composants, avec marge_mm entre le bord et les composants (défaut) ; sinon la taille largeur_mm × hauteur_mm est gardée.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["auto"],
+          "properties": {
+            "auto": { "type": "boolean" },
+            "marge_mm": { "type": "number", "minimum": 0, "maximum": 50 }
+          }
+        },
+        "trous_fixation": { "description": "Trous de fixation de 3,1 mm aux 4 coins de la carte, centre à 4 mm des bords (vis M3).", "type": "boolean" },
         "placements": {
           "description": "Position de la pastille 1 de chaque composant (origine en bas à gauche de la carte) ; rotation en degrés, sens trigonométrique, autour de la pastille 1.",
           "type": "array",

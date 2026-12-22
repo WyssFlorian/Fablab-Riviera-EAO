@@ -6,14 +6,14 @@ import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { nomFichier, type Projet } from "./lib/projet.ts";
 import type { EtatIA } from "./lib/ia.ts";
 import { concerneSecteur } from "./lib/pre-etude.ts";
-import { changerPose, composantsCarte, estDeporte, piecesAPoser, raccordsFils, regles, type Regles } from "./lib/carte.ts";
+import { changerPose, composantsCarte, estDeporte, formatCarte, piecesAPoser, raccordsFils, regles, trousFixation, TROU_FIXATION, type Regles } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
 import { dessinerCarte, dessinerCarteEchelle1 } from "./lib/dessin-carte.ts";
 import { fichiersFabrication } from "./lib/gerber.ts";
 import { fabricationRobuste, geometrieCarte, type ReponseFabrication, moteurLocalDisponible } from "./lib/moteur.ts";
 import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
 import { adresseRelais } from "./lib/relais.ts";
-import { appliquerPropositionCarte, changerFaces, controlerCarte, doubleFaceConseillee, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE, type Bilan } from "./lib/etape-carte.ts";
+import { ajusterCarte, appliquerPropositionCarte, changerFaces, choisirFormat, controlerCarte, doubleFaceConseillee, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE, type Bilan, type FormatDemande } from "./lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
 import { cocher } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
@@ -84,6 +84,22 @@ export class Carte {
       </div>`;
   }
 
+  /** Format de la carte (auto ou taille fixe) et trous de fixation (Florian, 22.12.2026). */
+  private choixFormat(p: Projet): string {
+    const f = formatCarte(p);
+    const c = p.besoins.contraintes;
+    const mm = (cle: string, libelle: string, v: number | undefined, min: number, max: number, pas: number) =>
+      `<label class="champ court"><span>${libelle}</span><input type="number" inputmode="decimal" step="${pas}" min="${min}" max="${max}" data-format="${cle}" value="${v ?? ""}" /></label>`;
+    return `<fieldset class="format-carte">
+        <legend>Format de la carte</legend>
+        <label class="case"><input type="checkbox" data-format="auto" ${f.auto ? "checked" : ""} /> Format de carte auto : la plus petite carte possible autour des composants</label>
+        <div class="ligne regles" data-r="format-auto" ${f.auto ? "" : "hidden"}>${mm("marge", "Distance entre le bord et les composants (mm)", f.marge, regles(p).marge_bord_mm, 50, 0.5)}</div>
+        <div class="ligne regles" data-r="format-fixe" ${f.auto ? "hidden" : ""}>${mm("largeur", "Largeur (mm)", p.carte.largeur_mm ?? c.largeur_max_mm, 10, 300, 1)}${mm("hauteur", "Hauteur (mm)", p.carte.hauteur_mm ?? c.hauteur_max_mm, 10, 300, 1)}</div>
+        <label class="case"><input type="checkbox" data-format="trous" ${p.carte.trous_fixation ? "checked" : ""} /> Trous de fixation : ${f1(TROU_FIXATION.diametre)} mm aux 4 coins, pour des vis M3 (en format auto, la carte s'agrandit si besoin)</label>
+        <p class="note" data-r="format-note" hidden></p>
+      </fieldset>`;
+  }
+
   rendre(): void {
     const p = this.lien.projet();
     if (!p) {
@@ -108,8 +124,10 @@ export class Carte {
           </div>
           <p class="note">Piste / alimentation / écart en mm. Appliqué au prochain « Placer et router » ou « Router à nouveau ».</p>
         </details>
+        ${this.choixFormat(p)}
         <div class="ligne">
           <button class="btn" type="button" data-r="placer">Placer et router</button>
+          <button class="btn discret" type="button" data-r="ajuster" ${p.carte.placements.length ? "" : "disabled"}>Ajuster la carte sans déplacer les pièces</button>
           <button class="btn discret avance" type="button" data-r="router" ${p.carte.placements.length ? "" : "disabled"}>Router à nouveau</button>
         </div>
         <div class="messages" data-r="msg-routage" aria-live="polite"></div>
@@ -152,19 +170,49 @@ export class Carte {
       });
       return res;
     };
-    const lancer = (fn: () => Bilan & { horsCarte?: string[] }) => {
+    const lireFormat = (): FormatDemande => {
+      const champ = (cle: string) => this.racine.querySelector<HTMLInputElement>(`[data-format="${cle}"]`)!;
+      const nombre = (cle: string, min: number, max: number) => {
+        const v = Number(champ(cle).value.replace(",", "."));
+        return champ(cle).value.trim() && Number.isFinite(v) ? Math.max(min, Math.min(max, v)) : undefined;
+      };
+      const auto = champ("auto").checked;
+      const marge_mm = nombre("marge", 0, 50);
+      const largeur_mm = nombre("largeur", 10, 300);
+      const hauteur_mm = nombre("hauteur", 10, 300);
+      return { auto, trous_fixation: champ("trous").checked, ...(marge_mm !== undefined ? { marge_mm } : {}), ...(!auto && largeur_mm && hauteur_mm ? { largeur_mm, hauteur_mm } : {}) };
+    };
+    const tailleManque = (f: FormatDemande) => (!f.auto && !(f.largeur_mm && f.hauteur_mm) ? "Taille fixe : indique la largeur et la hauteur de la carte en mm." : null);
+    this.racine.querySelectorAll<HTMLInputElement>("[data-format]").forEach((i) =>
+      i.addEventListener("change", () => {
+        const f = lireFormat();
+        this.racine.querySelector<HTMLElement>('[data-r="format-auto"]')!.hidden = !f.auto;
+        this.racine.querySelector<HTMLElement>('[data-r="format-fixe"]')!.hidden = f.auto;
+        const note = this.racine.querySelector<HTMLElement>('[data-r="format-note"]')!;
+        note.hidden = false;
+        if (p.carte.placements.length) {
+          // une carte déjà faite (peut-être gravée) ne change que sur demande
+          note.innerHTML = `Pour appliquer ce choix : « Ajuster la carte » garde la place des pièces, « Placer et router » cherche une carte encore plus petite.`;
+        } else {
+          choisirFormat(p, f);
+          this.lien.modifie();
+          note.textContent = "Choix enregistré : il s'applique à « Placer et router ».";
+        }
+      }),
+    );
+    const lancer = (fn: () => Bilan & { horsCarte?: string[]; actuelleGardee?: boolean }) => {
       const msg = this.racine.querySelector('[data-r="msg-routage"]')!;
-      msg.innerHTML = `<div class="message succes">Calcul en cours…</div>`;
+      msg.innerHTML = `<div class="message succes">Calcul en cours, jusqu'à 15 secondes…</div>`;
       // laisse le navigateur afficher le message avant le calcul
       setTimeout(() => {
         try {
           const b = fn();
           this.lien.modifie();
           this.rendre();
-          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : agrandis-la dans la pré-étude, ou coche « par fils » pour les pièces qui restent hors de la carte.` : "";
+          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : passe en format auto, agrandis la taille fixe, ou coche « par fils » pour les pièces qui restent hors de la carte.` : "";
           const large = b.ecartLarge === undefined ? "" : b.ecartLarge ? ` Toutes les pistes sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus les unes des autres.` : ` Les pistes du secteur sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus ; la basse tension garde l'écart normal, sinon il faudrait plus de ponts.`;
           const dessus = p.carte.faces === 2 ? ` dont ${b.dessus} côté composants (double face)` : "";
-          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${large}${echapper(hors)}</div>`;
+          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${b.actuelleGardee ? " Aucun autre placement n'est meilleur : la place des pièces est gardée." : ""}${large}${echapper(hors)}</div>`;
         } catch (e) {
           msg.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))}</div>`;
         }
@@ -180,7 +228,22 @@ export class Carte {
         this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(e)}</div>`;
         return;
       }
-      lancer(() => placerEtRouter(p, lireRegles()));
+      const f = lireFormat();
+      const manque = tailleManque(f);
+      if (manque) {
+        this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(manque)}</div>`;
+        return;
+      }
+      lancer(() => {
+        choisirFormat(p, f);
+        return placerEtRouter(p, lireRegles());
+      });
+    });
+    this.racine.querySelector('[data-r="ajuster"]')!.addEventListener("click", () => {
+      const f = lireFormat();
+      const manque = tailleManque(f);
+      if (manque) this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(manque)}</div>`;
+      else lancer(() => ajusterCarte(p, f));
     });
     this.racine.querySelector('[data-r="router"]')!.addEventListener("click", () => lancer(() => routerANouveau(p, lireRegles())));
     this.lancerFaces = (faces) => lancer(() => changerFaces(p, faces));
@@ -310,6 +373,7 @@ export class Carte {
           (r.erreurs_drc.length
             ? `<div class="message erreur">Le contrôle du PC trouve ${r.erreurs_drc.length} erreur${r.erreurs_drc.length > 1 ? "s" : ""} :<ul>${r.erreurs_drc.map((x) => `<li>${echapper(x.message)}</li>`).join("")}</ul>Corrige-les avant de graver.</div>`
             : `<p class="message succes">Contrôle du PC : aucune erreur (netlist du schéma et cuivre concordent).</p>`) +
+          (trousFixation(p).length && r.trous_fixation === undefined ? `<div class="message avertissement">Le moteur du PC de l'atelier n'est pas à jour : ses fichiers n'ont pas les trous de fixation. Prends les fichiers de l'étape 5, calculés par la page.</div>` : "") +
           (pbWegstr.length ? `<div class="message erreur">G-code refusé par le logiciel Wegstr : ${echapper(pbWegstr.map(([n, l]) => `${n} : ${l.join(", ")}`).join(" ; "))}</div>` : "") +
           `<ul class="fichiers">${r.fichiers.map((f, i) => `<li><button class="btn discret" type="button" data-robuste="${i}">${echapper(f.nom)}</button>${f.outil ? ` <span class="note">${echapper(f.outil)}</span>` : ""}</li>`).join("")}</ul>` +
           `<p class="note">Origine X0 Y0 : coin bas gauche de la carte posée cuivre en haut ; Z0 : surface du cuivre (palpeur). Ordre : isolation, perçages du plus petit au plus grand, détourage. Réglages éprouvés sur la Wegstr de l'atelier.</p>`;

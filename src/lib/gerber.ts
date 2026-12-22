@@ -1,7 +1,7 @@
 // Fichiers de fabrication calculés depuis la géométrie de la carte (jamais par l'IA) :
 // cuivre du dessous et contour en Gerber RS-274X, perçages en Excellon.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, toutesPastilles } from "./carte.ts";
+import { composantsPlaces, toutesPastilles, trousFixation } from "./carte.ts";
 
 const LOGICIEL = `Fablab-Riviera,EAO,${typeof __VERSION_EAO__ === "string" ? __VERSION_EAO__ : "V.1.dev"}`;
 
@@ -80,7 +80,15 @@ export function gerberContour(p: Projet): string {
 
 /** Perçages (Excellon, mm), un outil par diamètre. */
 export function excellon(p: Projet): string {
-  const trous = toutesPastilles(p);
+  return percer(toutesPastilles(p));
+}
+
+/** Trous de fixation, dans leur propre fichier : ils ne portent pas de cuivre (non métallisés). */
+export function excellonFixation(p: Projet): string {
+  return percer(trousFixation(p).map((t) => ({ x: t.x, y: t.y, percage: t.diametre })));
+}
+
+function percer(trous: { x: number; y: number; percage: number }[]): string {
   const diametres = [...new Set(trous.map((t) => t.percage.toFixed(3)))].sort((a, b) => Number(a) - Number(b));
   const lignes = ["M48", "; Fablab-Riviera EAO : percages calcules par la page, a verifier", "; FORMAT={-:-/ absolute / metric / decimal}", "FMAT,2", "METRIC,TZ"];
   diametres.forEach((d, i) => lignes.push(`T${i + 1}C${d}`));
@@ -108,5 +116,6 @@ export function fichiersFabrication(p: Projet, base: string): FichierFabrication
     { nom: `${base}-B_Cu.gbr`, type: "gerber", contenu: gerberCuivre(p), description: "Cuivre (dessous) : pistes et pastilles" },
     { nom: `${base}-Edge_Cuts.gbr`, type: "gerber", contenu: gerberContour(p), description: "Contour de la carte (détourage)" },
     { nom: `${base}-PTH.drl`, type: "excellon", contenu: excellon(p), description: "Perçages (Excellon)" },
+    ...(trousFixation(p).length ? [{ nom: `${base}-NPTH.drl`, type: "excellon" as const, contenu: excellonFixation(p), description: "Trous de fixation 3,1 mm aux 4 coins (Excellon)" }] : []),
   ];
 }

@@ -253,3 +253,29 @@ def test_exemples_sans_erreur_erc_d_alimentation(fichier):
     messages = [p["message"] for p in r["erc"]]
     # « Label connected to only one pin » : une liaison du projet a été perdue en route
     assert not [m for m in messages if "not driven" in m or "Pin not connected" in m or "only one pin" in m], messages
+
+
+def test_trous_de_fixation():
+    """Trous de 3,1 mm aux 4 coins : fraisés avant le contour, contrôlés contre le cuivre, annoncés dans la réponse."""
+    projet, geo = exemple()
+    W, H = projet["carte"]["largeur_mm"] + 16, projet["carte"]["hauteur_mm"] + 16
+    projet["carte"].update(largeur_mm=W, hauteur_mm=H)
+    for q in geo["pastilles"]:
+        q["x"] += 8
+        q["y"] += 8
+    for t in projet["carte"]["pistes"]:
+        t["points"] = [[x + 8, y + 8] for x, y in t["points"]]
+    for b in projet["carte"].get("ponts", []):
+        b["de"], b["a"] = [v + 8 for v in b["de"]], [v + 8 for v in b["a"]]
+    geo["trous_fixation"] = [{"x": x, "y": y, "diametre": 3.1} for x in (4, W - 4) for y in (4, H - 4)]
+    assert erreurs(projet, geo) == []
+    j = TestClient(creer_app()).post("/fabrication", json={"projet": projet, "geometrie": geo}).json()
+    assert j["trous_fixation"] == 4 and all(v == [] for v in j["controle_wegstr"].values())
+    npth = next(f for f in j["fichiers"] if f["nom"].endswith("-NPTH.drl"))
+    assert "T1C3.10" in npth["contenu"] and npth["contenu"].count("\nX") == 4
+    detourage = j["fichiers"][-1]["contenu"]
+    assert detourage.index("X5.05 Y4") < detourage.index("X-0.5")
+    # un trou sur une pastille est une erreur
+    q = geo["pastilles"][0]
+    geo["trous_fixation"] = [{"x": q["x"], "y": q["y"], "diametre": 3.1}]
+    assert any("tête de vis" in m for m in erreurs(projet, geo))

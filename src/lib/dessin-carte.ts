@@ -1,6 +1,6 @@
 // Aperçu de la carte en SVG (vue de dessus côté composants, ou vue de dessous côté cuivre, en miroir).
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, pastillesPonts } from "./carte.ts";
+import { composantsPlaces, pastillesPonts, TROU_FIXATION, trousFixation } from "./carte.ts";
 import type { PointDRC } from "./drc.ts";
 import { lienCompleter, ORANGE } from "./a-verifier.ts";
 
@@ -10,6 +10,11 @@ function esc(t: string): string {
 
 const C = { fr4: "#e6dcc0", cuivre: "#c46a1f", cuivreDessus: "#2f6f9f", trou: "#ffffff", serigraphie: "#1d1d1b", pont: "#b3261e", drc: "#b3261e", bord: "#1d1d1b" };
 const n = (v: number) => Number(v.toFixed(3));
+
+/** Trou de fixation, avec la place de la tête de vis en pointillé. */
+function trouFixation(x: number, y: number, d: number): string {
+  return `<g class="trou-fixation"><circle cx="${x}" cy="${y}" r="${TROU_FIXATION.tete / 2}" fill="none" stroke="#8a8371" stroke-width="0.15" stroke-dasharray="0.6 0.4"/><circle cx="${x}" cy="${y}" r="${n(d / 2)}" fill="${C.trou}" stroke="${C.bord}" stroke-width="0.2"/><title>Trou de fixation Ø ${String(d).replace(".", ",")} mm (vis M3)</title></g>`;
+}
 
 export interface OptionsDessinCarte {
   vue?: "dessus" | "dessous";
@@ -28,6 +33,7 @@ export function dessinerCarte(p: Projet, o: OptionsDessinCarte = {}): string {
   const Y = (y: number) => n(H - y);
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${n(W)}" height="${n(H)}" fill="${C.fr4}" stroke="${C.bord}" stroke-width="0.25"/>`);
+  for (const t of trousFixation(p)) parts.push(trouFixation(X(t.x), Y(t.y), t.diametre));
 
   // la face regardée est opaque, l'autre transparente ; côté composants, pistes du dessus en cuivre plus clair
   const vueFace = dessous ? "dessous" : "dessus";
@@ -104,6 +110,7 @@ export function dessinerImplantation(p: Projet, o: OptionsImplantation = {}): st
   const Y = (y: number) => n(H - y);
   const parts: string[] = [];
   parts.push(`<rect x="0" y="0" width="${n(W)}" height="${n(H)}" fill="#f4efe1" stroke="${C.bord}" stroke-width="0.3"/>`);
+  for (const t of trousFixation(p)) parts.push(trouFixation(X(t.x), Y(t.y), t.diametre));
   // pistes en transparence (gravées dessous) : elles aident à se repérer sans charger le dessin
   for (const t of p.carte.pistes) {
     const d = t.points.map((pt, i) => `${i ? "L" : "M"}${X(pt[0])} ${Y(pt[1])}`).join("");

@@ -4,7 +4,7 @@
 // de pastille traversante à pastille traversante (pas de via : les trous ne sont pas métallisés au Fablab).
 // Le résultat est ensuite vérifié par le contrôle DRC exact : la grille n'est qu'une aide au tracé.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, largeurNet, netsSecteur, PASTILLE_PONT, regles, type PastillePlacee, type Rect, type Regles } from "./carte.ts";
+import { composantsPlaces, largeurNet, netsSecteur, PASTILLE_PONT, regles, TROU_FIXATION, trousFixation, type TrouFixation, type PastillePlacee, type Rect, type Regles } from "./carte.ts";
 
 export type Face = "dessous" | "dessus";
 
@@ -145,38 +145,49 @@ function marquerSegment(G: Grille, a: [number, number], b: [number, number], r: 
     for (let i = i0; i <= i1; i++) if (distSegment(i * g, j * g, a[0], a[1], b[0], b[1]) <= r) G.cuivre[j * nx + i] = val;
 }
 
-/** Distance (approchée, chanfrein 3-4) de chaque case au cuivre « étranger ». */
+/**
+ * Distance exacte (euclidienne, entre centres de cases) de chaque case au cuivre « étranger », en deux passes de
+ * paraboles (Felzenszwalb et Huttenlocher). Une distance approchée surestime les diagonales de 8 % : à l'écart du
+ * secteur, une piste pouvait alors passer à 2,85 mm au lieu de 3 mm.
+ */
 function champDistance(G: Grille, etranger: (v: number) => boolean): Float32Array {
   const { nx, ny, g, cuivre } = G;
   const D = new Float32Array(nx * ny);
   const INF = 1e9;
   for (let c = 0; c < D.length; c++) D[c] = etranger(cuivre[c]!) ? 0 : INF;
-  const d1 = g;
-  const d2 = g * Math.SQRT2;
-  for (let j = 0; j < ny; j++)
-    for (let i = 0; i < nx; i++) {
-      const c = j * nx + i;
-      let v = D[c]!;
-      if (i > 0) v = Math.min(v, D[c - 1]! + d1);
-      if (j > 0) {
-        v = Math.min(v, D[c - nx]! + d1);
-        if (i > 0) v = Math.min(v, D[c - nx - 1]! + d2);
-        if (i < nx - 1) v = Math.min(v, D[c - nx + 1]! + d2);
+  const n = Math.max(nx, ny);
+  const f = new Float64Array(n);
+  const v = new Int32Array(n);
+  const z = new Float64Array(n + 1);
+  const passe = (depart: number, pas: number, long: number) => {
+    let k = -1;
+    for (let q = 0; q < long; q++) {
+      const fq = D[depart + q * pas]!;
+      f[q] = fq;
+      if (fq >= INF) continue;
+      let s = -Infinity;
+      while (k >= 0) {
+        const p = v[k]!;
+        s = (fq + q * q - f[p]! - p * p) / (2 * (q - p));
+        if (s > z[k]!) break;
+        k--;
       }
-      D[c] = v;
+      if (k < 0) s = -Infinity;
+      v[++k] = q;
+      z[k] = s;
+      z[k + 1] = Infinity;
     }
-  for (let j = ny - 1; j >= 0; j--)
-    for (let i = nx - 1; i >= 0; i--) {
-      const c = j * nx + i;
-      let v = D[c]!;
-      if (i < nx - 1) v = Math.min(v, D[c + 1]! + d1);
-      if (j < ny - 1) {
-        v = Math.min(v, D[c + nx]! + d1);
-        if (i < nx - 1) v = Math.min(v, D[c + nx + 1]! + d2);
-        if (i > 0) v = Math.min(v, D[c + nx - 1]! + d2);
-      }
-      D[c] = v;
+    if (k < 0) return;
+    let j = 0;
+    for (let q = 0; q < long; q++) {
+      while (z[j + 1]! < q) j++;
+      const d = q - v[j]!;
+      D[depart + q * pas] = d * d + f[v[j]!]!;
     }
+  };
+  for (let i = 0; i < nx; i++) passe(i, nx, ny);
+  for (let j = 0; j < ny; j++) passe(j * nx, 1, nx);
+  for (let c = 0; c < D.length; c++) D[c] = D[c]! >= INF ? INF : Math.sqrt(D[c]!) * g;
   return D;
 }
 
@@ -208,6 +219,12 @@ interface Contexte {
   faces: 1 | 2;
   /** Corps des composants : un trou de pont ne va pas dessous. */
   boites: Rect[];
+  /** Trous de fixation : la tête de vis est un obstacle, sur les deux faces. */
+  trous: TrouFixation[];
+}
+
+function marquerTrous(ctx: Contexte, grilles: Grille[]): void {
+  for (const G of grilles) for (const t of ctx.trous) marquerDisque(G, t.x, t.y, TROU_FIXATION.tete / 2, -1);
 }
 
 /** Recherche A* depuis les cases de `arbre` vers une pastille pas encore reliée ; rend les cases du chemin ou null. */
@@ -363,6 +380,7 @@ function routerUneFois(ctx: Contexte, ordre: string[], g: number): ResultatRouta
   const grilles = faces.map(() => nouvelleGrille(ctx.W, ctx.H, g));
   const idx = new Map(ctx.nets.map((n, i) => [n, i]));
   const estSecteur = ctx.nets.map((n) => ctx.secteur.has(n));
+  marquerTrous(ctx, grilles);
   for (const G of grilles) for (const p of ctx.pads) marquerDisque(G, p.x, p.y, p.diametre / 2, p.net ? idx.get(p.net)! + 1 : -1);
 
   const pistes: Piste[] = [];
@@ -479,6 +497,7 @@ function ajouterTrousPonts(ctx: Contexte, res: ResultatRoutage, g: number): Resu
   const grilles = faces.map(() => nouvelleGrille(ctx.W, ctx.H, g));
   const idx = new Map(ctx.nets.map((n, i) => [n, i]));
   const estSecteur = ctx.nets.map((n) => ctx.secteur.has(n));
+  marquerTrous(ctx, grilles);
   for (const G of grilles) for (const q of ctx.pads) marquerDisque(G, q.x, q.y, q.diametre / 2, q.net ? idx.get(q.net)! + 1 : -1);
   for (const t of res.pistes) {
     const G = grilles[faces.indexOf(t.face)]!;
@@ -555,7 +574,7 @@ export function routerCarte(p: Projet, options: { grille?: number; budgetMs?: nu
   const nets = [...new Set(pads.filter((x) => x.net).map((x) => x.net!))];
   const largeurs = new Map(nets.map((n) => [n, largeurNet(n, p, r, secteur)]));
   const boites = places.map((q) => q.boite);
-  const ctx: Contexte = { W, H, r, pads, nets, largeurs, secteur, faces: options.faces ?? p.carte.faces ?? 1, boites };
+  const ctx: Contexte = { W, H, r, pads, nets, largeurs, secteur, faces: options.faces ?? p.carte.faces ?? 1, boites, trous: trousFixation(p) };
   const lg = new Map(nets.map((n) => [n, longueurEstimee(pads.filter((x) => x.net === n))]));
   const parLongueur = [...nets].sort((a, b) => lg.get(a)! - lg.get(b)!);
   const ordres: string[][] = [

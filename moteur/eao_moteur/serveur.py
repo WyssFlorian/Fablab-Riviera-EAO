@@ -86,7 +86,7 @@ def creer_app() -> FastAPI:
         erreurs = [p.json() for p in drc.controler(d.projet, carte) if p.niveau == "erreur"]
         fichiers = fabrication.fichiers(carte, nom_base(d.projet), r)
         controle = {f["nom"]: fabrication.verifier_wegstr(f["contenu"]) for f in fichiers if f["type"] == "gcode"}
-        return {"moteur": "robuste", "erreurs_drc": erreurs, "fichiers": fichiers, "controle_wegstr": controle, "reglages": fabrication.reglages_json(r)}
+        return {"moteur": "robuste", "erreurs_drc": erreurs, "fichiers": fichiers, "controle_wegstr": controle, "reglages": fabrication.reglages_json(r), "trous_fixation": len(carte.trous)}
 
     @app.post("/netlist", dependencies=[Depends(verifier_jeton)])
     def route_netlist(d: DemandeProjet) -> dict[str, Any]:
