@@ -1,7 +1,7 @@
 // Claude conseille le placement : il voit la carte (composants, liaisons, problèmes) et propose
 // une position pour chaque composant. La page re-route ensuite et recontrôle : Claude ne trace jamais les pistes.
 import type { Projet } from "./projet.ts";
-import { composantsCarte, composantsPlaces, indexNets, netsCarte, netsSecteur, raccordsFils, placerComposant, regles, arrondi } from "./carte.ts";
+import { composantsCarte, composantsPlaces, indexNets, netsCarte, netsSecteur, raccordsFils, placerComposant, regles, arrondi, formatCarte, trousFixation, TROU_FIXATION } from "./carte.ts";
 import { choisirEmpreinte } from "./empreintes.ts";
 import { controlerDRC } from "./drc.ts";
 import { extraireJSON } from "./pieces.ts";
@@ -49,7 +49,12 @@ export function construireInviteCarte(p: Projet): string {
     secteur.length
       ? `- Secteur 230 V (nets ${secteur.join(", ")}) : regroupe la partie secteur d'un côté de la carte, au moins ${r.ecart_secteur_mm} mm de toute autre piste ; sur une carte 230 V, garde ${r.ecart_secteur_mm} mm entre toutes les pistes partout où c'est possible ; borniers au pas de 5 mm. Explique-le.`
       : "",
-    "- Tu peux proposer une autre taille de carte si c'est utile (largeur_mm, hauteur_mm).",
+    formatCarte(p).auto
+      ? `- Format de carte automatique : la page découpe la carte à ${formatCarte(p).marge} mm des composants. Vise un placement compact, sans surface vide.`
+      : "- La taille de la carte est fixée par la personne : ne la change pas.",
+    p.carte.trous_fixation
+      ? `- Trous de fixation de 3,1 mm aux 4 coins (centre à ${TROU_FIXATION.bord} mm des bords) : garde libres les coins de l'ensemble des composants, la place d'une tête de vis de ${TROU_FIXATION.tete} mm.${trousFixation(p).length ? ` Positions actuelles : ${trousFixation(p).map((t) => `(${r1(t.x)}, ${r1(t.y)})`).join(", ")}.` : ""}`
+      : "",
     "",
     `Carte actuelle : ${p.carte.largeur_mm ?? "?"} × ${p.carte.hauteur_mm ?? "?"} mm. Contraintes du cahier des charges : ${JSON.stringify(p.besoins.contraintes)}`,
     "",

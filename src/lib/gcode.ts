@@ -12,7 +12,7 @@
 // ni G21, ni G90, ni G17, ni S, ni T. Chaque fichier commence par « G0 Z2.00 » / « M3 »
 // et finit par « G0 Z2.00 » / « M5 » / « G0 X0 Y0 » / « M30 ». Avance jamais au-delà de 170 mm/min.
 import type { Projet } from "./projet.ts";
-import { composantsPlaces, toutesPastilles, netsSecteur, regles, type PastillePlacee } from "./carte.ts";
+import { composantsPlaces, toutesPastilles, netsSecteur, regles, trousFixation, type PastillePlacee } from "./carte.ts";
 
 export interface ReglagesCNC {
   /** Largeur de coupe de la fraise V à la profondeur choisie (mm). */
@@ -428,7 +428,35 @@ export function percageReperes(p: Projet, r: ReglagesCNC): string {
   return g.fin();
 }
 
-/** Rectangle extérieur décalé du rayon de la fraise, descente par passes, 4 attaches au milieu des côtés. */
+/**
+ * Trous de fixation (3,1 mm) fraisés en cercles avec la fraise de détourage, avant le contour : pas de foret de 3,1 mm
+ * à trouver, et la carte tient encore à la plaque. Le centre est vidé d'abord, pour ne pas laisser de chute sous la fraise.
+ */
+function fraiserTrous(g: GCode, p: Projet, r: ReglagesCNC, mx: (x: number) => number): void {
+  const f = r.fraise_detourage;
+  for (const t of trousFixation(p)) {
+    const rayons: number[] = [];
+    for (let ray = Math.max(0, (t.diametre - f) / 2); ; ray -= 0.8 * f) {
+      rayons.unshift(Math.max(0, ray));
+      if (ray <= f / 2) break;
+    }
+    const dernier = rayons[rayons.length - 1]!;
+    g.rapide(mx(t.x + rayons[0]!), t.y);
+    for (let z = 0; z > r.detourage_z + 1e-9; ) {
+      // d'une passe à l'autre, la fraise revient au premier cercle dans la matière déjà enlevée
+      if (z < 0 && dernier !== rayons[0]) g.ligne(mx(t.x + rayons[0]!), t.y);
+      z = Math.max(r.detourage_z, z - r.detourage_passe);
+      g.descendre(z);
+      for (const ray of rayons) {
+        if (!ray) continue;
+        for (let i = 0; i <= 36; i++) g.ligne(mx(t.x + ray * Math.cos((i * Math.PI) / 18)), t.y + ray * Math.sin((i * Math.PI) / 18));
+      }
+    }
+    g.monter();
+  }
+}
+
+/** Trous de fixation, puis rectangle extérieur décalé du rayon de la fraise, descente par passes, 4 attaches au milieu des côtés. */
 export function detourage(p: Projet, r: ReglagesCNC, miroir = true): string {
   const W = p.carte.largeur_mm ?? 0;
   const H = p.carte.hauteur_mm ?? 0;
@@ -457,6 +485,7 @@ export function detourage(p: Projet, r: ReglagesCNC, miroir = true): string {
   ];
   const dansAttache = (x: number, y: number) => attaches.some((a) => Math.hypot(a[0] - x, a[1] - y) <= r.attache_largeur / 2 + m);
   const g = new GCode(r);
+  fraiserTrous(g, p, r, mx);
   g.rapide(mx(pts[0]![0]), pts[0]![1]);
   let z = 0;
   while (z > r.detourage_z + 1e-9) {
@@ -545,7 +574,7 @@ export function fichiersCNC(p: Projet, base: string, r: ReglagesCNC = reglagesCN
   res.push({
     nom: `${base}-${n}-detourage.nc`,
     outil: `fraise ${mm(r.fraise_detourage)}`,
-    consigne: "Fraise de détourage, zéro Z au palpeur. Aspire la poussière de fibre de verre. Les attaches se coupent à la pince coupante, puis on lime.",
+    consigne: `Fraise de détourage, zéro Z au palpeur. ${trousFixation(p).length ? "Elle ouvre d'abord les 4 trous de fixation de 3,1 mm, puis découpe le contour. " : ""}Aspire la poussière de fibre de verre. Les attaches se coupent à la pince coupante, puis on lime.`,
     contenu: detourage(p, r, !double),
   });
   return res;

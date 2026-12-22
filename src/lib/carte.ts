@@ -20,6 +20,80 @@ export function regles(p: Projet): Regles {
   return { ...REGLES_DEFAUT, ...(p.carte.regles ?? {}) };
 }
 
+/** Marge par défaut entre le bord de la carte et les composants, en format auto (mm). */
+export const MARGE_AUTO = 3;
+
+/** Format choisi pour la carte : auto par défaut ; la marge ne descend pas sous la marge au bord du cuivre. */
+export function formatCarte(p: Projet): { auto: boolean; marge: number } {
+  const f = p.carte.format;
+  return { auto: f?.auto ?? true, marge: Math.max(regles(p).marge_bord_mm, f?.marge_mm ?? MARGE_AUTO) };
+}
+
+/**
+ * Trous de fixation (Florian, 22.12.2026) : 3,1 mm aux 4 coins, pour des vis M3. Le centre est à 4 mm des deux bords ;
+ * la tête de la vis (Ø 6 mm) doit rester libre : ni composant, ni piste, ni pastille dessous.
+ */
+export const TROU_FIXATION = { diametre: 3.1, bord: 4, tete: 6 } as const;
+/** Distance minimale entre le centre du trou et le corps d'un composant : demi-tête de vis + 0,5 mm. */
+const LIBRE_TROU = TROU_FIXATION.tete / 2 + 0.5;
+
+export interface TrouFixation {
+  x: number;
+  y: number;
+  diametre: number;
+}
+
+function coinsTrous(W: number, H: number): TrouFixation[] {
+  const { bord: b, diametre } = TROU_FIXATION;
+  return [[b, b], [W - b, b], [W - b, H - b], [b, H - b]].map(([x, y]) => ({ x: arrondi(x!), y: arrondi(y!), diametre }));
+}
+
+/** Trous de fixation de la carte, dans ses coordonnées (origine en bas à gauche) ; vide si l'option n'est pas choisie. */
+export function trousFixation(p: Projet): TrouFixation[] {
+  const { largeur_mm: W, hauteur_mm: H, trous_fixation } = p.carte;
+  return trous_fixation && W && H ? coinsTrous(W, H) : [];
+}
+
+const distRect = (x: number, y: number, b: Rect) => Math.hypot(Math.max(b.x0 - x, 0, x - b.x1), Math.max(b.y0 - y, 0, y - b.y1));
+
+/** Vrai si le composant (son encombrement) gêne la vis d'un des trous. */
+export function gene(trous: readonly TrouFixation[], b: Rect): boolean {
+  return trous.some((t) => distRect(t.x, t.y, b) < LIBRE_TROU - 1e-6);
+}
+
+/**
+ * Carte au plus juste autour des composants : `marge` de chaque côté, agrandie du strict nécessaire quand les trous de
+ * fixation n'ont pas la place dans les coins. Rend la taille et le décalage à appliquer aux composants.
+ */
+export function cadreAuto(boites: readonly Rect[], marge: number, trous: boolean): { W: number; H: number; dx: number; dy: number } {
+  const x0 = Math.min(...boites.map((b) => b.x0));
+  const y0 = Math.min(...boites.map((b) => b.y0));
+  const l = Math.max(...boites.map((b) => b.x1)) - x0;
+  const h = Math.max(...boites.map((b) => b.y1)) - y0;
+  const haut = (v: number) => Math.ceil(v * 10 - 1e-6) / 10; // au dixième de mm
+  const cadre = (ax: number, ay: number) => {
+    const W = haut(l + 2 * (marge + ax));
+    const H = haut(h + 2 * (marge + ay));
+    return { W, H, dx: (W - l) / 2 - x0, dy: (H - h) / 2 - y0 };
+  };
+  if (!trous) return cadre(0, 0);
+  const libre = (c: ReturnType<typeof cadre>) => {
+    // les têtes de vis ne se touchent pas entre elles
+    if (Math.min(c.W, c.H) < 2 * TROU_FIXATION.bord + TROU_FIXATION.tete) return false;
+    const t = coinsTrous(c.W, c.H);
+    return !boites.some((b) => gene(t, { x0: b.x0 + c.dx, x1: b.x1 + c.dx, y0: b.y0 + c.dy, y1: b.y1 + c.dy }));
+  };
+  const max = TROU_FIXATION.bord + LIBRE_TROU + TROU_FIXATION.tete;
+  let mieux: ReturnType<typeof cadre> | null = null;
+  for (let ax = 0; ax <= max; ax += 0.25)
+    for (let ay = 0; ay <= max; ay += 0.25) {
+      const c = cadre(ax, ay);
+      if (mieux && c.W * c.H >= mieux.W * mieux.H) break;
+      if (libre(c)) mieux = c;
+    }
+  return mieux ?? cadre(max, max);
+}
+
 export interface Rect {
   x0: number;
   y0: number;
@@ -406,8 +480,12 @@ export interface Cible {
 
 export interface OptionsPlacement {
   cibles?: Cible[];
-  /** Taille de carte imposée (sinon : contraintes du projet, ou carte resserrée). */
+  /** Taille de carte imposée (sinon : format choisi dans le projet). */
   taille?: { largeur: number; hauteur: number };
+  /** Format auto : surface de départ rapportée à celle des composants ; plus petit = pièces plus serrées. */
+  aisance?: number;
+  /** Format auto : largeur / hauteur de la surface de départ. */
+  proportion?: number;
 }
 
 export interface ResultatPlacement {
@@ -427,23 +505,32 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
   const netDe = indexNets(p);
   const empreintes = new Map(comps.map((c) => [c.ref, choisirEmpreinte(c)]));
   const cibles = new Map((o.cibles ?? []).map((x) => [x.ref, x]));
-  const fixe = !!o.taille || !!(p.besoins.contraintes.largeur_max_mm && p.besoins.contraintes.hauteur_max_mm);
-  const marge = r.marge_bord_mm + 1;
+  const f = formatCarte(p);
+  const { largeur_max_mm: Wmax, hauteur_max_mm: Hmax } = p.besoins.contraintes;
+  // taille fixe : celle demandée, sinon celle de la carte, sinon le maximum du cahier des charges
+  const taille =
+    o.taille ??
+    (f.auto ? undefined : p.carte.largeur_mm && p.carte.hauteur_mm ? { largeur: p.carte.largeur_mm, hauteur: p.carte.hauteur_mm } : Wmax && Hmax ? { largeur: Wmax, hauteur: Hmax } : undefined);
+  const fixe = !!taille;
+  const marge = fixe ? r.marge_bord_mm + 1 : 0;
 
   const surfaces = comps.map((c) => {
     const b = placerComposant(c, 0, 0, 0, netDe, empreintes.get(c.ref)).boite;
     return (b.x1 - b.x0 + ESPACE) * (b.y1 - b.y0 + ESPACE);
   });
-  const aire = surfaces.reduce((a, b) => a + b, 0) * 2.4;
-  let W = o.taille ? o.taille.largeur : fixe ? p.besoins.contraintes.largeur_max_mm! : Math.max(30, Math.sqrt((aire * 4) / 3));
-  let H = o.taille ? o.taille.hauteur : fixe ? p.besoins.contraintes.hauteur_max_mm! : Math.max(24, W * 0.75);
+  const aire = surfaces.reduce((a, b) => a + b, 0) * (o.aisance ?? 2.4);
+  const proportion = o.proportion ?? 4 / 3;
+  let W = taille ? taille.largeur : Math.max(20, Math.sqrt(aire * proportion));
+  let H = taille ? taille.hauteur : Math.max(16, W / proportion);
 
   const nets = netsCarte(p);
   const liens = (ref: string) => new Set(comps.filter((c) => c.ref !== ref).filter((c) => nets.some((n) => n.connexions.some((x) => x.ref === ref) && n.connexions.some((x) => x.ref === c.ref))).map((c) => c.ref));
   const voisins = new Map(comps.map((c) => [c.ref, liens(c.ref)]));
   const auBord = (c: Composant) => ["J", "X", "BT", "F", "M"].includes(familleSymbole(c));
 
-  for (let essai = 0; essai < 6; essai++) {
+  const trous = fixe && p.carte.trous_fixation ? coinsTrous(W, H) : [];
+  const ESSAIS = 9;
+  for (let essai = 0; essai < ESSAIS; essai++) {
     const poses: ComposantPlace[] = [];
     const horsCarte: string[] = [];
     const reste = [...comps];
@@ -466,7 +553,7 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
         for (let gx = marge - bw.x0; gx + bw.x1 <= W - marge + 1e-9; gx += PAS_GRILLE) {
           for (let gy = marge - bw.y0; gy + bw.y1 <= H - marge + 1e-9; gy += PAS_GRILLE) {
             const boite = { x0: bw.x0 + gx, y0: bw.y0 + gy, x1: bw.x1 + gx, y1: bw.y1 + gy };
-            if (poses.some((q) => chevauche(q.boite, boite, ESPACE))) continue;
+            if (poses.some((q) => chevauche(q.boite, boite, ESPACE)) || gene(trous, boite)) continue;
             let cout = 0;
             const pads = modele.pastilles.map((pp) => ({ ...pp, x: pp.x + gx, y: pp.y + gy }));
             for (const pp of pads) {
@@ -498,30 +585,24 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
       if (meilleur) poses.push(meilleur.cp);
       else horsCarte.push(c.ref);
     }
-    if (horsCarte.length && !fixe && essai < 5) {
-      W *= 1.2;
-      H *= 1.2;
+    if (horsCarte.length && !fixe && essai < ESSAIS - 1) {
+      W *= 1.12;
+      H *= 1.12;
       continue;
     }
-    // Carte libre : on la resserre autour des composants.
+    // Format auto : la carte se resserre autour des composants, à la marge choisie.
     if (!fixe && poses.length) {
-      const x0 = Math.min(...poses.map((q) => q.boite.x0));
-      const y0 = Math.min(...poses.map((q) => q.boite.y0));
-      const x1 = Math.max(...poses.map((q) => q.boite.x1));
-      const y1 = Math.max(...poses.map((q) => q.boite.y1));
-      const bord = r.marge_bord_mm + 2;
-      W = Math.ceil(x1 - x0 + 2 * bord);
-      H = Math.ceil(y1 - y0 + 2 * bord);
-      const dx = bord - x0 + (W - (x1 - x0 + 2 * bord)) / 2;
-      const dy = bord - y0 + (H - (y1 - y0 + 2 * bord)) / 2;
+      const c = cadreAuto(poses.map((q) => q.boite), f.marge, !!p.carte.trous_fixation);
+      W = c.W;
+      H = c.H;
       for (const q of poses) {
-        q.x += dx;
-        q.y += dy;
+        q.x += c.dx;
+        q.y += c.dy;
       }
     }
     return {
-      largeur: arrondi(W, 0.01),
-      hauteur: arrondi(H, 0.01),
+      largeur: Math.round(W * 100) / 100,
+      hauteur: Math.round(H * 100) / 100,
       placements: poses.map((q) => ({ ref: q.c.ref, x: arrondi(q.x, 0.001), y: arrondi(q.y, 0.001), rotation: q.rotation })),
       horsCarte,
     };

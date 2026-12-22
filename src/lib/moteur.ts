@@ -3,7 +3,7 @@
 import type { Composant, Projet } from "./projet.ts";
 import { empreinteKicadComposant } from "./empreintes.ts";
 import { VERSION_BIBLIOTHEQUE } from "./kicad-bibliotheque.ts";
-import { toutesPastilles, netsSecteur } from "./carte.ts";
+import { toutesPastilles, netsSecteur, trousFixation, type TrouFixation } from "./carte.ts";
 import { adresseRelais, ErreurRelais } from "./relais.ts";
 import type { PointDRC } from "./drc.ts";
 
@@ -11,12 +11,16 @@ import type { PointDRC } from "./drc.ts";
 export interface GeometrieCarte {
   pastilles: { ref: string; n: number; broche?: string; net?: string; x: number; y: number; diametre: number; percage: number }[];
   nets_secteur: string[];
+  /** Trous de fixation aux 4 coins, fraisés avec le détourage. */
+  trous_fixation?: TrouFixation[];
 }
 
 export function geometrieCarte(p: Projet): GeometrieCarte {
+  const trous = trousFixation(p);
   return {
     pastilles: toutesPastilles(p).map((x) => ({ ...x })),
     nets_secteur: [...netsSecteur(p)],
+    ...(trous.length ? { trous_fixation: trous } : {}),
   };
 }
 
@@ -34,6 +38,8 @@ export interface ReponseFabrication {
   /** Problèmes qui feraient échouer le chargement dans le logiciel Wegstr (vide = tout va bien). */
   controle_wegstr: Record<string, string[]>;
   reglages: Record<string, number>;
+  /** Nombre de trous de fixation fraisés ; absent si le moteur installé ne les connaît pas encore. */
+  trous_fixation?: number;
 }
 
 /** Adresse du moteur quand la page est ouverte sur le PC de l'atelier lui-même : pas de relais, pas de code. */

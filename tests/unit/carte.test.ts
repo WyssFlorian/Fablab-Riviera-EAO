@@ -7,7 +7,7 @@ import { composantsPlaces, netsSecteur, pastillesPonts, placerAutomatiquement } 
 import { simplifier } from "../../src/lib/routage.ts";
 import { controlerDRC, distSegments } from "../../src/lib/drc.ts";
 import { excellon, fichiersFabrication, gerberContour, gerberCuivre } from "../../src/lib/gerber.ts";
-import { appliquerPropositionCarte, changerFaces, controlerCarte, doubleFaceConseillee, IMPRESSION, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE } from "../../src/lib/etape-carte.ts";
+import { appliquerPropositionCarte, choisirFormat, changerFaces, controlerCarte, doubleFaceConseillee, IMPRESSION, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE } from "../../src/lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "../../src/lib/conseil-carte.ts";
 import { cocher } from "../../src/lib/schema.ts";
 import { dessinerCarte } from "../../src/lib/dessin-carte.ts";
@@ -159,11 +159,19 @@ test("conseil de Claude : centres convertis, composant oublié refusé, routage 
   assert.equal(r.proposition!.placements.find((x) => x.ref === "D1")!.rotation, 90);
   cocher(p, IMPRESSION, true, "carte");
   appliquerPropositionCarte(p, r.proposition!);
-  assert.equal(p.carte.largeur_mm, 40);
+  assert.ok(p.carte.largeur_mm! < 40, "format auto : la page recadre la carte de Claude");
   assert.ok(!controlerCarte(p).find((c) => c.manuel === IMPRESSION)!.ok, "l'impression est à refaire");
   assert.ok(p.verifications.some((v) => v.etape === "carte" && v.message === "Mets la LED au bord"));
-  const q = composantsPlaces(p).find((x) => x.c.ref === "R1")!;
-  assert.ok(Math.abs((q.boite.x0 + q.boite.x1) / 2 - 20) < 1e-6);
+  const centre = (ref: string) => {
+    const q = composantsPlaces(p).find((x) => x.c.ref === ref)!;
+    return (q.boite.x0 + q.boite.x1) / 2;
+  };
+  assert.ok(Math.abs(centre("R1") - centre("J1") - 13) < 1e-3, "positions relatives de Claude gardées");
+  // taille fixe : la taille proposée par Claude est ignorée, les positions sont prises telles quelles
+  choisirFormat(p, { auto: false, largeur_mm: 50, hauteur_mm: 30, trous_fixation: false });
+  appliquerPropositionCarte(p, r.proposition!);
+  assert.deepEqual([p.carte.largeur_mm, p.carte.hauteur_mm], [50, 30]);
+  assert.ok(Math.abs(centre("R1") - 20) < 1e-6);
 });
 
 test("outils géométriques et aperçu SVG", () => {

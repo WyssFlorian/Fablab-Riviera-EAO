@@ -1,6 +1,6 @@
 // Contrôle des règles de conception (DRC), calculé exactement sur la géométrie de la carte.
 import type { Projet } from "./projet.ts";
-import { composantsCarte, composantsPlaces, largeurNet, pastillesPonts, netsSecteur, regles, type PastillePlacee } from "./carte.ts";
+import { composantsCarte, composantsPlaces, largeurNet, pastillesPonts, netsSecteur, regles, TROU_FIXATION, trousFixation, type PastillePlacee } from "./carte.ts";
 
 export interface PointDRC {
   niveau: "erreur" | "avertissement";
@@ -140,6 +140,24 @@ export function controlerDRC(p: Projet): PointDRC[] {
       }
     }
   }
+
+  // trous de fixation : la tête de vis (métal) ne touche ni composant ni cuivre
+  const tete = TROU_FIXATION.tete / 2;
+  const trous = trousFixation(p);
+  if (trous.length && Math.min(W, H) < 2 * (TROU_FIXATION.bord + tete)) res.push({ niveau: "erreur", message: `Carte trop petite pour 4 trous de fixation (minimum ${f1(2 * (TROU_FIXATION.bord + tete))} mm de côté).` });
+  for (const t of trous) {
+    const c: P = [t.x, t.y];
+    for (const q of places) {
+      const b = q.boite;
+      if (Math.hypot(Math.max(b.x0 - t.x, 0, t.x - b.x1), Math.max(b.y0 - t.y, 0, t.y - b.y1)) < tete - tol) res.push({ niveau: "erreur", message: `${q.c.ref} gêne la vis d'un trou de fixation : ajuste la carte ou refais le placement.`, x: t.x, y: t.y });
+    }
+    for (const q of pads)
+      if (Math.hypot(q.x - t.x, q.y - t.y) - q.diametre / 2 < tete + ecart(q.net) - tol) res.push({ niveau: "erreur", message: `Pastille ${q.ref}.${q.broche ?? q.n} trop près d'un trou de fixation (tête de vis Ø ${TROU_FIXATION.tete} mm).`, x: t.x, y: t.y });
+    for (const net of new Set(segs.filter((s) => distPointSegment(c, s.a, s.b) - s.w / 2 < tete + ecart(s.net) - tol).map((s) => s.net))) res.push({ niveau: "erreur", message: `Piste ${net} trop près d'un trou de fixation (tête de vis Ø ${TROU_FIXATION.tete} mm).`, x: t.x, y: t.y });
+  }
+
+  const { largeur_max_mm: Wmax, hauteur_max_mm: Hmax } = p.besoins.contraintes;
+  if ((Wmax && W > Wmax + tol) || (Hmax && H > Hmax + tol)) res.push({ niveau: "avertissement", message: `La carte (${f1(W)} × ${f1(H)} mm) dépasse la taille maximale du cahier des charges (${Wmax ? f1(Wmax) : "?"} × ${Hmax ? f1(Hmax) : "?"} mm).` });
 
   // largeurs
   const largeurs = new Map<string, number>();

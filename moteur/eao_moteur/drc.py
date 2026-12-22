@@ -17,7 +17,7 @@ from typing import Any
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-from .geometrie import Carte, Pastille
+from .geometrie import TETE_VIS_MM, Carte, Pastille
 
 
 @dataclass
@@ -99,6 +99,16 @@ def controler(projet: dict[str, Any], carte: Carte) -> list[PointDRC]:
     for t in carte.pistes:
         if not interieur.contains(forme_piste(t.points, t.largeur)):
             res.append(PointDRC("erreur", f"Piste {t.net} trop près du bord de la carte.", *t.points[0]))
+
+    # 2 bis. trous de fixation : la tête de vis (métal) reste à l'écart du cuivre
+    for trou in carte.trous:
+        vis = Point(trou.x, trou.y).buffer(TETE_VIS_MM / 2, 48)
+        proches: set[str] = set()
+        for nom, net, forme in [(f"pastille {q.nom}", q.net, forme_pastille(q)) for q in carte.pastilles] + [(f"piste {t.net}", t.net, forme_piste(t.points, t.largeur)) for t in carte.pistes]:
+            e = r.ecart_secteur_mm if net in carte.nets_secteur else r.ecart_mm
+            if nom not in proches and vis.distance(forme) < e - 1e-2:
+                proches.add(nom)
+                res.append(PointDRC("erreur", f"Trou de fixation : {nom} trop près de la tête de vis.", trou.x, trou.y))
 
     # 3. écarts entre nets différents, face par face (l'époxy isole les deux faces)
     faces = ["dessous", "dessus"] if any(t.face == "dessus" for t in carte.pistes) else ["dessous"]

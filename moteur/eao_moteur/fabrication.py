@@ -14,7 +14,9 @@ Chaque fichier commence par « G0 Z2.00 » / « M3 » et finit par « G0 Z2.00 �
 
 from __future__ import annotations
 
+import math
 import re
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 
 from shapely.geometry import LineString, Point, box
@@ -95,6 +97,16 @@ def gerber_contour(carte: Carte) -> str:
     pts = [(0, 0), (W, 0), (W, H), (0, H), (0, 0)]
     corps = ["%ADD10C,0.100*%", "D10*", "G01*"] + [f"X{_c(x)}Y{_c(y)}{'D01' if i else 'D02'}*" for i, (x, y) in enumerate(pts)]
     return "\n".join(_gerber_entete("Profile,NP") + corps + ["M02*", ""])
+
+
+def excellon_fixation(carte: Carte) -> str:
+    """Trous de fixation, sans cuivre, dans leur propre fichier."""
+    outils = sorted({round(t.diametre, 2) for t in carte.trous})
+    l = ["M48", "METRIC,TZ"] + [f"T{i + 1}C{d:.2f}" for i, d in enumerate(outils)] + ["%", "G90", "G05"]
+    for i, d in enumerate(outils):
+        l.append(f"T{i + 1}")
+        l += [f"X{t.x:.3f}Y{t.y:.3f}" for t in carte.trous if round(t.diametre, 2) == d]
+    return "\n".join(l + ["M30", ""])
 
 
 def excellon(carte: Carte) -> str:
@@ -197,6 +209,29 @@ def percage_reperes(carte: Carte, r: Reglages) -> str:
     return g.fin()
 
 
+def fraiser_trous(g: GCode, carte: Carte, r: Reglages, mx: Callable[[float], float]) -> None:
+    """Trous de fixation en cercles, à la fraise de détourage, avant le contour ; le centre est vidé d'abord (comme la page)."""
+    f = r.fraise_detourage
+    for t in carte.trous:
+        rayons = [max(0.0, (t.diametre - f) / 2)]
+        while rayons[0] > f / 2:
+            rayons.insert(0, max(0.0, rayons[0] - 0.8 * f))
+        g.rapide(mx(t.x + rayons[0]), t.y)
+        z = 0.0
+        while z > r.detourage_z + 1e-9:
+            if z < 0 and len(rayons) > 1:
+                g.ligne(mx(t.x + rayons[0]), t.y)
+            z = max(r.detourage_z, z - r.detourage_passe)
+            g.descendre(z)
+            for ray in rayons:
+                if not ray:
+                    continue
+                for i in range(37):
+                    a = i * math.pi / 18
+                    g.ligne(mx(t.x + ray * math.cos(a)), t.y + ray * math.sin(a))
+        g.monter()
+
+
 def detourage(carte: Carte, r: Reglages, miroir: bool = True) -> str:
     """Rectangle extérieur décalé du rayon de la fraise, descente par passes, 4 attaches au milieu des côtés."""
     W, H = carte.largeur, carte.hauteur
@@ -216,6 +251,7 @@ def detourage(carte: Carte, r: Reglages, miroir: bool = True) -> str:
         return W - x if miroir else x
 
     g = GCode(r)
+    fraiser_trous(g, carte, r, mx)
     g.rapide(mx(pts[0][0]), pts[0][1])
     z = 0.0
     while z > r.detourage_z + 1e-9:
@@ -256,6 +292,8 @@ def fichiers(carte: Carte, base: str, r: Reglages | None = None) -> list[dict[st
         {"nom": f"{base}-Edge_Cuts.gbr", "type": "gerber", "contenu": gerber_contour(carte)},
         {"nom": f"{base}.drl", "type": "excellon", "contenu": excellon(carte)},
     ]
+    if carte.trous:
+        res.append({"nom": f"{base}-NPTH.drl", "type": "excellon", "contenu": excellon_fixation(carte)})
     if double:
         res.append({"nom": f"{base}-0-reperes.nc", "type": "gcode", "outil": f"foret {n3(r.repere_diametre).replace('.', ',')} mm", "contenu": percage_reperes(carte, r)})
     res.append({"nom": f"{base}-1-isolation{'-dessous' if double else ''}.nc", "type": "gcode", "outil": fraise_v, "contenu": isolation(carte, r)})

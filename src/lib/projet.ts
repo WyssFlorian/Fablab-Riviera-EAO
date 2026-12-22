@@ -128,6 +128,10 @@ export interface Projet {
     faces: 1 | 2;
     largeur_mm?: number;
     hauteur_mm?: number;
+    /** Format de la carte : auto (par défaut) = au plus juste autour des composants, à `marge_mm` du bord ; sinon taille fixe. */
+    format?: { auto: boolean; marge_mm?: number };
+    /** Trous de fixation Ø 3,1 mm aux 4 coins (vis M3) ; positions : trousFixation() de carte.ts. */
+    trous_fixation?: boolean;
     placements: { ref: string; x: number; y: number; rotation?: number; face?: "dessus" | "dessous" }[];
     pistes: { net: string; largeur_mm: number; face?: "dessus" | "dessous"; points: [number, number][] }[];
     /** Fils (straps) à souder quand une liaison ne passe pas en simple face. */

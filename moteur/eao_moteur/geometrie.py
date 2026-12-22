@@ -45,6 +45,18 @@ class Pont:
 
 
 @dataclass
+class Trou:
+    """Trou de fixation (vis M3) : sans cuivre, fraisé avec le détourage."""
+
+    x: float
+    y: float
+    diametre: float
+
+
+TETE_VIS_MM = 6.0  # la tête de vis reste libre de cuivre (même valeur que la page, carte.ts)
+
+
+@dataclass
 class Regles:
     piste_mm: float = 0.8
     piste_alim_mm: float = 1.2
@@ -64,6 +76,7 @@ class Carte:
     nets_secteur: set[str] = field(default_factory=set)
     titre: str = "carte"
     faces: int = 1
+    trous: list[Trou] = field(default_factory=list)
 
     def pistes_face(self, face: str) -> list[Piste]:
         return [t for t in self.pistes if t.face == face]
@@ -91,4 +104,5 @@ def lire_carte(projet: dict[str, Any], geometrie: dict[str, Any]) -> Carte:
         pastilles=pastilles, pistes=pistes, ponts=ponts, regles=r,
         nets_secteur=set(geometrie.get("nets_secteur", [])), titre=projet.get("meta", {}).get("titre", "carte"),
         faces=2 if c.get("faces") == 2 else 1,
+        trous=[Trou(float(t["x"]), float(t["y"]), float(t["diametre"])) for t in geometrie.get("trous_fixation") or []],
     )

@@ -113,7 +113,7 @@ function sectionEtape(m: (typeof MODULES)[number]): string {
       </div>
       <div class="resume-etape" data-resume="${m.id}" hidden>
         <div class="resume-contenu" data-resume-contenu="${m.id}"></div>
-        <button class="btn discret" type="button" data-ouvrir="${m.id}">Ouvrir l'étape ${m.numero}</button>
+        <button class="btn discret" type="button" data-ouvrir="${m.id}">Déplier l'étape ${m.numero}</button>
       </div>
       <div class="corps-etape" data-corps="${m.id}">
         <p class="intro intro-etape">${echapper(m.intro)}</p>
