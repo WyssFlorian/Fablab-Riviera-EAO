@@ -1,5 +1,5 @@
 {
- "date": "2026-12-21",
+ "date": "2026-12-22",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -221,7 +221,7 @@
    "nom": "Gaine thermorétractable noire Ø 12 mm (2 m)",
    "valeur": "M",
    "famille": "Fixation & isolation",
-   "tiroir": "T11",
+   "tiroir": "T10",
    "quantite": "2m",
    "statut": "vérifié sur place",
    "prix_estimatif_chf": 0.95,
@@ -240,7 +240,7 @@
    "nom": "Gaine tressée PET orange (2 m)",
    "valeur": "2 m",
    "famille": "Fixation & isolation",
-   "tiroir": "T11",
+   "tiroir": "T10",
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "vérifié sur place",
@@ -446,10 +446,26 @@
    }
   },
   {
+   "id": "nl-055-supports-de-pile-bouton-cr2032",
+   "nom": "Supports de pile bouton CR2032 avec interrupteur (lot de 10)",
+   "famille": "Alimentation & énergie",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "1 commandé",
+   "statut": "vérifié sur place",
+   "reference": "CR2032",
+   "fiche_technique": "https://www.farnell.com/datasheets/1496885.pdf",
+   "prix_estimatif_chf": 2.55,
+   "kicad": {
+    "confiance": "sans_objet",
+    "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
+   }
+  },
+  {
    "id": "nl-056-boitiers-pile-bouton-cr2032-av",
    "nom": "Boîtiers pile bouton CR2032 avec fils",
    "famille": "Alimentation & énergie",
-   "tiroir": "T8",
+   "tiroir": "T9",
    "quantite": "9",
    "statut": "vérifié sur place",
    "reference": "CR2032",
@@ -487,6 +503,37 @@
    }
   },
   {
+   "id": "nl-059-blocs-secteur-5-v-1-a-jack-5-5",
+   "nom": "Blocs secteur 5 V 1 A (jack 5,5×2,5 mm)",
+   "valeur": "5 V 1 A",
+   "famille": "Alimentation & énergie",
+   "tiroir": "NL",
+   "emplacement": "Veac",
+   "quantite": "20",
+   "statut": "vérifié sur place",
+   "prix_estimatif_chf": 2.45,
+   "kicad": {
+    "confiance": "a_verifier",
+    "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   }
+  },
+  {
+   "id": "nl-061-kit-bande-led-ws2812b-controle",
+   "nom": "Kit bande LED WS2812B + contrôleur musique Wi-Fi/Bluetooth",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "emplacement": "à localiser",
+   "quantite": "1 commandé",
+   "statut": "vérifié sur place",
+   "reference": "WS2812B",
+   "fiche_technique": "https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf",
+   "prix_estimatif_chf": 7.15,
+   "kicad": {
+    "confiance": "a_verifier",
+    "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
+   }
+  },
+  {
    "id": "nl-068-filaments-led-cob-3-v-flexible",
    "nom": "Filaments LED COB 3 V flexibles 300 mm rouge, vert, bleu & blanc chaud",
    "valeur": "Rouge, bleu, blanc, vert",
@@ -512,7 +559,7 @@
    "valeur": "Bleu",
    "famille": "Affichage & LEDs",
    "tiroir": "P2",
-   "emplacement": "à localiser",
+   "emplacement": "R1-C2 (vérifier emplacement)",
    "quantite": "4 commandés",
    "statut": "vérifié sur place",
    "reference": "SSD1306",
@@ -521,19 +568,14 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 34.6,
-    "y": 22.5,
-    "precision": "manuel"
    }
   },
   {
    "id": "nl-075-bandes-led-ws2812b-5050-60-led",
    "nom": "Bandes LED WS2812B 5050 60 LED/m (5 m)",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8 bacs",
+   "tiroir": "T9",
+   "emplacement": "R1-C2 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "WS2812B",
@@ -542,11 +584,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 21.2,
-    "y": 47.9,
-    "precision": "manuel"
    }
   },
   {
@@ -638,7 +675,7 @@
    "id": "nl-086-variateur-scr-220-v-4000-w",
    "nom": "Variateur SCR 220 V 4000 W",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
+   "tiroir": "T10",
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "vérifié sur place",
@@ -657,19 +694,14 @@
    "id": "nl-089-boitiers-plastique-transparent",
    "nom": "Boîtiers plastique transparents étanches 85×58×33 mm",
    "famille": "Boîtiers",
-   "tiroir": "T8",
-   "emplacement": "T8 bac",
+   "tiroir": "T9",
+   "emplacement": "R1-C1 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "prix_estimatif_chf": 1.65,
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
-   },
-   "repere": {
-    "x": 23.5,
-    "y": 83.4,
-    "precision": "manuel"
    }
   },
   {
@@ -780,8 +812,8 @@
    "id": "nl-103-bandes-led-ws2812b-144-led-m-1",
    "nom": "Bandes LED WS2812B 144 LED/m (1 m)",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8 bacs",
+   "tiroir": "T9",
+   "emplacement": "R1-C3 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "WS2812B",
@@ -790,11 +822,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 79.1,
-    "y": 13.6,
-    "precision": "manuel"
    }
   },
   {
@@ -890,7 +917,7 @@
    "nom": "Cartes NodeMCU v3 ESP8266 (CH340)",
    "famille": "Microcontrôleurs",
    "tiroir": "P1",
-   "emplacement": "à ranger",
+   "emplacement": "à ranger (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "ESP8266",
@@ -1054,7 +1081,7 @@
    "nom": "Fil silicone souple 22 AWG (5 couleurs)",
    "valeur": "22AWG",
    "famille": "Câblage & fils",
-   "tiroir": "T11",
+   "tiroir": "T10",
    "emplacement": "à localiser",
    "quantite": "1 commandé",
    "statut": "vérifié sur place",
@@ -1761,7 +1788,7 @@
    "nom": "Driver moteur double pont en H 30 A",
    "famille": "Modules & capteurs",
    "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C5 (« Modules drivers de moteur à borniers »)",
+   "emplacement": "Probablement T1 R3-C5 ou P2 (vérifier emplacement)",
    "quantite": "1 commandé",
    "statut": "à vérifier",
    "prix_estimatif_chf": 13.2,
@@ -2092,7 +2119,7 @@
    "nom": "Module accéléromètre-gyroscope GY-521 MPU-6050",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "à localiser",
+   "emplacement": "R3-C6 (vérifier emplacement)",
    "quantite": "10",
    "statut": "vérifié sur place",
    "reference": "MPU-6050",
@@ -2101,11 +2128,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 82.4,
-    "y": 51.2,
-    "precision": "manuel"
    }
   },
   {
@@ -2173,7 +2195,7 @@
    "nom": "Radiateurs pour relais statique SSR 10-40 A (80×60×50 mm)",
    "famille": "Relais",
    "tiroir": "T7",
-   "emplacement": "R1-C2",
+   "emplacement": "R2-C4 (vérifier emplacement)",
    "quantite": "4",
    "statut": "vérifié sur place",
    "reference": "SSR-10DA / SSR-40DA",
@@ -2181,11 +2203,6 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
-   },
-   "repere": {
-    "x": 36,
-    "y": 23,
-    "precision": "manuel"
    }
   },
   {
@@ -8257,8 +8274,8 @@
    "id": "at2-000-capteur-de-poussiere-optique-s",
    "nom": "Capteur de poussière optique Sharp GP2Y1010AU0F (kit avec câble)",
    "famille": "Modules & capteurs",
-   "tiroir": "P1",
-   "emplacement": "à ranger",
+   "tiroir": "P2",
+   "emplacement": "R2-C3 (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "reference": "GP2Y1010AU0F",
@@ -8266,11 +8283,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
-   },
-   "repere": {
-    "x": 38.2,
-    "y": 46.5,
-    "precision": "manuel"
    }
   },
   {
@@ -8279,7 +8291,7 @@
    "valeur": "MQ-3 (alcool)",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "à ranger",
+   "emplacement": "R2-C3 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "MQ-3",
@@ -8287,11 +8299,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 81.7,
-    "y": 47.9,
-    "precision": "manuel"
    }
   },
   {
@@ -8300,7 +8307,7 @@
    "valeur": "MQ-135",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "à ranger",
+   "emplacement": "R2-C3 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "MQ-2",
@@ -8308,11 +8315,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 81.2,
-    "y": 47.3,
-    "precision": "manuel"
    }
   },
   {
@@ -8321,7 +8323,7 @@
    "valeur": "I2C/SPI, 6 broches",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "à ranger",
+   "emplacement": "R3-C6 (vérifier emplacement)",
    "quantite": "~7",
    "statut": "vérifié sur place",
    "reference": "BME280",
@@ -8329,11 +8331,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 81.2,
-    "y": 50.4,
-    "precision": "manuel"
    }
   },
   {
@@ -8361,8 +8358,8 @@
    "nom": "Borniers enfichables 6 voies avec supports rail DIN (verts)",
    "valeur": "Pas 5,08 mm",
    "famille": "Connecteurs",
-   "tiroir": "P1",
-   "emplacement": "à ranger",
+   "tiroir": "T4",
+   "emplacement": "bac transparent bas (vérifier emplacement)",
    "quantite": "~6 + supports",
    "statut": "vérifié sur place",
    "kicad": {
@@ -8377,11 +8374,6 @@
      "longueur_mm": 10.16,
      "largeur_mm": 9.8
     }
-   },
-   "repere": {
-    "x": 32.1,
-    "y": 75.4,
-    "precision": "manuel"
    }
   },
   {
@@ -8441,7 +8433,7 @@
    "nom": "Cartes adaptateur à borniers pour ESP8266 (NodeMCU)",
    "famille": "Microcontrôleurs",
    "tiroir": "P1",
-   "emplacement": "à ranger",
+   "emplacement": "à ranger (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "ESP8266",
@@ -8449,11 +8441,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
-   },
-   "repere": {
-    "x": 54.1,
-    "y": 36.9,
-    "precision": "manuel"
    }
   },
   {
@@ -8854,8 +8841,8 @@
    "nom": "Barre LED LED075-320L05V-05WW",
    "valeur": "5 V blanc chaud",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8-Gauche (divers)",
+   "tiroir": "P1",
+   "emplacement": "P1-Bas (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "reference": "LED075",
@@ -8863,11 +8850,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 27.6,
-    "y": 34.9,
-    "precision": "manuel"
    }
   },
   {
@@ -9338,8 +9320,8 @@
    "nom": "Rubans LED RGB adressables WS2812B (rouleaux et morceaux)",
    "valeur": "5 V",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8-Bas (bacs)",
+   "tiroir": "T9",
+   "emplacement": "R1-C2 (vérifier emplacement)",
    "quantite": "~8",
    "statut": "vérifié sur place",
    "reference": "WS2812B",
@@ -9347,29 +9329,19 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 64.4,
-    "y": 84.7,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-038-ruban-led-blanc-sur-bobine",
    "nom": "Ruban LED blanc sur bobine",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8-Gauche (bac)",
+   "tiroir": "T9",
+   "emplacement": "R4-C1 (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 24.9,
-    "y": 34.4,
-    "precision": "manuel"
    }
   },
   {
@@ -9377,36 +9349,26 @@
    "nom": "Vis Opitec 3×12 et 3×25 mm (boîtes de 70)",
    "valeur": "3×12 mm, 3×25 mm",
    "famille": "Fixation & isolation",
-   "tiroir": "T8",
-   "emplacement": "T8-Haut (bac)",
+   "tiroir": "T9",
+   "emplacement": "R2-C4 (vérifier emplacement)",
    "quantite": "2 boîtes",
    "statut": "compté sur photo",
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
-   },
-   "repere": {
-    "x": 43.5,
-    "y": 14,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-039-ruban-led-adressable-etanche-g",
    "nom": "Ruban LED adressable étanche (gaine silicone)",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8-Haut-droite (bac)",
+   "tiroir": "T9",
+   "emplacement": "R4-C4 (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 83.7,
-    "y": 19,
-    "precision": "manuel"
    }
   },
   {
@@ -9414,8 +9376,8 @@
    "nom": "Contrôleurs et télécommandes RF / IR pour rubans LED",
    "valeur": "17/21 touches",
    "famille": "Affichage & LEDs",
-   "tiroir": "T8",
-   "emplacement": "T8-Droite (bacs)",
+   "tiroir": "T9",
+   "emplacement": "R4-C3 (vérifier emplacement)",
    "quantite": "~4",
    "statut": "vérifié sur place",
    "reference": "WS2812B",
@@ -9423,137 +9385,97 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 79.8,
-    "y": 33.9,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-041-connecteurs-de-ruban-led-3-bro",
    "nom": "Connecteurs de ruban LED 3 broches avec câble",
    "famille": "Connecteurs",
-   "tiroir": "T8",
-   "emplacement": "T8-Centre (bac)",
+   "tiroir": "T9",
+   "emplacement": "R2-C3 (vérifier emplacement)",
    "quantite": "~20",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 42.4,
-    "y": 35,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-042-connecteurs-d-angle-pour-ruban",
    "nom": "Connecteurs d'angle pour ruban LED",
    "famille": "Connecteurs",
-   "tiroir": "T8",
-   "emplacement": "T8-Centre (bac)",
+   "tiroir": "T9",
+   "emplacement": "R1-C4 (vérifier emplacement)",
    "quantite": "~10",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 42.9,
-    "y": 37.8,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-044-interrupteurs-a-bascule-ronds-",
    "nom": "Interrupteurs à bascule ronds (blancs et noirs)",
    "famille": "Interrupteurs & boutons",
-   "tiroir": "T8",
-   "emplacement": "T8-Bas (bac)",
+   "tiroir": "T9",
+   "emplacement": "R2-C1 (vérifier emplacement)",
    "quantite": "~40",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 49.4,
-    "y": 79.5,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-045-prise-multiple-triple-type-13-",
    "nom": "Prise multiple triple type 13 (suisse)",
    "famille": "Connecteurs",
-   "tiroir": "T8",
-   "emplacement": "T8-Bas (bac)",
+   "tiroir": "T9",
+   "emplacement": "R2-C1 (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
-   },
-   "repere": {
-    "x": 40.1,
-    "y": 90.5,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-046-petits-boitiers-etanches-trans",
    "nom": "Petits boîtiers étanches transparents",
    "famille": "Boîtiers",
-   "tiroir": "T8",
-   "emplacement": "T8-Bas-gauche (bac)",
+   "tiroir": "T9",
+   "emplacement": "R1-C1 (vérifier emplacement)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
-   },
-   "repere": {
-    "x": 20.7,
-    "y": 83,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-047-detecteur-de-mouvement-encastr",
    "nom": "Détecteur de mouvement encastrable 230 V avec cadre",
    "famille": "Modules & capteurs",
-   "tiroir": "T8",
-   "emplacement": "T8-Droite (bac)",
+   "tiroir": "T9",
+   "emplacement": "R4-C2 (vérifier emplacement)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 84.7,
-    "y": 53.6,
-    "precision": "manuel"
    }
   },
   {
    "id": "at3-048-cables-d-alimentation-dc-jack-",
    "nom": "Câbles d'alimentation DC jack 5,5 mm blancs",
    "famille": "Câblage & fils",
-   "tiroir": "T8",
-   "emplacement": "T8-Centre (bac)",
+   "tiroir": "T9",
+   "emplacement": "R3-C2 (vérifier emplacement)",
    "quantite": "~3",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
-   },
-   "repere": {
-    "x": 60.9,
-    "y": 56.2,
-    "precision": "manuel"
    }
   },
   {
@@ -9573,6 +9495,257 @@
     "y": 82.6,
     "precision": "manuel"
    }
+  },
+  {
+   "id": "cmd-0-1-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,1 µF 50 V",
+   "valeur": "0,1 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,1 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-0-22-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,22 µF 50 V",
+   "valeur": "0,22 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,22 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-0-47-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 0,47 µF 50 V",
+   "valeur": "0,47 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "0,47 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-1-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 1 µF 50 V",
+   "valeur": "1 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "1 µF 50 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-10-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 10 µF 25 V",
+   "valeur": "10 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "10 µF 25 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-100-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 100 µF 16 V",
+   "valeur": "100 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "100 µF 16 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-100-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 100 µF 25 V",
+   "valeur": "100 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "100 µF 25 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-2-2-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 2,2 µF 50 V",
+   "valeur": "2,2 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "2,2 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-22-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 22 µF 25 V",
+   "valeur": "22 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "22 µF 25 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-220-uf-10-v-electrolytique",
+   "nom": "Condensateur électrolytique 220 µF 10 V",
+   "valeur": "220 µF 10 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "220 µF 10 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-3-3-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 3,3 µF 50 V",
+   "valeur": "3,3 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "3,3 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-33-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 33 µF 16 V",
+   "valeur": "33 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "33 µF 16 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-4-7-uf-50-v-electrolytique",
+   "nom": "Condensateur électrolytique 4,7 µF 50 V",
+   "valeur": "4,7 µF 50 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "15 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "4,7 µF 50 V radial 4×7",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 4,
+    "largeur_mm": 4,
+    "hauteur_mm": 7
+   }
+  },
+  {
+   "id": "cmd-47-uf-16-v-electrolytique",
+   "nom": "Condensateur électrolytique 47 µF 16 V",
+   "valeur": "47 µF 16 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "47 µF 16 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-47-uf-25-v-electrolytique",
+   "nom": "Condensateur électrolytique 47 µF 25 V",
+   "valeur": "47 µF 25 V",
+   "famille": "Condensateurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "47 µF 25 V radial 5×11",
+   "prix_estimatif_chf": 0.05,
+   "dimensions": {
+    "longueur_mm": 5,
+    "largeur_mm": 5,
+    "hauteur_mm": 11
+   }
+  },
+  {
+   "id": "cmd-actionneur-lineaire-6-mm",
+   "nom": "Mini actionneur linéaire course 4 mm, moteur 6 mm",
+   "valeur": "1,5–3,7 V (3 V), poussée 500 g",
+   "famille": "Moteurs & actionneurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Actionneur linéaire 6 mm",
+   "prix_estimatif_chf": 3.6
   },
   {
    "id": "cmd-bc327",
@@ -10225,6 +10398,17 @@
    }
   },
   {
+   "id": "cmd-camera-usb-esp32-s3-3-en-1",
+   "nom": "Caméra USB 720p grand angle 150° avec micro et haut-parleur",
+   "valeur": "1280×720, 150°",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Caméra USB ESP32-S3 3-en-1",
+   "prix_estimatif_chf": 3.9
+  },
+  {
    "id": "cmd-cosse-pcb-4-8mm",
    "nom": "Cosse à souder PCB (languette) 4,8 mm",
    "valeur": "Languette 4,8 mm",
@@ -10298,6 +10482,39 @@
    }
   },
   {
+   "id": "cmd-esp32-s3-n16r8",
+   "nom": "Carte ESP32-S3 Wi-Fi Bluetooth 44 broches USB-C",
+   "valeur": "16 Mo flash, 8 Mo PSRAM",
+   "famille": "Microcontrôleurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "ESP32-S3 N16R8",
+   "prix_estimatif_chf": 3.45
+  },
+  {
+   "id": "cmd-gc9a01",
+   "nom": "Écran rond 1,28 pouce IPS couleur 240×240 (module)",
+   "valeur": "1,28 pouce, 240×240",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "4 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "GC9A01",
+   "prix_estimatif_chf": 3
+  },
+  {
+   "id": "cmd-haut-parleur-3525",
+   "nom": "Haut-parleur carré extra-plat 4 ohms 3 W",
+   "valeur": "4 Ω, 3 W",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "10 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "3525",
+   "prix_estimatif_chf": 0.85
+  },
+  {
    "id": "cmd-jack-3-5-pj-322",
    "nom": "Prise jack 3,5 mm femelle stéréo PJ-322 (PCB)",
    "famille": "Connecteurs",
@@ -10342,6 +10559,17 @@
     "y": 56.2,
     "precision": "manuel"
    }
+  },
+  {
+   "id": "cmd-ld2416",
+   "nom": "Radar de présence humaine 24 GHz Bluetooth",
+   "valeur": "24 GHz, portée 7,5 m",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "LD2416",
+   "prix_estimatif_chf": 4.35
   },
   {
    "id": "cmd-led-rouge-5-mm",
@@ -10442,6 +10670,46 @@
    }
   },
   {
+   "id": "cmd-max98357a",
+   "nom": "Amplificateur audio I2S classe D 3 W (module)",
+   "valeur": "3 W, 2,5–5,5 V",
+   "famille": "Modules & capteurs",
+   "tiroir": "NL",
+   "quantite": "20 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "MAX98357A",
+   "prix_estimatif_chf": 0.65
+  },
+  {
+   "id": "cmd-nano-v3-0-sans-usb",
+   "nom": "Carte compatible Arduino Nano V3.0 sans USB",
+   "valeur": "ATmega328P, 5 V",
+   "famille": "Microcontrôleurs",
+   "tiroir": "NL",
+   "quantite": "5 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Nano V3.0 (sans USB)",
+   "prix_estimatif_chf": 2
+  },
+  {
+   "id": "cmd-pc817b",
+   "nom": "Optocoupleur PC817B",
+   "valeur": "CTR classe B",
+   "famille": "Semi-conducteurs",
+   "tiroir": "NL",
+   "quantite": "50 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "PC817B",
+   "prix_estimatif_chf": 0.1,
+   "dimensions": {
+    "longueur_mm": 4.6,
+    "largeur_mm": 6.5,
+    "hauteur_mm": 3.5,
+    "pas_mm": 2.54,
+    "entraxe_rangees_mm": 7.62
+   }
+  },
+  {
    "id": "p1-recepteurs-relais-433-mhz",
    "nom": "Récepteurs relais radio 433 MHz 230 V (boîtier blanc et carte nue)",
    "valeur": "433,92 MHz, AC 220 V",
@@ -10486,17 +10754,12 @@
    "nom": "Cartes capteur gaz « MH MQ Sensor » sans élément (2)",
    "famille": "Modules & capteurs",
    "tiroir": "P2",
-   "emplacement": "P2 à ranger",
+   "emplacement": "R2-C3 (vérifier emplacement)",
    "quantite": "2",
    "statut": "compté sur photo",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 80,
-    "y": 20,
-    "precision": "zone"
    }
   },
   {
@@ -11094,7 +11357,7 @@
    "famille": "Modules & capteurs",
    "tiroir": "P2",
    "emplacement": "R5-C7",
-   "quantite": "1",
+   "quantite": "2",
    "statut": "compté sur photo",
    "reference": "L298N",
    "fiche_technique": "https://www.alldatasheet.com/view.jsp?Searchword=L298N",
@@ -11516,17 +11779,12 @@
    "nom": "Modules drivers de moteur à borniers",
    "famille": "Modules & capteurs",
    "tiroir": "T1",
-   "emplacement": "R3-C5",
+   "emplacement": "R3-C5 (vérifier emplacement)",
    "quantite": "~4",
    "statut": "vérifié sur place",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
-   },
-   "repere": {
-    "x": 83,
-    "y": 43.3,
-    "precision": "manuel"
    }
   },
   {
@@ -11712,18 +11970,13 @@
    "id": "v2-t1-031",
    "nom": "Variateur de vitesse moteur ZK-MG (afficheur)",
    "famille": "Modules & capteurs",
-   "tiroir": "T1",
-   "emplacement": "R5-C3",
+   "tiroir": "P2",
+   "emplacement": "R1-C3",
    "quantite": "1",
    "statut": "compté sur photo",
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 73,
-    "y": 72,
-    "precision": "case"
    }
   },
   {
@@ -17426,8 +17679,8 @@
    "id": "v2-t7-274",
    "nom": "Fil de câblage Soflex 0,60 mm² (bobines 100 m, bleu et rouge)",
    "famille": "Câblage & fils",
-   "tiroir": "T11",
-   "emplacement": "T11-Bas (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Bas (vrac)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17444,8 +17697,8 @@
    "id": "v2-t7-275",
    "nom": "Fil de connexion Soflex 0,80 mm² rouge-blanc (bobine 100 m)",
    "famille": "Câblage & fils",
-   "tiroir": "T11",
-   "emplacement": "T11-Bas (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Bas (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17462,8 +17715,8 @@
    "id": "v2-t7-276",
    "nom": "Bobines de fil Soflex (vides ou presque)",
    "famille": "Câblage & fils",
-   "tiroir": "T11",
-   "emplacement": "T11-Bas (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Bas (vrac)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17480,8 +17733,8 @@
    "id": "v2-t7-277",
    "nom": "Blocs secteur / adaptateurs AC-DC divers",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Haut (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Haut (vrac)",
    "quantite": "~10",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17498,8 +17751,8 @@
    "id": "v2-t7-278",
    "nom": "Alimentations externes (type ordinateur portable)",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Haut (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Haut (vrac)",
    "quantite": "~2",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17516,8 +17769,8 @@
    "id": "v2-t7-279",
    "nom": "Variateur de fréquence monophasé→triphasé 750 W, RS485 (non ouvert)",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Gauche (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Gauche (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17534,8 +17787,8 @@
    "id": "v2-t7-280",
    "nom": "Panneau solaire photovoltaïque (petit)",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Haut (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Haut (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17552,8 +17805,8 @@
    "id": "v2-t7-281",
    "nom": "Convertisseur Traco Power (boîtier rose)",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Centre (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Centre (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "reference": "TMA",
@@ -17572,8 +17825,8 @@
    "id": "v2-t7-282",
    "nom": "Projecteur LED 20 W 1600 lm (Steffen, en boîte)",
    "famille": "Affichage & LEDs",
-   "tiroir": "T11",
-   "emplacement": "T11-Centre (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Centre (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17590,8 +17843,8 @@
    "id": "v2-t7-283",
    "nom": "Grand boîtier étanche transparent",
    "famille": "Boîtiers",
-   "tiroir": "T11",
-   "emplacement": "T11-Haut-droite (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Haut-droite (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17608,8 +17861,8 @@
    "id": "v2-t7-284",
    "nom": "Boîte de dérivation Hensel",
    "famille": "Boîtiers",
-   "tiroir": "T11",
-   "emplacement": "T11-Haut-droite (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Haut-droite (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17626,8 +17879,8 @@
    "id": "v2-t7-286",
    "nom": "Variateur / adaptateur secteur avec molette",
    "famille": "Alimentation & énergie",
-   "tiroir": "T11",
-   "emplacement": "T11-Droite (vrac)",
+   "tiroir": "T10",
+   "emplacement": "T10-Droite (vrac)",
    "quantite": "1",
    "statut": "vérifié sur place",
    "kicad": {
@@ -17638,352 +17891,6 @@
     "x": 84,
     "y": 70,
     "precision": "zone"
-   }
-  },
-  {
-   "id": "cmd-max98357a",
-   "nom": "Amplificateur audio I2S classe D 3 W (module)",
-   "valeur": "3 W, 2,5–5,5 V",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "quantite": "20 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "MAX98357A",
-   "prix_estimatif_chf": 0.65
-  },
-  {
-   "id": "cmd-gc9a01",
-   "nom": "Écran rond 1,28 pouce IPS couleur 240×240 (module)",
-   "valeur": "1,28 pouce, 240×240",
-   "famille": "Affichage & LEDs",
-   "tiroir": "NL",
-   "quantite": "4 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "GC9A01",
-   "prix_estimatif_chf": 3
-  },
-  {
-   "id": "cmd-haut-parleur-3525",
-   "nom": "Haut-parleur carré extra-plat 4 ohms 3 W",
-   "valeur": "4 Ω, 3 W",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "3525",
-   "prix_estimatif_chf": 0.85
-  },
-  {
-   "id": "cmd-nano-v3-0-sans-usb",
-   "nom": "Carte compatible Arduino Nano V3.0 sans USB",
-   "valeur": "ATmega328P, 5 V",
-   "famille": "Microcontrôleurs",
-   "tiroir": "NL",
-   "quantite": "5 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "Nano V3.0 (sans USB)",
-   "prix_estimatif_chf": 2
-  },
-  {
-   "id": "cmd-esp32-s3-n16r8",
-   "nom": "Carte ESP32-S3 Wi-Fi Bluetooth 44 broches USB-C",
-   "valeur": "16 Mo flash, 8 Mo PSRAM",
-   "famille": "Microcontrôleurs",
-   "tiroir": "NL",
-   "quantite": "5 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "ESP32-S3 N16R8",
-   "prix_estimatif_chf": 3.45
-  },
-  {
-   "id": "cmd-ld2416",
-   "nom": "Radar de présence humaine 24 GHz Bluetooth",
-   "valeur": "24 GHz, portée 7,5 m",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "quantite": "3 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "LD2416",
-   "prix_estimatif_chf": 4.35
-  },
-  {
-   "id": "cmd-camera-usb-esp32-s3-3-en-1",
-   "nom": "Caméra USB 720p grand angle 150° avec micro et haut-parleur",
-   "valeur": "1280×720, 150°",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "quantite": "3 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "Caméra USB ESP32-S3 3-en-1",
-   "prix_estimatif_chf": 3.9
-  },
-  {
-   "id": "cmd-pc817b",
-   "nom": "Optocoupleur PC817B",
-   "valeur": "CTR classe B",
-   "famille": "Semi-conducteurs",
-   "tiroir": "NL",
-   "quantite": "50 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "PC817B",
-   "prix_estimatif_chf": 0.1,
-   "dimensions": {
-    "longueur_mm": 4.6,
-    "largeur_mm": 6.5,
-    "hauteur_mm": 3.5,
-    "pas_mm": 2.54,
-    "entraxe_rangees_mm": 7.62
-   }
-  },
-  {
-   "id": "cmd-actionneur-lineaire-6-mm",
-   "nom": "Mini actionneur linéaire course 4 mm, moteur 6 mm",
-   "valeur": "1,5–3,7 V (3 V), poussée 500 g",
-   "famille": "Moteurs & actionneurs",
-   "tiroir": "NL",
-   "quantite": "5 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "Actionneur linéaire 6 mm",
-   "prix_estimatif_chf": 3.6
-  },
-  {
-   "id": "cmd-0-1-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 0,1 µF 50 V",
-   "valeur": "0,1 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "0,1 µF 50 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-0-22-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 0,22 µF 50 V",
-   "valeur": "0,22 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "0,22 µF 50 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-0-47-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 0,47 µF 50 V",
-   "valeur": "0,47 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "0,47 µF 50 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-1-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 1 µF 50 V",
-   "valeur": "1 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "1 µF 50 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-2-2-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 2,2 µF 50 V",
-   "valeur": "2,2 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "2,2 µF 50 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-3-3-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 3,3 µF 50 V",
-   "valeur": "3,3 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "3,3 µF 50 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-4-7-uf-50-v-electrolytique",
-   "nom": "Condensateur électrolytique 4,7 µF 50 V",
-   "valeur": "4,7 µF 50 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "4,7 µF 50 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-10-uf-25-v-electrolytique",
-   "nom": "Condensateur électrolytique 10 µF 25 V",
-   "valeur": "10 µF 25 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "10 µF 25 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-22-uf-25-v-electrolytique",
-   "nom": "Condensateur électrolytique 22 µF 25 V",
-   "valeur": "22 µF 25 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "22 µF 25 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-33-uf-16-v-electrolytique",
-   "nom": "Condensateur électrolytique 33 µF 16 V",
-   "valeur": "33 µF 16 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "15 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "33 µF 16 V radial 4×7",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 4,
-    "largeur_mm": 4,
-    "hauteur_mm": 7
-   }
-  },
-  {
-   "id": "cmd-47-uf-16-v-electrolytique",
-   "nom": "Condensateur électrolytique 47 µF 16 V",
-   "valeur": "47 µF 16 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "47 µF 16 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-47-uf-25-v-electrolytique",
-   "nom": "Condensateur électrolytique 47 µF 25 V",
-   "valeur": "47 µF 25 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "47 µF 25 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-100-uf-16-v-electrolytique",
-   "nom": "Condensateur électrolytique 100 µF 16 V",
-   "valeur": "100 µF 16 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "100 µF 16 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-100-uf-25-v-electrolytique",
-   "nom": "Condensateur électrolytique 100 µF 25 V",
-   "valeur": "100 µF 25 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "100 µF 25 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
-   }
-  },
-  {
-   "id": "cmd-220-uf-10-v-electrolytique",
-   "nom": "Condensateur électrolytique 220 µF 10 V",
-   "valeur": "220 µF 10 V",
-   "famille": "Condensateurs",
-   "tiroir": "NL",
-   "quantite": "10 commandés",
-   "statut": "commande en cours, emplacement à confirmer",
-   "reference": "220 µF 10 V radial 5×11",
-   "prix_estimatif_chf": 0.05,
-   "dimensions": {
-    "longueur_mm": 5,
-    "largeur_mm": 5,
-    "hauteur_mm": 11
    }
   }
  ],
@@ -18002,7 +17909,7 @@
   },
   {
    "id": "T1",
-   "nom": "Composants actifs : relais, modules, Arduino, capteurs, LEDs",
+   "nom": "Composants actifs : relais, modules, Arduino, capteurs, LEDs (photo à actualiser)",
    "photo": "photos/tiroir-t1.jpg"
   },
   {
@@ -18036,14 +17943,14 @@
    "photo": "photos/tiroir-t7.jpg"
   },
   {
-   "id": "T8",
+   "id": "T9",
    "nom": "Tiroir à bacs rouges : rubans LED, contrôleurs, interrupteurs ronds",
-   "photo": "photos/tiroir-t8.jpg"
+   "photo": "photos/tiroir-t9.jpg"
   },
   {
-   "id": "T11",
+   "id": "T10",
    "nom": "Alimentations AC/DC, fil Soflex, panneau solaire, projecteur LED",
-   "photo": "photos/tiroir-t11.jpg"
+   "photo": "photos/tiroir-t10.jpg"
   },
   {
    "id": "NL",
