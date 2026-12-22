@@ -341,6 +341,23 @@
             "lien": { "type": "string", "pattern": "^https?://", "maxLength": 500 }
           }
         },
+        "lieux": { "type": "object", "additionalProperties": { "enum": ["dedans", "sous_couvercle", "dehors"] } },
+        "a_loger": {
+          "type": "array",
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["nom", "longueur_mm", "largeur_mm", "hauteur_mm"],
+            "properties": {
+              "nom": { "type": "string", "maxLength": 120 },
+              "ref": { "type": "string", "maxLength": 20 },
+              "longueur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+              "largeur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+              "hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 200 }
+            }
+          }
+        },
         "ouvertures": {
           "type": "array",
           "maxItems": 40,
@@ -352,7 +369,7 @@
               "nom": { "type": "string", "maxLength": 120 },
               "ref": { "type": "string", "maxLength": 20 },
               "face": { "enum": ["avant", "arriere", "gauche", "droite", "dessus", "dessous"] },
-              "forme": { "enum": ["rectangle", "rond", "grille"] },
+              "forme": { "enum": ["rectangle", "rond", "grille", "tactile"] },
               "largeur_mm": { "type": "number", "exclusiveMinimum": 0 },
               "hauteur_mm": { "type": "number", "exclusiveMinimum": 0 },
               "x_mm": { "type": "number" },
@@ -364,7 +381,7 @@
                 "required": ["entraxe_x_mm", "entraxe_y_mm", "trou_mm"],
                 "properties": {
                   "entraxe_x_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
-                  "entraxe_y_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+                  "entraxe_y_mm": { "type": "number", "minimum": 0, "maximum": 300 },
                   "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
                   "traversantes": { "type": "boolean" }
                 }
@@ -384,7 +401,7 @@
             "required": ["nom", "type", "face", "x_mm", "y_mm", "largeur_mm", "saillie_mm"],
             "properties": {
               "nom": { "type": "string", "maxLength": 120 },
-              "type": { "enum": ["visiere", "cylindre", "pave"] },
+              "type": { "enum": ["visiere", "cylindre", "pave", "profil"] },
               "face": { "enum": ["avant", "arriere", "gauche", "droite", "dessus", "dessous"] },
               "x_mm": { "type": "number" },
               "y_mm": { "type": "number" },
@@ -392,7 +409,21 @@
               "hauteur_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
               "saillie_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 150 },
               "tour_deg": { "type": "number", "minimum": 30, "maximum": 360 },
-              "ref": { "type": "string", "maxLength": 20 }
+              "ref": { "type": "string", "maxLength": 20 },
+              "contour": { "type": "array", "minItems": 3, "maxItems": 200, "items": { "type": "array", "minItems": 2, "maxItems": 2, "items": { "type": "number", "minimum": -500, "maximum": 500 } } },
+              "trous": {
+                "type": "array",
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["x_mm", "y_mm", "diametre_mm"],
+                  "properties": { "x_mm": { "type": "number" }, "y_mm": { "type": "number" }, "diametre_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 200 } }
+                }
+              },
+              "pose": { "enum": ["a_plat", "debout_x", "debout_y"] },
+              "ecart_mm": { "type": "number", "minimum": 0, "maximum": 300 },
+              "montage": { "enum": ["colle", "visse", "libre"] }
             }
           }
         },

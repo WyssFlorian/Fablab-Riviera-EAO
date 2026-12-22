@@ -163,6 +163,21 @@ export function placerComposant(c: Composant, x: number, y: number, rotation: nu
   return { c, empreinte, x, y, rotation, pastilles, boite: { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys) } };
 }
 
+/**
+ * Sens d'une pièce sur la carte. Carte programmable : la prise USB est au bout opposé à la broche 1 (dernière broche de
+ * la première rangée). Embase : l'entrée est du côté où le corps dépasse des pattes.
+ */
+export function orientationPiece(q: ComposantPlace): [number, number] {
+  const moitie = q.pastilles.filter((x) => x.n <= q.pastilles.length / 2);
+  const [un, bout] = [moitie[0], moitie.at(-1)];
+  let [dx, dy] = un && bout && q.pastilles.length >= 10 ? [bout.x - un.x, bout.y - un.y] : [0, 0];
+  if (!dx && !dy) {
+    const m = (v: "x" | "y") => q.pastilles.reduce((s, x) => s + x[v], 0) / (q.pastilles.length || 1);
+    [dx, dy] = [(q.boite.x0 + q.boite.x1) / 2 - m("x"), (q.boite.y0 + q.boite.y1) / 2 - m("y")];
+  }
+  return Math.abs(dx) > Math.abs(dy) ? [Math.sign(dx), 0] : [0, Math.sign(dy) || 1];
+}
+
 export function arrondi(v: number, pas = 1e-4): number {
   return Math.round(v / pas) * pas;
 }
@@ -526,6 +541,8 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
   const nets = netsCarte(p);
   const liens = (ref: string) => new Set(comps.filter((c) => c.ref !== ref).filter((c) => nets.some((n) => n.connexions.some((x) => x.ref === ref) && n.connexions.some((x) => x.ref === c.ref))).map((c) => c.ref));
   const voisins = new Map(comps.map((c) => [c.ref, liens(c.ref)]));
+  /** Embase pour une fiche : son entrée doit regarder un bord de la carte. */
+  const aEntree = (c: Composant) => /jack|embase|usb/i.test(c.designation) && !["U", "XS"].includes(c.ref.replace(/\d+$/, ""));
   const auBord = (c: Composant) => ["J", "X", "BT", "F", "M"].includes(familleSymbole(c));
 
   const trous = fixe && p.carte.trous_fixation ? coinsTrous(W, H) : [];
@@ -550,6 +567,7 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
       for (const rot of [0, 90, 180, 270]) {
         const modele = placerComposant(c, 0, 0, rot, netDe, e);
         const bw = modele.boite;
+        const sens = orientationPiece(modele);
         for (let gx = marge - bw.x0; gx + bw.x1 <= W - marge + 1e-9; gx += PAS_GRILLE) {
           for (let gy = marge - bw.y0; gy + bw.y1 <= H - marge + 1e-9; gy += PAS_GRILLE) {
             const boite = { x0: bw.x0 + gx, y0: bw.y0 + gy, x1: bw.x1 + gx, y1: bw.y1 + gy };
@@ -573,9 +591,12 @@ export function placerAutomatiquement(p: Projet, r = regles(p), o: OptionsPlacem
                 // le corps (côté fiche) doit être plus près du bord que les pattes
                 const px = pads.reduce((s, q) => s + q.x, 0) / (pads.length || 1);
                 const py = pads.reduce((s, q) => s + q.y, 0) / (pads.length || 1);
-                const vers = (x: number, y: number) => (cible.bord === "gauche" ? x : cible.bord === "droite" ? W - x : cible.bord === "haut" ? y : H - y);
+                const vers = (x: number, y: number) => (cible.bord === "gauche" ? x : cible.bord === "droite" ? W - x : cible.bord === "haut" ? H - y : y);
                 if (vers(cx, cy) > vers(px, py) - 0.2) cout += 8;
               }
+            } else if (aEntree(c)) {
+              const [vx, vy] = sens;
+              cout += 4 * (vx > 0 ? W - boite.x1 : vx < 0 ? boite.x0 : vy > 0 ? H - boite.y1 : boite.y0);
             } else if (auBord(c)) cout += 1.5 * Math.min(boite.x0, boite.y0, W - boite.x1, H - boite.y1);
             if (rot % 180) cout += 0.01; // à coût égal, garder l'orientation de la fiche technique
             if (!meilleur || cout < meilleur.cout - 1e-9) meilleur = { cp: placerComposant(c, arrondi(gx, 0.001), arrondi(gy, 0.001), rot, netDe, e), cout };

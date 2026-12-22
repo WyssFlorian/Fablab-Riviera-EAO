@@ -12,7 +12,7 @@
 // du boîtier (sonde, moteur, ruban, alimentation) passe par un presse-étoupe, un connecteur à visser ou une
 // encoche en haut de la paroi, serré par une languette du couvercle (passage en S quand la place le permet).
 import type { Composant, Projet } from "./projet.ts";
-import { composantsPlaces, estDeporte, netsSecteur, raccordsFils, type Cible, type ComposantPlace } from "./carte.ts";
+import { composantsPlaces, estDeporte, netsSecteur, orientationPiece, raccordsFils, trousFixation, type Cible, type ComposantPlace } from "./carte.ts";
 import { cocher, estMecanique } from "./schema.ts";
 import { carteProgrammable } from "./programmation.ts";
 import type { CoteAVerifier } from "./a-verifier.ts";
@@ -217,22 +217,128 @@ interface Pile {
   l: number; // le long de x
   p: number; // profondeur (y)
   h: number;
+  /** Module électronique relié par fils (convertisseur, pilote…), pas une pile. */
+  module?: boolean;
+  /** Piles rondes à dessiner dans leur support. */
+  cellules?: { n: number; d: number; l: number };
 }
+
+const SUPPORT_PILES = /support|bo[iî]tier|coupleur|porte[- ]?piles?/i;
 
 function pileDe(c: Composant): Pile | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
-  if (!/pile|batterie|accu|coupleur/i.test(t) || /bouton|cr\s?20\d\d|cr\s?1220/i.test(t)) return undefined;
-  const n = Number(/(\d)\s*[x×]\s*(?:pile|aa)/i.exec(t)?.[1] ?? /(\d)\s*piles/i.exec(t)?.[1] ?? 1);
-  if (/9\s*V|6F22|6LR61/i.test(t)) return { ref: c.ref, nom: "pile 9 V", l: 49, p: 27, h: 18 };
-  if (/18650/.test(t)) return { ref: c.ref, nom: `${n} × 18650`, l: 78, p: 21 * n + 2, h: 22 };
-  if (/\bAAA\b|LR03/i.test(t)) return { ref: c.ref, nom: `${n} × AAA`, l: 50, p: 11 * n + 3, h: 13 };
-  return { ref: c.ref, nom: `${n} × AA`, l: 58, p: 15 * n + 3, h: 16 };
+  const type = /9\s*V|6F22|6LR61/i.test(t) ? "9V" : /18650/.test(t) ? "18650" : /\bAAA\b|LR0?3\b/i.test(t) ? "AAA" : "AA";
+  const nommee = /pile|batterie|accu|coupleur/i.test(t) || (SUPPORT_PILES.test(t) && /18650|\bAAA?\b|LR0?[36]\b/i.test(t));
+  if (!nommee || /bouton|cr\s?20\d\d|cr\s?1220/i.test(t)) return undefined;
+  const n = Number(/(\d)\s*[x×]\s*(?:pile|accu|aa|18650)/i.exec(t)?.[1] ?? /(\d)\s*(?:piles|accus)/i.exec(t)?.[1] ?? /(\d)\s*en\s+(?:s[ée]rie|parall)/i.exec(t)?.[1] ?? 1);
+  if (type === "9V") return { ref: c.ref, nom: "pile 9 V", l: 49, p: 27, h: 18 };
+  if (type === "18650") return { ref: c.ref, nom: `${n} × 18650`, l: 78, p: 21 * n + 2, h: 22, cellules: { n, d: 18.5, l: 65 } };
+  if (type === "AAA") return { ref: c.ref, nom: `${n} × AAA`, l: 50, p: 11 * n + 3, h: 13, cellules: { n, d: 10.5, l: 44.5 } };
+  return { ref: c.ref, nom: `${n} × AA`, l: 58, p: 15 * n + 3, h: 16, cellules: { n, d: 14.5, l: 50.5 } };
 }
 
-/** Piles reliées par fils (pas soudées sur la carte) : elles ont besoin d'un logement. */
+// Florian (22.12.2026) : une pièce reliée par fils n'est pas forcément dehors. Convertisseur, chargeur, pilote de
+// moteur, ampli… restent dans le boîtier ; un capteur tactile se colle sous le couvercle et se touche à travers.
+export type Lieu = "facade" | "dedans" | "sous_couvercle" | "dehors";
+export const LIEUX: { id: Exclude<Lieu, "facade">; nom: string }[] = [
+  { id: "dedans", nom: "Dans le boîtier" },
+  { id: "sous_couvercle", nom: "Collée sous le couvercle (tactile)" },
+  { id: "dehors", nom: "Dehors, reliée par un câble" },
+];
+const MODULE_INTERNE =
+  /convertisseur|abaisseur|[ée]l[ée]vateur|step[- ]?(up|down)|\bbuck\b|\bboost\b|chargeur|tp4056|mt3608|mp1584|lm2596|uln2003|mx1508|l298|l9110|drv88\d\d|a4988|tb6612|pilote|module (relais|rtc|radio|bluetooth|mosfet)|\bampli|max98357|pam8403|dfplayer|ds3231|nrf24|hc-0[56]/i;
+const TACTILE = /ttp22\d|tactile capacitif|capteur tactile|touche tactile/i;
+
+/** Ruban de LED : gardé dans le boîtier, il se colle en anneau contre les parois et ne prend pas de place au fond. */
+export const estRuban = (c: Composant) => /ruban|bande (de )?led|strip/i.test(c.designation) && /led|ws28|sk68/i.test(`${c.designation} ${c.valeur ?? ""}`);
+
+/** Où va une pièce reliée par fils : choix du membre, sinon d'après sa désignation. */
+export function lieuPiece(p: Projet, c: Composant): Lieu {
+  const choisi = p.boitier?.lieux?.[c.ref];
+  if (choisi) return choisi;
+  const t = `${c.designation} ${c.valeur ?? ""}`;
+  if (pileDe(c)) return "dedans";
+  if (TACTILE.test(t)) return "sous_couvercle";
+  if (MODULE_INTERNE.test(t)) return "dedans";
+  const m = modeleFacadeCourant(c, `${p.besoins.description} ${p.besoins.fonctions.join(" ")}`);
+  return m && !(m.sortie && !estPrise(m.sortie)) ? "facade" : "dehors";
+}
+
+/** Pièces reliées par fils, avec leur place dans le boîtier (étape 8, « Où va chaque pièce ? »). */
+export function piecesParFils(p: Projet): { c: Composant; lieu: Lieu; auto: Lieu; pile: boolean; taille?: { l: number; p: number; h: number; mesuree: boolean } }[] {
+  const surCarte = new Set(p.carte.placements.map((x) => x.ref));
+  const sansChoix: Projet = { ...p, boitier: { ...(p.boitier ?? {}), lieux: {} } };
+  return p.composants
+    .filter((c) => (!surCarte.has(c.ref) || estDeporte(c, p.composants)) && !estAccessoire(c) && !estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") }))
+    .map((c) => {
+      // une ouverture posée à la main pour la pièce elle-même (pas pour son câble) : elle est en façade
+      const montee = (p.boitier?.ouvertures ?? []).some((o) => o.ref === c.ref && !o.sortie && !!o.profondeur_mm);
+      const prevu = lieuPiece(p, c);
+      const lieu = prevu === "dehors" && montee ? "facade" : prevu;
+      const pile = !!pileDe(c);
+      const m = lieu === "dedans" && !pile && !estRuban(c) ? moduleDe(p, c) : undefined;
+      const mesuree = !!p.boitier?.a_loger?.some((x) => x.ref === c.ref) || !!(c.dimensions?.longueur_mm && c.dimensions.largeur_mm && c.dimensions.hauteur_mm);
+      return { c, lieu, auto: lieuPiece(sansChoix, c), pile, ...(m ? { taille: { l: m.l, p: m.p, h: m.h, mesuree } } : {}) };
+    });
+}
+
+/** Barrettes, supports, fils et boîtier : accessoires qui n'ont pas de place à eux dans le boîtier. */
+const estAccessoire = (c: Composant) => /^(XS?|J|W)\d/.test(c.ref) || /^(barrette|support de circuit|connecteur|fils?\b|bo[iî]tier imprim)/i.test(c.designation);
+
+/** Encombrement d'un module logé dans le boîtier : sa fiche, sinon une cote courante (à confirmer). */
+function moduleDe(p: Projet, c: Composant): Pile {
+  const mesure = p.boitier?.a_loger?.find((x) => x.ref === c.ref);
+  const t = `${c.designation} ${c.valeur ?? ""}`;
+  const [l, q, h] = mesure
+    ? [mesure.longueur_mm, mesure.largeur_mm, mesure.hauteur_mm]
+    : c.dimensions?.longueur_mm && c.dimensions.largeur_mm
+      ? [c.dimensions.longueur_mm, c.dimensions.largeur_mm, c.dimensions.hauteur_mm ?? 10]
+      : /uln2003/i.test(t) ? [35, 32, 12]
+      : /l298/i.test(t) ? [43, 43, 27]
+      : /lm2596/i.test(t) ? [43, 21, 14]
+      : /relais/i.test(t) ? [50, 26, 18]
+      : /mx1508|l9110|tb6612|drv88|a4988/i.test(t) ? [25, 21, 8]
+      : /tp4056|mt3608|mp1584|mini|converti|abaisseur/i.test(t) ? [28, 18, 8]
+      : [30, 22, 12];
+  return { ref: c.ref, nom: c.designation.replace(/\s*\(.*$/, "").slice(0, 40), l, p: q, h, module: true };
+}
+
+/** Piles et modules reliés par fils (pas soudés sur la carte) : ils ont besoin d'un logement. */
 export function pilesALoger(p: Projet): Pile[] {
   const surCarte = new Set(p.carte.placements.map((x) => x.ref));
-  return p.composants.filter((c) => !surCarte.has(c.ref) || estDeporte(c, p.composants)).map(pileDe).filter((x): x is Pile => !!x);
+  const libres = p.composants.filter((c) => (!surCarte.has(c.ref) || estDeporte(c, p.composants)) && lieuPiece(p, c) === "dedans");
+  const piles = libres.map((c) => ({ c, pile: pileDe(c) })).filter((x): x is { c: Composant; pile: Pile } => !!x.pile);
+  // des accus et leur support ne prennent qu'une place : celle du support, avec le plus grand nombre de piles
+  const supports = piles.filter((x) => SUPPORT_PILES.test(x.c.designation));
+  const type = (x: Pile) => x.nom.replace(/^\d × /, "");
+  const nb = (x: Pile) => x.cellules?.n ?? 1;
+  const gardees = supports.length
+    ? supports.map((s) => {
+        const seule = supports.filter((x) => type(x.pile) === type(s.pile)).length === 1;
+        const plus = piles.filter((x) => type(x.pile) === type(s.pile) && nb(x.pile) > nb(s.pile))[0];
+        return seule && plus ? { ...plus.pile, ref: s.pile.ref } : s.pile;
+      }).concat(piles.filter((x) => !supports.some((s) => type(s.pile) === type(x.pile))).map((x) => x.pile))
+    : piles.map((x) => x.pile);
+  const modules = libres.filter((c) => !pileDe(c) && !estRuban(c) && p.carte.placements.length > 0 && !estAccessoire(c)).map((c) => moduleDe(p, c));
+  const connus = new Set([...gardees, ...modules].map((x) => x.ref));
+  const ajoutes = (p.boitier?.a_loger ?? []).filter((x) => !x.ref || !connus.has(x.ref)).map((x, i): Pile => ({ ref: x.ref ?? `M${i + 1}`, nom: x.nom, l: x.longueur_mm, p: x.largeur_mm, h: x.hauteur_mm, module: true }));
+  return [...gardees, ...modules, ...ajoutes];
+}
+
+const CLOISON = 1.6;
+const JEU_LOGE = 1;
+/** Range les pièces à loger derrière la carte, en rangées centrées ; profondeur totale prise en y. */
+function ranger(items: Pile[], Li: number, reserve: number): { rangs: { items: Pile[]; prof: number }[]; prof: number } {
+  const rangs: { items: Pile[]; prof: number; large: number }[] = [];
+  for (const x of items) {
+    const place = rangs.find((r) => r.large + 3 + x.l <= Li - 2 * reserve);
+    if (place) {
+      place.items.push(x);
+      place.large += 3 + x.l;
+      place.prof = Math.max(place.prof, x.p + JEU_LOGE);
+    } else rangs.push({ items: [x], prof: x.p + JEU_LOGE, large: x.l });
+  }
+  return { rangs, prof: rangs.reduce((s, r) => s + CLOISON + r.prof, 0) };
 }
 
 // ---------- formes particulières (Florian, 13.12.2026) ----------
@@ -325,12 +431,17 @@ export interface Cotes {
   H: number;
   appui: number;
   jeu: number;
+  /** Trous de fixation de la carte (centres, repère du boîtier) ; vide : carte posée sur ses appuis. */
+  trous: P2[];
   /** Colonnes d'angle (vis du couvercle). */
   postes: P2[];
   dp: number;
   /** Axe où la carte laisse la place aux colonnes : marges aux extrémités x ou y. */
   axe: "x" | "y";
-  piles: { pile: Pile; y0: number; y1: number }[];
+  /** Piles et modules logés derrière la carte, rangée par rangée. */
+  piles: { pile: Pile; x0: number; x1: number; y0: number; y1: number }[];
+  /** Cloisons devant chaque rangée (y de leur face arrière, hauteur). */
+  cloisons: { y: number; h: number }[];
   insert: { vis: "M2" | "M2.5" | "M3"; trou_mm: number; profondeur_mm: number; passage_mm: number };
   /** Fermeture du couvercle : vis dans des inserts laiton, ou clips (boîtier trop petit pour les colonnes). */
   fermeture: "vis" | "clips";
@@ -342,17 +453,28 @@ export interface Cotes {
   hauteurPar: string;
 }
 
-/** Bord de carte le plus proche d'une pièce placée (repère carte : y vers le bas = vers l'avant du boîtier). */
+const largeurRang = (items: Pile[]) => items.reduce((s, x) => s + x.l, 3 * (items.length - 1));
+
+/** Bord de carte le plus proche d'une pièce placée (repère carte : y vers le haut = vers l'arrière du boîtier). */
 function bordProche(q: ComposantPlace, L: number, W: number, tient: (f: FaceBoitier) => boolean = () => true): { face: FaceBoitier; distance: number } {
   const d: [FaceBoitier, number][] = [
     ["gauche", q.boite.x0],
     ["droite", L - q.boite.x1],
-    ["arriere", q.boite.y0],
-    ["avant", W - q.boite.y1],
+    ["arriere", W - q.boite.y1],
+    ["avant", q.boite.y0],
   ];
   d.sort((a, b) => a[1] - b[1]);
   const choix = d.find(([f]) => tient(f)) ?? d[0]!;
   return { face: choix[0], distance: Math.max(0, choix[1]) };
+}
+
+/** Vide entre le bord de la carte et la paroi (piles et modules compris). */
+const vide = (k: Cotes, f: FaceBoitier) => (f === "avant" ? k.by0 - k.t : f === "arriere" ? k.Wo - k.t - k.by0 - k.W : k.bx0 - k.t);
+
+/** Paroi vers laquelle regarde l'entrée d'une embase soudée sur la carte. */
+function faceEntree(q: ComposantPlace): FaceBoitier {
+  const [vx, vy] = orientationPiece(q);
+  return vx > 0 ? "droite" : vx < 0 ? "gauche" : vy > 0 ? "arriere" : "avant";
 }
 
 const estPriseCarte = (c: Composant) => /jack|embase\s*dc|coaxial|usb|iec|rj45|d-?sub/i.test(c.designation);
@@ -386,12 +508,14 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
   const vis = b.insert?.vis ?? "M3";
   const ins = { ...INSERTS[vis], ...(b.insert ?? {}), vis };
   const dp = ins.trou_mm + 4;
-  const appui = Math.max(3, m.dessous_mm + 1);
+  // carte percée de trous de fixation (Florian, 22.12.2026) : vissée sur 4 colonnes à inserts, assez hautes pour l'insert
+  const trous = trousFixation(p);
+  const appui = Math.max(3, m.dessous_mm + 1, trous.length ? ins.profondeur_mm : 0);
   const L = m.longueur_mm;
   const W = m.largeur_mm;
   // les colonnes d'angle prennent la place aux deux bouts où il y a le moins de prises
   const places = piecesCarte(p);
-  const faces = places.filter((q) => estPriseCarte(q.c)).map((q) => bordProche(q, p.carte.largeur_mm ?? L, p.carte.hauteur_mm ?? W).face);
+  const faces = places.filter((q) => estPriseCarte(q.c)).map(faceEntree);
   const surX = faces.filter((f) => f === "gauche" || f === "droite").length;
   const surY = faces.length - surX;
   const axe: "x" | "y" = surX <= surY ? "x" : "y";
@@ -413,7 +537,6 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
       dome = { rd, h: r1(h), retrait: retraitDome(rd, h) };
     }
     qPoste = avecClips ? 0 : Math.max(t + dp / 2 - 0.3, dome ? dome.retrait + t + ins.passage_mm / 2 + 0.6 : 0);
-    const extraPiles = piles.reduce((s, x) => s + 1.6 + x.p + 1, 0);
     // marges en x et en y cherchées séparément : la plus petite boîte où la carte et les colonnes tiennent
     let meilleur: { mx: number; my: number; R: number; aire: number } | undefined;
     const R0 = R;
@@ -421,8 +544,11 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
     for (let ax = jeu; ax < 60; ax += 0.5)
       for (let ay = jeu; ay < 60; ay += 0.5) {
         const Lo = L + 2 * ax + 2 * t;
-        const Wo = W + 2 * ay + 2 * t + extraPiles;
-        const aire = Lo * Wo;
+        const rangement = ranger(piles, L + 2 * ax, avecClips ? 0.5 : dp);
+        const Wo = W + 2 * ay + 2 * t + rangement.prof;
+        // une prise de la carte doit atteindre sa paroi : le vide devant elle compte comme de la surface en plus
+        const videPrise = (surX ? Math.max(0, ax - 4) : 0) + (surY ? Math.max(0, ay - 4) : 0);
+        const aire = Lo * Wo + 150 * videPrise;
         if (meilleur && aire >= meilleur.aire) continue;
         const court = Math.min(Lo, Wo);
         let r = modele === "galet" ? Math.max(R0, court * 0.3) : Math.max(R0, court * 0.2);
@@ -433,21 +559,40 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
         const tient = avecClips
           ? dansContour(plan, r, x0 - (k0axe === "x" ? 2.5 : 0), y0 - (k0axe === "y" ? 2.5 : 0), t + 0.3)
           : dansContour(plan, r, x0, y0, t + 0.3) && ecart >= dp / 2 + 0.5;
-        if (tient) meilleur = { mx: ax, my: ay, R: r, aire };
+        // la dernière rangée (piles, modules) tient aussi dans l'arrondi, à côté des colonnes
+        const dernier = rangement.rangs.at(-1);
+        const demi = dernier ? largeurRang(dernier.items) / 2 : 0;
+        const xr = Lo / 2 - demi;
+        const loge = !dernier || (dansContour(plan, r, xr, t, t) && (avecClips || Math.hypot(Math.max(0, xr - sc), 0) >= dp / 2 + 0.3));
+        if (tient && loge) meilleur = { mx: ax, my: ay, R: r, aire };
       }
     if (meilleur) ({ mx, my, R } = meilleur);
   }
+  else {
+    // boîte simple : la plus longue rangée passe entre les colonnes d'angle
+    const large = Math.max(0, ...piles.map((x) => x.l));
+    if (large) mx = Math.max(mx, (large + 2 * (avecClips ? 0.5 : dp + 0.3) - L) / 2);
+    // les colonnes restent dans l'angle : au-delà de ce rayon, elles dépasseraient dehors
+    const c = t + dp / 2 - 0.3;
+    if (!avecClips) R = Math.min(R, Math.max(t + 0.6, Math.floor(((c * Math.SQRT2 - dp / 2) / (Math.SQRT2 - 1)) * 10) / 10));
+  }
   // taille intérieure minimale demandée (forme générée par Claude, par exemple un feu plus haut que la carte) : carte centrée
   if (b.interieur?.largeur_mm && b.interieur.largeur_mm > L + 2 * mx) mx = (b.interieur.largeur_mm - L) / 2;
-  if (b.interieur?.profondeur_mm && b.interieur.profondeur_mm > W + 2 * my + piles.reduce((s, x) => s + 1.6 + x.p + 1, 0))
-    my = (b.interieur.profondeur_mm - piles.reduce((s, x) => s + 1.6 + x.p + 1, 0) - W) / 2;
   const Li = L + 2 * mx;
+  const { rangs, prof: profPiles } = ranger(piles, Li, avecClips ? 0.5 : dp);
+  if (b.interieur?.profondeur_mm && b.interieur.profondeur_mm > W + 2 * my + profPiles) my = (b.interieur.profondeur_mm - profPiles - W) / 2;
   let Wi = W + 2 * my;
   const pilesY: Cotes["piles"] = [];
-  for (const pile of piles) {
-    const y0 = t + Wi + 1.6;
-    Wi += 1.6 + pile.p + 1;
-    pilesY.push({ pile, y0, y1: y0 + pile.p + 1 });
+  const cloisons: Cotes["cloisons"] = [];
+  for (const rang of rangs) {
+    const y0 = t + Wi + CLOISON;
+    Wi += CLOISON + rang.prof;
+    cloisons.push({ y: y0, h: Math.max(...rang.items.map((x) => x.h)) * 0.6 });
+    let x0 = t + Li / 2 - largeurRang(rang.items) / 2;
+    for (const pile of rang.items) {
+      pilesY.push({ pile, x0, x1: x0 + pile.l, y0, y1: y0 + pile.p + JEU_LOGE });
+      x0 += pile.l + 3;
+    }
   }
   const bz = tf + appui;
   let Hi = appui + m.epaisseur_mm + m.dessus_mm + JEU_HAUT;
@@ -460,15 +605,24 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
   const Lo = Li + 2 * t;
   const Wo = Wi + 2 * t;
   const base: Cotes = {
-    Lo, Wo, Hfond: tf + Hi, tc, t, tf, R, Hi, plan, dome, zDessous: 0, zHaut: 0, bx0: t + mx, by0: t + my, bz, L, W, e: m.epaisseur_mm, H: m.dessus_mm, appui, jeu,
-    postes: [], dp, axe, piles: pilesY, insert: ins, hauteurPar, fermeture: avecClips ? "clips" : "vis", fermetureAuto: false, clips: [],
+    Lo, Wo, Hfond: tf + Hi, tc, t, tf, R, Hi, plan, dome, zDessous: 0, zHaut: 0, bx0: t + mx, by0: t + my, bz, L, W, e: m.epaisseur_mm, H: m.dessus_mm, appui, jeu, trous: [],
+    postes: [], dp, axe, piles: pilesY, cloisons, insert: ins, hauteurPar, fermeture: avecClips ? "clips" : "vis", fermetureAuto: false, clips: [],
   };
+  // une prise de la carte regarde l'arrière : piles et modules passent devant, la carte vient contre la paroi arrière
+  if (pilesY.length && faces.includes("arriere") && !faces.includes("avant")) {
+    base.by0 = Wo - (base.by0 + W);
+    base.piles = pilesY.map((x) => ({ ...x, y0: Wo - x.y1, y1: Wo - x.y0 }));
+    base.cloisons = cloisons.map((c) => ({ ...c, y: Wo - c.y + CLOISON }));
+  }
+  base.trous = trous.map((q) => versBoite(base, (q.x * L) / (p.carte.largeur_mm ?? L), (q.y * W) / (p.carte.hauteur_mm ?? W)));
   // pièces de façade (écran, boutons) qui descendent sous le couvercle au-dessus de la carte
+  const occupe = (b.ouvertures ?? []).some((o) => o.face === "dessus" && o.profondeur_mm) ? obstacles(p, base) : [];
   for (const o of b.ouvertures ?? []) {
     if (o.face !== "dessus" || !o.profondeur_mm) continue;
-    const sous = hauteurSousOuverture(p, base, o);
-    if (sous + o.profondeur_mm + 1 > Hi + 0.01) {
-      Hi = sous + o.profondeur_mm + 1;
+    // le dôme d'un galet laisse de la place en plus au-dessus des parois
+    const besoin = hauteurSous(occupe, o) + o.profondeur_mm + 1 - (dome ? r1(dome.h) - tc : 0);
+    if (besoin > Hi + 0.01) {
+      Hi = besoin;
       base.hauteurPar = `${o.ref ?? o.nom} (${o.profondeur_mm} mm sous le couvercle) au-dessus des pièces de la carte`;
     }
   }
@@ -541,27 +695,56 @@ export function toucheClip(k: Cotes, f: FaceBoitier, u: number, v: number, l: nu
   return k.clips.some((c) => c.f === f && touche(k, c.u, u, v, l, h));
 }
 
-/** Carte → boîtier (x, y en mm). Le bord haut de la carte (y = 0) est vers l'arrière. */
+/**
+ * Carte → boîtier (x, y en mm), les deux vus de dessus : le bord bas du dessin de la carte (y = 0) est vers l'avant.
+ * Jusqu'au 22.12.2026, y était retourné : le boîtier était l'image miroir de la carte réelle.
+ */
 export function versBoite(k: Cotes, xc: number, yc: number): P2 {
-  return [k.bx0 + xc, k.by0 + (k.W - yc)];
+  return [k.bx0 + xc, k.by0 + yc];
 }
 
-/** Plus haut point (z) des pièces de la carte sous l'empreinte d'une ouverture du couvercle. */
-function hauteurSousOuverture(p: Projet, k: Cotes, o: Ouverture): number {
-  const demi = [o.largeur_mm / 2 + 2, o.hauteur_mm / 2 + 2];
-  let haut = 0;
-  const carteX = [k.bx0, k.bx0 + k.L];
-  const carteY = [k.by0, k.by0 + k.W];
-  if (o.x_mm + demi[0]! < carteX[0]! || o.x_mm - demi[0]! > carteX[1]! || o.y_mm + demi[1]! < carteY[0]! || o.y_mm - demi[1]! > carteY[1]!) return 0;
-  haut = k.appui + k.e + 1; // au-dessus de la carte nue
+/** Profondeur d'une pièce derrière une ouverture de paroi (embase, presse-étoupe…), à confirmer. */
+export function profondeurInterieure(o: Ouverture): number {
+  if (o.profondeur_mm) return o.profondeur_mm;
+  if (estPrise(o.sortie)) return 22;
+  if (o.sortie === "connecteur") return 15;
+  if (o.sortie === "presse_etoupe") return 9;
+  if (o.sortie === "encoche") return 0;
+  return o.fixations?.traversantes ? 11 : 6;
+}
+
+interface Obstacle {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Sommet, compté depuis le plancher. */
+  h: number;
+}
+
+/** Ce qui occupe le fond du boîtier : carte nue, pièces de la carte, piles et modules logés. */
+function obstacles(p: Projet, k: Cotes): Obstacle[] {
+  const res: Obstacle[] = [{ x0: k.bx0, y0: k.by0, x1: k.bx0 + k.L, y1: k.by0 + k.W, h: k.appui + k.e + 1 }];
+  const enFacade = new Set((p.boitier?.ouvertures ?? []).filter((o) => o.face === "dessus" && o.ref).map((o) => o.ref));
   for (const q of piecesCarte(p)) {
-    const [ax, ay] = versBoite(k, q.boite.x0, q.boite.y1);
-    const [bx, by] = versBoite(k, q.boite.x1, q.boite.y0);
-    if (o.x_mm + demi[0]! < ax || o.x_mm - demi[0]! > bx || o.y_mm + demi[1]! < ay || o.y_mm - demi[1]! > by) continue;
-    haut = Math.max(haut, k.appui + k.e + hauteurPiece(q.c));
+    const [x0, y0] = versBoite(k, q.boite.x0, q.boite.y0);
+    const [x1, y1] = versBoite(k, q.boite.x1, q.boite.y1);
+    // une LED surélevée monte jusqu'au couvercle : rien ne passe au-dessus d'elle
+    res.push({ x0, y0, x1, y1, h: k.appui + k.e + hauteurPiece(q.c) + (enFacade.has(q.c.ref) && affleurante(q.c) ? 5 : 0) });
   }
+  for (const { pile, x0, x1, y0, y1 } of k.piles) res.push({ x0, y0, x1, y1, h: pile.h });
+  return res;
+}
+
+/** Plus haut point (z au-dessus du plancher) sous l'empreinte d'une ouverture du couvercle. */
+function hauteurSous(obs: Obstacle[], o: Pick<Ouverture, "x_mm" | "y_mm" | "largeur_mm" | "hauteur_mm">): number {
+  const [dx, dy] = [o.largeur_mm / 2 + 2, o.hauteur_mm / 2 + 2];
+  let haut = 0;
+  for (const q of obs) if (q.h > haut && o.x_mm + dx >= q.x0 && o.x_mm - dx <= q.x1 && o.y_mm + dy >= q.y0 && o.y_mm - dy <= q.y1) haut = q.h;
   return haut;
 }
+
+const hauteurSousOuverture = (p: Projet, k: Cotes, o: Ouverture): number => hauteurSous(obstacles(p, k), o);
 
 /** Taille extérieure d'une face (largeur u, hauteur v), vue de l'extérieur. */
 export function tailleFace(k: Cotes, f: FaceBoitier): P2 {
@@ -615,6 +798,14 @@ export function zonePermise(k: Cotes, o: Ouverture): { u0: number; u1: number; v
   return { u0: k.R + 1 + dw, u1: U - k.R - 1 - dw, v0: k.tf + 1 + dh, v1: k.Hfond - REBORD_H - 1.5 - dh };
 }
 
+/** L'ouverture du dessus ou du dessous reste-t-elle dans le contour (angles arrondis ou coupés, plateau du galet) ? */
+function dansLeContour(k: Cotes, o: Ouverture, u = o.x_mm, v = o.y_mm): boolean {
+  if (PAROIS.includes(o.face)) return true;
+  const [l, h] = encombrement(o);
+  const d = o.face === "dessus" && k.dome ? k.dome.retrait + 1 : k.t + 1;
+  return [[u - l / 2, v - h / 2], [u + l / 2, v - h / 2], [u + l / 2, v + h / 2], [u - l / 2, v + h / 2]].every(([x, y]) => dansContour(k.plan, k.R, Math.min(x!, k.Lo - x!), Math.min(y!, k.Wo - y!), d));
+}
+
 // ---------- ouvertures proposées ----------
 
 interface Modele {
@@ -663,6 +854,7 @@ function modeleFacade(c: Composant, contexte = ""): Modele | undefined {
 function modeleFacadeCourant(c: Composant, contexte = ""): Modele | undefined {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   if (pileDe(c)) return undefined;
+  if (TACTILE.test(t)) return { forme: "tactile", l: 16, h: 16, profondeur: 4, ou: "dessus", quoi: "zone tactile" };
   if (/lcd|1602|2004/i.test(t)) return { forme: "rectangle", l: 72, h: 25, profondeur: 14, fixations: { entraxe_x_mm: 75, entraxe_y_mm: 31, trou_mm: 2.5 }, ou: "dessus", quoi: "fenêtre de l'écran" };
   if (/oled|ssd1306/i.test(t)) return { forme: "rectangle", l: 25, h: 14, profondeur: 6, fixations: { entraxe_x_mm: 23.5, entraxe_y_mm: 23.8, trou_mm: 1.8 }, ou: "dessus", quoi: "fenêtre de l'écran" };
   if (/afficheur|7 segments|tm1637|max7219|[ée]cran/i.test(t)) return { forme: "rectangle", l: 31, h: 13, profondeur: 10, fixations: { entraxe_x_mm: 38, entraxe_y_mm: 19.5, trou_mm: 1.8 }, ou: "dessus", quoi: "fenêtre de l'afficheur" };
@@ -716,11 +908,13 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
     /* schéma incomplet */
   }
   const surMur = (q: ComposantPlace, centreZ: number, forme: Ouverture["forme"], l: number, h: number, nom: string) => {
-    const { face, distance } = bordProche(q, Lc, Wc);
+    // la prise sort du côté où regarde son entrée, pas forcément du bord le plus proche
+    const face = faceEntree(q);
+    const distance = Math.max(0, face === "droite" ? Lc - q.boite.x1 : face === "gauche" ? q.boite.x0 : face === "arriere" ? Wc - q.boite.y1 : q.boite.y0);
     const [cx, cy] = versBoite(k, (q.boite.x0 + q.boite.x1) / 2, (q.boite.y0 + q.boite.y1) / 2);
     const u = face === "avant" ? cx : face === "arriere" ? k.Lo - cx : face === "gauche" ? k.Wo - cy : cy;
-    const versParoi = distance + (face === "gauche" || face === "droite" ? k.bx0 - k.t : k.by0 - k.t);
-    if (versParoi > 6) alertes.push(`${q.c.ref} est à ${r1(versParoi)} mm de la paroi : la fiche risque de ne pas atteindre la prise. Rapproche ${q.c.ref} du bord de la carte (étape 4) ou vérifie la longueur de la fiche (à confirmer).`);
+    const versParoi = distance + vide(k, face);
+    if (versParoi > 6) alertes.push(`${q.c.ref} est à ${r1(versParoi)} mm de la paroi : la fiche risque de ne pas atteindre la prise. Tourne ${q.c.ref} vers le bord de la carte et rapproche-le (étape 4) ou vérifie la longueur de la fiche (à confirmer).`);
     res.push({ nom, ref: q.c.ref, face, forme, largeur_mm: l, hauteur_mm: h, x_mm: r1(u), y_mm: r1(centreZ) });
   };
   for (const q of places) {
@@ -735,7 +929,7 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
       const dessus = (nom: string, forme: Ouverture["forme"], l: number, h: number) =>
         res.push({ nom: `${nom} ${q.c.ref}`, ref: q.c.ref, face: "dessus", forme, largeur_mm: r1(l), hauteur_mm: r1(h), x_mm: r1(x), y_mm: r1(y) });
       const atteint = (quoi: string, plus: number) => {
-        const manque = k.Hfond + k.tc - (k.bz + k.e);
+        const manque = k.zHaut - (k.bz + k.e);
         alertes.push(`${q.c.ref} est soudé sur la carte : ${quoi} doit dépasser de la carte d'au moins ${Math.ceil(manque + plus)} mm pour sortir du couvercle (axe long, rallonge ou capuchon, à confirmer).`);
       };
       const corps: P2 = [q.boite.x1 - q.boite.x0, q.boite.y1 - q.boite.y0];
@@ -791,8 +985,8 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
       const uy = (my - p1.y) / d;
       const fx = mx + ux * 5;
       const fy = my + uy * 5;
-      const vers = Math.abs(ux) > Math.abs(uy) ? (ux > 0 ? { face: "droite" as const, dist: Lc - fx } : { face: "gauche" as const, dist: fx }) : uy > 0 ? { face: "avant" as const, dist: Wc - fy } : { face: "arriere" as const, dist: fy };
-      const paroi = vers.dist + (vers.face === "gauche" || vers.face === "droite" ? k.bx0 - k.t : k.by0 - k.t);
+      const vers = Math.abs(ux) > Math.abs(uy) ? (ux > 0 ? { face: "droite" as const, dist: Lc - fx } : { face: "gauche" as const, dist: fx }) : uy > 0 ? { face: "arriere" as const, dist: Wc - fy } : { face: "avant" as const, dist: fy };
+      const paroi = vers.dist + vide(k, vers.face);
       if (paroi <= 6) {
         const [cx, cy] = versBoite(k, fx, fy);
         const u = vers.face === "avant" ? cx : vers.face === "arriere" ? k.Lo - cx : vers.face === "gauche" ? k.Wo - cy : cy;
@@ -806,9 +1000,19 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
   // « (prise 3 fils) » ne fait pas d'un ventilateur une pièce mécanique : on juge le nom sans ses précisions
   const estSecteur = (c: Composant) => (p.netlist?.nets ?? []).some((n) => secteurs.has(n.nom) && n.connexions.some((x) => x.ref === c.ref));
   const mecanique = (c: Composant) => estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") });
-  const facade = p.composants.filter((c) => !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c, p.composants) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
+  const facade = p.composants.filter((c) => lieuPiece(p, c) !== "dedans" && !mecanique(c) && !/bo[iî]tier/i.test(c.designation) && (estDeporte(c, p.composants) || (!surCarte.has(c.ref) && p.carte.placements.length > 0 && !/^X\d/.test(c.ref) && !/support|barrette/i.test(c.designation))));
   const contexte = `${p.besoins.description} ${p.besoins.fonctions.join(" ")}`;
-  const modeles = facade.map((c) => ({ c, m: modeleFacade(c, contexte) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
+  // le membre peut mettre dehors une pièce que la page mettait en façade, et inversement (choix « Où va la pièce »)
+  const modeleDe = (c: Composant): Modele | undefined => {
+    const lieu = p.boitier?.lieux?.[c.ref];
+    if (lieu === "dehors") {
+      const g = gabaritSortie("presse_etoupe");
+      return { forme: g.forme, l: g.l, h: g.h, ou: "arriere", quoi: "sortie du câble (presse-étoupe)", sortie: "presse_etoupe" };
+    }
+    if (lieu === "sous_couvercle") return { forme: "tactile", l: 16, h: 16, profondeur: 4, ou: "dessus", quoi: "zone tactile" };
+    return modeleFacade(c, contexte);
+  };
+  const modeles = facade.map((c) => ({ c, m: modeleDe(c) })).filter((x): x is { c: Composant; m: Modele } => !!x.m);
   // trop haut pour la paroi (ventilateur de 40 mm dans un boîtier bas) : sur le couvercle
   // une sortie de câble trop grande pour la paroi devient une encoche en haut de la paroi
   for (const x of modeles)
@@ -838,36 +1042,114 @@ export function ouverturesProposees(p: Projet, k = cotes({ ...p, boitier: { ...(
         ...(m.sortie ? { sortie: m.sortie, cable_mm: estSecteur(c) ? 6.5 : CABLE_DEFAUT } : {}),
       }),
     );
-  rangee(ecrans, "dessus", k.Wo * 0.65, k.Lo);
-  rangee(autres, "dessus", ecrans.length ? k.Wo * 0.28 : k.Wo / 2, k.Lo);
+  // Florian (22.12.2026) : les pièces de façade descendent sous le couvercle ; on les met au-dessus des pièces basses
+  // pour que le boîtier ne soit pas plus haut que nécessaire.
+  const obs = obstacles(p, k);
+  const hautMin = k.zDessous - k.tf;
+  const coinsCarte = ([[3, 3], [k.L - 3, 3], [k.L - 3, k.W - 3], [3, k.W - 3]] as P2[]).map(([x, y]) => versBoite(k, x, y));
+  const surLeCouvercle = (liste: typeof modeles, v0: number) => {
+    if (!liste.length) return;
+    const debut = res.length;
+    rangee(liste, "dessus", v0, k.Lo);
+    const os = res.slice(debut);
+    const z = os.map((o) => zonePermise(k, o));
+    let meilleur = { cout: Infinity, v: v0, u: os.map((o) => o.x_mm) };
+    const large = os.map((o) => encombrement(o)[0]);
+    const fixes = res.slice(0, debut).filter((o) => o.face === "dessus");
+    for (let v = Math.ceil(Math.max(...z.map((q) => q.v0))); v <= Math.min(...z.map((q) => q.v1)); v += 1)
+      // rangée répartie sur toute la largeur, ou serrée puis décalée à gauche ou à droite
+      for (const mode of [0, 1, 2] as const) {
+        const u: number[] = [];
+        let x = 0;
+        const total = large.reduce((s, l) => s + l + 6, -6);
+        for (let i = 0; i < os.length; i++) {
+          if (mode === 0) u.push((k.Lo * (i + 1)) / (os.length + 1));
+          else {
+            const depart = mode === 1 ? z[0]!.u0 - large[0]! / 2 : z.at(-1)!.u1 + large.at(-1)! / 2 - total;
+            u.push(depart + x + large[i]! / 2);
+            x += large[i]! + 6;
+          }
+        }
+        if (u.some((q, i) => q < z[i]!.u0 - 0.01 || q > z[i]!.u1 + 0.01)) continue;
+        let exces = 0;
+        let gene = 0;
+        os.forEach((o, i) => {
+          const [l, h] = encombrement(o);
+          if (!dansLeContour(k, o, u[i]!, v)) gene++;
+          exces = Math.max(exces, hauteurSous(obs, { ...o, x_mm: u[i]!, y_mm: v }) + (o.profondeur_mm ?? 0) + 1 - hautMin);
+          for (const a of fixes) if (Math.abs(a.x_mm - u[i]!) < (encombrement(a)[0] + l) / 2 + 2 && Math.abs(a.y_mm - v) < (encombrement(a)[1] + h) / 2 + 2) gene++;
+          for (const [px, py] of coinsCarte) if (Math.abs(u[i]! - px) < l / 2 + 4 && Math.abs(v - py) < h / 2 + 4) gene += 0.3;
+          for (const [px, py] of k.postes) if (Math.abs(u[i]! - px) < l / 2 + k.dp / 2 + 1 && Math.abs(v - py) < h / 2 + k.dp / 2 + 1) gene++;
+        });
+        const cout = Math.max(0, exces) * 5 + gene * 40 + Math.abs(v - v0) * 0.1 + (mode ? 3 : 0);
+        if (cout < meilleur.cout - 1e-9) meilleur = { cout, v, u };
+      }
+    os.forEach((o, i) => [o.x_mm, o.y_mm] = [r1(meilleur.u[i]!), r1(meilleur.v)]);
+  };
+  surLeCouvercle(ecrans, k.Wo * 0.65);
+  surLeCouvercle(autres, ecrans.length ? k.Wo * 0.28 : k.Wo / 2);
   rangee(arriere, "arriere", Math.min(k.Hfond / 2, k.Hfond - 8), k.Lo);
   for (const o of res) appliquerSortie(o, k);
-  // aucune ouverture proposée ne chevauche une autre : on cherche la place libre la plus proche
+  // aucune ouverture proposée ne chevauche une autre : on cherche la place libre la plus proche ; une sortie de câble
+  // évite aussi les piles, les modules, les colonnes et les pièces de la carte derrière la paroi (Florian, 22.12.2026)
   const placees: Ouverture[] = [];
+  const surLaCarte = new Set(places.filter((q) => !estDeporte(q.c, p.composants)).map((q) => q.c.ref));
+  const encombre = (o: Ouverture, x: number, y: number): boolean => {
+    if (!PAROIS.includes(o.face) || (o.ref && surLaCarte.has(o.ref))) return false;
+    const prof = profondeurInterieure(o);
+    if (prof <= 0) return false;
+    const [l, h] = encombrement(o);
+    const [u0, u1, w1] = [x - l / 2 - 1, x + l / 2 + 1, k.t + prof];
+    const [x0, x1, y0, y1] = o.face === "avant" ? [u0, u1, 0, w1] : o.face === "arriere" ? [k.Lo - u1, k.Lo - u0, k.Wo - w1, k.Wo] : o.face === "gauche" ? [0, w1, k.Wo - u1, k.Wo - u0] : [k.Lo - w1, k.Lo, u0, u1];
+    return (
+      obs.some((q) => q.h + k.tf > y - h / 2 && q.x0 < x1 && q.x1 > x0 && q.y0 < y1 && q.y1 > y0) ||
+      placees.some((a) => a.face === "dessus" && a.profondeur_mm && k.zDessous - a.profondeur_mm < y + h / 2 && a.x_mm - encombrement(a)[0] / 2 < x1 && a.x_mm + encombrement(a)[0] / 2 > x0 && a.y_mm - encombrement(a)[1] / 2 < y1 && a.y_mm + encombrement(a)[1] / 2 > y0) ||
+      k.postes.some(([px, py]) => px + k.dp / 2 > x0 && px - k.dp / 2 < x1 && py + k.dp / 2 > y0 && py - k.dp / 2 < y1)
+    );
+  };
   for (const o of res) {
-    const libre = (x: number, y: number) => {
+    const libre = (x: number, y: number, degage: boolean) => {
       const z = zonePermise(k, o);
       if (estEncoche(o)) y = z.v0;
-      if (x < z.u0 || x > z.u1 || y < z.v0 || y > z.v1) return false;
+      if (x < z.u0 || x > z.u1 || y < z.v0 || y > z.v1 || !dansLeContour(k, o, x, y)) return false;
       const [l, h] = encombrement(o);
       if (o.face === "dessus" && k.postes.some(([px, py]) => Math.abs(x - px) < l / 2 + k.dp / 2 + 1 && Math.abs(y - py) < h / 2 + k.dp / 2 + 1)) return false;
-      return !placees.some((a) => a.face === o.face && Math.abs(a.x_mm - x) < (encombrement(a)[0] + l) / 2 + 2 && Math.abs(a.y_mm - y) < (encombrement(a)[1] + h) / 2 + 2);
+      if (placees.some((a) => a.face === o.face && Math.abs(a.x_mm - x) < (encombrement(a)[0] + l) / 2 + 2 && Math.abs(a.y_mm - y) < (encombrement(a)[1] + h) / 2 + 2)) return false;
+      return !degage || !encombre(o, x, y);
     };
-    if (!libre(o.x_mm, o.y_mm)) {
+    const chercher = (degage: boolean): P2 | undefined => {
+      if (libre(o.x_mm, o.y_mm, degage)) return [o.x_mm, o.y_mm];
       const [U, V] = tailleFace(k, o.face);
       let best: P2 | undefined;
       let bd = Infinity;
       for (let x = 0; x <= U; x += 1)
         for (let y = 0; y <= V; y += 1) {
           const d = (x - o.x_mm) ** 2 + (y - o.y_mm) ** 2;
-          if (d < bd && libre(x, y)) {
+          if (d < bd && libre(x, y, degage)) {
             bd = d;
             best = [x, y];
           }
         }
-      if (best) [o.x_mm, o.y_mm] = estEncoche(o) ? [best[0], o.y_mm] : best;
-      else alertes.push(`Pas de place pour « ${o.nom} » sur ${nomFace(p.boitier, o.face).toLowerCase()} : change-la de face, réduis-la ou augmente la hauteur intérieure.`);
+      return best;
+    };
+    const poser = (q: P2) => ([o.x_mm, o.y_mm] = estEncoche(o) ? [q[0], o.y_mm] : q);
+    let place = chercher(true);
+    if (!place && o.sortie && PAROIS.includes(o.face) && !surLaCarte.has(o.ref ?? "")) {
+      // la paroi voulue est prise par les piles ou les pièces : une autre paroi
+      const voulue = o.face;
+      for (const f of PAROIS.filter((x) => x !== voulue)) {
+        o.face = f;
+        const [avantX] = [o.x_mm];
+        o.x_mm = tailleFace(k, f)[0] / 2;
+        place = chercher(true);
+        if (place) break;
+        o.x_mm = avantX;
+      }
+      if (!place) o.face = voulue;
     }
+    place ??= chercher(false);
+    if (place) poser(place);
+    else alertes.push(`Pas de place pour « ${o.nom} » sur ${nomFace(p.boitier, o.face).toLowerCase()} : change-la de face, réduis-la ou augmente la hauteur intérieure.`);
     placees.push(o);
   }
   return { ouvertures: res, alertes };
@@ -884,7 +1166,7 @@ export function versCarte(p: Projet, k: Cotes, o: Ouverture): { x: number; y: nu
   const [bx, by] =
     o.face === "dessus" || o.face === "dessous" ? [o.x_mm, o.y_mm] : o.face === "avant" ? [o.x_mm, 0] : o.face === "arriere" ? [k.Lo - o.x_mm, k.Wo] : o.face === "gauche" ? [0, k.Wo - o.x_mm] : [k.Lo, o.x_mm];
   const x = Math.min(Math.max(bx - k.bx0, 0), Lc);
-  const y = Math.min(Math.max(k.W - (by - k.by0), 0), Wc);
+  const y = Math.min(Math.max(by - k.by0, 0), Wc);
   return { x, y, ...(BORD_DE[o.face] ? { bord: BORD_DE[o.face] } : {}) };
 }
 
@@ -1069,7 +1351,7 @@ export interface Surelevation {
 /** LED, barres de LED et sondes soudées sur la carte : à quelle hauteur les monter pour qu'elles ressortent du couvercle. */
 export function surelevations(p: Projet, k = cotes(p)): Surelevation[] {
   const res: Surelevation[] = [];
-  const dessous = k.Hfond - (k.bz + k.e); // du dessus de la carte au dessous du couvercle
+  const dessous = k.zDessous - (k.bz + k.e); // du dessus de la carte au dessous du couvercle
   const ouv = new Set((p.boitier?.ouvertures ?? []).filter((o) => o.face === "dessus" && o.ref).map((o) => o.ref!));
   for (const q of piecesCarte(p)) {
     const quoi = affleurante(q.c);
@@ -1113,6 +1395,20 @@ export function surelevations(p: Projet, k = cotes(p)): Surelevation[] {
   return res;
 }
 
+/** Une seule phrase pour toutes les LED à monter à la même hauteur (au lieu d'une alerte par LED). */
+export function textesSurelevations(liste: Surelevation[]): string[] {
+  const groupes = new Map<string, Surelevation[]>();
+  for (const s of liste) {
+    const cle = s.texte.slice(s.ref.length);
+    groupes.set(cle, [...(groupes.get(cle) ?? []), s]);
+  }
+  return [...groupes].map(([cle, ss]) => {
+    if (ss.length === 1) return ss[0]!.texte;
+    const refs = `${ss.slice(0, -1).map((s) => s.ref).join(", ")} et ${ss.at(-1)!.ref}`;
+    return `${refs}${cle.replace("qu'elle ressorte", "qu'elles ressortent").replace("faudrait la monter", "faudrait les monter").replace("pose-la", "pose-les").replace("dans son support", "chacune dans son support").replace("par son support", "par leur support").replace("soude-la", "soude-les").replace("sa collerette", "leur collerette").replace("(barre de LED ou afficheur) : surélève-la", "(barres de LED ou afficheurs) : surélève-les").replace("pour qu'elle touche", "pour qu'elles touchent")}`;
+  });
+}
+
 /** Sortie de câble d'une ouverture reliée au 230 V. */
 function sortieSecteur(p: Projet, o: Ouverture): boolean {
   if (!o.sortie || !o.ref) return false;
@@ -1120,22 +1416,35 @@ function sortieSecteur(p: Projet, o: Ouverture): boolean {
   return (p.netlist?.nets ?? []).some((n) => s.has(n.nom) && n.connexions.some((x) => x.ref === o.ref));
 }
 
-export function alertesBoitier(p: Projet): string[] {
+export interface AlerteBoitier {
+  texte: string;
+  /** À corriger avant d'imprimer (découpe absente, pièces qui se touchent) ; sinon conseil de montage. */
+  grave: boolean;
+}
+
+export const alertesBoitier = (p: Projet): string[] => alertesTriees(p).map((a) => a.texte);
+
+/** Alertes du boîtier, d'abord ce qui empêche une bonne impression, puis les conseils (Florian, 22.12.2026). */
+export function alertesTriees(p: Projet): AlerteBoitier[] {
   const b = p.boitier;
   if (!b) return [];
   const k = cotes(p);
-  const res: string[] = [...ouverturesProposees(p).alertes];
+  const res: AlerteBoitier[] = [];
+  const grave = (texte: string) => res.push({ texte, grave: true });
+  const conseil = (...textes: string[]) => res.push(...textes.map((texte) => ({ texte, grave: false })));
+  // « pas de place » : seulement si l'ouverture n'est toujours pas découpée (dit plus bas)
+  conseil(...ouverturesProposees(p).alertes.filter((t) => !t.startsWith("Pas de place")));
   const ouv = b.ouvertures ?? [];
   for (const o of ouv) {
     const z = zonePermise(k, o);
     if (o.x_mm < z.u0 - 0.01 || o.x_mm > z.u1 + 0.01 || o.y_mm < z.v0 - 0.01 || o.y_mm > z.v1 + 0.01)
-      res.push(`« ${o.nom} » dépasse de sa face (${nomFace(b, o.face).toLowerCase()}) ou touche un bord : elle n'est pas découpée tant que tu ne la déplaces pas ou ne la réduis pas.`);
+      grave(`« ${o.nom} » dépasse de sa face (${nomFace(b, o.face).toLowerCase()}) ou touche un bord : elle n'est pas découpée tant que tu ne la déplaces pas ou ne la réduis pas.`);
     if (o.face === "dessus")
       for (const [px, py] of k.postes)
         if (Math.abs(o.x_mm - px) < o.largeur_mm / 2 + k.dp / 2 + 0.5 && Math.abs(o.y_mm - py) < o.hauteur_mm / 2 + k.dp / 2 + 0.5)
-          res.push(`« ${o.nom} » touche une vis du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du coin.`);
+          grave(`« ${o.nom} » touche une vis du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du coin.`);
     if (PAROIS.includes(o.face) && toucheClip(k, o.face, o.x_mm, estEncoche(o) ? k.Hfond - o.hauteur_mm / 2 : o.y_mm, ...encombrement(o)))
-      res.push(`« ${o.nom} » touche un clip du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du clip.`);
+      grave(`« ${o.nom} » touche un clip du couvercle : elle n'est pas découpée tant que tu ne l'éloignes pas du clip.`);
   }
   for (let i = 0; i < ouv.length; i++)
     for (let j = i + 1; j < ouv.length; j++) {
@@ -1144,43 +1453,40 @@ export function alertesBoitier(p: Projet): string[] {
       if (a.face !== c.face) continue;
       const ea = encombrement(a);
       const ec = encombrement(c);
-      if (Math.abs(a.x_mm - c.x_mm) < (ea[0] + ec[0]) / 2 + 1 && Math.abs(a.y_mm - c.y_mm) < (ea[1] + ec[1]) / 2 + 1) res.push(`« ${a.nom} » et « ${c.nom} » se chevauchent : la seconde n'est pas découpée tant que tu ne les écartes pas.`);
+      if (Math.abs(a.x_mm - c.x_mm) < (ea[0] + ec[0]) / 2 + 1 && Math.abs(a.y_mm - c.y_mm) < (ea[1] + ec[1]) / 2 + 1) grave(`« ${a.nom} » et « ${c.nom} » se chevauchent : la seconde n'est pas découpée tant que tu ne les écartes pas.`);
     }
-  for (const s of surelevations(p, k)) res.push(s.texte);
+  conseil(...textesSurelevations(surelevations(p, k)));
   for (const o of ouv) {
-    if (o.sortie === "encoche" && !PAROIS.includes(o.face)) res.push(`« ${o.nom} » : une encoche se fait en haut d'une paroi ; choisis une face avant, arrière ou un côté.`);
-    if (o.sortie && !SORTIES_230V.includes(o.sortie) && sortieSecteur(p, o)) res.push(`« ${o.nom} » : câble 230 V, mets un presse-étoupe ou une prise secteur (mâle en entrée, femelle en sortie), pas d'encoche ni de connecteur qui n'est pas prévu pour le secteur.`);
-    if (estPrise(o.sortie)) res.push(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un·e membre expérimenté·e avant la première mise sous tension.`);
-    if (estEncoche(o) && !chicane(p, k, o).length) res.push(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
+    if (o.sortie === "encoche" && !PAROIS.includes(o.face)) grave(`« ${o.nom} » : une encoche se fait en haut d'une paroi ; choisis une face avant, arrière ou un côté.`);
+    if (o.sortie && !SORTIES_230V.includes(o.sortie) && sortieSecteur(p, o)) grave(`« ${o.nom} » : câble 230 V, mets un presse-étoupe ou une prise secteur (mâle en entrée, femelle en sortie), pas d'encoche ni de connecteur qui n'est pas prévu pour le secteur.`);
+    if (estPrise(o.sortie)) conseil(`« ${o.nom} » : prise 230 V ; terre de l'embase reliée au PE, fils de section adaptée sertis ou soudés et isolés (gaine thermo), contrôle par un·e membre expérimenté·e avant la première mise sous tension.`);
+    if (estEncoche(o) && !chicane(p, k, o).length) conseil(`« ${o.nom} » : pas de place pour le passage en S sous le couvercle ; fais un nœud ou mets un collier serré sur le câble à l'intérieur, contre la paroi, pour qu'il ne s'arrache pas.`);
   }
   const modele = modeleForme(b);
-  if (!modele && k.R > Math.min(k.Lo, k.Wo) / 3) res.push("Rayon des angles trop grand pour ce boîtier : réduis-le.");
+  if (!modele && k.R > Math.min(k.Lo, k.Wo) / 3) grave("Rayon des angles trop grand pour ce boîtier : réduis-le.");
   // forme particulière : les ouvertures du dessus et du dessous doivent rester dans le contour (angles arrondis ou coupés)
   for (const o of ouv) {
     if (o.face !== "dessus" && o.face !== "dessous") continue;
-    const [l, h] = encombrement(o);
-    const d = o.face === "dessus" && k.dome ? k.dome.retrait + 1 : k.t + 1;
-    const coins: P2[] = [[o.x_mm - l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm - h / 2], [o.x_mm + l / 2, o.y_mm + h / 2], [o.x_mm - l / 2, o.y_mm + h / 2]];
-    if (coins.some(([x, y]) => !dansContour(k.plan, k.R, Math.min(x, k.Lo - x), Math.min(y, k.Wo - y), d))) res.push(`« ${o.nom} » touche le bord ${k.plan === "pans" ? "d'un pan coupé" : "arrondi"} du ${o.face === "dessus" ? "dessus" : "fond"} : rapproche-la du centre.`);
+    if (!dansLeContour(k, o)) grave(`« ${o.nom} » touche le bord ${k.plan === "pans" ? "d'un pan coupé" : "arrondi"} du ${o.face === "dessus" ? "dessus" : "fond"} : rapproche-la du centre.`);
   }
-  if (netsSecteur(p).size) res.push("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un·e membre expérimenté·e avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
+  if (netsSecteur(p).size) conseil("Carte reliée au 230 V : boîtier fermé, aucune vis ni pièce sous tension accessible, embase avec terre et fusible ; contrôle obligatoire par un·e membre expérimenté·e avant la première mise sous tension. Imprime en PETG ou ASA plutôt qu'en PLA (à confirmer).");
   if (modele === "libre" && !b.ajouts?.length && !estDebout(b))
-    res.push("Forme décrite pas encore générée : la page montre une boîte simple. Demande à Claude de générer la forme (bouton « Générer la forme avec Claude »), ou télécharge le boîtier modifiable et adapte-le dans Fusion 360, FreeCAD ou Tinkercad.");
+    conseil("Forme décrite pas encore générée : la page montre une boîte simple. Demande à Claude de générer la forme (bouton « Générer la forme avec Claude »), ou télécharge le boîtier modifiable et adapte-le dans Fusion 360, FreeCAD ou Tinkercad.");
   for (const c of consignesBoitier(p)) {
     const t = consigneTenue(p, c);
-    if (!t.ok) res.push(`Consigne de ta description pas respectée : « ${c.texte} » (${t.pourquoi}). Déplace l'ouverture dans l'esquisse ou demande à Claude de générer la forme.`);
+    if (!t.ok) grave(`Consigne de ta description pas respectée : « ${c.texte} » (${t.pourquoi}). Déplace l'ouverture dans l'esquisse ou demande à Claude de générer la forme.`);
   }
-  for (const a of b.ajouts ?? []) if (!ajoutDansFace(k, a)) res.push(`« ${a.nom} » (volume ajouté) dépasse de sa face (${nomFace(b, a.face).toLowerCase()}) : il n'est pas imprimé tant que tu ne le déplaces pas ou ne le réduis pas.`);
-  if (b.ajouts?.length) res.push(`${b.ajouts.length} volume${b.ajouts.length > 1 ? "s" : ""} ajouté${b.ajouts.length > 1 ? "s" : ""} (visières, pied…) imprimé${b.ajouts.length > 1 ? "s" : ""} à part, à plat sur la face à coller, puis collé${b.ajouts.length > 1 ? "s" : ""} sur le boîtier (colle cyanoacrylate ou stylo 3D, à confirmer).`);
+  for (const a of b.ajouts ?? []) if (!ajoutDansFace(k, a)) grave(`« ${a.nom} » (volume ajouté) dépasse de sa face (${nomFace(b, a.face).toLowerCase()}) : il n'est pas imprimé tant que tu ne le déplaces pas ou ne le réduis pas.`);
+  if (b.ajouts?.length) conseil(`${b.ajouts.length > 1 ? `${b.ajouts.length} pièces ajoutées, imprimées` : "Une pièce ajoutée, imprimée"} à part et à plat : ${b.ajouts.map((a) => a.nom).join(", ")}. Le montage de chacune est dans la liste du matériel.`);
   if (estDebout(b)) {
     // posé sur sa face avant : profondeur = hauteur du fond + couvercle, hauteur = Wo
     const pied = (b.ajouts ?? []).some((a) => a.face === "avant" && a.type === "pave");
-    if (!pied && k.zHaut < 0.3 * k.Wo) res.push(`Boîtier debout de ${n1(k.Wo)} mm de haut pour ${n1(k.zHaut)} mm de profondeur : il risque de basculer. Ajoute un pied sous la base, ou leste-le (à confirmer).`);
-    if ((b.ouvertures ?? []).some((o) => o.face === "avant")) res.push("Une pièce est sous la base du boîtier debout : pense à des pieds assez hauts pour qu'elle ne touche pas la table.");
+    if (!pied && k.zHaut < 0.3 * k.Wo) conseil(`Boîtier debout de ${n1(k.Wo)} mm de haut pour ${n1(k.zHaut)} mm de profondeur : il risque de basculer. Ajoute un pied sous la base, ou leste-le (à confirmer).`);
+    if ((b.ouvertures ?? []).some((o) => o.face === "avant")) conseil("Une pièce est sous la base du boîtier debout : pense à des pieds assez hauts pour qu'elle ne touche pas la table.");
   }
-  if (modele === "galet") res.push("Galet : le couvercle bombé s'imprime à l'envers sans support (pente de 45° au plus) ; la façade du dessus reste plate là où sont les ouvertures. Rendu en marches de 0,6 mm, à poncer ou lisser si tu veux (à confirmer).");
-  if (modele === "pupitre" && k.socle) res.push(`Pupitre : socle incliné à ${k.socle.angle}° imprimé à part, face plate sur le plateau, puis collé sous le fond (à confirmer).`);
-  return res;
+  if (modele === "galet") conseil("Galet : le couvercle bombé s'imprime à l'envers sans support (pente de 45° au plus) ; la façade du dessus reste plate là où sont les ouvertures. Les couches se voient sur l'arrondi : ponce-le si tu le veux lisse (à confirmer).");
+  if (modele === "pupitre" && k.socle) conseil(`Pupitre : socle incliné à ${k.socle.angle}° imprimé à part, face plate sur le plateau, puis collé sous le fond (à confirmer).`);
+  return res.sort((x, y) => Number(y.grave) - Number(x.grave));
 }
 
 /** Encombrement d'une ouverture sur sa face, pièce comprise (écran avec ses fixations). */
@@ -1301,7 +1607,8 @@ export function contoursOuverture(o: Ouverture, u = o.x_mm, v = o.y_mm): P2[][] 
   const vis: P2[][] = [];
   if (o.fixations?.traversantes) {
     const { entraxe_x_mm: ex, entraxe_y_mm: ey, trou_mm } = o.fixations;
-    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) vis.push(cercle(u + (sx! * ex) / 2, v + (sy! * ey) / 2, trou_mm / 2, 20));
+    // entraxe nul ou presque dans un sens : deux trous seulement (moteur 28BYJ-48)
+    for (const [sx, sy] of ey < trou_mm ? [[-1, 0], [1, 0]] : ex < trou_mm ? [[0, -1], [0, 1]] : [[-1, -1], [1, -1], [1, 1], [-1, 1]]) vis.push(cercle(u + (sx! * ex) / 2, v + (sy! * ey) / 2, trou_mm / 2, 20));
   }
   return [...contourSeul(o, u, v), ...vis];
 }
@@ -1310,6 +1617,7 @@ function contourSeul(o: Ouverture, u: number, v: number): P2[][] {
   const l = o.largeur_mm;
   const h = o.hauteur_mm;
   if (estEncoche(o)) return [encoche(u, v + h / 2, l, h)];
+  if (o.forme === "tactile") return [cercle(u, v, l / 2, 40)];
   if (o.forme === "rond") return [cercle(u, v, l / 2, 32)];
   if (o.forme === "rectangle") return [rectArrondi(u - l / 2, v - h / 2, u + l / 2, v + h / 2, Math.min(1, l / 4, h / 4), 3)];
   // grille : trous de 2 mm en quinconce dans l'ellipse
@@ -1351,7 +1659,27 @@ function encoche(u: number, haut: number, l: number, h: number): P2[] {
 }
 
 function trousFace(p: Projet, k: Cotes, f: FaceBoitier, versPlan: (u: number, v: number) => P2): P2[][] {
-  return ouverturesDecoupees(p, f, k).filter((o) => !estEncoche(o)).flatMap((o) => contoursOuverture(o).map((c) => c.map(([u, v]) => versPlan(u, v))));
+  return ouverturesDecoupees(p, f, k).filter((o) => !estEncoche(o) && o.forme !== "tactile").flatMap((o) => contoursOuverture(o).map((c) => c.map(([u, v]) => versPlan(u, v))));
+}
+
+/** Profondeur du cercle gravé d'une zone tactile (mm). */
+const GRAVURE = 0.5;
+
+/** Coque fermée entre deux surfaces empilées (dehors et dedans), chacune donnée par ses contours de bas en haut. */
+function coque(nom: string, dehors: { d: number; z: number }[], dedans: { d: number; z: number }[], contour: (d: number) => P2[]): Maillage {
+  const anneaux = [...dehors, ...[...dedans].reverse()].map(({ d, z }) => ({ pts: contour(d), z }));
+  const n = anneaux[0]!.pts.length;
+  const sommets = anneaux.flatMap(({ pts, z }) => pts.map(([x, y]): [number, number, number] => [x, y, z]));
+  const triangles: Maillage["triangles"] = [];
+  const m = anneaux.length;
+  for (let a = 0; a < m; a++) {
+    const b = (a + 1) % m;
+    for (let i = 0; i < n; i++) {
+      const j = (i + 1) % n;
+      triangles.push([a * n + i, a * n + j, b * n + j], [a * n + i, b * n + j, b * n + i]);
+    }
+  }
+  return { nom, sommets, triangles };
 }
 
 export interface Geometrie {
@@ -1378,6 +1706,7 @@ export function contourAjout(a: Ajout, u = a.x_mm, v = a.y_mm): { contour: P2[];
     const h = a.hauteur_mm ?? a.largeur_mm;
     return { contour: rectangle(u - a.largeur_mm / 2, v - h / 2, u + a.largeur_mm / 2, v + h / 2), trous: [] };
   }
+  if (a.type === "profil") return { contour: (a.contour ?? []).map(([x, y]) => [u + x, v + y] as P2), trous: (a.trous ?? []).map((t) => cercle(u + t.x_mm, v + t.y_mm, t.diametre_mm / 2, 32)) };
   if (a.type === "cylindre") return { contour: cercle(u, v, a.largeur_mm / 2, 40), trous: [] };
   // visière : tube coupé, centré vers le haut de la face (paroi de 1,6 mm, à confirmer à l'impression)
   const rInt = a.largeur_mm / 2;
@@ -1397,10 +1726,22 @@ export function ajoutDansFace(k: Cotes, a: Ajout): boolean {
 
 function volumesAjouts(p: Projet, k: Cotes): Maillage[] {
   return (p.boitier?.ajouts ?? []).filter((a) => ajoutDansFace(k, a)).map((a) => {
-    const { contour, trous } = contourAjout(a);
-    return extruder(a.nom, contour, trous, 0, a.saillie_mm, repereFace(k, a.face));
+    const e = a.ecart_mm ?? 0;
+    const f = repereFace(k, a.face);
+    if (a.type !== "profil" || !estDresse(a)) {
+      const { contour, trous } = contourAjout(a);
+      return extruder(a.nom, contour, trous, e, e + a.saillie_mm, f);
+    }
+    // profil dressé sur la face : x le long de la face, y = distance à la face, épaisseur en travers
+    const { contour, trous } = contourAjout(a, 0, 0);
+    const au = (x: number, y: number, z: number) => [0, 1, 2].map((i) => f.origine[i]! + x * f.u[i]! + y * f.v[i]! + z * f.w[i]!) as [number, number, number];
+    const long = a.pose === "debout_x" ? f.u : f.v;
+    const travers = a.pose === "debout_x" ? f.v : f.u;
+    return extruder(a.nom, contour, trous, -a.largeur_mm / 2, a.largeur_mm / 2, { origine: au(a.x_mm, a.y_mm, e), u: long, v: f.w, w: travers });
   });
 }
+
+const estDresse = (a: Ajout) => a.pose === "debout_x" || a.pose === "debout_y";
 
 /** Volumes ajoutés couchés sur leur face à coller, côte à côte à partir de x0, pour l'impression. */
 function ajoutsAImprimer(p: Projet, k: Cotes, x0: number): Maillage[] {
@@ -1411,7 +1752,7 @@ function ajoutsAImprimer(p: Projet, k: Cotes, x0: number): Maillage[] {
     const xs = contour.map((q) => q[0]);
     const ys = contour.map((q) => q[1]);
     const [minX, maxX, minY] = [Math.min(...xs), Math.max(...xs), Math.min(...ys)];
-    res.push(deplacer(extruder(a.nom, contour, trous, 0, a.saillie_mm), x - minX, -minY, 0));
+    res.push(deplacer(extruder(a.nom, contour, trous, 0, estDresse(a) ? a.largeur_mm : a.saillie_mm), x - minX, -minY, 0));
     x += maxX - minX + 5;
   }
   return res;
@@ -1510,38 +1851,77 @@ export function geometrie(p: Projet): Geometrie {
   const [bx0, by0] = [k.bx0, k.by0];
   const [bx1, by1] = [k.bx0 + k.L, k.by0 + k.W];
   const a = 4;
-  for (const [x, y, sx, sy] of [[bx0, by0, 1, 1], [bx1, by0, -1, 1], [bx1, by1, -1, -1], [bx0, by1, 1, -1]] as [number, number, number, number][]) {
+  // carte percée : colonnes à inserts sous ses trous, elle se visse et ne bouge plus ; sinon appuis, butées et presseurs
+  for (const [x, y] of k.trous) fond.push(tube("Colonne de la carte (insert laiton)", x, y, k.dp / 2, k.insert.trou_mm / 2, tf - 0.01, k.bz));
+  if (!k.trous.length) for (const [x, y, sx, sy] of [[bx0, by0, 1, 1], [bx1, by0, -1, 1], [bx1, by1, -1, -1], [bx0, by1, 1, -1]] as [number, number, number, number][]) {
     fond.push(pave("Appui de la carte", x, y, tf - 0.01, x + sx * a, y + sy * a, k.bz));
     const haut = k.bz + k.e + 1.5;
     if (k.axe === "x") fond.push(pave("Butée de la carte", x - sx * k.jeu, y + sy * 1, tf - 0.01, x - sx * (k.jeu + 2), y + sy * 9, haut));
     else fond.push(pave("Butée de la carte", x + sx * 1, y - sy * k.jeu, tf - 0.01, x + sx * 9, y - sy * (k.jeu + 2), haut));
   }
   // logements de piles : cloison et maintien sous le couvercle
-  for (const { pile, y0, y1 } of k.piles) {
-    const xi = xInterieur(k, y0);
-    fond.push(pave(`Cloison du logement (${pile.nom})`, xi - 0.01, y0 - 1.6, tf - 0.01, Lo - xi + 0.01, y0, Math.min(Hfond - REBORD_H - 0.5, tf + pile.h * 0.6)));
+  for (const c of k.cloisons) {
+    const xi = xInterieur(k, c.y);
+    fond.push(pave("Cloison des logements", xi - 0.01, c.y - CLOISON, tf - 0.01, Lo - xi + 0.01, c.y, Math.min(Hfond - REBORD_H - 0.5, tf + Math.max(3, c.h))));
+  }
+  for (const { pile, x0, x1, y0, y1 } of k.piles) {
+    // butées de chaque côté, et appui sous le couvercle qui l'empêche de bouger
+    const hb = tf + Math.min(8, Math.max(3, pile.h * 0.5));
+    const ym = Math.min(y1 - 1, y0 + Math.min(12, pile.p * 0.6));
+    fond.push(pave(`Butée (${pile.nom})`, x0 - 1.7, y0 - 0.01, tf - 0.01, x0 - 0.5, ym, hb), pave(`Butée (${pile.nom})`, x1 + 0.5, y0 - 0.01, tf - 0.01, x1 + 1.7, ym, hb));
     const yc = (y0 + y1) / 2;
-    couvercle.push(pave(`Maintien de la pile (${pile.nom})`, Lo / 2 - 8, yc - 1, tf + pile.h + 0.5, Lo / 2 + 8, yc + 1, k.zDessous + 0.01));
+    const demi = Math.min(8, pile.l / 2 - 2);
+    // appui au plus près du milieu, à côté des ouvertures du couvercle et de ce qui y est monté
+    const libre = (xc: number) =>
+      (p.boitier?.ouvertures ?? []).every((o) => {
+        if (o.face !== "dessus") return true;
+        const [l, h] = encombrement(o);
+        return Math.abs(o.x_mm - xc) >= l / 2 + demi + 1.5 || Math.abs(o.y_mm - yc) >= h / 2 + 2.5;
+      });
+    const milieu = (x0 + x1) / 2;
+    const xc = Array.from({ length: Math.floor(pile.l / 2) + 1 }, (_, i) => [milieu + i, milieu - i]).flat().find((x) => x - demi >= x0 && x + demi <= x1 && libre(x));
+    if (xc === undefined) continue; // rien de libre au-dessus : adhésif double face (voir le matériel)
+    const pied = rectangle(xc - demi, yc - 1, xc + demi, yc + 1);
+    couvercle.push(extruder(`Maintien (${pile.nom})`, pied, [], tf + pile.h + 0.5, zSousDome(k, pied)));
   }
   // couvercle : plaque percée (ouvertures du dessus, vis)
   const trousDessus = [...trousFace(p, k, "dessus", (u, v) => [u, v]), ...k.postes.map(([x, y]) => cercle(x, y, k.insert.passage_mm / 2, 24))];
+  // zone tactile : pas de trou, un cercle gravé de 0,5 mm montre où poser le doigt ; cadre pour coller le module dessous
+  const tactiles = ouverturesDecoupees(p, "dessus", k).filter((o) => o.forme === "tactile");
+  const plaque = (contour: P2[], z0: number, z1: number) => {
+    if (!tactiles.length) return couvercle.push(extruder("Couvercle", contour, trousDessus, z0, z1));
+    couvercle.push(extruder("Couvercle", contour, trousDessus, z0, z1 - GRAVURE));
+    couvercle.push(extruder("Couvercle (dessus gravé)", contour, [...trousDessus, ...tactiles.map((o) => cercle(o.x_mm, o.y_mm, o.largeur_mm / 2, 48))], z1 - GRAVURE - 0.01, z1));
+    for (const o of tactiles) couvercle.push(tube(`Zone tactile (${o.ref ?? o.nom})`, o.x_mm, o.y_mm, o.largeur_mm / 2 - 0.8, 0, z1 - GRAVURE - 0.01, z1, 48));
+  };
+  for (const o of tactiles) {
+    const e = o.largeur_mm / 2 + 0.5;
+    const cadre = extruder(`Cadre du module (${o.ref ?? o.nom})`, rectangle(o.x_mm - e - 1.2, o.y_mm - e - 1.2, o.x_mm + e + 1.2, o.y_mm + e + 1.2), [rectangle(o.x_mm - e, o.y_mm - e, o.x_mm + e, o.y_mm + e)], k.zDessous - 2, k.zDessous + 0.01);
+    couvercle.push(cadre);
+  }
   if (k.dome) {
-    // dessus bombé : anneaux empilés qui rentrent avec la hauteur, puis le plateau percé
+    // dessus bombé : coque lisse (Florian, 22.12.2026), dehors le profil du dôme, dedans une paroi d'épaisseur t
     const { rd, h, retrait } = k.dome;
-    const n = Math.max(4, Math.ceil(h / 0.6));
+    const n = Math.max(6, Math.ceil(h / 0.8));
     const bordRebord = t + 0.3 + REBORD_E + 0.2;
-    for (let i = 0; i < n; i++) {
-      const z0 = (h * i) / n;
-      const z1 = (h * (i + 1)) / n;
-      const d = retraitDome(rd, z1);
-      const dSuivant = i + 1 < n ? retraitDome(rd, (h * (i + 2)) / n) : retrait;
-      const dInt = Math.max(dSuivant + t, bordRebord);
-      couvercle.push(extruder("Dessus bombé", contourPlan(k, d), [contourPlan(k, dInt).reverse()], Hfond + z0, Hfond + z1 + 0.01));
-    }
-    couvercle.push(extruder("Couvercle", contourPlan(k, retrait), trousDessus, k.zDessous, k.zHaut));
+    const hauteurs = Array.from({ length: n + 1 }, (_, i) => (h * i) / n);
+    const dehors = hauteurs.map((z) => ({ d: retraitDome(rd, z), z: Hfond + z }));
+    const dedans = hauteurs.map((z) => ({ d: Math.max(retraitDome(rd, Math.min(h, z + tc)) + t, bordRebord), z: Hfond + Math.min(z, h - 0.5) }));
+    couvercle.push(coque("Dessus bombé", dehors, dedans, (d) => contourPlan(k, d)));
+    plaque(contourPlan(k, retrait + 0.01), k.zDessous, k.zHaut);
     // bossages des vis : de la colonne jusqu'au plateau
-    for (const [x, y] of k.postes) couvercle.push(tube("Bossage de vis", x, y, k.dp / 2, k.insert.passage_mm / 2, Hfond, k.zDessous + 0.01));
-  } else couvercle.push(extruder("Couvercle", contourPlan(k), trousDessus, Hfond, Hfond + tc));
+    for (const [x, y] of k.postes) {
+      const contour = cercle(x, y, k.dp / 2, 32).map(([a, b]): P2 => {
+        // l'empreinte est rognée là où elle dépasserait de la pente du dôme
+        for (let f = 1; f > 0.5; f -= 0.04) {
+          const q: P2 = [x + (a - x) * f, y + (b - y) * f];
+          if (dansContour(k.plan, R, Math.min(q[0], Lo - q[0]), Math.min(q[1], Wo - q[1]), retrait + 0.2)) return q;
+        }
+        return [x + (a - x) * 0.5, y + (b - y) * 0.5];
+      });
+      couvercle.push(extruder("Bossage de vis", contour, [cercle(x, y, k.insert.passage_mm / 2, 24)], Hfond, k.zDessous + 0.01));
+    }
+  } else plaque(contourPlan(k), Hfond, Hfond + tc);
   // rebord de centrage, entre les colonnes
   const j = 0.3;
   const zr = Hfond - REBORD_H;
@@ -1591,7 +1971,7 @@ export function geometrie(p: Projet): Geometrie {
     }
   }
   // presseurs : tiennent la carte quand le couvercle est vissé
-  for (const [x, y] of presseurs(p, k)) couvercle.push(tube("Presseur de la carte", x, y, 2.5, 0, k.bz + k.e + 0.3, k.zDessous + 0.01, 20));
+  for (const [x, y] of presseurs(p, k)) couvercle.push(tube("Presseur de la carte", x, y, 2.5, 0, k.bz + k.e + 0.3, zSousDome(k, cercle(x, y, 2.5, 12)), 20));
   // fixations des écrans sous le couvercle (vis autotaraudeuses)
   for (const o of b.ouvertures ?? []) {
     if (o.face !== "dessus" || !o.fixations || o.fixations.traversantes) continue;
@@ -1646,33 +2026,64 @@ export function chicane(p: Projet, k: Cotes, o: Ouverture): P2[] {
   return libre ? res : [];
 }
 
+/** Galet : hauteur jusqu'où monte une pièce du couvercle sans traverser le dôme ; pts = son empreinte. */
+function zSousDome(k: Cotes, pts: P2[]): number {
+  if (!k.dome) return k.zDessous + 0.01;
+  const { rd, h } = k.dome;
+  for (let z = h - k.tc; z > 0; z -= 0.2) {
+    const d = retraitDome(rd, z) + 0.6;
+    if (pts.every(([x, y]) => dansContour(k.plan, k.R, Math.min(x, k.Lo - x), Math.min(y, k.Wo - y), d))) return k.Hfond + z + (z > h - k.tc - 0.1 ? 0.01 : 0);
+  }
+  return k.Hfond;
+}
+
 /** Presseurs aux coins de la carte, là où aucune pièce ne gêne. */
 export function presseurs(p: Projet, k = cotes(p)): P2[] {
+  if (k.trous.length) return []; // carte vissée
   const places = piecesCarte(p);
   const res: P2[] = [];
   for (const [xc, yc] of [[3, 3], [k.L - 3, 3], [k.L - 3, k.W - 3], [3, k.W - 3]] as P2[]) {
     const gene = places.some((q) => xc > q.boite.x0 - 3 && xc < q.boite.x1 + 3 && yc > q.boite.y0 - 3 && yc < q.boite.y1 + 3);
-    if (!gene) res.push(versBoite(k, xc, yc));
+    const [x, y] = versBoite(k, xc, yc);
+    const facade = (p.boitier?.ouvertures ?? []).some((o) => o.face === "dessus" && Math.abs(o.x_mm - x) < encombrement(o)[0] / 2 + 3.5 && Math.abs(o.y_mm - y) < encombrement(o)[1] / 2 + 3.5);
+    // presse-étoupe ou prise montée dans une paroi, avec ce qui dépasse dedans
+    const soudees = new Set(places.map((q) => q.c.ref));
+    const paroi = (p.boitier?.ouvertures ?? []).some((o) => {
+      if (!PAROIS.includes(o.face) || (!o.sortie && !o.profondeur_mm) || (o.ref && soudees.has(o.ref))) return false;
+      const fond = k.t + profondeurInterieure(o) + 3;
+      const [u, w] = o.face === "avant" ? [x, y] : o.face === "arriere" ? [k.Lo - x, k.Wo - y] : o.face === "gauche" ? [k.Wo - y, x] : [y, k.Lo - x];
+      return w < fond && Math.abs(o.x_mm - u) < encombrement(o)[0] * 0.8 + 3;
+    });
+    if (!gene && !facade && !paroi) res.push([x, y]);
   }
   return res;
 }
 
-/** Fichier 3MF prêt à trancher : fond debout, couvercle retourné à côté. */
-export function fichierBoitier(p: Projet): Uint8Array {
+/** Pièces du fichier 3MF, posées sur le plateau : fond debout, couvercle retourné à côté. L'aperçu montre les mêmes. */
+export function plateauImpression(p: Projet): { nom: string; volumes: Maillage[] }[] {
   const g = geometrie(p);
   const k = g.cotes;
   const couvercle = g.couvercle.map((m) => deplacer(retourner(m, k.zHaut, k.Wo), k.Lo + 10, 0, 0));
   const socle = g.socle.map((m) => deplacer(retourner(m, 0, k.Wo), 0, k.Wo + 10, 0));
   const ajouts = ajoutsAImprimer(p, k, 2 * k.Lo + 20);
-  return fichier3mf(
-    [
-      { nom: "Fond du boîtier", volumes: g.fond },
-      { nom: "Couvercle du boîtier (imprimé à l'envers)", volumes: couvercle },
-      ...(socle.length ? [{ nom: "Socle incliné du pupitre (imprimé face plate en bas)", volumes: socle }] : []),
-      ...(ajouts.length ? [{ nom: "Volumes ajoutés (visières, pied…), face à coller sur le plateau", volumes: ajouts }] : []),
-    ],
-    `${p.meta.titre} : boîtier Fablab-Riviera`,
-  );
+  return [
+    { nom: "Fond du boîtier", volumes: g.fond },
+    { nom: "Couvercle du boîtier (imprimé à l'envers)", volumes: couvercle },
+    ...(socle.length ? [{ nom: "Socle incliné du pupitre (imprimé face plate en bas)", volumes: socle }] : []),
+    ...(ajouts.length ? [{ nom: "Volumes ajoutés (visières, pied…), face à coller sur le plateau", volumes: ajouts }] : []),
+  ];
+}
+
+/** Place prise sur le plateau de l'imprimante (mm). */
+export function taillePlateau(p: Projet): P2 {
+  const pts = plateauImpression(p).flatMap((q) => q.volumes.flatMap((m) => m.sommets));
+  const large = (i: 0 | 1) => pts.reduce((a, q) => Math.max(a, q[i]), -Infinity) - pts.reduce((a, q) => Math.min(a, q[i]), Infinity);
+  return [Math.ceil(large(0)), Math.ceil(large(1))];
+}
+
+/** Fichier 3MF prêt à trancher. */
+export function fichierBoitier(p: Projet): Uint8Array {
+  return fichier3mf(plateauImpression(p), `${p.meta.titre} : boîtier Fablab-Riviera`);
 }
 
 /**
@@ -1736,14 +2147,22 @@ export function materielBoitier(p: Projet): string[] {
           `4 inserts laiton à chaud ${v} (trou de ${k.insert.trou_mm} mm, profondeur ${k.insert.profondeur_mm} mm, à confirmer selon les inserts du Fablab)`,
           `4 vis ${v} × ${Math.max(6, Math.round(k.zHaut - k.Hfond + k.insert.profondeur_mm))} à tête cylindrique pour le couvercle`,
         ];
+  if (k.trous.length) res.push(`Carte vissée par ses 4 trous de fixation : 4 inserts laiton ${v} dans les colonnes du fond et 4 vis ${v} × ${Math.round(k.e + k.insert.profondeur_mm - 1)}, rondelles isolantes si une piste passe près du trou (à confirmer)`);
   if (k.socle) res.push(`Socle incliné à ${k.socle.angle}° imprimé à part, collé sous le fond (colle ou adhésif double face, à confirmer)`);
   if (b.pieds !== "aucun" && !estDebout(b)) res.push("4 patins caoutchouc adhésifs Ø 10 mm (logements de 1 mm sous le fond)");
   if (b.pieds !== "aucun" && estDebout(b)) res.push("Boîtier debout : 4 patins caoutchouc adhésifs Ø 10 mm collés sous la base (face avant), à confirmer");
-  if (b.ajouts?.length) res.push(`${b.ajouts.length} volume${b.ajouts.length > 1 ? "s" : ""} ajouté${b.ajouts.length > 1 ? "s" : ""} (${b.ajouts.map((a) => a.nom).join(", ")}) : imprimés à part, collés à la colle cyanoacrylate ou au stylo 3D (à confirmer)`);
+  const comment = { colle: "à coller à la colle cyanoacrylate ou au stylo 3D (à confirmer)", visse: "à visser", libre: "mobile ou emboîté, sans colle" } as const;
+  for (const [m, texte] of Object.entries(comment)) {
+    const a = (b.ajouts ?? []).filter((x) => (x.montage ?? "colle") === m);
+    if (a.length) res.push(`${a.length > 1 ? `${a.length} pièces imprimées` : "Pièce imprimée"} à part, ${texte} : ${a.map((x) => x.nom).join(", ")}`);
+  }
+  /** Entraxe nul dans un sens : deux trous seulement. */
+  const nbVis = (o: Ouverture) => (o.fixations!.entraxe_x_mm < o.fixations!.trou_mm || o.fixations!.entraxe_y_mm < o.fixations!.trou_mm ? 2 : 4);
   const ecrans = (b.ouvertures ?? []).filter((o) => o.fixations && !o.fixations.traversantes);
-  for (const o of (b.ouvertures ?? []).filter((x) => x.fixations?.traversantes)) res.push(`4 vis pour fixer ${o.ref ?? "la pièce"} à travers la paroi (vis de ventilateur ou M3, longueur à confirmer)`);
+  for (const o of (b.ouvertures ?? []).filter((x) => x.fixations?.traversantes)) res.push(`${nbVis(o)} vis pour fixer ${o.ref ?? o.nom} à travers la paroi (vis de ventilateur ou M3, longueur à confirmer)`);
   if (ecrans.length) res.push(`${ecrans.length * 4} vis autotaraudeuses M2 × 5 pour ${ecrans.length > 1 ? "les écrans" : "l'écran"} (entraxe à mesurer sur le module, à confirmer)`);
-  for (const { pile } of k.piles) res.push(`Logement pour ${pile.nom} (${pile.ref}) derrière la carte, tenu par le couvercle`);
+  for (const x of piecesParFils(p)) if (x.lieu === "dedans" && estRuban(x.c)) res.push(`${x.c.ref} (${x.c.designation}) collé en anneau contre l'intérieur des parois, juste sous le couvercle`);
+  for (const { pile } of k.piles) res.push(`Logement pour ${pile.nom}${/^M\d/.test(pile.ref) ? "" : ` (${pile.ref})`} à côté de la carte, tenu par le couvercle ou par de l'adhésif double face${pile.module ? " (dimensions à confirmer sur la pièce)" : ""}`);
   for (const o of b.ouvertures ?? []) {
     if (!o.sortie) continue;
     const g = gabaritSortie(o.sortie, o.cable_mm ?? CABLE_DEFAUT);
@@ -1755,7 +2174,13 @@ export function materielBoitier(p: Projet): string[] {
     if (o.sortie === "encoche") res.push(`Sortie du ${qui} : ${g.piece}${chicane(p, k, o).length ? ", puis passage en S entre deux plots" : ""} (câble Ø ${n1(o.cable_mm ?? CABLE_DEFAUT)} mm, à confirmer)`);
     else res.push(`Sortie du ${qui} : ${g.piece}, à confirmer selon la pièce achetée`);
   }
-  for (const s of surelevations(p, k)) res.push(/\(sonde\)/.test(s.texte) ? `${s.ref} : gaine pour ses pattes longues, colle chaude ou silicone pour la tête` : s.mm > 20 ? `${s.ref} : fils pour la monter sur le couvercle` : `${s.ref} : entretoise de ${s.mm} mm ou barrette femelle en rallonge`);
+  // même matériel pour plusieurs LED : une seule ligne
+  const hauts = new Map<string, string[]>();
+  for (const x of surelevations(p, k)) {
+    const quoi = /\(sonde\)/.test(x.texte) ? "gaine pour ses pattes longues, colle chaude ou silicone pour la tête" : x.mm > 20 ? "fils pour la monter sur le couvercle" : `entretoise de ${x.mm} mm ou barrette femelle en rallonge`;
+    hauts.set(quoi, [...(hauts.get(quoi) ?? []), x.ref]);
+  }
+  for (const [quoi, refs] of hauts) res.push(`${refs.join(", ")} : ${quoi}`);
   const leds = (b.ouvertures ?? []).filter((o) => o.face === "dessus" && o.ref && o.forme === "rond" && Object.values(TROU_SUPPORT_LED).includes(o.largeur_mm as 4.2 | 6.2));
   for (const d of ["5", "3"] as const) {
     const n = leds.filter((o) => o.largeur_mm === TROU_SUPPORT_LED[d]).length;

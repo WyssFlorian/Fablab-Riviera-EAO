@@ -6,7 +6,7 @@ import { validerProjet, type Projet } from "../../src/lib/projet.ts";
 import { aligner, ciblesCarte, cotes, fichiersModifiables, geometrie, initialiserBoitier, magnetiser, matiereConseillee, zonePermise } from "../../src/lib/boitier.ts";
 import { fichierStep, fichierStl } from "../../src/lib/step.ts";
 import { pave } from "../../src/lib/maillage.ts";
-import { vueComposants, groupesVueComposants } from "../../src/lib/vue-composants.ts";
+import { sceneBoitier, vueComposants } from "../../src/lib/vue-composants.ts";
 import { reagencerSelonBoitier } from "../../src/lib/etape-carte.ts";
 import { composantsPlaces } from "../../src/lib/carte.ts";
 
@@ -54,7 +54,7 @@ test("vue des composants : boîtes, fils vers les pièces posées par fils, coll
   b.ouvertures!.push({ nom: "Entrée 230 V", face: "avant", forme: "rectangle", largeur_mm: 27.5, hauteur_mm: 20, x_mm: k.Lo / 2, y_mm: k.bz + 12, sortie: "prise_male" });
   const v2 = vueComposants(p);
   assert.ok(v2.collisions.some((t) => /^Entrée 230 V .*touche/.test(t)), v2.collisions.join(" | "));
-  assert.ok(groupesVueComposants(p, v2).some((g) => g.couleur[0] === 215 && g.volumes.length > 0), "en rouge");
+  assert.ok(sceneBoitier(p, "interieur").groupes.some((g) => g.couleur[0] === 222 && g.couleur[1] === 44 && g.volumes.length > 0), "en rouge");
 });
 
 test("réagencement : la prise suit son ouverture sur le côté gauche, étapes 5 et 6 à refaire", () => {

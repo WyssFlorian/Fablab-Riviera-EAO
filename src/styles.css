@@ -359,21 +359,19 @@ table.broches-prog td { overflow-wrap: anywhere; }
 #programmation .btn { overflow-wrap: anywhere; max-width: 100%; }
 
 /* Étape 8 : boîtier */
-.faces-boitier { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
 .face-boitier { margin: 0; min-width: 0; }
 .face-boitier figcaption { font-size: .82rem; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
 .face-boitier svg { width: 100%; height: auto; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; touch-action: none; }
-.face-fond { fill: #eef3f7; stroke: #4a6a85; stroke-width: .5; }
+.face-fond { fill: none; stroke: #4a6a85; stroke-width: .5; }
 .face-plateau { fill: none; stroke: #6b8aa6; stroke-width: .3; }
-.face-paroi { fill: none; stroke: #9db3c6; stroke-width: .3; stroke-dasharray: 1.5 1; }
 .face-carte { fill: none; stroke: #3a8a4a; stroke-width: .4; stroke-dasharray: 2 1.2; }
-.face-vis { fill: #c9d0d6; stroke: #6b7780; stroke-width: .3; }
+.face-piece { fill: none; stroke: #3a8a4a; stroke-width: .25; stroke-dasharray: 1 .8; opacity: .8; }
 .face-interdit { fill: rgba(160, 70, 60, .12); }
 .ouverture-boitier { cursor: grab; }
-.ouverture-boitier polygon { fill: #1f2a33; }
+.ouverture-boitier polygon { fill: rgba(31, 42, 51, .04); }
 .ouverture-boitier .poignee { fill: rgba(60, 120, 180, .12); stroke: #4a7ab0; stroke-width: .4; }
 .ouverture-boitier .module { fill: none; stroke: #7a5ab0; stroke-width: .35; stroke-dasharray: 1 .8; }
-.ouverture-boitier text { font: 600 3.2px/1 var(--f-body, sans-serif); fill: #1f2a33; pointer-events: none; }
+.ouverture-boitier text { font: 700 3.6px/1 var(--f-body, sans-serif); fill: #14202b; stroke: #fff; stroke-width: .9; paint-order: stroke; pointer-events: none; }
 .ouverture-boitier.refusee polygon { fill: #c0392b; opacity: .55; }
 .ouverture-boitier.choisie .poignee, .ouverture-boitier:focus-visible .poignee { stroke: var(--accent); stroke-width: .8; }
 .ouverture-boitier:focus { outline: none; }
@@ -390,10 +388,45 @@ table.ouvertures-boitier input, table.ouvertures-boitier select { width: 100%; m
 table.ouvertures-boitier td:first-child input { min-width: 10rem; }
 table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
 .apercu-3d svg { width: 100%; height: auto; max-height: 460px; display: block; background: #fff; border: 1px solid var(--line); border-radius: 6px; }
+.vue-boitier .apercu-3d { cursor: grab; touch-action: pan-y; user-select: none; }
+.vue-boitier .apercu-3d:active { cursor: grabbing; }
+/* étape 8 : esquisse à gauche, vue 3D qui suit à droite (l'une sous l'autre sur téléphone) */
+.atelier-boitier { display: grid; gap: 16px; margin: 12px 0; }
+.atelier-boitier > * { min-width: 0; }
+@media (min-width: 900px) {
+  .atelier-boitier { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+  .vue-boitier { position: sticky; top: 70px; }
+}
+.onglets-faces, .onglets-vue { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.onglets-faces .btn, .onglets-vue .btn { padding: 6px 10px; min-height: 40px; }
+.onglets-faces [aria-pressed="true"], .onglets-vue [aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.onglets-faces .compte { display: inline-grid; place-items: center; min-width: 1.4em; border-radius: 999px; background: rgba(0, 0, 0, .12); font-size: .8em; }
+.onglets-faces .a-corriger { border-color: var(--bad); box-shadow: inset 0 0 0 1px var(--bad); }
+.toile-face .face-boitier svg { max-height: 520px; }
+.outils-vue { align-items: center; }
+.formes-boitier { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 8px 0 12px; }
+.forme-boitier { position: relative; display: grid; gap: 2px; align-content: start; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; cursor: pointer; font-size: .92rem; }
+.forme-boitier input { position: absolute; top: 10px; left: 10px; }
+.forme-boitier.choisie { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.forme-boitier:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+.forme-boitier small { color: var(--muted); line-height: 1.3; }
+.vignette-forme { display: grid; place-items: center; aspect-ratio: 3 / 2; }
+.vignette-forme svg { width: 100%; height: auto; }
+.vignette-forme .crayon { font-size: 2.2rem; color: var(--muted); }
+.pieces-boitier { list-style: none; margin: 8px 0; padding: 0; display: grid; gap: 6px; }
+.pieces-boitier li { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--line); }
+.pieces-boitier .nom-piece { flex: 1 1 220px; min-width: 0; overflow-wrap: anywhere; }
+.pieces-boitier select, .pieces-boitier > li > input { max-width: 100%; }
+.dims-piece { display: inline-flex; flex-wrap: wrap; gap: 6px; align-items: end; font-size: .85rem; }
+.dims-piece label { display: grid; gap: 2px; color: var(--muted); }
+.dims-piece input { width: 5em; }
+.texte-verifier { color: #b35c00; }
+.conseils-boitier { margin: 8px 0; }
+.conseils-boitier summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
 .liste-simple { margin: 0; padding-left: 1.2rem; display: grid; gap: 4px; }
 /* étape 8 : grille, magnétisme et alignements de l'esquisse */
-.grille-esquisse line { stroke: #dfe5ec; stroke-width: .2; }
-.grille-esquisse line.fort { stroke: #c9d2dc; stroke-width: .3; }
+.grille-esquisse line { stroke: rgba(40, 70, 100, .14); stroke-width: .15; }
+.grille-esquisse line.fort { stroke: rgba(40, 70, 100, .26); stroke-width: .2; }
 .grille-esquisse line.axe { stroke: #9fb3c8; stroke-width: .3; stroke-dasharray: 1.5 1; }
 .face-boitier svg .guide { stroke: #c2185b; stroke-width: .4; stroke-dasharray: 1 .6; pointer-events: none; }
 .outils-esquisse { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 8px 0 12px; }
@@ -401,12 +434,6 @@ table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
 .outils-esquisse .aligner { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: .9rem; min-width: 0; }
 .outils-esquisse .aligner span { overflow-wrap: anywhere; }
 .texte-alerte { color: var(--bad); }
-.legende-3d { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; font-size: .82rem; color: var(--muted); }
-.pastille-l { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: middle; margin-right: 2px; }
-.pastille-l.carte { background: #28825a; }
-.pastille-l.facade { background: #8c64d2; }
-.pastille-l.collision { background: #d72d23; }
-.pastille-l.fil { background: linear-gradient(90deg, #c82828 33%, #1e1e1e 33% 66%, #e6b414 66%); }
 .reagencer { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--line); }
 .reagencer .btn { max-width: 100%; overflow-wrap: anywhere; white-space: normal; }
 
@@ -506,8 +533,6 @@ details.redemander > summary { font-weight: 600; color: var(--accent); }
 .facade-piece .grille-cotes input { width: 100%; box-sizing: border-box; }
 @media (max-width: 480px) { .facade-piece .grille-cotes { grid-template-columns: 1fr 1fr; } .dessin-facade text { font-size: 11px; } }
 /* Esquisse à la forme réelle (Florian, 13.12.2026) : dessus bombé du galet, socle incliné du pupitre */
-.face-forme { fill: #e4ebf1; stroke: #4a6a85; stroke-width: .5; stroke-dasharray: 2 1; }
-.face-socle { fill: rgba(140, 170, 120, .35); stroke: #5f7f4f; stroke-width: .5; }
 .ajout-boitier polygon { fill: rgba(120, 190, 150, .35); stroke: #3f7f5a; stroke-width: .6; stroke-dasharray: 2 1; pointer-events: none; }
 .ajout-boitier polygon.trou { fill: #fff; }
 .ajout-boitier.refusee polygon { stroke: #b3261e; fill: rgba(179, 38, 30, .15); }

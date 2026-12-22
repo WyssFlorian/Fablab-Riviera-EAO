@@ -113,10 +113,13 @@ function poussoir(): Empreinte {
   return { nom: "Bouton poussoir 6 × 6 mm", pastilles: p, corps: { x0: 0.25, y0: -0.75, x1: 6.25, y1: 5.25 }, approx: false };
 }
 
-/** Embase jack DC 5,5 × 2,1 mm pour circuit imprimé (type PJ-002A) : cotes approximatives. */
+/**
+ * Embase jack DC 5,5 × 2,1 mm pour circuit imprimé : cotes de « BarrelJack_Horizontal » (KiCad), à comparer avec la pièce.
+ * L'entrée de la fiche est à gauche (x négatif), dans l'axe des pattes 1 et 2 ; la patte 3 est sur le côté.
+ */
 function jackDC(): Empreinte {
-  const p = [pad(1, 0, 0, 1.3), pad(2, 6, 0, 1.3), pad(3, 3, 4.7, 1.3)];
-  return { nom: "Embase jack DC 5,5 × 2,1 mm", pastilles: p, corps: { x0: -1.5, y0: -10.5, x1: 7.5, y1: 3.5 }, approx: true };
+  const p = [pad(1, 0, 0, 1.3), pad(2, -6, 0, 1.3), pad(3, -3, 4.7, 1.3)];
+  return { nom: "Embase jack DC 5,5 × 2,1 mm", pastilles: p, corps: { x0: -13.7, y0: -4.5, x1: 0.8, y1: 4.5 }, approx: true };
 }
 
 function to220(): Empreinte {
