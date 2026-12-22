@@ -2,9 +2,13 @@
 // on voit la carte et ses pièces, les pièces de façade sous le couvercle et dans les parois, et les fils entre
 // borniers et pièces posées par fils, pour repérer les collisions et le passage des fils avant d'imprimer.
 // Volumes en boîtes simples (encombrement estimé, à confirmer au pied à coulisse).
-import type { Projet } from "./projet.ts";
-import { estDeporte, raccordsFils } from "./carte.ts";
+import type { Composant, Projet } from "./projet.ts";
+import { orientationPiece, estDeporte, raccordsFils } from "./carte.ts";
 import {
+  ajoutDansFace,
+  contourPlan,
+  estRuban,
+  piecesParFils,
   estDebout,
   ouverturesDecoupees,
   plateauImpression,
@@ -34,6 +38,8 @@ export interface Boite {
   nom: string;
   min: P3;
   max: P3;
+  /** Côté où regarde la pièce (prise USB d'une carte, entrée d'une embase), vu de dessus. */
+  vers?: [number, number];
 }
 
 export interface Fil {
@@ -80,14 +86,15 @@ export function vueComposants(p: Projet, k = cotes(p)): VueComposants {
   const releve = new Map(surelevations(p, k).map((s) => [s.ref, s.mm]));
   const places = piecesCarte(p);
   for (const q of places) {
-    const [ax, ay] = versBoite(k, q.boite.x0, q.boite.y1);
-    const [bx, by] = versBoite(k, q.boite.x1, q.boite.y0);
+    const [ax, ay] = versBoite(k, q.boite.x0, q.boite.y0);
+    const [bx, by] = versBoite(k, q.boite.x1, q.boite.y1);
     const h = hauteurPiece(q.c) + (affleurante(q.c) ? (releve.get(q.c.ref) ?? 0) : 0);
-    res.carte.push(boite(q.c.ref, q.c.designation, [ax, ay, ztop], [bx, by, ztop + h]));
+    res.carte.push({ ...boite(q.c.ref, q.c.designation, [ax, ay, ztop], [bx, by, ztop + h]), vers: orientationPiece(q) });
   }
   const surCarte = new Set(places.filter((q) => !estDeporte(q.c, p.composants)).map((q) => q.c.ref));
   for (const o of p.boitier?.ouvertures ?? []) {
     if (o.ref && surCarte.has(o.ref)) continue; // pièce de la carte : déjà dessinée
+    if (!o.ref && !o.profondeur_mm && !o.sortie && !o.fixations) continue; // simple découpe : rien derrière
     const [l, h] = encombrement(o);
     const nom = o.ref ?? o.nom;
     if (o.face === "dessus") {
@@ -191,6 +198,31 @@ function repereOuverture(k: Cotes, o: Ouverture): Repere {
 
 const ROUGE: Couleur = [222, 44, 36];
 
+/** Ruban de LED collé en anneau contre les parois, sous le rebord du couvercle : une LED tous les 16,7 mm (60 par mètre). */
+function ruban(c: Composant, k: Cotes): Volume[] {
+  const z1 = k.Hfond - 5;
+  const bord = contourPlan(k, k.t + 0.1);
+  const res: Volume[] = [{ m: extruder("Ruban", bord, [contourPlan(k, k.t + 0.6)], z1 - 10, z1), c: [238, 238, 234] }];
+  const pas = 1000 / 60;
+  const max = Number(/(\d+)\s*LED\b/i.exec(c.designation)?.[1] ?? 999);
+  const tours = bord.map((a, i) => [a, bord[(i + 1) % bord.length]!] as const);
+  const total = tours.reduce((s, [a, b]) => s + Math.hypot(b[0] - a[0], b[1] - a[1]), 0);
+  const n = Math.min(max, Math.floor(total / pas));
+  // moins de LED que le tour : segments répartis autour
+  const ecart = total / n;
+  let reste = ecart / 2;
+  for (const [a, b] of tours) {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const [ux, uy] = l ? [(b[0] - a[0]) / l, (b[1] - a[1]) / l] : [1, 0];
+    for (; reste < l; reste += ecart) {
+      const r: Repere = { origine: [a[0] + ux * reste, a[1] + uy * reste, z1 - 5], u: [ux, uy, 0], v: [0, 0, 1], w: [-uy, ux, 0] };
+      res.push({ m: extruder("LED", rectangle(-2.5, -2.5, 2.5, 2.5), [], 0.5, 2.1, r), c: [250, 214, 120] });
+    }
+    reste -= l;
+  }
+  return res;
+}
+
 /** Pièces réelles dans le boîtier : sur la carte et dans le fond (fixes), ou portées par le couvercle. */
 export function piecesReelles(p: Projet, v = vueComposants(p), k = cotes(p), avecVis = true): { fond: Volume[]; couvercle: Volume[] } {
   const parRef = new Map(p.composants.map((c) => [c.ref, c]));
@@ -201,7 +233,7 @@ export function piecesReelles(p: Projet, v = vueComposants(p), k = cotes(p), ave
   const couvercle: Volume[] = [];
   for (const b of v.carte) {
     const c = parRef.get(b.ref) ?? { ref: b.ref, designation: b.nom, quantite: 1, source: "inventaire" as const };
-    fond.push(...marquer(b.ref, piecesSurCarte(c, b.min, b.max)));
+    fond.push(...marquer(b.ref, piecesSurCarte(c, b.min, b.max, b.vers)));
   }
   for (const { pile, x0, x1, y0, y1 } of k.piles) fond.push(...marquer(pile.ref, pieceLogee([x0, y0, k.tf], [x1, y1 - 1, k.tf + pile.h], pile.nom, pile.cellules)));
   const soudees = new Set(v.carte.map((b) => b.ref));
@@ -222,12 +254,24 @@ export function piecesReelles(p: Projet, v = vueComposants(p), k = cotes(p), ave
         h: o.hauteur_mm,
         prof: f === "dessus" || f === "dessous" ? (o.profondeur_mm ?? 6) : profondeurInterieure(o),
         forme: o.forme,
+        nom: o.nom,
         ...(o.sortie ? { sortie: o.sortie } : {}),
         ...(o.cable_mm ? { cable: o.cable_mm } : {}),
         ...(module ? { module } : {}),
       });
       (f === "dessus" ? couvercle : fond).push(...marquer(o.ref, vs));
     }
+  for (const { c, lieu } of piecesParFils(p)) if (lieu === "dedans" && estRuban(c)) fond.push(...ruban(c, k));
+  // pièce tenue par un volume ajouté (transducteur au bout d'un bras) : dans son premier trou, tournée vers la face
+  for (const a of p.boitier?.ajouts ?? []) {
+    const c = a.type === "profil" && (a.pose ?? "a_plat") === "a_plat" ? parRef.get(a.ref ?? "") : undefined;
+    const trou = a.trous?.[0];
+    if (!c || !trou || !ajoutDansFace(k, a)) continue;
+    const f = repereFace(k, a.face);
+    const au = (i: number) => f.origine[i]! + (a.x_mm + trou.x_mm) * f.u[i]! + (a.y_mm + trou.y_mm) * f.v[i]! + (a.ecart_mm ?? 0) * f.w[i]!;
+    const r: Repere = { origine: [au(0), au(1), au(2)], u: [-f.u[0], -f.u[1], -f.u[2]], v: f.v, w: [-f.w[0], -f.w[1], -f.w[2]] };
+    (a.face === "dessus" ? couvercle : fond).push(...piecesEnFacade(c, { r, e: a.saillie_mm, l: trou.diametre_mm, h: trou.diametre_mm, prof: Math.max(1, 12 - a.saillie_mm), forme: "rond" }));
+  }
   const d = Number(k.insert.vis.slice(1));
   if (avecVis) for (const [x, y] of k.postes) couvercle.push(...vis(x, y, k.zHaut, d));
   return { fond, couvercle };

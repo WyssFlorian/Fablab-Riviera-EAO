@@ -20,10 +20,10 @@ test("boîtier du réveil : ouvertures proposées sans chevauchement, cotes, ale
   assert.equal(b.mesures!.confirme, false);
   assert.equal(b.mesures!.longueur_mm, p.carte.largeur_mm);
   const refs = b.ouvertures!.map((o) => `${o.ref}:${o.face}`);
-  assert.deepEqual(refs.sort(), ["BZ1:dessus", "D1:arriere", "J1:avant", "SW1:dessus", "SW2:dessus", "SW3:dessus", "U3:dessus"]);
-  for (const f of ["dessus", "arriere", "avant"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length);
+  assert.deepEqual(refs.sort(), ["BZ1:dessus", "D1:arriere", "J1:droite", "SW1:dessus", "SW2:dessus", "SW3:dessus", "U3:dessus"]);
+  for (const f of ["dessus", "arriere", "droite"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length);
   const k = cotes(p);
-  assert.equal(k.axe, "x", "la prise J1 est sur la face avant : les colonnes prennent la place à gauche et à droite");
+  assert.equal(k.axe, "y", "la prise J1 est sur un côté : les colonnes prennent la place devant et derrière");
   assert.ok(k.Hi >= 3.5 + 1.6 + 17 + 3);
   assert.match(k.hauteurPar, /SW\d|U3/);
   assert.ok(alertesBoitier(p).some((a) => /prise USB de U1/.test(a)));

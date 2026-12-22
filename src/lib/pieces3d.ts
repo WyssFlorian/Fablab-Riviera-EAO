@@ -64,7 +64,7 @@ function calotte(r: Repere, d: number, w0: number, h: number): Maillage {
 }
 
 /** Pièce soudée sur la carte, dessinée dans sa boîte (min, max) ; z minimal = dessus de la carte. */
-export function piecesSurCarte(c: Composant, min: P3, max: P3): Volume[] {
+export function piecesSurCarte(c: Composant, min: P3, max: P3, vers: [number, number] = [0, 1]): Volume[] {
   const t = `${c.designation} ${c.valeur ?? ""}`;
   const [lx, ly, h] = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
   const [cx, cy, z] = [(min[0] + max[0]) / 2, (min[1] + max[1]) / 2, min[2]];
@@ -90,7 +90,7 @@ export function piecesSurCarte(c: Composant, min: P3, max: P3): Volume[] {
     const e = 2.5;
     const cote = (s: number): Maillage => (enX ? pave("pièce", min[0], s < 0 ? min[1] : max[1] - e, z, max[0], s < 0 ? min[1] + e : max[1], zp) : pave("pièce", s < 0 ? min[0] : max[0] - e, min[1], z, s < 0 ? min[0] + e : max[0], max[1], zp));
     const puce = enX ? pave("pièce", cx - 4, cy - 3.5, zp + 1.6, cx + 4, cy + 3.5, zp + 2.8) : pave("pièce", cx - 3.5, cy - 4, zp + 1.6, cx + 3.5, cy + 4, zp + 2.8);
-    const usb = enX ? pave("pièce", max[0] - 8, cy - 4, zp + 1.6, max[0] + 1, cy + 4, zp + 5) : pave("pièce", cx - 4, max[1] - 8, zp + 1.6, cx + 4, max[1] + 1, zp + 5);
+    const usb = enX ? (vers[0] < 0 ? pave("pièce", min[0] - 1, cy - 4, zp + 1.6, min[0] + 8, cy + 4, zp + 5) : pave("pièce", max[0] - 8, cy - 4, zp + 1.6, max[0] + 1, cy + 4, zp + 5)) : vers[1] < 0 ? pave("pièce", cx - 4, min[1] - 1, zp + 1.6, cx + 4, min[1] + 8, zp + 5) : pave("pièce", cx - 4, max[1] - 8, zp + 1.6, cx + 4, max[1] + 1, zp + 5);
     return [{ m: cote(-1), c: NOIR }, { m: cote(1), c: NOIR }, boite(PLAQUE_BLEUE, zp, zp + 1.6), { m: puce, c: NOIR }, { m: usb, c: METAL }];
   }
   if (/r[ée]sistance|\bdiode\b/i.test(t)) {
@@ -117,7 +117,12 @@ export function piecesSurCarte(c: Composant, min: P3, max: P3): Volume[] {
     });
     return [boite(VERT_BORNIER), ...vis];
   }
-  if (/jack|embase|coaxial/i.test(t)) return [boite(NOIR)];
+  if (/jack|embase|coaxial/i.test(t)) {
+    // entrée ronde du côté où regarde l'embase
+    const d = Math.min(6.3, h - 2, court - 2);
+    const r = vers[0] ? axeX(vers[0] > 0 ? max[0] : min[0], cy, (z + max[2]) / 2) : axeY(cx, vers[1] > 0 ? max[1] : min[1], (z + max[2]) / 2);
+    return d > 2 ? [boite(NOIR), { m: anneau(r, d, d * 0.7, -0.15, 0.15), c: METAL }] : [boite(NOIR)];
+  }
   if (/barrette m[âa]le|barrette/i.test(t)) {
     if (/femelle/i.test(t)) return [boite(NOIR, z, Math.min(max[2], z + 8.5))];
     const n = Math.max(1, Math.round(long / 2.54));
@@ -150,6 +155,8 @@ export interface PieceFacade {
   /** Encombrement derrière la face. */
   prof: number;
   forme: "rectangle" | "rond" | "grille" | "tactile";
+  /** Nom de l'ouverture : dit quelle pièce dessiner quand elle n'est liée à aucune référence. */
+  nom?: string;
   sortie?: string;
   cable?: number;
   module?: P2;
@@ -157,7 +164,7 @@ export interface PieceFacade {
 
 /** Pièce montée à travers le couvercle ou une paroi : ce qui dépasse dehors et ce qui descend dedans. */
 export function piecesEnFacade(c: Composant | undefined, f: PieceFacade): Volume[] {
-  const t = c ? `${c.designation} ${c.valeur ?? ""}` : "";
+  const t = c ? `${c.designation} ${c.valeur ?? ""}` : (f.nom ?? "");
   const { r, e, prof } = f;
   const dessous = -e - prof;
   const cable = (w0: number, w1: number): Volume => ({ m: rond(r, f.cable ?? 5, w0, w1, 16), c: NOIR });
@@ -199,11 +206,22 @@ export function piecesEnFacade(c: Composant | undefined, f: PieceFacade): Volume
     const d = f.l < 5 ? 3 : 5;
     return [{ m: anneau(r, f.l + 1.8, d + 0.1, 0.01, 1.2), c: NOIR }, ...tete(r, d, couleurLed(t)), { m: rond(r, f.l - 0.2, -e - 2.5, -0.01), c: NOIR }];
   }
+  // 28BYJ-48 : corps Ø 28 sous la face, deux pattes percées, axe Ø 5 décalé de 8 mm
+  if (/28byj/i.test(t) && f.module) {
+    const ecart = (f.module[0] - 4) / 2;
+    const pattes = extruder("pièce", rectangle(-ecart - 3.5, -3.5, ecart + 3.5, 3.5), [], -e - 0.9, -e - 0.01, r);
+    return [{ m: rond(r, 28, dessous, -e - 0.01, 32), c: METAL }, { m: pattes, c: METAL }, { m: rond({ ...r, origine: decale(r, 0, 8) }, 9, -e, -e + 1.5, 24), c: METAL }, { m: rond({ ...r, origine: decale(r, 0, 8) }, 5, -e, -e + 9, 20), c: LAITON }];
+  }
+  if (/transducteur|ultrason/i.test(t)) return [{ m: rond(r, f.l - 0.3, dessous, 0.6, 32), c: METAL }, { m: rond(r, f.l - 4, 0.6, 0.7, 32), c: [70, 72, 78] }];
   if (/moteur|28byj/i.test(t)) return [{ m: rond(r, 28, dessous, -e - 0.01, 32), c: METAL }, { m: rond(r, 5, -e, 8, 20), c: LAITON }];
   if (/jack|embase/i.test(t)) return [{ m: anneau(r, f.l + 3, f.l * 0.7, 0.01, 1.5), c: METAL }, { m: rond(r, f.l - 0.3, dessous, -1), c: NOIR }];
+  if (!c) return []; // simple découpe (accès, fenêtre, passage de cordons)
   if (f.forme === "rond") return [{ m: rond(r, f.l * 0.9, dessous, -e), c: GRIS }];
   return [{ m: bloc(r, f.l * 0.95, f.h * 0.95, dessous, -e), c: GRIS }];
 }
+
+/** Origine déplacée de (u, v) dans le plan de la face. */
+const decale = (r: Repere, u: number, v: number): P3 => [0, 1, 2].map((i) => r.origine[i]! + u * r.u[i]! + v * r.v[i]!) as P3;
 
 /** Tête de LED qui dépasse de la face. */
 function tete(r: Repere, d: number, c: Couleur): Volume[] {

@@ -42,8 +42,8 @@ test("étape 8 : mesures d'abord, esquisse déplaçable, aperçu 3D et fichier 3
   // les autres faces par les onglets : la vue 3D se tourne vers la face choisie
   const image = () => b.locator("#boitier-vue svg image").getAttribute("href");
   const avant3d = await image();
-  await b.locator('button[data-face="avant"]').click();
-  await expect(b.locator('[data-face-svg="avant"] [data-glisser]')).toHaveCount(1);
+  await b.locator('button[data-face="droite"]').click();
+  await expect(b.locator('[data-face-svg="droite"] [data-glisser]')).toHaveCount(1);
   expect(await image()).not.toBe(avant3d);
   for (const vue of ["Ouvert", "Transparent", "À imprimer", "Fermé"]) {
     const avantVue = await image();
@@ -72,7 +72,7 @@ test("étape 8 : boîtier du commerce, dimensions intérieures à chercher", asy
   const b = page.locator("#boitier");
   await b.getByLabel("Acheter un boîtier du commerce").check();
   await b.getByLabel("J'ai mesuré ma carte montée au pied à coulisse").check();
-  await expect(b.locator("#boitier-commerce")).toContainText("au moins 81 × 58 ×");
+  await expect(b.locator("#boitier-commerce")).toContainText("au moins 82 × 58 ×");
   await expect(b.locator("#boitier-commerce")).toContainText("Ouvertures à percer");
   await sansDebord(page);
 });

@@ -103,7 +103,7 @@ test("réponse de Claude : feu debout, LED alignées verticalement, visières, U
   const aPlat = structuredClone(p);
   aPlat.boitier!.orientation = "a_plat";
   assert.ok(anneaux(p) < anneaux(aPlat));
-  assert.ok(alertesBoitier(p).some((a) => /imprimés? à part/.test(a)));
+  assert.ok(alertesBoitier(p).some((a) => /imprimées? à part/.test(a)));
 });
 
 test("volume ajouté hors de sa face : refusé et signalé", () => {

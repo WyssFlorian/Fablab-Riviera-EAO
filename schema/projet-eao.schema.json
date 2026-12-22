@@ -381,7 +381,7 @@
                 "required": ["entraxe_x_mm", "entraxe_y_mm", "trou_mm"],
                 "properties": {
                   "entraxe_x_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
-                  "entraxe_y_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 300 },
+                  "entraxe_y_mm": { "type": "number", "minimum": 0, "maximum": 300 },
                   "trou_mm": { "type": "number", "exclusiveMinimum": 0, "maximum": 10 },
                   "traversantes": { "type": "boolean" }
                 }

@@ -4,8 +4,9 @@ import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import type { Projet } from "../../src/lib/projet.ts";
 import { validerProjet } from "../../src/lib/projet.ts";
-import { alertesTriees, cotes, fichierBoitier, geometrie, initialiserBoitier, lieuPiece, materielBoitier, ouverturesDecoupees, pilesALoger, plateauImpression, reproposerOuvertures, taillePlateau } from "../../src/lib/boitier.ts";
+import { alertesTriees, cotes, fichierBoitier, geometrie, initialiserBoitier, lieuPiece, materielBoitier, ouverturesDecoupees, pilesALoger, plateauImpression, reproposerOuvertures, taillePlateau, versBoite } from "../../src/lib/boitier.ts";
 import { apercuSvg, imageFace } from "../../src/lib/apercu3d.ts";
+import { composantsPlaces, orientationPiece } from "../../src/lib/carte.ts";
 import { compresser, png } from "../../src/lib/png.ts";
 import { estFerme, pave, REPERE_XY, volume } from "../../src/lib/maillage.ts";
 import { sceneBoitier, vueComposants } from "../../src/lib/vue-composants.ts";
@@ -116,4 +117,60 @@ test("profil ajouté : pièce de contour libre dressée sur le couvercle, fermé
   assert.ok(Math.abs(Math.max(...m.sommets.map((s) => s[2])) - (k.zHaut + 40)) < 0.01);
   const couche = plateauImpression(p).at(-1)!.volumes[0]!;
   assert.ok(Math.abs(Math.max(...couche.sommets.map((s) => s[2])) - 4) < 0.01, "couché sur son épaisseur");
+});
+
+test("le boîtier n'est pas l'image miroir de la carte : même sens vu de dessus, prises vers leur paroi", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  initialiserBoitier(p);
+  const k = cotes(p);
+  // origine en bas à gauche de la carte = coin avant gauche du boîtier, x et y gardent leur sens
+  const [o, x, y] = [versBoite(k, 0, 0), versBoite(k, 10, 0), versBoite(k, 0, 10)];
+  assert.deepEqual([o[0], o[1]], [k.bx0, k.by0]);
+  assert.ok(x[0] > o[0] && y[1] > o[1]);
+  const v = vueComposants(p).carte;
+  for (const ref of ["U1", "J1"]) {
+    const b = v.find((q) => q.ref === ref)!;
+    const r = composantsPlaces(p).find((q) => q.c.ref === ref)!.boite;
+    assert.ok(Math.abs(b.min[0] - k.bx0 - r.x0) < 0.01 && Math.abs(b.min[1] - k.by0 - r.y0) < 0.01, ref);
+  }
+});
+
+test("prise à l'arrière et accus : les accus passent devant, la prise reste contre sa paroi", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  // la carte tourne d'un quart de tour pour que l'entrée de l'embase regarde l'arrière
+  const [L, H] = [p.carte.largeur_mm!, p.carte.hauteur_mm!];
+  const j = composantsPlaces(p).find((q) => q.c.ref === "J1")!;
+  assert.deepEqual(orientationPiece(j), [1, 0]);
+  for (const q of p.carte.placements) Object.assign(q, { x: H - q.y, y: q.x, rotation: ((q.rotation ?? 0) + 90) % 360 });
+  Object.assign(p.carte, { largeur_mm: H, hauteur_mm: L });
+  p.composants.push(piece("SW9", "Boîtier 4 × AA avec câble et interrupteur"));
+  initialiserBoitier(p);
+  const k = cotes(p);
+  assert.equal(p.boitier!.ouvertures!.find((x) => x.ref === "J1")!.face, "arriere");
+  assert.ok(k.piles[0]!.y1 < k.by0);
+  assert.ok(k.Wo - k.by0 - k.W < 15);
+  assert.ok(!alertesTriees(p).some((a) => /J1 est à/.test(a.texte)));
+  assert.deepEqual(vueComposants(p).collisions, []);
+});
+
+test("maintien d'un module : à côté de l'ouverture percée au-dessus, simple découpe sans pièce fantôme", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  p.composants.push(piece("SW9", "Boîtier 4 × AA avec câble et interrupteur"));
+  initialiserBoitier(p);
+  const q = cotes(p).piles[0]!;
+  p.boitier!.ouvertures!.push({ nom: "Accès", face: "dessus", forme: "rectangle", largeur_mm: 20, hauteur_mm: 14, x_mm: (q.x0 + q.x1) / 2, y_mm: (q.y0 + q.y1) / 2 });
+  const m = geometrie(p).couvercle.find((x) => /^Maintien/.test(x.nom))!;
+  assert.ok(m.sommets.every((s) => Math.abs(s[0] - (q.x0 + q.x1) / 2) > 10));
+  assert.deepEqual(vueComposants(p).collisions, []);
+});
+
+test("ruban de LED gardé dans le boîtier : anneau contre les parois, pas de logement au fond", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  initialiserBoitier(p);
+  const avant = cotes(p).Wo;
+  p.boitier!.lieux = { D1: "dedans" };
+  reproposerOuvertures(p);
+  assert.equal(cotes(p).Wo, avant);
+  assert.ok(!p.boitier!.ouvertures!.some((o) => o.ref === "D1"));
+  assert.ok(materielBoitier(p).some((x) => /D1 .*collé en anneau/.test(x)));
 });

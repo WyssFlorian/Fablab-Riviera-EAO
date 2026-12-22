@@ -599,8 +599,8 @@ export class BoitierUI {
     const a = b.ajouts ?? [];
     const pos = estDebout(b) ? `<p class="note">Boîtier <b>debout</b> : posé sur sa face avant, le couvercle devient la façade tournée vers toi.</p>` : "";
     if (!a.length) return pos;
-    return `${pos}<h4>Volumes ajoutés (imprimés à part, collés)</h4><ul class="liste-simple ajouts-boitier">${a
-      .map((x, i) => `<li>${echapper(x.nom)} : ${x.type === "visiere" ? `visière Ø ${n1(x.largeur_mm)} mm` : x.type === "cylindre" ? `cylindre Ø ${n1(x.largeur_mm)} mm` : `pavé ${n1(x.largeur_mm)} × ${n1(x.hauteur_mm ?? x.largeur_mm)} mm`}, dépasse de ${n1(x.saillie_mm)} mm, ${echapper(nomFace(b, x.face).toLowerCase())} <button class="btn discret" type="button" data-retirer-ajout="${i}" aria-label="Retirer ${echapper(x.nom)}">×</button></li>`)
+    return `${pos}<h4>Pièces ajoutées (imprimées à part)</h4><ul class="liste-simple ajouts-boitier">${a
+      .map((x, i) => `<li>${echapper(x.nom)} : ${x.type === "visiere" ? `visière Ø ${n1(x.largeur_mm)} mm` : x.type === "cylindre" ? `cylindre Ø ${n1(x.largeur_mm)} mm` : x.type === "profil" ? `profil de ${n1(x.pose && x.pose !== "a_plat" ? x.largeur_mm : x.saillie_mm)} mm d'épaisseur, ${{ colle: "collé", visse: "vissé", libre: "mobile" }[x.montage ?? "colle"]}` : `pavé ${n1(x.largeur_mm)} × ${n1(x.hauteur_mm ?? x.largeur_mm)} mm`}, dépasse de ${n1(x.saillie_mm + (x.ecart_mm ?? 0))} mm, ${echapper(nomFace(b, x.face).toLowerCase())} <button class="btn discret" type="button" data-retirer-ajout="${i}" aria-label="Retirer ${echapper(x.nom)}">×</button></li>`)
       .join("")}</ul>`;
   }
 
@@ -639,13 +639,13 @@ export class BoitierUI {
     el.push(`<g class="grille-esquisse" aria-hidden="true">${lignes.join("")}<line x1="${U / 2}" x2="${U / 2}" y1="0" y2="${V}" class="axe"/><line x1="0" x2="${U}" y1="${V / 2}" y2="${V / 2}" class="axe"/></g>`);
     if (plat) {
       if (f === "dessus" && k.dome) el.push(`<polygon points="${poly(k.dome.retrait)}" class="face-plateau"/>`);
-      const [x0, y0] = versBoite(k, 0, k.W);
+      const [x0, y0] = versBoite(k, 0, 0);
       const xs = f === "dessous" ? U - x0 - k.L : x0;
       el.push(`<rect x="${xs}" y="${Y(y0 + k.W)}" width="${k.L}" height="${k.W}" class="face-carte"/>`);
       // pièces de la carte, vues par transparence : pour placer une ouverture juste au-dessus
       if (f === "dessus")
         for (const q of piecesCarte(p)) {
-          const [px, py] = versBoite(k, q.boite.x0, q.boite.y0);
+          const [px, py] = versBoite(k, q.boite.x0, q.boite.y1);
           el.push(`<rect x="${px.toFixed(2)}" y="${Y(py).toFixed(2)}" width="${(q.boite.x1 - q.boite.x0).toFixed(2)}" height="${(q.boite.y1 - q.boite.y0).toFixed(2)}" class="face-piece"><title>${echapper(q.c.ref)}</title></rect>`);
         }
     } else {

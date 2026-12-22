@@ -405,16 +405,16 @@
         "largeur_mm": 6.2,
         "hauteur_mm": 6.2,
         "x_mm": 22.9,
-        "y_mm": 13.4
+        "y_mm": 12.6
       },
       {
         "nom": "Sortie du câble du bornier J1",
         "ref": "J1",
-        "face": "arriere",
+        "face": "avant",
         "forme": "rond",
         "largeur_mm": 12.5,
         "hauteur_mm": 12.5,
-        "x_mm": 30,
+        "x_mm": 16,
         "y_mm": 10,
         "sortie": "presse_etoupe",
         "cable_mm": 5
