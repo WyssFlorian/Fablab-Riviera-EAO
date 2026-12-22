@@ -436,7 +436,8 @@ export class BoitierUI {
     return `
       <div class="panneau" id="boitier-esquisse">
         <h3>5. Place les ouvertures</h3>
-        <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.zHaut)} mm</b>${k.socle ? `, sur un socle incliné à ${k.socle.angle}°` : ""} (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>
+        <p>Boîtier de <b>${n1(k.Lo)} × ${n1(k.Wo)} × ${n1(k.zHaut)} mm</b>${k.socle ? `, sur un socle incliné à ${k.socle.angle}°` : ""} (intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} × ${n1(k.Hi)} mm). Hauteur fixée par ${echapper(k.hauteurPar)}.</p>${p.boitier?.remarques ? `
+        <p class="message" data-r="remarques-boitier"><b>À savoir :</b> ${echapper(p.boitier.remarques)}</p>` : ""}
         <div class="atelier-boitier">
           <div class="esquisse-boitier">
             <div class="onglets-faces" role="group" aria-label="Face à dessiner">${this.ongletsFaces(p, b)}</div>

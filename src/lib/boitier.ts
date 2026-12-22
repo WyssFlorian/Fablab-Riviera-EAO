@@ -271,7 +271,10 @@ export function piecesParFils(p: Projet): { c: Composant; lieu: Lieu; auto: Lieu
   return p.composants
     .filter((c) => (!surCarte.has(c.ref) || estDeporte(c, p.composants)) && !estAccessoire(c) && !estMecanique({ ...c, designation: c.designation.replace(/\([^)]*\)/g, " ") }))
     .map((c) => {
-      const lieu = lieuPiece(p, c);
+      // une ouverture posée à la main pour la pièce elle-même (pas pour son câble) : elle est en façade
+      const montee = (p.boitier?.ouvertures ?? []).some((o) => o.ref === c.ref && !o.sortie && !!o.profondeur_mm);
+      const prevu = lieuPiece(p, c);
+      const lieu = prevu === "dehors" && montee ? "facade" : prevu;
       const pile = !!pileDe(c);
       const m = lieu === "dedans" && !pile && !estRuban(c) ? moduleDe(p, c) : undefined;
       const mesuree = !!p.boitier?.a_loger?.some((x) => x.ref === c.ref) || !!(c.dimensions?.longueur_mm && c.dimensions.largeur_mm && c.dimensions.hauteur_mm);
@@ -569,6 +572,9 @@ export function cotes(p: Projet, forcer?: "vis" | "clips"): Cotes {
     // boîte simple : la plus longue rangée passe entre les colonnes d'angle
     const large = Math.max(0, ...piles.map((x) => x.l));
     if (large) mx = Math.max(mx, (large + 2 * (avecClips ? 0.5 : dp + 0.3) - L) / 2);
+    // les colonnes restent dans l'angle : au-delà de ce rayon, elles dépasseraient dehors
+    const c = t + dp / 2 - 0.3;
+    if (!avecClips) R = Math.min(R, Math.max(t + 0.6, Math.floor(((c * Math.SQRT2 - dp / 2) / (Math.SQRT2 - 1)) * 10) / 10));
   }
   // taille intérieure minimale demandée (forme générée par Claude, par exemple un feu plus haut que la carte) : carte centrée
   if (b.interieur?.largeur_mm && b.interieur.largeur_mm > L + 2 * mx) mx = (b.interieur.largeur_mm - L) / 2;

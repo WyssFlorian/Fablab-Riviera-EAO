@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { inflateSync } from "node:zlib";
 import type { Projet } from "../../src/lib/projet.ts";
 import { validerProjet } from "../../src/lib/projet.ts";
-import { alertesTriees, cotes, fichierBoitier, geometrie, initialiserBoitier, lieuPiece, materielBoitier, ouverturesDecoupees, pilesALoger, plateauImpression, reproposerOuvertures, taillePlateau, versBoite } from "../../src/lib/boitier.ts";
+import { alertesTriees, cotes, fichierBoitier, geometrie, initialiserBoitier, lieuPiece, materielBoitier, ouverturesDecoupees, pilesALoger, piecesParFils, plateauImpression, reproposerOuvertures, taillePlateau, versBoite } from "../../src/lib/boitier.ts";
 import { apercuSvg, imageFace } from "../../src/lib/apercu3d.ts";
 import { composantsPlaces, orientationPiece } from "../../src/lib/carte.ts";
 import { compresser, png } from "../../src/lib/png.ts";
@@ -173,4 +173,23 @@ test("ruban de LED gardé dans le boîtier : anneau contre les parois, pas de lo
   assert.equal(cotes(p).Wo, avant);
   assert.ok(!p.boitier!.ouvertures!.some((o) => o.ref === "D1"));
   assert.ok(materielBoitier(p).some((x) => /D1 .*collé en anneau/.test(x)));
+});
+
+test("pièce « dehors » montée à la main dans le couvercle : montrée en façade", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  p.composants.push(piece("LS1", "Transducteur à ultrasons 40 kHz"));
+  initialiserBoitier(p);
+  const lieu = () => piecesParFils(p).find((x) => x.c.ref === "LS1")!.lieu;
+  assert.equal(lieu(), "dehors");
+  p.boitier!.ouvertures!.push({ nom: "Logement", ref: "LS1", face: "dessus", forme: "rond", largeur_mm: 16.3, hauteur_mm: 16.3, x_mm: 40, y_mm: 30, profondeur_mm: 12 });
+  assert.equal(lieu(), "facade");
+});
+
+test("boîte simple très arrondie : les colonnes de vis ne dépassent pas de l'angle", () => {
+  const p = lire("exemple-3-reveil-lever-de-soleil.json");
+  p.boitier = { choix: "imprime", rayon_mm: 30 };
+  initialiserBoitier(p);
+  const k = cotes(p);
+  const [x, y] = k.postes[0]!;
+  assert.ok(Math.hypot(k.R - x, k.R - y) + k.dp / 2 <= k.R + 0.01);
 });
