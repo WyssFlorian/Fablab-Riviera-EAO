@@ -11,7 +11,7 @@ import { sectionInstructions } from "./instructions.ts";
 type Boitier = NonNullable<Projet["boitier"]>;
 
 /** Champs du boîtier que Claude peut changer. */
-const CHAMPS = ["forme", "modele_forme", "forme_demandee", "orientation", "interieur", "rayon_mm", "arrondi_dessus_mm", "pupitre_angle_deg", "fermeture", "paroi_mm", "jeu_mm", "hauteur_interieure_mm", "pieds", "materiau", "ouvertures", "ajouts"] as const;
+const CHAMPS = ["forme", "modele_forme", "forme_demandee", "orientation", "interieur", "rayon_mm", "arrondi_dessus_mm", "pupitre_angle_deg", "fermeture", "paroi_mm", "jeu_mm", "hauteur_interieure_mm", "pieds", "materiau", "lieux", "a_loger", "ouvertures", "ajouts"] as const;
 
 /**
  * Invite du boîtier. « forme » (Florian, 19.12.2026) : Claude génère la forme décrite par le membre (« Forme de feu
@@ -50,6 +50,9 @@ export function construireInviteBoitier(p: Projet, but: "forme" | "instructions"
     `- interieur : { \"largeur_mm\", \"profondeur_mm\" } = taille intérieure minimale en x et en y (la carte reste centrée), pour allonger le boîtier (actuel : intérieur ${n1(k.Lo - 2 * k.t)} × ${n1(k.Wo - 2 * k.t)} mm) ; hauteur_interieure_mm pour la profondeur en z.`,
     "- rayon_mm : rayon des angles vus de dessus (0 à 50).",
     "- ajouts : volumes collés à l'extérieur d'une face, imprimés à part : { nom, type, face, x_mm, y_mm, largeur_mm, hauteur_mm?, saillie_mm, tour_deg?, ref? }. type \"visiere\" = tube coupé autour d'une ouverture (largeur_mm = diamètre intérieur, tour_deg = part du tour couverte, centrée vers le haut de la face : 180 demi-tube, 360 anneau) ; \"cylindre\" (largeur_mm = diamètre) ; \"pave\" (largeur_mm × hauteur_mm sur la face). saillie_mm = ce qui dépasse de la face. Le centre reste sur la face ; un pied (pavé sur la base) peut déborder pour la stabilité.",
+    "- type \"profil\" d'ajout : pièce plate de contour libre. contour = [[x, y], …] en mm autour de (x_mm, y_mm), trous = [{ x_mm, y_mm, diametre_mm }]. pose \"a_plat\" : posée sur la face, saillie_mm = épaisseur. pose \"debout_x\" ou \"debout_y\" : dressée sur la face, x le long de l'axe x (ou y) de la face, y = distance à la face (0 = sur la face), largeur_mm = épaisseur, saillie_mm = hauteur totale. ecart_mm : distance à la face. montage : \"colle\", \"visse\" ou \"libre\" (pièce mobile). Pour un bras, une poignée, une équerre, un levier, un support d'appareil.",
+    "- lieux : { \"REF\": \"dedans\" | \"sous_couvercle\" | \"dehors\" } pour les pièces reliées par fils : dans le boîtier (la page fait leur logement), capteur tactile collé sous le couvercle, ou dehors par un câble.",
+    "- a_loger : [{ nom, ref?, longueur_mm, largeur_mm, hauteur_mm }] : taille d'un module à loger dans le boîtier.",
     "Exemple (feu debout) : visière de demi-tube au-dessus de chaque LED, largeur_mm 20, saillie_mm 15, tour_deg 200, face \"dessus\", même x_mm, y_mm que l'ouverture de la LED, ref de la LED.",
     `Zone permise pour le centre de chaque ouverture actuelle : ${(b.ouvertures ?? []).map((o, i) => { const z = zonePermise(k, o); return `#${i} x ${n1(z.u0)} à ${n1(z.u1)}, y ${n1(z.v0)} à ${n1(z.v1)}`; }).join(" ; ") || "aucune ouverture"}.`,
     `Formes particulières que la page sait dessiner (forme = "particuliere", modele_forme) : ${MODELES_FORME.map((m) => `${m.id} (${m.nom} : ${m.detail})`).join(" ; ")}. Sinon forme = "simple".`,

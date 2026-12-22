@@ -169,12 +169,17 @@ export interface Projet {
     insert?: { vis: "M2" | "M2.5" | "M3"; trou_mm?: number; profondeur_mm?: number };
     pieds?: "patins" | "aucun";
     commerce?: { reference?: string; lien?: string };
+    /** Où va une pièce reliée par fils (Florian, 22.12.2026) : dans le boîtier, collée sous le couvercle, ou dehors par un câble. */
+    lieux?: Record<string, "dedans" | "sous_couvercle" | "dehors">;
+    /** Dimensions d'un module à loger dans le boîtier (ref = pièce de la liste), ou autre objet à loger. */
+    a_loger?: { nom: string; ref?: string; longueur_mm: number; largeur_mm: number; hauteur_mm: number }[];
     /** Ouvertures, centre (x, y) en mm sur la face vue de l'extérieur, depuis son coin bas gauche. */
     ouvertures?: {
       nom: string;
       ref?: string;
       face: "avant" | "arriere" | "gauche" | "droite" | "dessus" | "dessous";
-      forme: "rectangle" | "rond" | "grille";
+      /** « tactile » : pas de découpe, un cercle gravé au-dessus d'un capteur tactile collé dessous. */
+      forme: "rectangle" | "rond" | "grille" | "tactile";
       largeur_mm: number;
       hauteur_mm: number;
       x_mm: number;
@@ -199,7 +204,7 @@ export interface Projet {
      */
     ajouts?: {
       nom: string;
-      type: "visiere" | "cylindre" | "pave";
+      type: "visiere" | "cylindre" | "pave" | "profil";
       face: "avant" | "arriere" | "gauche" | "droite" | "dessus" | "dessous";
       x_mm: number;
       y_mm: number;
@@ -212,6 +217,17 @@ export interface Projet {
       tour_deg?: number;
       /** Pièce dont l'ouverture est entourée (visière d'une LED). */
       ref?: string;
+      /**
+       * Profil (Florian, 22.12.2026) : contour libre [x, y] en mm autour de (x_mm, y_mm), avec trous ronds. À plat sur
+       * la face, ou dressé sur elle : x le long de la face (x ou y), y = distance à la face, largeur_mm = épaisseur.
+       */
+      contour?: [number, number][];
+      trous?: { x_mm: number; y_mm: number; diametre_mm: number }[];
+      pose?: "a_plat" | "debout_x" | "debout_y";
+      /** Distance entre la face et le volume (pièce réglable tenue par un bras), mm. */
+      ecart_mm?: number;
+      /** Assemblage sur le boîtier : collé (défaut), vissé, ou coulissant/amovible. */
+      montage?: "colle" | "visse" | "libre";
     }[];
     materiau?: string;
     remarques?: string;

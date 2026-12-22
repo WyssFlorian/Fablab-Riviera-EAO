@@ -8,7 +8,7 @@ import { dessinerCarte, dessinerImplantation } from "./lib/dessin-carte.ts";
 import { carteProgrammable, controlesProgrammation } from "./lib/programmation.ts";
 import { estCoche } from "./lib/schema.ts";
 import { apercuSvg } from "./lib/apercu3d.ts";
-import { geometrie } from "./lib/boitier.ts";
+import { sceneBoitier } from "./lib/vue-composants.ts";
 import { echapper } from "./pre-etude-ui.ts";
 
 export interface OutilsResume {
@@ -106,21 +106,9 @@ function boitier(p: Projet): string {
   if (!b?.choix) return vide("Boîtier pas encore choisi.");
   if (b.choix === "commerce")
     return ligne(`<b>Boîtier du commerce</b>${b.commerce?.reference ? ` : ${echapper(b.commerce.reference)}` : ""}${b.commerce?.lien ? ` · <a href="${echapper(b.commerce.lien)}" target="_blank" rel="noopener">lien</a>` : ""}`);
-  if (!b.mesures?.confirme) return vide("Boîtier imprimé : mesures de la carte montée pas encore confirmées.");
-  const g = geometrie(p);
-  const svg = apercuSvg(
-    [
-      { volumes: g.fond, couleur: [96, 160, 210] },
-      { volumes: g.couvercle, couleur: [190, 200, 210] },
-      { volumes: g.socle, couleur: [140, 170, 120] },
-    ],
-    -35,
-    28,
-    480,
-    300,
-    "Vue 3D du boîtier",
-  );
-  return `<div class="resume-dessin apercu-3d">${svg}</div>`;
+  // même image que dans l'étape (Florian, 22.12.2026) : boîtier fermé, pièces montées
+  const s = sceneBoitier(p, "ferme");
+  return `<div class="resume-dessin apercu-3d">${apercuSvg(s.groupes, -35, 28, 480, 300, "Vue 3D du boîtier")}</div>${b.mesures?.confirme ? "" : ligne(`<span class="note">Cotes estimées : mesure ta carte montée avant d'imprimer.</span>`)}`;
 }
 
 /** Contenu du résumé d'une étape repliée (le bouton « Déplier l'étape » est ajouté par la page). */

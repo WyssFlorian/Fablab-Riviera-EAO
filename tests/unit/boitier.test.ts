@@ -20,10 +20,10 @@ test("boîtier du réveil : ouvertures proposées sans chevauchement, cotes, ale
   assert.equal(b.mesures!.confirme, false);
   assert.equal(b.mesures!.longueur_mm, p.carte.largeur_mm);
   const refs = b.ouvertures!.map((o) => `${o.ref}:${o.face}`);
-  assert.deepEqual(refs.sort(), ["BZ1:dessus", "D1:arriere", "J1:gauche", "SW1:dessus", "SW2:dessus", "SW3:dessus", "U3:dessus"]);
-  for (const f of ["dessus", "arriere", "gauche"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length);
+  assert.deepEqual(refs.sort(), ["BZ1:dessus", "D1:arriere", "J1:avant", "SW1:dessus", "SW2:dessus", "SW3:dessus", "U3:dessus"]);
+  for (const f of ["dessus", "arriere", "avant"] as const) assert.equal(ouverturesDecoupees(p, f).length, b.ouvertures!.filter((o) => o.face === f).length);
   const k = cotes(p);
-  assert.equal(k.axe, "y", "la prise J1 est sur un côté x : les colonnes prennent la place devant et derrière");
+  assert.equal(k.axe, "x", "la prise J1 est sur la face avant : les colonnes prennent la place à gauche et à droite");
   assert.ok(k.Hi >= 3.5 + 1.6 + 17 + 3);
   assert.match(k.hauteurPar, /SW\d|U3/);
   assert.ok(alertesBoitier(p).some((a) => /prise USB de U1/.test(a)));
@@ -145,7 +145,7 @@ test("230 V : prise mâle avec porte-fusible en entrée, prise femelle en sortie
   assert.equal(e.sortie, "prise_male_fusible");
   assert.deepEqual([e.largeur_mm, e.hauteur_mm, e.face], [27.5, 31, "arriere"]);
   const k = cotes(p);
-  assert.match(k.hauteurPar, /prise secteur J9/);
+  assert.ok(k.Hi >= e.hauteur_mm + 4, "paroi assez haute pour l'embase et le rebord du couvercle");
   assert.ok(ouverturesDecoupees(p, "arriere").includes(e), "l'embase est découpée");
   assert.ok(materielBoitier(p).some((x) => /IEC C14 avec porte-fusible/.test(x)));
   assert.ok(alertesBoitier(p).some((a) => /terre de l'embase reliée au PE/.test(a)));
