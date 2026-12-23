@@ -11,6 +11,7 @@ import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
 import { Montage } from "./montage-ui.ts";
 import { Programmation } from "./programmation-ui.ts";
+import { arreterCalcul } from "./calcul-ui.ts";
 import { BoitierUI } from "./boitier-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
@@ -260,17 +261,62 @@ function surveiller(dessiner: () => void): void {
   }
 }
 
-/** Redessine toutes les étapes (après un changement de projet ou de mode). */
+type EtapeDessinee = Exclude<Etape, "pre-etude">;
+const ETAPES_DESSINEES = ORDRE_ETAPES.filter((e): e is Exclude<EtapeReinitialisable, "pre-etude"> => e !== "pre-etude");
+const vue = (id: EtapeDessinee): { rendre(): void; rafraichir(): void } | null => ({ pieces, schema, carte, cnc, montage, programmation, boitier })[id as "pieces"] ?? null;
+
+/** Ce que chaque étape a dessiné la dernière fois : une étape dont rien n'a changé n'est pas redessinée. */
+const clesDessinees = new Map<Etape, string>();
+/** Étapes à redessiner dès que la page a un moment, une à la fois. */
+const enFile = new Map<EtapeDessinee, "rendre" | "rafraichir">();
+let minuterieFile = 0;
+
+/** Données dont dépend l'affichage des étapes : tout le projet, sauf les cases cochées des autres étapes. */
+function clesEtapes(): (id: Etape) => string {
+  if (!projet) return () => "";
+  const { verifications, historique: _h, meta, ...reste } = projet;
+  const base = JSON.stringify([reste, { ...meta, modifie_le: "" }]);
+  return (id) => base + JSON.stringify(verifications.filter((v) => v.etape === id));
+}
+
+function dessinerEtape(id: EtapeDessinee, comment: "rendre" | "rafraichir"): void {
+  enFile.delete(id);
+  // la clé d'abord : si le dessin échoue, il n'est pas recommencé en boucle
+  clesDessinees.set(id, clesEtapes()(id));
+  surveiller(() => proteger(id, () => vue(id)?.[comment]()));
+  // un dessin peut compléter le projet (rappels, valeurs par défaut) : la clé suit
+  clesDessinees.set(id, clesEtapes()(id));
+}
+
+function visible(id: Etape): boolean {
+  const r = document.getElementById(`etape-${id}`)?.getBoundingClientRect();
+  return !!r && !repliees.has(id) && r.bottom > 0 && r.top < innerHeight;
+}
+
+/** Redessine les étapes en file, celle que la personne regarde d'abord, en rendant la main au navigateur entre deux. */
+function planifierFile(delai: number): void {
+  if (minuterieFile || !enFile.size) return;
+  minuterieFile = window.setTimeout(() => {
+    minuterieFile = 0;
+    const ids = ETAPES_DESSINEES.filter((e) => enFile.has(e));
+    const id = ids.find(visible) ?? ids.find((e) => !repliees.has(e)) ?? ids[0];
+    if (id) dessinerEtape(id, enFile.get(id)!);
+    if (enFile.size) planifierFile(0);
+    else rendreResumes();
+  }, delai);
+}
+
+/** Dessine tout de suite ce qui restait en file pour une étape (avant d'y amener la personne). */
+function finirEtape(id: Etape): void {
+  if (id !== "pre-etude" && enFile.has(id)) dessinerEtape(id, enFile.get(id)!);
+}
+
+/** Redessine toutes les étapes (après un changement de projet ou de mode) : celle à l'écran tout de suite, les autres ensuite. */
 function rendreEtapes(): void {
-  surveiller(() => {
-    proteger("pieces", () => pieces?.rendre());
-    proteger("schema", () => schema?.rendre());
-    proteger("carte", () => carte?.rendre());
-    proteger("cnc", () => cnc?.rendre());
-    proteger("montage", () => montage?.rendre());
-    proteger("programmation", () => programmation?.rendre());
-    proteger("boitier", () => boitier?.rendre());
-  });
+  for (const id of ETAPES_DESSINEES) enFile.set(id, "rendre");
+  if (!projet) for (const id of ETAPES_DESSINEES) dessinerEtape(id, "rendre");
+  else for (const id of ETAPES_DESSINEES.filter(visible)) dessinerEtape(id, "rendre");
+  planifierFile(0);
 }
 
 const rendrePreEtude = () => proteger("pre-etude", () => preEtude?.rendre());
@@ -319,6 +365,7 @@ function rendreGuide(courante: Etape): void {
 
 /** Amène la page à l'élément visé par le guide et le met en évidence un instant. */
 function allerCible(sel: string): void {
+  for (const id of ETAPES_DESSINEES) if (visible(id) || id === (etats && etapeCourante(etats))) finirEtape(id);
   const el = document.querySelector<HTMLElement>(sel);
   if (!el) return;
   const d = el.closest("details");
@@ -350,10 +397,13 @@ const clesResumes = new Map<Etape, string>();
 
 /** Résumé court de chaque étape repliée (Florian, 20.12.2026). */
 function rendreResumes(): void {
-  const cle = projet ? JSON.stringify(projet) : "";
+  const cles = clesEtapes();
   for (const id of repliees) {
     const zone = document.querySelector<HTMLElement>(`[data-resume-contenu="${id}"]`);
-    if (!zone || clesResumes.get(id) === cle) continue;
+    // le résumé suit le dessin de son étape (il en compte les cases) : il attend qu'elle soit à jour
+    if (!zone || (id !== "pre-etude" && enFile.has(id))) continue;
+    const cle = cles(id);
+    if (clesResumes.get(id) === cle) continue;
     clesResumes.set(id, cle);
     try {
       zone.innerHTML = resumeEtape(id, projet, {
@@ -390,6 +440,7 @@ function replierAOuverture(): Etape {
 
 /** Ouvre une étape (si repliée) et y amène la page. */
 function allerA(id: Etape): void {
+  finirEtape(id);
   if (repliees.delete(id)) appliquerRepli();
   const titre = document.getElementById(`titre-${id}`);
   titre?.scrollIntoView({ block: "start" });
@@ -432,7 +483,8 @@ function afficherMessages(erreurs: string[], avertissements: string[], succes?: 
   zone.innerHTML = blocs.join("");
 }
 
-function afficherProjet(): void {
+/** Met la page à jour. `origine` : l'étape qui vient de changer le projet, redessinée tout de suite. */
+function afficherProjet(origine?: Etape): void {
   const zone = $("#resume");
   const bouton = $("#enregistrer") as HTMLButtonElement;
   bouton.disabled = !projet;
@@ -454,16 +506,18 @@ function afficherProjet(): void {
       <div><dt>Faces</dt><dd>${p.carte.faces === 1 ? "Simple face" : "Double face"}</dd></div>
     </dl>`;
   $("#alerte-stockage").hidden = ecrireBrouillon(ecrireProjet(p));
-  surveiller(() => {
-    proteger("pieces", () => pieces?.rafraichir());
-    proteger("schema", () => schema?.rafraichir());
-    proteger("carte", () => carte?.rafraichir());
-    proteger("cnc", () => cnc?.rafraichir());
-    proteger("montage", () => montage?.rafraichir());
-    proteger("programmation", () => programmation?.rafraichir());
-    proteger("boitier", () => boitier?.rafraichir());
-    rendreResumes();
-  });
+  const cle = clesEtapes();
+  for (const id of ETAPES_DESSINEES) {
+    if (id === origine) dessinerEtape(id, "rafraichir");
+    else if (clesDessinees.get(id) !== cle(id) && !enFile.has(id)) enFile.set(id, "rafraichir");
+  }
+  // les autres étapes attendent une courte pause : une saisie n'est pas ralentie par le reste de la page
+  if (enFile.size) {
+    window.clearTimeout(minuterieFile);
+    minuterieFile = 0;
+    planifierFile(origine ? 200 : 0);
+  }
+  rendreResumes();
 }
 
 function noterEnregistre(oui: boolean): void {
@@ -472,9 +526,9 @@ function noterEnregistre(oui: boolean): void {
 }
 
 /** Le travail d'une étape a changé le projet. */
-function projetModifie(): void {
+function projetModifie(origine?: Etape): void {
   noterEnregistre(false);
-  afficherProjet();
+  afficherProjet(origine);
 }
 
 /** Un projet sans rien dedans n'a pas à être gardé ni défendu. */
@@ -561,6 +615,7 @@ function ouvrirTexte(texte: string, origine: string, enFichier = true, ensuite?:
   }
   const nouveau = r.projet;
   remplacerProjet(() => {
+    arreterCalcul();
     projet = nouveau;
     noterEnregistre(enFichier);
     // les exigences secteur suivent la détection actuelle (un ancien fichier peut en garder à tort)
@@ -675,6 +730,7 @@ function demarrer(): void {
     ev.preventDefault();
     const champ = $("#titre") as HTMLInputElement;
     remplacerProjet(() => {
+      arreterCalcul();
       projet = creerProjet(champ.value, mode);
       if (($("#pc-atelier") as HTMLInputElement).checked) projet.meta.pc_atelier = true;
       champ.value = "";
@@ -739,6 +795,7 @@ function demarrer(): void {
     const ref = a && refDuLien(a.getAttribute("href") ?? "");
     if (!ref) return;
     e.preventDefault();
+    finirEtape("pieces");
     pieces?.ouvrirComplement(ref);
   });
 
@@ -754,14 +811,14 @@ function demarrer(): void {
   }
   marquerAffichage(false);
 
-  preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: projetModifie });
-  pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
-  schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
-  carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
-  cnc = new CNC($("#cnc"), { projet: () => projet, modifie: projetModifie });
-  montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
-  programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
-  boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: projetModifie });
+  preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: () => projetModifie("pre-etude") });
+  pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("pieces") });
+  schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("schema") });
+  carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("carte") });
+  cnc = new CNC($("#cnc"), { projet: () => projet, modifie: () => projetModifie("cnc") });
+  montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("montage") });
+  programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("programmation") });
+  boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("boitier") });
   void preEtude.demarrer().then(() => rendreEtapes()).catch((e) => proteger("pre-etude", () => { throw e; }));
   rendreEtapes();
   rendreEtat();

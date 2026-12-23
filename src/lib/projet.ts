@@ -255,8 +255,10 @@ export interface ResultatValidation {
   avertissements: string[];
 }
 
-const ajv = new Ajv({ allErrors: true, strict: true });
-const validerSchema = ajv.compile<Projet>(schema);
+const compiler = () => new Ajv({ allErrors: true, strict: true }).compile<Projet>(schema);
+let compile: ReturnType<typeof compiler> | undefined;
+/** Validateur du format, préparé à la première lecture d'un projet (le fil de calcul n'en a pas besoin). */
+const validateur = () => (compile ??= compiler());
 
 function maintenant(): string {
   return new Date().toISOString();
@@ -388,6 +390,7 @@ function controlerCoherence(p: Projet): { erreurs: string[]; avertissements: str
 
 /** Valide un objet déjà décodé. */
 export function validerProjet(donnees: unknown): ResultatValidation {
+  const validerSchema = validateur();
   if (!validerSchema(donnees)) {
     const erreurs = (validerSchema.errors ?? []).map(traduireErreur);
     return { valide: false, erreurs: [...new Set(erreurs)].slice(0, 20), avertissements: [] };

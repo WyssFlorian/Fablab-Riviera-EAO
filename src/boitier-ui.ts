@@ -63,7 +63,7 @@ import {
 } from "./lib/boitier.ts";
 import { apercuSvg, imageFace } from "./lib/apercu3d.ts";
 import { cotesExterieures, sceneBoitier, sceneEsquisse, vueComposants, type SceneBoitier, type VueBoitier } from "./lib/vue-composants.ts";
-import { reagencerSelonBoitier } from "./lib/etape-carte.ts";
+import { calculerCarte } from "./calcul-ui.ts";
 import { zip, type P2 } from "./lib/maillage.ts";
 import { dansArtefact } from "./lib/ia.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
@@ -1075,17 +1075,21 @@ export class BoitierUI {
       const bouton = e.currentTarget as HTMLButtonElement;
       bouton.disabled = true;
       bouton.textContent = "Placement et routage en cours…";
-      // laisser le navigateur afficher le message avant le calcul (quelques secondes)
-      setTimeout(() => {
-        const r = reagencerSelonBoitier(p);
+      void calculerCarte(p, { action: "reagencer" }, null).then((r) => {
+        if (this.lien.projet() !== p) return;
+        const deplaces = r.deplaces ?? [];
+        const horsCarte = r.horsCarte ?? [];
         this.confirmerReagencer = false;
         this.bilanReagencement =
-          `Carte réagencée : ${r.deplaces.length} pièce${r.deplaces.length > 1 ? "s" : ""} déplacée${r.deplaces.length > 1 ? "s" : ""}, ${r.pistes} pistes, ${r.ponts} pont${r.ponts > 1 ? "s" : ""}.` +
+          `Carte réagencée : ${deplaces.length} pièce${deplaces.length > 1 ? "s" : ""} déplacée${deplaces.length > 1 ? "s" : ""}, ${r.pistes} pistes, ${r.ponts} pont${r.ponts > 1 ? "s" : ""}.` +
           (r.tailleChangee ? ` La carte a changé de taille (${n1(p.carte.largeur_mm ?? 0)} × ${n1(p.carte.hauteur_mm ?? 0)} mm) : mesure-la de nouveau une fois montée.` : "") +
-          (r.horsCarte.length ? ` Sans place : ${r.horsCarte.join(", ")}.` : "") +
+          (horsCarte.length ? ` Sans place : ${horsCarte.join(", ")}.` : "") +
           " Vérifie l'orientation des prises sur le dessin de la carte (étape 4), puis refais la gravure (étape 5) et le montage (étape 6).";
         this.modifie();
-      }, 30);
+      }).catch((x) => {
+        bouton.disabled = false;
+        bouton.textContent = `${x instanceof Error ? x.message : String(x)} Réessayer`;
+      });
     });
     q('[data-r="modifiable"]')?.addEventListener("click", async () => {
       const etat = q<HTMLElement>('[data-r="etat-3mf"]');

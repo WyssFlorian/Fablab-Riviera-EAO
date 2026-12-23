@@ -13,12 +13,14 @@ import { fichiersFabrication } from "./lib/gerber.ts";
 import { fabricationRobuste, geometrieCarte, type ReponseFabrication, moteurLocalDisponible } from "./lib/moteur.ts";
 import { ecrireCodeMembre, lireCodeMembre } from "./lib/preferences.ts";
 import { adresseRelais } from "./lib/relais.ts";
-import { ajusterCarte, appliquerPropositionCarte, changerFaces, choisirFormat, controlerCarte, doubleFaceConseillee, placerEtRouter, routerANouveau, SEUIL_PONTS_DOUBLE_FACE, type Bilan, type FormatDemande } from "./lib/etape-carte.ts";
+import { choisirFormat, controlerCarte, doubleFaceConseillee, SEUIL_PONTS_DOUBLE_FACE, type FormatDemande } from "./lib/etape-carte.ts";
 import { construireInviteCarte, lireReponseCarte } from "./lib/conseil-carte.ts";
 import { cocher } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { panneauInstructions, brancherInstructions } from "./instructions-ui.ts";
 import { avecInstructions } from "./lib/instructions.ts";
+import { CalculArrete, calculerCarte } from "./calcul-ui.ts";
+import type { DemandeCarte } from "./lib/calcul-carte.ts";
 import { DialogueIA, echapper } from "./dialogue-ia.ts";
 
 export interface LienCarte {
@@ -200,23 +202,25 @@ export class Carte {
         }
       }),
     );
-    const lancer = (fn: () => Bilan & { horsCarte?: string[]; actuelleGardee?: boolean }) => {
+    const lancer = async (demande: DemandeCarte) => {
       const msg = this.racine.querySelector('[data-r="msg-routage"]')!;
-      msg.innerHTML = `<div class="message succes">Calcul en cours, jusqu'à 15 secondes…</div>`;
-      // laisse le navigateur afficher le message avant le calcul
-      setTimeout(() => {
-        try {
-          const b = fn();
-          this.lien.modifie();
-          this.rendre();
-          const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : passe en format auto, agrandis la taille fixe, ou coche « par fils » pour les pièces qui restent hors de la carte.` : "";
-          const large = b.ecartLarge === undefined ? "" : b.ecartLarge ? ` Toutes les pistes sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus les unes des autres.` : ` Les pistes du secteur sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus ; la basse tension garde l'écart normal, sinon il faudrait plus de ponts.`;
-          const dessus = p.carte.faces === 2 ? ` dont ${b.dessus} côté composants (double face)` : "";
-          this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${b.actuelleGardee ? " Aucun autre placement n'est meilleur : la place des pièces est gardée." : ""}${large}${echapper(hors)}</div>`;
-        } catch (e) {
-          msg.innerHTML = `<div class="message erreur">${echapper(e instanceof Error ? e.message : String(e))}</div>`;
-        }
-      }, 30);
+      const boutons = [...this.racine.querySelectorAll<HTMLButtonElement>("#routage button:not([disabled])")];
+      for (const b of boutons) b.disabled = true;
+      try {
+        const b = await calculerCarte(p, demande, msg);
+        if (this.lien.projet() !== p) return; // un autre projet a été ouvert entre-temps
+        this.lien.modifie();
+        this.rendre();
+        const hors = b.horsCarte?.length ? ` ${b.horsCarte.join(", ")} ne tient pas dans la carte : passe en format auto, agrandis la taille fixe, ou coche « par fils » pour les pièces qui restent hors de la carte.` : "";
+        const large = b.ecartLarge === undefined ? "" : b.ecartLarge ? ` Toutes les pistes sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus les unes des autres.` : ` Les pistes du secteur sont à ${f1(regles(p).ecart_secteur_mm)} mm ou plus ; la basse tension garde l'écart normal, sinon il faudrait plus de ponts.`;
+        const dessus = p.carte.faces === 2 ? ` dont ${b.dessus} côté composants (double face)` : "";
+        this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message ${b.ponts || hors ? "avertissement" : "succes"}">Carte ${f1(p.carte.largeur_mm!)} × ${f1(p.carte.hauteur_mm!)} mm : ${b.pistes} pistes${dessus}, ${b.ponts} pont${b.ponts > 1 ? "s" : ""}, calculée en ${f1(b.ms / 1000)} s.${b.actuelleGardee ? " Aucun autre placement n'est meilleur : la place des pièces est gardée." : ""}${large}${echapper(hors)}</div>`;
+      } catch (e) {
+        for (const b of boutons) b.disabled = false;
+        // arrêté parce qu'un autre calcul a pris sa place : son message ne doit pas couvrir le nouveau
+        const zone = e instanceof CalculArrete ? msg : (this.racine.querySelector('[data-r="msg-routage"]') ?? msg);
+        zone.innerHTML = `<div class="message ${e instanceof CalculArrete ? "" : "erreur"}">${echapper(e instanceof Error ? e.message : String(e))}</div>`;
+      }
     };
     const avant = () => {
       if (!composantsCarte(p).length) return "Il faut d'abord un schéma avec les broches des composants (étape 3).";
@@ -234,19 +238,16 @@ export class Carte {
         this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(manque)}</div>`;
         return;
       }
-      lancer(() => {
-        choisirFormat(p, f);
-        return placerEtRouter(p, lireRegles());
-      });
+      void lancer({ action: "placer", format: f, regles: lireRegles() });
     });
     this.racine.querySelector('[data-r="ajuster"]')!.addEventListener("click", () => {
       const f = lireFormat();
       const manque = tailleManque(f);
       if (manque) this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = `<div class="message avertissement">${echapper(manque)}</div>`;
-      else lancer(() => ajusterCarte(p, f));
+      else void lancer({ action: "ajuster", format: f });
     });
-    this.racine.querySelector('[data-r="router"]')!.addEventListener("click", () => lancer(() => routerANouveau(p, lireRegles())));
-    this.lancerFaces = (faces) => lancer(() => changerFaces(p, faces));
+    this.racine.querySelector('[data-r="router"]')!.addEventListener("click", () => void lancer({ action: "router", regles: lireRegles() }));
+    this.lancerFaces = (faces) => void lancer({ action: "faces", faces });
 
     this.dialogue = new DialogueIA(this.racine.querySelector("#dialogue-carte")!, this.lien.etatIA, {
       tache: "carte",
@@ -254,11 +255,12 @@ export class Carte {
       intro: "Claude voit les composants, les liaisons et les problèmes de la carte, et propose un placement. La page re-route et recontrôle : Claude ne trace jamais les pistes lui-même.",
       invite: () => avecInstructions(construireInviteCarte(this.lien.projet()!), this.lien.projet()!, "carte"),
       avant: () => (this.lien.projet()?.carte.placements.length ? null : "Lance d'abord « Placer et router »."),
-      traiter: (texte) => {
+      traiter: async (texte) => {
         const projet = this.lien.projet()!;
         const r = lireReponseCarte(texte, projet);
         if (!r.ok || !r.proposition) throw new Error(r.erreurs.join(" "));
-        const b = appliquerPropositionCarte(projet, r.proposition);
+        const b = await calculerCarte(projet, { action: "proposition", proposition: r.proposition }, this.racine.querySelector('[data-r="msg-routage"]'));
+        this.racine.querySelector('[data-r="msg-routage"]')!.innerHTML = "";
         this.lien.modifie();
         this.rendreResultat();
         const erreurs = controlerDRC(projet).filter((d) => d.niveau === "erreur").length;
