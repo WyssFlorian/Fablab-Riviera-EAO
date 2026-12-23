@@ -1804,20 +1804,6 @@
    }
   },
   {
-   "id": "nl-189-driver-moteur-double-pont-en-h",
-   "nom": "Driver moteur double pont en H 30 A",
-   "famille": "Modules & capteurs",
-   "tiroir": "NL",
-   "emplacement": "Probablement T1 R3-C5 ou P2 (vérifier emplacement)",
-   "quantite": "1 commandé",
-   "statut": "à vérifier",
-   "prix_estimatif_chf": 13.2,
-   "kicad": {
-    "confiance": "a_verifier",
-    "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   }
-  },
-  {
    "id": "nl-192-pince-a-sertir-sn-48b-600-coss",
    "nom": "Pince à sertir SN-48B + 600 cosses",
    "famille": "Outils",
