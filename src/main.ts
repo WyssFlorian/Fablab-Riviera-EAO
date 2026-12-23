@@ -11,6 +11,7 @@ import { Carte } from "./carte-ui.ts";
 import { CNC } from "./cnc-ui.ts";
 import { Montage } from "./montage-ui.ts";
 import { Programmation } from "./programmation-ui.ts";
+import { arreterCalcul } from "./calcul-ui.ts";
 import { BoitierUI } from "./boitier-ui.ts";
 import { ouvrirGuide, guidePremiereVisite } from "./guide.ts";
 import { mascotte, POSES } from "./mascotte.ts";
@@ -23,7 +24,22 @@ import { LEXIQUE } from "./lexique.ts";
 import { resumeEtape } from "./resume-etape-ui.ts";
 import inventaireFablab from "../inventaire/inventaire-fablab.json";
 import type { Inventaire } from "./lib/pieces.ts";
-import { ecrireBrouillon, ecrireMode, ecrirePcAtelier, lireBrouillon, lireMode, lirePcAtelier } from "./lib/preferences.ts";
+import {
+  affichageInterrompu,
+  ecrireBrouillon,
+  ecrireMode,
+  ecrireNonEnregistre,
+  ecrirePcAtelier,
+  garderRecent,
+  lireBrouillon,
+  lireMode,
+  lireNonEnregistre,
+  lirePcAtelier,
+  lireRecents,
+  marquerAffichage,
+  retirerRecent,
+  viderRecents,
+} from "./lib/preferences.ts";
 import exemple1 from "../exemples/exemple-1-temoin-led.json?raw";
 import exemple2 from "../exemples/exemple-2-thermostat-ventilateur.json?raw";
 import exemple3 from "../exemples/exemple-3-reveil-lever-de-soleil.json?raw";
@@ -43,6 +59,8 @@ let boitier: BoitierUI | null = null;
 /** Étapes repliées en une ligne (décidé à l'ouverture d'un projet, puis par la personne seulement). */
 const repliees = new Set<Etape>();
 let etats: Record<Etape, EtatEtape> | null = null;
+/** Changements qui ne sont pas encore dans un fichier enregistré. */
+let nonEnregistre = lireNonEnregistre();
 
 function $(selecteur: string): HTMLElement {
   const el = document.querySelector<HTMLElement>(selecteur);
@@ -80,8 +98,8 @@ function brancherReinit(): void {
       b.classList.remove("danger-btn");
       reinitialiserDepuis(projet, b.dataset.reinit as EtapeReinitialisable);
       preEtude?.oublier();
-      afficherProjet();
-      preEtude?.rendre();
+      projetModifie();
+      rendrePreEtude();
       rendreEtapes();
       const id = b.dataset.reinit as Etape;
       for (const e of ORDRE_ETAPES.slice(ORDRE_ETAPES.indexOf(id as EtapeReinitialisable))) repliees.delete(e);
@@ -140,6 +158,7 @@ function gabarit(): string {
   ).join("");
 
   return `
+  <a class="lien-evitement" href="#titre-projet" id="lien-evitement">Aller à l'étape en cours</a>
   <div class="wrap">
     <header class="hero">
       <div class="hero-haut">
@@ -170,11 +189,15 @@ function gabarit(): string {
     </div>
 
     <nav class="barre-etapes" id="barre-etapes" aria-label="Étapes du projet">
-      <p class="etape-actuelle" id="etape-actuelle" aria-live="polite"></p>
+      <div class="reperes">
+        <p class="etape-actuelle"><span id="etape-lue"></span> <span id="etape-actuelle" aria-live="polite"></span></p>
+        <button class="btn discret enregistrer-barre" type="button" id="enregistrer-barre" hidden><span id="etat-enregistre"></span></button>
+      </div>
       <ol>${pastilles}</ol>
     </nav>
 
-    <section class="bloc" aria-labelledby="titre-projet">
+    <main id="contenu">
+    <section class="bloc" id="section-projet" aria-labelledby="titre-projet">
       <h2 id="titre-projet">Ton projet</h2>
       <p class="intro">Ton projet tient dans un seul fichier <code>.json</code>. Enregistre-le sur ton ordinateur pour le reprendre plus tard ou le montrer à un·e animateur·ice.</p>
       <div class="panneau">
@@ -194,6 +217,8 @@ function gabarit(): string {
             <li><button class="btn discret" type="button" id="exemple-3">Exemple Arduino : réveil lever de soleil</button> <span class="note">Arduino Nano, horloge, afficheur, ruban LED ; à programmer à l'étape 7</span></li>
           </ul>
         </div>
+        <div class="exemples" id="recents" hidden></div>
+        <div class="message avertissement" id="alerte-stockage" role="status" hidden><b>Ton brouillon n'est plus gardé par ce navigateur</b> (mémoire pleine ou bloquée). Clique sur « Enregistrer » avant de fermer la page.</div>
         <div class="messages" id="messages" aria-live="polite"></div>
         <div id="resume"></div>
       </div>
@@ -210,6 +235,8 @@ function gabarit(): string {
       </details>
     </section>
 
+    </main>
+
     <footer class="pied">
       <span>Fablab-Riviera · EAO ${VERSION}</span>
       <span>Contenu sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" rel="license">CC BY-SA 4.0</a> · code sous licence MIT</span>
@@ -218,16 +245,88 @@ function gabarit(): string {
   </div>`;
 }
 
-/** Redessine toutes les étapes (après un changement de projet ou de mode). */
-function rendreEtapes(): void {
-  pieces?.rendre();
-  schema?.rendre();
-  carte?.rendre();
-  cnc?.rendre();
-  montage?.rendre();
-  programmation?.rendre();
-  boitier?.rendre();
+/** Une étape qui échoue le dit chez elle, sans arrêter les autres. */
+function proteger(id: Etape, dessiner: () => void): void {
+  try {
+    dessiner();
+  } catch (e) {
+    console.error(`Étape ${id}`, e);
+    const zone = document.getElementById(id);
+    if (zone)
+      zone.innerHTML = `<div class="message erreur" role="alert" data-echec="${id}"><b>Cette étape n'a pas pu s'afficher.</b> ${echapper(e instanceof Error ? e.message : String(e))} Ton projet est gardé et les autres étapes continuent. Corrige l'étape précédente, ou enregistre le fichier et montre-le à un·e animateur·ice.</div>`;
+  }
 }
+
+/** Dessine toute la page. Un repère reste posé si le calcul fige le navigateur : le démarrage suivant le verra. */
+function surveiller(dessiner: () => void): void {
+  if (!projet) return dessiner();
+  marquerAffichage(true);
+  try {
+    dessiner();
+  } finally {
+    marquerAffichage(false);
+  }
+}
+
+type EtapeDessinee = Exclude<Etape, "pre-etude">;
+const ETAPES_DESSINEES = ORDRE_ETAPES.filter((e): e is Exclude<EtapeReinitialisable, "pre-etude"> => e !== "pre-etude");
+const vue = (id: EtapeDessinee): { rendre(): void; rafraichir(): void } | null => ({ pieces, schema, carte, cnc, montage, programmation, boitier })[id as "pieces"] ?? null;
+
+/** Ce que chaque étape a dessiné la dernière fois : une étape dont rien n'a changé n'est pas redessinée. */
+const clesDessinees = new Map<Etape, string>();
+/** Étapes à redessiner dès que la page a un moment, une à la fois. */
+const enFile = new Map<EtapeDessinee, "rendre" | "rafraichir">();
+let minuterieFile = 0;
+
+/** Données dont dépend l'affichage des étapes : tout le projet, sauf les cases cochées des autres étapes. */
+function clesEtapes(): (id: Etape) => string {
+  if (!projet) return () => "";
+  const { verifications, historique: _h, meta, ...reste } = projet;
+  const base = JSON.stringify([reste, { ...meta, modifie_le: "" }]);
+  return (id) => base + JSON.stringify(verifications.filter((v) => v.etape === id));
+}
+
+function dessinerEtape(id: EtapeDessinee, comment: "rendre" | "rafraichir"): void {
+  enFile.delete(id);
+  // la clé d'abord : si le dessin échoue, il n'est pas recommencé en boucle
+  clesDessinees.set(id, clesEtapes()(id));
+  surveiller(() => proteger(id, () => vue(id)?.[comment]()));
+  // un dessin peut compléter le projet (rappels, valeurs par défaut) : la clé suit
+  clesDessinees.set(id, clesEtapes()(id));
+}
+
+function visible(id: Etape): boolean {
+  const r = document.getElementById(`etape-${id}`)?.getBoundingClientRect();
+  return !!r && !repliees.has(id) && r.bottom > 0 && r.top < innerHeight;
+}
+
+/** Redessine les étapes en file, celle que la personne regarde d'abord, en rendant la main au navigateur entre deux. */
+function planifierFile(delai: number): void {
+  if (minuterieFile || !enFile.size) return;
+  minuterieFile = window.setTimeout(() => {
+    minuterieFile = 0;
+    const ids = ETAPES_DESSINEES.filter((e) => enFile.has(e));
+    const id = ids.find(visible) ?? ids.find((e) => !repliees.has(e)) ?? ids[0];
+    if (id) dessinerEtape(id, enFile.get(id)!);
+    if (enFile.size) planifierFile(0);
+    else rendreResumes();
+  }, delai);
+}
+
+/** Dessine tout de suite ce qui restait en file pour une étape (avant d'y amener la personne). */
+function finirEtape(id: Etape): void {
+  if (id !== "pre-etude" && enFile.has(id)) dessinerEtape(id, enFile.get(id)!);
+}
+
+/** Redessine toutes les étapes (après un changement de projet ou de mode) : celle à l'écran tout de suite, les autres ensuite. */
+function rendreEtapes(): void {
+  for (const id of ETAPES_DESSINEES) enFile.set(id, "rendre");
+  if (!projet) for (const id of ETAPES_DESSINEES) dessinerEtape(id, "rendre");
+  else for (const id of ETAPES_DESSINEES.filter(visible)) dessinerEtape(id, "rendre");
+  planifierFile(0);
+}
+
+const rendrePreEtude = () => proteger("pre-etude", () => preEtude?.rendre());
 
 /** Met à jour la barre d'étapes, les puces d'état et les check-lists du mode confirmé. */
 function rendreEtat(): void {
@@ -255,9 +354,44 @@ function rendreEtat(): void {
     }
   }
   rendreGuide(courante);
-  const actuelle = document.getElementById("etape-actuelle");
-  const mc = MODULES.find((m) => m.id === courante)!;
-  if (actuelle) actuelle.textContent = projet ? `Étape ${mc.numero} sur ${MODULES.length} · ${mc.titre}` : "Crée ou ouvre un projet pour commencer";
+  rendreReperes();
+}
+
+/** Étape que la personne lit : la dernière dont le titre est passé sous la barre ; rien au-dessus de l'étape 1. */
+function etapeLue(): Etape | null {
+  const limite = ($("#barre-etapes").getBoundingClientRect().bottom || 0) + 60;
+  let lue: Etape | null = null;
+  for (const m of MODULES) {
+    const r = document.getElementById(`etape-${m.id}`)?.getBoundingClientRect();
+    if (r && r.top <= limite) lue = m.id;
+  }
+  return lue;
+}
+
+let derniereLecture = "";
+/** Barre : l'étape lue, la prochaine à faire si c'est une autre, et si le projet est enregistré. */
+function rendreReperes(): void {
+  const lue = etapeLue();
+  const courante = etats ? etapeCourante(etats) : null;
+  const cle = JSON.stringify([lue, courante, !!projet, nonEnregistre]);
+  if (cle === derniereLecture) return;
+  derniereLecture = cle;
+  const nom = (id: Etape) => {
+    const m = MODULES.find((x) => x.id === id)!;
+    return `${m.numero} · ${m.court}`;
+  };
+  $("#etape-lue").textContent = !projet ? "" : lue ? `Tu lis : ${nom(lue)}` : "Tu lis : ton projet";
+  $("#etape-actuelle").innerHTML = !projet
+    ? "Crée ou ouvre un projet pour commencer"
+    : !courante || courante === lue
+      ? "C'est l'étape à faire"
+      : `<a href="#etape-${courante}" data-aller="${courante}">À faire : ${echapper(nom(courante))}</a>`;
+  for (const a of document.querySelectorAll<HTMLElement>("[data-pastille]")) a.classList.toggle("lue", a.dataset.pastille === lue);
+  const bouton = $("#enregistrer-barre");
+  bouton.hidden = !projet;
+  bouton.classList.toggle("a-enregistrer", nonEnregistre);
+  bouton.setAttribute("aria-label", nonEnregistre ? "Enregistrer le projet (changements pas encore dans un fichier)" : "Enregistrer le projet (rien de nouveau)");
+  $("#etat-enregistre").textContent = nonEnregistre ? "Enregistrer" : "Enregistré";
 }
 
 /** Mode débutant : à l'étape en cours, une seule chose à faire maintenant, avec un bouton qui y amène. */
@@ -273,6 +407,7 @@ function rendreGuide(courante: Etape): void {
 
 /** Amène la page à l'élément visé par le guide et le met en évidence un instant. */
 function allerCible(sel: string): void {
+  for (const id of ETAPES_DESSINEES) if (visible(id) || id === (etats && etapeCourante(etats))) finirEtape(id);
   const el = document.querySelector<HTMLElement>(sel);
   if (!el) return;
   const d = el.closest("details");
@@ -304,10 +439,13 @@ const clesResumes = new Map<Etape, string>();
 
 /** Résumé court de chaque étape repliée (Florian, 20.12.2026). */
 function rendreResumes(): void {
-  const cle = projet ? JSON.stringify(projet) : "";
+  const cles = clesEtapes();
   for (const id of repliees) {
     const zone = document.querySelector<HTMLElement>(`[data-resume-contenu="${id}"]`);
-    if (!zone || clesResumes.get(id) === cle) continue;
+    // le résumé suit le dessin de son étape (il en compte les cases) : il attend qu'elle soit à jour
+    if (!zone || (id !== "pre-etude" && enFile.has(id))) continue;
+    const cle = cles(id);
+    if (clesResumes.get(id) === cle) continue;
     clesResumes.set(id, cle);
     try {
       zone.innerHTML = resumeEtape(id, projet, {
@@ -344,6 +482,7 @@ function replierAOuverture(): Etape {
 
 /** Ouvre une étape (si repliée) et y amène la page. */
 function allerA(id: Etape): void {
+  finirEtape(id);
   if (repliees.delete(id)) appliquerRepli();
   const titre = document.getElementById(`titre-${id}`);
   titre?.scrollIntoView({ block: "start" });
@@ -363,7 +502,7 @@ function appliquerMode(m: Mode): void {
   ecrireMode(m);
   for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === m;
   if (projet) projet.meta.mode = m;
-  preEtude?.rendre();
+  rendrePreEtude();
   rendreEtapes();
   rendreEtat();
 }
@@ -386,7 +525,8 @@ function afficherMessages(erreurs: string[], avertissements: string[], succes?: 
   zone.innerHTML = blocs.join("");
 }
 
-function afficherProjet(): void {
+/** Met la page à jour. `origine` : l'étape qui vient de changer le projet, redessinée tout de suite. */
+function afficherProjet(origine?: Etape): void {
   const zone = $("#resume");
   const bouton = $("#enregistrer") as HTMLButtonElement;
   bouton.disabled = !projet;
@@ -407,38 +547,141 @@ function afficherProjet(): void {
       <div><dt>Calcul</dt><dd>${p.meta.pc_atelier ? "PC de l'atelier quand il répond" : "dans la page"}</dd></div>
       <div><dt>Faces</dt><dd>${p.carte.faces === 1 ? "Simple face" : "Double face"}</dd></div>
     </dl>`;
-  ecrireBrouillon(ecrireProjet(p));
-  pieces?.rafraichir();
-  schema?.rafraichir();
-  carte?.rafraichir();
-  cnc?.rafraichir();
-  montage?.rafraichir();
-  programmation?.rafraichir();
-  boitier?.rafraichir();
+  $("#alerte-stockage").hidden = ecrireBrouillon(ecrireProjet(p));
+  const cle = clesEtapes();
+  for (const id of ETAPES_DESSINEES) {
+    if (id === origine) dessinerEtape(id, "rafraichir");
+    else if (clesDessinees.get(id) !== cle(id) && !enFile.has(id)) enFile.set(id, "rafraichir");
+  }
+  // les autres étapes attendent une courte pause : une saisie n'est pas ralentie par le reste de la page
+  if (enFile.size) {
+    window.clearTimeout(minuterieFile);
+    minuterieFile = 0;
+    planifierFile(origine ? 200 : 0);
+  }
   rendreResumes();
 }
 
-function ouvrirTexte(texte: string, origine: string): void {
+function noterEnregistre(oui: boolean): void {
+  nonEnregistre = !oui;
+  ecrireNonEnregistre(!oui);
+  rendreReperes();
+}
+
+/** Le travail d'une étape a changé le projet. */
+function projetModifie(origine?: Etape): void {
+  noterEnregistre(false);
+  afficherProjet(origine);
+}
+
+/** Un projet sans rien dedans n'a pas à être gardé ni défendu. */
+const projetVide = (p: Projet) => !p.besoins.description.trim() && !p.composants.length && !p.netlist.nets.length;
+
+/** Projets mis de côté dans ce navigateur, avec un bouton pour les rouvrir. */
+function rendreRecents(): void {
+  const l = lireRecents();
+  const zone = $("#recents");
+  zone.hidden = !l.length;
+  zone.innerHTML = l.length
+    ? `<p class="note">Projets récents, gardés dans ce navigateur seulement :</p><ul>${l
+        .map((x) => `<li><button class="btn discret" type="button" data-recent="${echapper(x.id)}">${echapper(x.titre)}</button> <span class="note">mis de côté le ${echapper(new Date(x.date).toLocaleString("fr-CH", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" }))}</span></li>`)
+        .join("")}</ul><button class="btn lien" type="button" data-recents-vider>Vider la liste</button>`
+    : "";
+}
+
+/**
+ * Met le projet dans les récents. Un projet enregistré n'y figure qu'une fois ; des changements absents de tout
+ * fichier gardent chacun leur version. Rend la clé de la version gardée, ou rien si le navigateur n'a plus de place.
+ */
+function mettreDeCote(p: Projet): string | undefined {
+  const date = new Date().toISOString();
+  const id = nonEnregistre ? `${p.meta.id}@${date}` : p.meta.id;
+  return garderRecent({ id, titre: p.meta.titre, date, json: ecrireProjet(p) }) ? id : undefined;
+}
+
+/** Remplacement qui attend la réponse de la personne. */
+let enAttente: { continuer: () => void; annuler: () => void } | null = null;
+
+/**
+ * Remplace le projet en cours. Il est mis de côté dans les projets récents ; s'il a des changements
+ * qui ne sont dans aucun fichier, la personne confirme d'abord.
+ */
+function remplacerProjet(faire: () => void): void {
+  const p = projet;
+  const continuer = () => {
+    enAttente = null;
+    faire();
+    rendreRecents();
+  };
+  if (!p || projetVide(p)) return continuer();
+  if (!nonEnregistre) {
+    // un exemple intact se rouvre d'un clic : inutile de le garder
+    if (!p.meta.id.startsWith("exemple-")) mettreDeCote(p);
+    return continuer();
+  }
+  const garde = mettreDeCote(p);
+  enAttente = { continuer, annuler: () => garde && retirerRecent(garde) };
+  const zone = $("#messages");
+  zone.innerHTML = `
+    <div class="message avertissement" id="confirmer-remplacement" role="alertdialog" aria-label="Remplacer le projet en cours">
+      <b>« ${echapper(p.meta.titre)} » a des changements qui ne sont dans aucun fichier.</b>
+      <p>${garde ? "Si tu continues, il reste dans « Projets récents » de ce navigateur. Pour le garder pour de bon, enregistre-le." : "Ce navigateur n'a plus de place pour le garder : enregistre-le, sinon il sera perdu."}</p>
+      <div class="ligne">
+        <button class="btn" type="button" data-remplacer="enregistrer">Enregistrer, puis continuer</button>
+        <button class="btn discret" type="button" data-remplacer="oui">Continuer sans enregistrer</button>
+        <button class="btn discret" type="button" data-remplacer="non">Annuler</button>
+      </div>
+    </div>`;
+  zone.scrollIntoView({ block: "center" });
+  zone.querySelector<HTMLElement>("button")?.focus({ preventScroll: true });
+}
+
+async function repondreRemplacement(choix: string): Promise<void> {
+  const attente = enAttente;
+  if (!attente) return;
+  if (choix === "non") {
+    enAttente = null;
+    attente.annuler();
+    $("#messages").innerHTML = "";
+    return;
+  }
+  if (choix === "enregistrer" && !(await telecharger())) return;
+  attente.continuer();
+}
+
+/** Ouvre un projet. `enFichier` : son contenu est déjà dans un fichier (ou un exemple), rien n'est à enregistrer. */
+function ouvrirTexte(texte: string, origine: string, enFichier = true, ensuite?: () => void): void {
   const r = lireProjet(texte);
   if (!r.valide || !r.projet) {
     afficherMessages(r.erreurs, []);
     return;
   }
-  projet = r.projet;
-  // les exigences secteur suivent la détection actuelle (un ancien fichier peut en garder à tort)
-  appliquerSecuriteSecteur(projet);
-  appliquerMode(mode);
-  afficherProjet();
-  preEtude?.rendre();
-  const courante = replierAOuverture();
-  if (r.avertissements.length) afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
-  else messageReprise(`${origine} : « ${projet.meta.titre} » est ouvert.`, courante);
+  const nouveau = r.projet;
+  remplacerProjet(() => {
+    arreterCalcul();
+    projet = nouveau;
+    noterEnregistre(enFichier);
+    // les exigences secteur suivent la détection actuelle (un ancien fichier peut en garder à tort)
+    appliquerSecuriteSecteur(projet);
+    appliquerMode(mode);
+    afficherProjet();
+    rendrePreEtude();
+    const courante = replierAOuverture();
+    if (r.avertissements.length) afficherMessages([], r.avertissements, `${origine} : « ${projet.meta.titre} » est ouvert.`);
+    else messageReprise(`${origine} : « ${projet.meta.titre} » est ouvert.`, courante);
+    ensuite?.();
+  });
 }
 
-async function telecharger(): Promise<void> {
-  if (!projet) return;
-  const r = await enregistrerFichier(nomFichier(projet), ecrireProjet(projet), "application/json");
-  if (r) afficherMessages([r], []);
+/** Enregistre le projet dans un fichier. Rend faux si le fichier n'est pas parti (refus ou erreur). */
+async function telecharger(): Promise<boolean> {
+  if (!projet) return false;
+  const p = projet;
+  const contenu = ecrireProjet(p);
+  const r = await enregistrerFichier(nomFichier(p), contenu, "application/json");
+  if (r) $("#messages").innerHTML = `<div class="message erreur">${echapper(r)}</div>`;
+  if (r === null && projet === p) noterEnregistre(true);
+  return r === null;
 }
 
 async function verifierServices(): Promise<void> {
@@ -482,8 +725,40 @@ function brancherNavigation(): void {
     const c = e.target as HTMLInputElement;
     if (!c.dataset?.etapeControle || !projet) return;
     cocher(projet, `Check-list : ${c.dataset.controle}`, c.checked, c.dataset.etapeControle as Etape);
-    afficherProjet();
+    projetModifie();
   });
+}
+
+/** Projet qui a figé la page (ou qui ne s'ouvre plus) : on ne le rouvre pas sans demander, et rien n'est effacé. */
+let aSecourir = "";
+let cleSecours = "";
+function proposerSecours(json: string, raison: string): void {
+  aSecourir = json;
+  let titre = "Projet à récupérer";
+  let id = "a-recuperer";
+  try {
+    const m = (JSON.parse(json) as { meta?: { titre?: unknown; id?: unknown } }).meta;
+    if (typeof m?.titre === "string") titre = m.titre;
+    if (typeof m?.id === "string") id = m.id;
+  } catch {
+    /* illisible : gardé tel quel */
+  }
+  cleSecours = `${id}@secours`;
+  garderRecent({ id: cleSecours, titre, date: new Date().toISOString(), json });
+  $("#messages").innerHTML = `
+    <div class="message avertissement" id="secours" role="alert">
+      <b>« ${echapper(titre)} » n'a pas été rouvert.</b>
+      <p>${echapper(raison)} Rien n'est perdu : il est aussi dans « Projets récents ».</p>
+      <div class="ligne">
+        <button class="btn" type="button" data-secours="fichier">Télécharger ce projet</button>
+        <button class="btn discret" type="button" data-secours="reessayer">Réessayer de l'ouvrir</button>
+      </div>
+    </div>`;
+}
+
+function secourir(choix: string): void {
+  if (choix === "reessayer") ouvrirTexte(aSecourir, "Projet récupéré", false, () => retirerRecent(cleSecours));
+  else void enregistrerFichier("Fablab-Riviera-EAO-projet-a-recuperer.json", aSecourir, "application/json");
 }
 
 function demarrer(): void {
@@ -497,14 +772,18 @@ function demarrer(): void {
   $("#form-nouveau").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const champ = $("#titre") as HTMLInputElement;
-    projet = creerProjet(champ.value, mode);
-    if (($("#pc-atelier") as HTMLInputElement).checked) projet.meta.pc_atelier = true;
-    champ.value = "";
-    afficherProjet();
-    preEtude?.rendre();
-    rendreEtapes();
-    replierAOuverture();
-    messageReprise(`Projet « ${projet.meta.titre} » créé.`, "pre-etude");
+    remplacerProjet(() => {
+      arreterCalcul();
+      projet = creerProjet(champ.value, mode);
+      if (($("#pc-atelier") as HTMLInputElement).checked) projet.meta.pc_atelier = true;
+      champ.value = "";
+      noterEnregistre(true);
+      afficherProjet();
+      rendrePreEtude();
+      rendreEtapes();
+      replierAOuverture();
+      messageReprise(`Projet « ${projet.meta.titre} » créé.`, "pre-etude");
+    });
   });
 
   $("#ouvrir").addEventListener("change", async (ev) => {
@@ -526,7 +805,7 @@ function demarrer(): void {
     if (!projet) return;
     if (casePc.checked) projet.meta.pc_atelier = true;
     else delete projet.meta.pc_atelier;
-    afficherProjet();
+    projetModifie();
     rendreEtapes();
   });
 
@@ -534,37 +813,79 @@ function demarrer(): void {
   $("#exemple-2").addEventListener("click", () => ouvrirTexte(exemple2, "Exemple"));
   $("#exemple-3").addEventListener("click", () => ouvrirTexte(exemple3, "Exemple"));
   $("#enregistrer").addEventListener("click", () => void telecharger());
+  $("#enregistrer-barre").addEventListener("click", () => void telecharger());
+  $("#lien-evitement").addEventListener("click", (e) => {
+    if (!etats) return;
+    e.preventDefault();
+    allerA(etapeCourante(etats));
+  });
+  let attendu = false;
+  const suivreLecture = () => {
+    if (attendu) return;
+    attendu = true;
+    requestAnimationFrame(() => {
+      attendu = false;
+      rendreReperes();
+    });
+  };
+  addEventListener("scroll", suivreLecture, { passive: true });
+  addEventListener("resize", suivreLecture);
+  $("#messages").addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("[data-remplacer], [data-secours]");
+    if (b?.dataset.remplacer) void repondreRemplacement(b.dataset.remplacer);
+    else if (b?.dataset.secours) secourir(b.dataset.secours);
+  });
+  $("#recents").addEventListener("click", (e) => {
+    const b = (e.target as Element).closest<HTMLElement>("[data-recent], [data-recents-vider]");
+    if (!b) return;
+    const x = lireRecents().find((y) => y.id === b.dataset.recent);
+    if (x) return ouvrirTexte(x.json, "Projet récent", !x.id.includes("@"), () => retirerRecent(x.id));
+    // deux clics : la liste ne se récupère pas
+    if (b.dataset.confirmer !== "1") {
+      b.dataset.confirmer = "1";
+      b.textContent = "Confirmer : effacer ces projets de ce navigateur";
+      return;
+    }
+    viderRecents();
+    rendreRecents();
+  });
   // liens « Compléter la fiche » des cotes à vérifier (dessins d'implantation, boîtier) : fenêtre de l'étape 2
   document.addEventListener("click", (e) => {
     const a = (e.target as Element | null)?.closest?.("a[href^='#completer-']");
     const ref = a && refDuLien(a.getAttribute("href") ?? "");
     if (!ref) return;
     e.preventDefault();
+    finirEtape("pieces");
     pieces?.ouvrirComplement(ref);
   });
 
   const brouillon = lireBrouillon();
+  let secours: string | null = null;
   if (brouillon) {
     const r = lireProjet(brouillon);
-    if (r.valide && r.projet) {
+    if (affichageInterrompu()) secours = "La dernière fois, la page s'est arrêtée en affichant ce projet.";
+    else if (r.valide && r.projet) {
       projet = r.projet;
       afficherProjet();
-    }
+    } else secours = `Le projet gardé dans ce navigateur ne s'ouvre plus : ${r.erreurs.slice(0, 2).join(" ")}`;
   }
+  marquerAffichage(false);
 
-  preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: afficherProjet });
-  pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  cnc = new CNC($("#cnc"), { projet: () => projet, modifie: afficherProjet });
-  montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: afficherProjet });
-  void preEtude.demarrer().then(() => rendreEtapes());
+  preEtude = new PreEtude($("#pre-etude"), { projet: () => projet, mode: () => mode, modifie: () => projetModifie("pre-etude") });
+  pieces = new Pieces($("#pieces"), inventaireFablab as Inventaire, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("pieces") });
+  schema = new Schema($("#schema"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("schema") });
+  carte = new Carte($("#carte"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("carte") });
+  cnc = new CNC($("#cnc"), { projet: () => projet, modifie: () => projetModifie("cnc") });
+  montage = new Montage($("#montage"), (inventaireFablab as Inventaire).composants, { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("montage") });
+  programmation = new Programmation($("#programmation"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("programmation") });
+  boitier = new BoitierUI($("#boitier"), { projet: () => projet, etatIA: () => preEtude!.voieIA(), modifie: () => projetModifie("boitier") });
+  void preEtude.demarrer().then(() => rendreEtapes()).catch((e) => proteger("pre-etude", () => { throw e; }));
   rendreEtapes();
   rendreEtat();
   if (projet) messageReprise(`Projet « ${projet.meta.titre} » repris là où tu l'avais laissé.`, replierAOuverture());
   else replierAOuverture();
+  if (secours && brouillon) proposerSecours(brouillon, secours);
+  rendreRecents();
   brancherNavigation();
   brancherAgrandir(document.body);
   void verifierServices();

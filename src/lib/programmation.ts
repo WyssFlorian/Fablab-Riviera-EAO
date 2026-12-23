@@ -62,11 +62,27 @@ export interface BrocheProgramme {
 const estMasse = (n: Net) => n.classe === "masse" || /^(GND|0V|MASSE|VSS)$/i.test(n.nom);
 const NON_PROG = /^(GND|5V|3V3|3\.3V|VIN|VCC|RESET|RST|AREF|IOREF|EN)$/i;
 
-function nomArduino(nom: string): string | undefined {
+type TypeCarte = CarteProgrammable["type"];
+
+/**
+ * Wemos D1 mini et NodeMCU : le « D5 » imprimé sur la carte est le GPIO14, pas la broche 5.
+ * Brochage de ces deux cartes (fichier pins_arduino.h du cœur ESP8266).
+ */
+const GPIO_ESP8266: Record<string, number> = { D0: 16, D1: 5, D2: 4, D3: 0, D4: 2, D5: 14, D6: 12, D7: 13, D8: 15, D9: 3, D10: 1 };
+
+/** Broches de la liaison série USB, à laisser libres (numéros du code). */
+const SERIE: Partial<Record<TypeCarte, string[]>> = { nano: ["0", "1"], uno: ["0", "1"], "pro-mini": ["0", "1"], esp32: ["1", "3"], esp8266: ["1", "3"] };
+const estAVR = (t: TypeCarte) => t === "nano" || t === "uno" || t === "pro-mini";
+
+/** Numéro à écrire dans le code pour une broche du schéma. */
+function nomArduino(nom: string, type: TypeCarte): string | undefined {
   const m = /^(?:GPIO|IO)?(D?)(\d{1,2})\b|^(A\d)\b/i.exec(nom.split("/")[0]!.trim());
   if (!m) return undefined;
   if (m[3]) return m[3].toUpperCase();
-  return String(Number(m[2]));
+  const n = Number(m[2]);
+  // une broche imprimée « D… » que la carte n'a pas : rien plutôt qu'un numéro faux
+  if (type === "esp8266" && m[1]) return GPIO_ESP8266[`D${n}`]?.toString();
+  return String(n);
 }
 
 function texteBroche(p: Projet, ref: string, numero: string): string {
@@ -75,9 +91,9 @@ function texteBroche(p: Projet, ref: string, numero: string): string {
   return `${ref} broche ${numero}${nom && nom !== numero ? ` (${nom})` : ""}`;
 }
 
-function role(p: Projet, mcu: string, net: Net, broche: string, vus = new Set<string>()): { role: Role; pullup?: boolean } {
-  if (/^A4$/i.test(broche) || /^A5$/i.test(broche) || /\b(SDA|SCL)\b/i.test(net.nom)) return { role: "i2c" };
-  if (/^(D?[01])$/i.test(broche)) return { role: "serie" };
+function role(p: Projet, mcu: string, type: TypeCarte, net: Net, broche: string, arduino: string, vus = new Set<string>()): { role: Role; pullup?: boolean } {
+  if ((estAVR(type) && /^A[45]$/i.test(broche)) || /\b(SDA|SCL)\b/i.test(net.nom)) return { role: "i2c" };
+  if (SERIE[type]?.includes(arduino)) return { role: "serie" };
   const autres = net.connexions.filter((x) => x.ref !== mcu);
   for (const x of autres) {
     const c = p.composants.find((k) => k.ref === x.ref);
@@ -100,7 +116,7 @@ function role(p: Projet, mcu: string, net: Net, broche: string, vus = new Set<st
     const autre = c.broches?.find((b) => b.numero !== x.broche);
     const n2 = autre && p.netlist.nets.find((n) => n.connexions.some((k) => k.ref === c.ref && k.broche === autre.numero));
     if (n2 && !estMasse(n2)) {
-      const r = role(p, mcu, n2, broche, new Set([...vus, c.ref]));
+      const r = role(p, mcu, type, n2, broche, arduino, new Set([...vus, c.ref]));
       if (r.role !== "autre") return r;
     }
   }
@@ -122,17 +138,17 @@ function constante(net: string, pris: Set<string>): string {
 export function brochesProgramme(p: Projet): BrocheProgramme[] {
   const carte = carteProgrammable(p);
   const c = carte && p.composants.find((x) => x.ref === carte.ref);
-  if (!c?.broches) return [];
+  if (!carte || !c?.broches) return [];
   const pris = new Set<string>();
   const res: BrocheProgramme[] = [];
   for (const b of c.broches) {
     const nom = b.nom.split("/")[0]!.trim();
     if (NON_PROG.test(nom) || b.type === "masse" || b.type === "alimentation") continue;
-    const arduino = nomArduino(b.nom);
+    const arduino = nomArduino(b.nom, carte.type);
     if (!arduino) continue;
     const net = p.netlist.nets.find((n) => n.connexions.some((x) => x.ref === c.ref && x.broche === b.numero));
     if (!net || estMasse(net) || net.classe === "alimentation") continue;
-    const r = role(p, c.ref, net, nom);
+    const r = role(p, c.ref, carte.type, net, nom, arduino);
     const vers = net.connexions.filter((x) => x.ref !== c.ref).map((x) => texteBroche(p, x.ref, x.broche)).join(", ");
     res.push({ broche: nom.toUpperCase(), arduino, constante: r.role === "i2c" ? `I2C_${/A4|SDA/i.test(nom + net.nom) ? "SDA" : "SCL"}` : constante(net.nom, pris), net: net.nom, role: r.role, vers, ...(r.pullup !== undefined ? { pullup: r.pullup } : {}) });
   }
@@ -224,6 +240,17 @@ export function programmeTest(p: Projet): string | undefined {
   return l.join("\n");
 }
 
+/** Broches à ne pas toucher, selon la carte. */
+function reglesBroches(type: TypeCarte | undefined): string[] {
+  if (type === "esp8266")
+    return [
+      "- Les constantes ci-dessus sont des numéros GPIO (sur cette carte, « D5 » est le GPIO14) : garde ces numéros.",
+      "- Ne touche pas aux GPIO1 (TX) et GPIO3 (RX), la liaison série USB. GPIO0 (D3), GPIO2 (D4) et GPIO15 (D8) décident du démarrage : si le schéma les utilise, dis-le dans les conseils de test.",
+    ];
+  if (type === "esp32") return ["- Ne touche pas aux GPIO1 (TX) et GPIO3 (RX) : liaison série USB."];
+  return type && !estAVR(type) ? [] : ["- Ne touche pas aux broches D0 et D1 (liaison série USB)."];
+}
+
 /** Invite pour Claude : le programme complet, avec les broches du schéma. */
 export function construireInviteProgramme(p: Projet): string {
   const carte = carteProgrammable(p);
@@ -250,7 +277,7 @@ export function construireInviteProgramme(p: Projet): string {
     "- Pas de delay() long dans loop() : les boutons doivent rester réactifs (utilise millis()). Anti-rebond des boutons.",
     "- Un ruban LED adressable : limite la luminosité (setBrightness) pour ne pas dépasser le courant de l'alimentation ; dis-le en commentaire.",
     "- Valeurs incertaines (nombre de LED, adresse I2C, durées) : constantes en haut du fichier avec un commentaire « à confirmer ».",
-    "- Ne touche pas aux broches D0 et D1 (liaison série USB).",
+    ...reglesBroches(carte?.type),
     "",
     "Réponds avec :",
     "1. Le programme complet dans un seul bloc ```cpp ... ```, écrit directement dans ta réponse (pas de fichier à télécharger).",
@@ -281,15 +308,19 @@ export function lireReponseProgramme(p: Projet, texte: string): ReponseProgramme
   if (!code) erreurs.push("Pas de programme dans la réponse : colle toute la réponse de Claude, ou seulement le programme (avec setup() et loop()).");
   else {
     if (!/\bvoid\s+setup\s*\(/.test(code) || !/\bvoid\s+loop\s*\(/.test(code)) erreurs.push("Le programme n'a pas de setup() et loop().");
+    const type = carteProgrammable(p)?.type;
+    // sur une Wemos ou une NodeMCU, le code peut écrire « D5 » : la bibliothèque le traduit en GPIO14
+    const numero = (x: string) => (type === "esp8266" && GPIO_ESP8266[x.toUpperCase()]?.toString()) || x.toUpperCase();
     const br = brochesProgramme(p);
     const absentes = br.filter((b) => b.role !== "i2c" && b.role !== "serie" && !code.includes(b.constante));
     if (absentes.length) avertissements.push(`Broches du schéma absentes du programme : ${absentes.map((b) => `${b.constante} (${b.broche})`).join(", ")}. À vérifier.`);
     for (const b of br) {
-      const m = new RegExp(`\\b${b.constante}\\s*=\\s*(A?\\d+)`).exec(code);
-      if (m && m[1]!.toUpperCase() !== b.arduino.toUpperCase()) avertissements.push(`${b.constante} vaut ${m[1]} dans le programme, mais ${b.arduino} sur le schéma : corrige le programme.`);
+      const m = new RegExp(`\\b${b.constante}\\s*=\\s*([AD]?\\d+)`).exec(code);
+      if (m && numero(m[1]!) !== b.arduino.toUpperCase()) avertissements.push(`${b.constante} vaut ${m[1]} dans le programme, mais ${b.arduino} sur le schéma : corrige le programme.`);
     }
+    const ledCarte = type === "esp8266" || type === "esp32" ? "2" : "13";
     const permis = new Set(br.map((b) => b.arduino.toUpperCase()));
-    const litteraux = [...code.matchAll(/\b(?:pinMode|digitalWrite|digitalRead|analogRead|analogWrite|tone)\s*\(\s*(A?\d+)\b/g)].map((m) => m[1]!.toUpperCase()).filter((x) => !permis.has(x) && x !== "13");
+    const litteraux = [...code.matchAll(/\b(?:pinMode|digitalWrite|digitalRead|analogRead|analogWrite|tone)\s*\(\s*([AD]?\d+)\b/g)].map((m) => m[1]!).filter((x) => !permis.has(numero(x)) && numero(x) !== ledCarte).map((x) => x.toUpperCase());
     if (litteraux.length) avertissements.push(`Broches écrites en chiffres qui ne sont pas au schéma : ${[...new Set(litteraux)].join(", ")}.`);
   }
   const horsCode = seul ? "" : texte.replace(/```[\s\S]*?```/g, "");

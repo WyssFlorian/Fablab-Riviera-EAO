@@ -114,6 +114,7 @@ function thermostat(): Projet {
       ],
       contraintes: { alimentation: "Bloc secteur 5 V 2 A, fiche coaxiale 5,5 × 2,1 mm (centre +)", tension_v: 5, largeur_max_mm: 100, hauteur_max_mm: 80, faces: 1 },
       questions_reponses: [
+        { question: "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?", reponse: "Non, tout est en basse tension" },
         { question: "Quelle plage de température veux-tu afficher ?", reponse: "De 0 à environ 55 °C, c'est pour un petit boîtier (à confirmer à l'essai)." },
         { question: "Le ventilateur doit-il varier en vitesse ?", reponse: "Non, tout ou rien suffit." },
         { question: "Où se trouve le ventilateur ?", reponse: "Hors du boîtier : il aère la pièce ou l'appareil où la carte est placée. Son câble sort du boîtier." },
@@ -209,6 +210,7 @@ function reveil(): Projet {
       ],
       contraintes: { alimentation: "Bloc secteur 5 V 2 A, fiche coaxiale 5,5 × 2,1 mm (centre +)", tension_v: 5, largeur_max_mm: 80, hauteur_max_mm: 60, faces: 1 },
       questions_reponses: [
+        { question: "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?", reponse: "Non, tout est en basse tension" },
         { question: "Combien de LED sur le ruban ?", reponse: "30 LED (environ 50 cm à 60 LED/m), luminosité limitée dans le programme pour rester sous 2 A (à confirmer)." },
         { question: "Durée du lever de soleil ?", reponse: "30 minutes avant l'heure du réveil, réglable dans le programme." },
         { question: "Où vont l'afficheur et les boutons ?", reponse: "Sur la face avant du boîtier, reliés à la carte par des fils." },

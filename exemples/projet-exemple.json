@@ -15,6 +15,7 @@
     "fonctions": ["Allumer une LED rouge en continu"],
     "contraintes": { "alimentation": "Pile 9 V", "tension_v": 9, "largeur_max_mm": 30, "hauteur_max_mm": 20, "faces": 1 },
     "questions_reponses": [
+      { "question": "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?", "reponse": "Non, tout est en basse tension" },
       { "question": "Faut-il un interrupteur ?", "reponse": "Non, la pile se débranche." }
     ]
   },

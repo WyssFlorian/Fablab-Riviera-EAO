@@ -5,7 +5,7 @@ import { listeAVerifier } from "./a-verifier-ui.ts";
 import { empreintesAVerifier } from "./lib/a-verifier.ts";
 import { composantsCarte } from "./lib/carte.ts";
 import { controlerDRC } from "./lib/drc.ts";
-import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, libelleFichierCnc, fichiersCNC, REGLAGES_CNC, reglagesCNC, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
+import { CONTROLES_CNC, AVANCE_MAX, dureeMinutes, libelleFichierCnc, fichiersCNC, defautsIsolation, LIMITES_CNC, REGLAGES_CNC, reglagesCNC, reglagesEcartes, reperes, verifierWegstr, type FichierCNC, type ReglagesCNC } from "./lib/gcode.ts";
 import { cocher, estCoche } from "./lib/schema.ts";
 import { enregistrerFichier } from "./lib/telechargement.ts";
 import { echapper } from "./dialogue-ia.ts";
@@ -16,13 +16,13 @@ export interface LienCNC {
   modifie(): void;
 }
 
-const CHAMPS: { cle: keyof ReglagesCNC; libelle: string; pas: number; min: number; max: number }[] = [
-  { cle: "v_largeur", libelle: "Largeur de la fraise V au fond (mm)", pas: 0.01, min: 0.05, max: 1 },
-  { cle: "iso_z", libelle: "Profondeur d'isolation (mm)", pas: 0.01, min: -0.5, max: -0.02 },
-  { cle: "iso_passes", libelle: "Passes d'isolation", pas: 1, min: 1, max: 6 },
-  { cle: "avance_xy", libelle: "Avance (mm/min, 170 au plus)", pas: 5, min: 20, max: AVANCE_MAX },
-  { cle: "percage_z", libelle: "Profondeur de perçage (mm)", pas: 0.1, min: -3, max: -1 },
-  { cle: "detourage_z", libelle: "Profondeur de détourage (mm)", pas: 0.1, min: -3, max: -1 },
+const CHAMPS: { cle: keyof ReglagesCNC; libelle: string; pas: number }[] = [
+  { cle: "v_largeur", libelle: "Largeur de la fraise V au fond (mm)", pas: 0.01 },
+  { cle: "iso_z", libelle: "Profondeur d'isolation (mm)", pas: 0.01 },
+  { cle: "iso_passes", libelle: "Passes d'isolation", pas: 1 },
+  { cle: "avance_xy", libelle: "Avance (mm/min, 170 au plus)", pas: 5 },
+  { cle: "percage_z", libelle: "Profondeur de perçage (mm)", pas: 0.1 },
+  { cle: "detourage_z", libelle: "Profondeur de détourage (mm)", pas: 0.1 },
 ];
 
 export { CONTROLES_CNC };
@@ -127,17 +127,21 @@ export class CNC {
     const double = p.carte.faces === 2 && p.carte.pistes.some((t) => t.face === "dessus");
     const total = fichiers.reduce((s, f) => s + dureeMinutes(f.contenu), 0);
     const problemes = fichiers.flatMap((f) => verifierWegstr(f.contenu, r).map((x) => `${f.nom} : ${x}`));
+    const colles = defautsIsolation(p, r);
+    const ecartes = reglagesEcartes(p);
     const controles = [CONTROLES_CNC.plaque, CONTROLES_CNC.air, CONTROLES_CNC.surface, ...(double ? [CONTROLES_CNC.goupilles] : []), CONTROLES_CNC.multimetre];
     const f = fichiers[this.choisi]!;
 
     this.racine.innerHTML = `
       ${erreurs.length ? `<div class="danger" role="alert"><b>${erreurs.length} erreur${erreurs.length > 1 ? "s" : ""} au contrôle DRC.</b> Corrige-les à l'étape 4 avant de graver : le G-code reproduirait l'erreur sur la carte.</div>` : ""}
-      ${problemes.length ? `<div class="message erreur">Le logiciel Wegstr refuserait : ${echapper(problemes.slice(0, 5).join(" ; "))}</div>` : ""}
+      ${colles.length ? `<div class="danger" role="alert" id="defauts-isolation"><b>Des pistes resteraient reliées entre elles.</b> La fraise V réglée à ${f1(r.v_largeur)} mm ne passe pas entre : ${echapper(colles.slice(0, 5).map((d) => `${d.a} et ${d.b} (${f1(d.ecart)} mm${double ? `, ${d.face}` : ""})`).join(" ; "))}${colles.length > 5 ? ` ; et ${colles.length - 5} autres` : ""}. Règle une fraise plus fine ou moins profonde, ou augmente l'écart à l'étape 4. Ne grave pas la carte ainsi.</div>` : ""}
+      ${ecartes.length ? `<div class="message avertissement" id="reglages-ecartes"><b>Réglages d'usinage hors limites, non utilisés :</b> ${echapper(ecartes.join(" ; "))}.</div>` : ""}
+      ${problemes.length ? `<div class="message erreur">Ne lance pas ces fichiers : ${echapper(problemes.slice(0, 5).join(" ; "))}</div>` : ""}
       <details class="panneau avance personnaliser" id="reglages-cnc"${ouvertEnConfirme(!!p.fabrication.reglages_cnc)}>
         <summary><h3>Réglages d'usinage</h3></summary>
         <p class="astuce"><b>Astuce :</b> ces valeurs sont celles qui ont déjà gravé une carte sur la Wegstr de l'atelier (fraise V pour l'isolation, fraise de 1 mm pour le détourage à 120 mm/min, passes de 0,35 mm). Ne les change qu'après un essai sur une chute.</p>
         <div class="ligne regles">
-          ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="${c.pas}" min="${c.min}" max="${c.max}" data-cnc="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
+          ${CHAMPS.map((c) => `<label class="champ court"><span>${c.libelle}</span><input type="number" inputmode="decimal" step="${c.pas}" min="${LIMITES_CNC[c.cle].min}" max="${LIMITES_CNC[c.cle].max}" data-cnc="${c.cle}" value="${r[c.cle]}" /></label>`).join("")}
         </div>
         <div class="ligne">
           <button class="btn discret" type="button" data-r="eprouvees" ${p.fabrication.reglages_cnc ? "" : "disabled"}>Revenir aux valeurs éprouvées</button>
@@ -204,8 +208,9 @@ export class CNC {
         const c = CHAMPS.find((x) => x.cle === i.dataset.cnc)!;
         const v = Number(i.value.replace(",", "."));
         const z = this.racine.querySelector('[data-r="msg-reglages"]')!;
-        if (!Number.isFinite(v) || v < c.min || v > c.max) {
-          z.innerHTML = `<div class="message erreur">${echapper(c.libelle)} : entre ${f1(c.min)} et ${f1(c.max)}.</div>`;
+        const { min, max } = LIMITES_CNC[c.cle];
+        if (!i.value.trim() || !Number.isFinite(v) || v < min || v > max) {
+          z.innerHTML = `<div class="message erreur">${echapper(c.libelle)} : entre ${f1(min)} et ${f1(max)}.</div>`;
           return;
         }
         const reglages = { ...(p.fabrication.reglages_cnc ?? {}) };

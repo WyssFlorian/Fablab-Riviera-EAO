@@ -23,6 +23,7 @@ const REPONSES = {
   entrees: "Un capteur de lumière",
   sorties: "Une LED blanche",
   alimentation: "usb",
+  secteur: "non",
   microcontroleur: "non",
   largeur: "50",
   hauteur: "30,5",
@@ -37,7 +38,7 @@ test("les réponses remplissent les besoins et le projet reste valide", () => {
   assert.equal(p.besoins.description, REPONSES.description);
   assert.deepEqual(p.besoins.fonctions, ["Mesurer la lumière", "Allumer la LED"]);
   assert.deepEqual(p.besoins.contraintes, { alimentation: "USB 5 V", tension_v: 5, largeur_max_mm: 50, hauteur_max_mm: 30.5, faces: 1, budget_chf: 10 });
-  assert.equal(p.besoins.questions_reponses.length, 3);
+  assert.equal(p.besoins.questions_reponses.length, 4);
   assert.equal(validerProjet(p).valide, true);
 });
 
@@ -58,7 +59,7 @@ test("effacer une réponse retire le champ correspondant", () => {
   assert.equal(p.besoins.contraintes.alimentation, undefined);
   assert.equal(p.besoins.contraintes.tension_v, undefined);
   assert.equal(p.besoins.contraintes.largeur_max_mm, undefined);
-  assert.equal(p.besoins.questions_reponses.length, 2);
+  assert.equal(p.besoins.questions_reponses.length, 3);
 });
 
 test("la check-list suit le remplissage", () => {

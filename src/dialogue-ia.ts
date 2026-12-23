@@ -6,6 +6,11 @@ export function echapper(texte: string): string {
   return texte.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }
 
+export interface ResultatDialogue {
+  message: string;
+  explication: string;
+}
+
 export interface ConfigDialogue {
   tache: Tache;
   titre: string;
@@ -17,7 +22,7 @@ export interface ConfigDialogue {
   /** Photos ou captures d'écran à joindre (voie artefact) ; vide = texte seul. */
   images?(): Blob[];
   /** Traite la réponse ; rend le message de succès ou lève une Error avec un message pour la personne. */
-  traiter(texte: string, voie: string): { message: string; explication: string };
+  traiter(texte: string, voie: string): ResultatDialogue | Promise<ResultatDialogue>;
   /** Libellé de la zone où coller la réponse (défaut : « Colle ici toute la réponse de Claude »). */
   libelleCollee?: string;
 }
@@ -59,7 +64,7 @@ export class DialogueIA {
       <div class="messages" data-r="messages" aria-live="polite"></div>`;
     this.majInvite();
     this.el("copier")?.addEventListener("click", () => void this.copier());
-    this.el("lire")?.addEventListener("click", () => this.traiter((this.el("collee") as HTMLTextAreaElement).value, "copier-coller"));
+    this.el("lire")?.addEventListener("click", () => void this.traiter((this.el("collee") as HTMLTextAreaElement).value, "copier-coller"));
     this.el("demander")?.addEventListener("click", () => void this.demanderDirect());
     this.el("arreter")?.addEventListener("click", () => this.enCours?.abort());
   }
@@ -128,7 +133,7 @@ export class DialogueIA {
         onTexte: (t) => (sortie.textContent = t),
         images: this.c.images?.(),
       });
-      this.traiter(texte, this.etat().voie);
+      await this.traiter(texte, this.etat().voie);
     } catch (e) {
       const err = e instanceof ErreurIA ? e : new ErreurIA("Claude n'a pas pu répondre.", false);
       sortie.textContent = err.partiel ?? "";
@@ -145,9 +150,9 @@ export class DialogueIA {
     }
   }
 
-  private traiter(texte: string, voie: string): void {
+  private async traiter(texte: string, voie: string): Promise<void> {
     try {
-      const r = this.c.traiter(texte, voie);
+      const r = await this.c.traiter(texte, voie);
       const sortie = this.el("sortie")!;
       sortie.hidden = !r.explication;
       sortie.textContent = r.explication;

@@ -86,3 +86,27 @@ test("étape repliée : court résumé de son travail (Florian, 20.12.2026)", as
   const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(debord).toBeLessThanOrEqual(0);
 });
+
+test("la barre suit la lecture, montre l'étape à faire et si le projet est enregistré", async ({ page }) => {
+  const barre = page.locator("#barre-etapes");
+  await expect(page.locator("#enregistrer-barre")).toBeHidden();
+  await page.getByRole("button", { name: "Exemple intermédiaire : thermostat" }).click();
+  await expect(barre).toContainText("Tu lis : ton projet");
+  await expect(barre).toContainText("À faire : 8 · Boîtier");
+  await page.locator('[data-pastille="schema"]').click();
+  await expect(barre).toContainText("Tu lis : 3 · Schéma");
+  await expect(page.locator('[data-pastille="schema"]')).toHaveClass(/lue/);
+  // enregistrer sans remonter en haut de la page
+  const bouton = page.locator("#enregistrer-barre");
+  await expect(bouton).toHaveText("Enregistré");
+  await page.locator('#controles-schema input[type="checkbox"]').first().click();
+  await expect(bouton).toHaveText("Enregistrer");
+  await expect(bouton).toBeInViewport();
+  const [fichier] = await Promise.all([page.waitForEvent("download"), bouton.click()]);
+  expect(fichier.suggestedFilename()).toMatch(/\.json$/);
+  await expect(bouton).toHaveText("Enregistré");
+  await barre.getByRole("link", { name: "À faire : 8 · Boîtier" }).click();
+  await expect(barre).toContainText("Tu lis : 8 · Boîtier");
+  const debord = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  expect(debord).toBeLessThanOrEqual(0);
+});

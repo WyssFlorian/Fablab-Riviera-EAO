@@ -29,6 +29,10 @@
     },
     "questions_reponses": [
       {
+        "question": "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?",
+        "reponse": "Non, tout est en basse tension"
+      },
+      {
         "question": "Combien de LED sur le ruban ?",
         "reponse": "30 LED (environ 50 cm à 60 LED/m), luminosité limitée dans le programme pour rester sous 2 A (à confirmer)."
       },

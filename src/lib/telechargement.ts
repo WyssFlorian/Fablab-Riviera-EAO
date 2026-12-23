@@ -2,7 +2,7 @@
 // Dans claude.ai, la page est un artefact : le téléchargement passe par sa capacité « downloads ».
 import { dansArtefact } from "./ia.ts";
 
-/** Rend null si tout s'est bien passé (ou si la personne a refusé), sinon un message d'erreur. */
+/** Rend null si le fichier est parti, une chaîne vide si la personne a refusé, sinon un message d'erreur. */
 export async function enregistrerFichier(nom: string, contenu: string | Uint8Array, type: string): Promise<string | null> {
   if (dansArtefact()) {
     const claude = (globalThis as { claude?: { use(n: string): Promise<unknown> } }).claude;
@@ -12,7 +12,7 @@ export async function enregistrerFichier(nom: string, contenu: string | Uint8Arr
         await dl.save({ filename: nom, data: contenu });
       } catch (e) {
         const code = (e as { code?: string })?.code;
-        if (code !== "declined") return `Enregistrement impossible (${code ?? "erreur"}).`;
+        return code === "declined" ? "" : `Enregistrement impossible (${code ?? "erreur"}).`;
       }
       return null;
     }

@@ -102,6 +102,7 @@ dl.resume dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .message.erreur { background: var(--bad-bg); color: var(--ink); border-left: 4px solid var(--bad); }
 .message.avertissement { background: var(--warn-bg); color: var(--ink); border-left: 4px solid var(--warn); }
 .message.succes { background: var(--ok-bg); color: var(--ink); border-left: 4px solid var(--ok); }
+.message > .ligne { margin-top: 10px; }
 
 .etapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
 .etape { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }
@@ -439,10 +440,20 @@ table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
 
 /* Barre d'étapes (version 2) */
 .barre-etapes { position: sticky; top: 0; z-index: 20; margin: 12px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 8px max(16px, env(safe-area-inset-left, 0px)); background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--line); }
-.barre-etapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
-.etape-actuelle { font: 600 .78rem/1.3 var(--f-mono); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+.barre-etapes ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(8, auto); gap: 6px; }
+.reperes { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 6px; min-height: 34px; }
+.etape-actuelle { font: 600 .85rem/1.3 var(--f-body); color: var(--muted); margin: 0; min-width: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.etape-actuelle a { color: var(--accent); }
+#etape-lue { color: var(--ink); }
+#etape-lue:empty { display: none; }
+.btn.enregistrer-barre { flex: none; min-height: 32px; padding: 4px 12px; font-size: .85rem; border-color: var(--line); color: var(--muted); }
+.btn.enregistrer-barre.a-enregistrer { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.enregistrer-barre[hidden] { display: none; }
+.pastille.lue { box-shadow: inset 0 -3px 0 var(--ink); }
+.lien-evitement { position: fixed; left: 8px; top: -60px; z-index: 40; padding: 10px 14px; background: var(--accent); color: var(--accent-ink); border-radius: 6px; }
+.lien-evitement:focus { top: 8px; }
 .pastille { display: flex; align-items: center; gap: 6px; min-height: 40px; padding: 4px 6px; border-radius: 6px; text-decoration: none; color: var(--ink); border: 1px solid transparent; min-width: 0; }
-.pastille .num { width: 28px; height: 28px; font-size: .9rem; border-width: 2px; border-color: var(--line); color: var(--muted); }
+.pastille .num { flex: none; width: 28px; height: 28px; font-size: .9rem; border-width: 2px; border-color: var(--line); color: var(--muted); }
 .pastille .court { font: 600 .9rem/1.1 var(--f-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pastille:hover { border-color: var(--line); background: var(--panel); }
 .pastille[data-statut="faite"] .num { background: var(--ok); border-color: var(--ok); color: var(--panel); }
@@ -457,10 +468,15 @@ table.ouvertures-boitier tr.choisie td { background: var(--info-bg); }
   .pastille { justify-content: center; padding: 2px; min-height: 44px; }
   .pastille .court { display: none; }
   .pastille .num { width: 32px; height: 32px; }
+  .barre-etapes ol { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .reperes { min-height: 40px; }
+  .etape-actuelle { display: block; }
+  .etape-actuelle > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btn.enregistrer-barre { min-height: 40px; }
 }
 
-section.bloc { scroll-margin-top: 110px; }
-section.bloc h2 { scroll-margin-top: 110px; }
+section.bloc { scroll-margin-top: 120px; }
+section.bloc h2 { scroll-margin-top: 120px; }
 .tete-etape { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; justify-content: space-between; }
 .tete-etape h2:focus { outline: none; }
 .corps-etape { display: grid; gap: 16px; min-width: 0; }
