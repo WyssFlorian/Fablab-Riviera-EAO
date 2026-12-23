@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { validerProjet, type Projet } from "../../src/lib/projet.ts";
 import { composantsPlaces } from "../../src/lib/carte.ts";
 import { changerFaces } from "../../src/lib/etape-carte.ts";
-import { contoursIsolation, dureeMinutes, fichiersCNC, REGLAGES_CNC, reglagesCNC, verifierWegstr } from "../../src/lib/gcode.ts";
+import { contoursIsolation, defautsIsolation, dureeMinutes, fichiersCNC, LIMITES_CNC, REGLAGES_CNC, reglagesCNC, reglagesEcartes, verifierWegstr } from "../../src/lib/gcode.ts";
 
 const lire = (f: string): Projet => JSON.parse(readFileSync(new URL(f, import.meta.url), "utf8"));
 const led = () => lire("../../exemples/exemple-1-temoin-led.json");
@@ -97,4 +97,48 @@ test("double face : trous de repère sur l'axe de retournement, isolation du des
   const dessus = contoursIsolation(p, "dessus", REGLAGES_CNC.v_largeur / 2)[0]![0]!;
   const m = /G0 X(-?[\d.]+) Y(-?[\d.]+)/.exec(f.find((x) => x.nom.endsWith("isolation-dessus.nc"))!.contenu)!;
   assert.ok(Math.abs(Number(m[1]) - dessus[0]) < 1e-3);
+});
+
+test("réglages d'usinage d'un fichier : hors limites, la valeur éprouvée est reprise et le membre le lit", () => {
+  const p = led();
+  p.fabrication.reglages_cnc = { z_securite: -3, iso_z: -5, percage_z: 5, avance_z: 0, detourage_passe: 0, v_largeur: 0.25 };
+  assert.deepEqual(reglagesCNC(p), { ...REGLAGES_CNC, v_largeur: 0.25 });
+  const m = reglagesEcartes(p);
+  assert.equal(m.length, 5);
+  assert.match(m.join("\n"), /Hauteur de sécurité : -3 \(admis de 1 à 20\), remplacé par 2/);
+  p.fabrication.reglages_cnc = { detourage_passe: -1 };
+  assert.ok(fichiersCNC(p, "t").length >= 3); // ne tourne plus sans fin
+  for (const [cle, l] of Object.entries(LIMITES_CNC)) assert.ok(REGLAGES_CNC[cle as keyof typeof REGLAGES_CNC] >= l.min && REGLAGES_CNC[cle as keyof typeof REGLAGES_CNC] <= l.max, cle);
+});
+
+test("vérification Wegstr : déplacement rapide dans la matière, avance nulle, plongée trop profonde", () => {
+  const fichier = (...l: string[]) => ["G0 Z2.00", "M3", ...l, "G0 Z2.00", "M5", "G0 X0 Y0", "M30", ""].join("\n");
+  assert.deepEqual(verifierWegstr(fichier("G0 X1 Y1", "G1 Z-0.08 F40", "G1 X2 Y1 F120")), []);
+  assert.match(verifierWegstr(fichier("G1 Z-0.08 F40", "G0 X5 Y5")).join("\n"), /déplacement rapide dans la matière/);
+  assert.match(verifierWegstr(fichier("G1 Z-0.08 F0")).join("\n"), /avance nulle/);
+  assert.match(verifierWegstr(fichier("G1 Z-9 F40")).join("\n"), /plongée à -9 mm/);
+  const r = { ...REGLAGES_CNC, z_securite: -3 };
+  assert.match(verifierWegstr(fichier().replaceAll("Z2.00", "Z-3.00"), r).join("\n"), /hauteur de sécurité -3 mm/);
+});
+
+test("isolation : une fraise trop large laisse des nets reliés, signalés un par un", () => {
+  const p = lire("../../exemples/exemple-2-thermostat-ventilateur.json");
+  assert.deepEqual(defautsIsolation(p), []);
+  const large = defautsIsolation(p, { ...REGLAGES_CNC, v_largeur: 0.6 });
+  assert.ok(large.some((d) => [d.a, d.b].includes("GND")));
+  assert.ok(large.every((d) => d.ecart < 0.65 && d.a !== d.b));
+  // contre-épreuve sur les contours gravés : quand un défaut est annoncé, deux nets partagent un même contour
+  const q = led();
+  assert.deepEqual(defautsIsolation(q), []);
+  const separes = contoursIsolation(q, "dessous", REGLAGES_CNC.v_largeur / 2).length;
+  const [pire] = defautsIsolation(q, { ...REGLAGES_CNC, v_largeur: 1 });
+  assert.ok(pire);
+  assert.ok(contoursIsolation(q, "dessous", 0.5).length < separes);
+});
+
+test("carte démesurée : message clair au lieu d'une erreur de mémoire", () => {
+  const p = led();
+  p.carte.largeur_mm = 5000;
+  p.carte.hauteur_mm = 5000;
+  assert.throws(() => fichiersCNC(p, "t"), /trop grande/);
 });

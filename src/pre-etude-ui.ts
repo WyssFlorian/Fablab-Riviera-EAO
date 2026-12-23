@@ -344,7 +344,7 @@ export class PreEtude {
     zone.innerHTML = `
       ${
         secteur
-          ? `<div class="danger" role="alert"><b>Attention : ce projet touche au secteur 230 V.</b> C'est autorisé, mais une erreur peut tuer ou provoquer un incendie. Ces règles sont obligatoires :<ul>${EXIGENCES_SECTEUR.map((m) => `<li>${echapper(m)}</li>`).join("")}</ul></div>`
+          ? `<div class="danger" role="alert"><b>Attention : ce projet touche au secteur 230 V.</b> C'est autorisé, mais une erreur peut tuer ou provoquer un incendie. Ces règles sont obligatoires :<ul>${EXIGENCES_SECTEUR.map((m) => `<li>${echapper(m)}</li>`).join("")}</ul><p class="note">Rien n'est branché sur le secteur ? Réponds « Non » à la question du secteur, et corrige ta description si elle en parle.</p></div>`
           : ""
       }
       <h3>Cahier des charges</h3>

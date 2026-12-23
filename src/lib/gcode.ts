@@ -13,6 +13,7 @@
 // et finit par « G0 Z2.00 » / « M5 » / « G0 X0 Y0 » / « M30 ». Avance jamais au-delà de 170 mm/min.
 import type { Projet } from "./projet.ts";
 import { composantsPlaces, toutesPastilles, netsSecteur, regles, trousFixation, type PastillePlacee } from "./carte.ts";
+import { distSegments } from "./drc.ts";
 
 export interface ReglagesCNC {
   /** Largeur de coupe de la fraise V à la profondeur choisie (mm). */
@@ -58,6 +59,25 @@ export const REGLAGES_CNC: ReglagesCNC = {
   repere_marge: 5,
   repere_diametre: 1,
   repere_z: -2.5,
+};
+
+/** Bornes de chaque réglage : au-delà, la fraise casse, la machine frotte la plaque ou le calcul ne finit pas. */
+export const LIMITES_CNC: Record<keyof ReglagesCNC, { min: number; max: number; libelle: string }> = {
+  v_largeur: { min: 0.05, max: 1, libelle: "Largeur de la fraise V au fond" },
+  iso_z: { min: -0.5, max: -0.02, libelle: "Profondeur d'isolation" },
+  iso_passes: { min: 1, max: 6, libelle: "Passes d'isolation" },
+  avance_xy: { min: 20, max: 170, libelle: "Avance" },
+  avance_z: { min: 5, max: 170, libelle: "Avance de plongée" },
+  z_securite: { min: 1, max: 20, libelle: "Hauteur de sécurité" },
+  percage_z: { min: -3, max: -1, libelle: "Profondeur de perçage" },
+  fraise_detourage: { min: 0.5, max: 3, libelle: "Diamètre de la fraise de détourage" },
+  detourage_z: { min: -3, max: -1, libelle: "Profondeur de détourage" },
+  detourage_passe: { min: 0.05, max: 1, libelle: "Profondeur par passe de détourage" },
+  attache_largeur: { min: 0, max: 10, libelle: "Largeur des attaches" },
+  attache_z: { min: -3, max: 0, libelle: "Profondeur aux attaches" },
+  repere_marge: { min: 1, max: 30, libelle: "Distance des trous de repère" },
+  repere_diametre: { min: 0.5, max: 4, libelle: "Diamètre des trous de repère" },
+  repere_z: { min: -5, max: -1, libelle: "Profondeur des trous de repère" },
 };
 
 /** Contrôles manuels de l'étape 5 (cases à cocher). */
@@ -149,6 +169,8 @@ export function contoursIsolation(p: Projet, face: FaceCuivre, decalage: number,
   const H = p.carte.hauteur_mm ?? 0;
   const nx = Math.ceil(W / pas) + 3;
   const ny = Math.ceil(H / pas) + 3;
+  // 40 × 40 cm au pas de 0,05 mm : bien au-delà de la Wegstr, et la mémoire du navigateur suit encore
+  if (!(nx * ny <= 64e6)) throw new Error(`Carte de ${W} × ${H} mm : trop grande pour calculer le G-code. Réduis-la à l'étape 4.`);
   const X = (i: number) => (i - 1) * pas;
   const Y = (j: number) => (j - 1) * pas;
   const f = champCuivre(cuivreFace(p, face, zone ? (n) => zone.nets.has(n ?? "") : undefined), decalage, pas, nx, ny, X, Y, 3 * pas);
@@ -317,6 +339,50 @@ function simplifierAnneau(pts: P[], tol: number): P[] {
     }
   }
   return pts.filter((_, i) => garde[i]);
+}
+
+export interface DefautIsolation {
+  face: FaceCuivre;
+  /** Les deux nets qui resteraient reliés par le cuivre. */
+  a: string;
+  b: string;
+  /** Place entre les deux cuivres (mm). */
+  ecart: number;
+  x: number;
+  y: number;
+}
+
+/**
+ * Nets que l'isolation ne séparerait pas : la fraise V (à la largeur réglée) ne passe pas entre leurs cuivres,
+ * leurs contours se confondent et aucun trajet ne les coupe. Le plus petit écart de chaque paire de nets, au pas
+ * de la grille près (0,05 mm). Une pastille sans net compte comme un net à part.
+ */
+export function defautsIsolation(p: Projet, r: ReglagesCNC = reglagesCNC(p)): DefautIsolation[] {
+  const pire = new Map<string, DefautIsolation>();
+  const besoin = r.v_largeur + 0.05 - 1e-6;
+  const faces: FaceCuivre[] = p.carte.faces === 2 && p.carte.pistes.some((t) => t.face === "dessus") ? ["dessous", "dessus"] : ["dessous"];
+  for (const face of faces) {
+    const formes: { net: string; a: P; b: P; r: number }[] = toutesPastilles(p).map((q) => ({ net: q.net ?? `pastille ${q.ref}.${q.broche ?? q.n}`, a: [q.x, q.y], b: [q.x, q.y], r: q.diametre / 2 }));
+    for (const t of p.carte.pistes) {
+      if ((t.face ?? "dessous") !== face) continue;
+      for (let i = 1; i < t.points.length; i++) formes.push({ net: t.net, a: t.points[i - 1] as P, b: t.points[i] as P, r: t.largeur_mm / 2 });
+    }
+    const boites = formes.map((f) => [Math.min(f.a[0], f.b[0]) - f.r, Math.min(f.a[1], f.b[1]) - f.r, Math.max(f.a[0], f.b[0]) + f.r, Math.max(f.a[1], f.b[1]) + f.r] as const);
+    for (let i = 0; i < formes.length; i++)
+      for (let j = i + 1; j < formes.length; j++) {
+        const f = formes[i]!;
+        const g = formes[j]!;
+        const u = boites[i]!;
+        const v = boites[j]!;
+        if (f.net === g.net || u[0] - v[2] >= besoin || v[0] - u[2] >= besoin || u[1] - v[3] >= besoin || v[1] - u[3] >= besoin) continue;
+        const ecart = Math.max(0, distSegments(f.a, f.b, g.a, g.b) - f.r - g.r);
+        if (ecart >= besoin) continue;
+        const [a, b] = [f.net, g.net].sort() as [string, string];
+        const cle = `${face}|${a}|${b}`;
+        if (ecart < (pire.get(cle)?.ecart ?? Infinity)) pire.set(cle, { face, a, b, ecart, x: Math.min(u[2], v[2]), y: Math.min(u[3], v[3]) });
+      }
+  }
+  return [...pire.values()].sort((x, y) => x.ecart - y.ecart);
 }
 
 // ------------------------------------------------------------------ fichiers G-code
@@ -497,10 +563,15 @@ export function detourage(p: Projet, r: ReglagesCNC, miroir = true): string {
   return g.fin();
 }
 
+/** Plus basse descente admise (trou de repère le plus profond) : au-delà, la fraise attaque la table. */
+const Z_MIN = LIMITES_CNC.repere_z.min;
+
 /** Problèmes qui feraient échouer le chargement dans le logiciel Wegstr (ou dépasseraient la machine). */
 export function verifierWegstr(gcode: string, r: ReglagesCNC = REGLAGES_CNC): string[] {
   const pb: string[] = [];
   const lignes = gcode.split("\n");
+  let z = Infinity;
+  if (!(r.z_securite >= LIMITES_CNC.z_securite.min)) pb.push(`hauteur de sécurité ${n3(r.z_securite)} mm : la fraise toucherait la plaque pendant les déplacements`);
   lignes.forEach((ligne, k) => {
     if (!ligne.trim()) return;
     const i = k + 1;
@@ -512,6 +583,12 @@ export function verifierWegstr(gcode: string, r: ReglagesCNC = REGLAGES_CNC): st
     if (/\b[ST]\d/.test(ligne)) pb.push(`ligne ${i} : S ou T non accepté (broche fixe)`);
     const f = /F([\d.]+)/.exec(ligne);
     if (f && Number(f[1]) > AVANCE_MAX) pb.push(`ligne ${i} : avance ${f[1]} au-delà de ${AVANCE_MAX} mm/min`);
+    if (f && !(Number(f[1]) > 0)) pb.push(`ligne ${i} : avance nulle, la machine s'arrêterait dans la matière`);
+    if (/NaN|Infinity|undefined/.test(ligne)) pb.push(`ligne ${i} : valeur illisible`);
+    const hauteur = /Z(-?[\d.]+)/.exec(ligne);
+    if (hauteur) z = Number(hauteur[1]);
+    if (z < Z_MIN) pb.push(`ligne ${i} : plongée à ${n3(z)} mm, plus bas que ${n3(Z_MIN)} mm`);
+    if (/^G0\b/.test(ligne) && z <= 0) pb.push(`ligne ${i} : déplacement rapide dans la matière`);
   });
   const l = lignes.filter((x) => x.trim());
   const zs = `G0 Z${r.z_securite.toFixed(2)}`;
@@ -529,13 +606,28 @@ export interface FichierCNC {
 
 const mm = (v: number) => `${v.toLocaleString("fr-CH", { maximumFractionDigits: 2 })} mm`;
 
-/** Lit les réglages enregistrés dans le projet (les valeurs absentes ou hors limites reprennent les valeurs éprouvées). */
+const permis = (cle: keyof ReglagesCNC, v: unknown): v is number => typeof v === "number" && v >= LIMITES_CNC[cle].min && v <= LIMITES_CNC[cle].max;
+
+/** Lit les réglages enregistrés dans le projet : une valeur absente ou hors limites reprend la valeur éprouvée, une avance est plafonnée. */
 export function reglagesCNC(p: Projet): ReglagesCNC {
-  const r = { ...REGLAGES_CNC, ...(p.fabrication.reglages_cnc ?? {}) };
-  r.avance_xy = Math.min(r.avance_xy, AVANCE_MAX);
-  r.avance_z = Math.min(r.avance_z, AVANCE_MAX);
-  r.iso_passes = Math.max(1, Math.min(6, Math.round(r.iso_passes)));
+  const r = { ...REGLAGES_CNC };
+  for (const cle of Object.keys(LIMITES_CNC) as (keyof ReglagesCNC)[]) {
+    const v = p.fabrication.reglages_cnc?.[cle];
+    if (permis(cle, v)) r[cle] = v;
+    else if (/^avance_/.test(cle) && Number(v) > AVANCE_MAX) r[cle] = AVANCE_MAX; // plafonnée, pas écartée
+  }
+  r.iso_passes = Math.round(r.iso_passes);
   return r;
+}
+
+/** Réglages du fichier écartés parce qu'ils sortent des limites, en clair. */
+export function reglagesEcartes(p: Projet): string[] {
+  const utilises = reglagesCNC(p);
+  return (Object.keys(LIMITES_CNC) as (keyof ReglagesCNC)[]).flatMap((cle) => {
+    const v = p.fabrication.reglages_cnc?.[cle];
+    const l = LIMITES_CNC[cle];
+    return v === undefined || permis(cle, v) ? [] : [`${l.libelle} : ${v} (admis de ${l.min} à ${l.max}), remplacé par ${utilises[cle]}`];
+  });
 }
 
 /** Tous les fichiers, dans l'ordre où on les lance. */

@@ -433,15 +433,81 @@ export function controlerERC(p: Projet): PointERC[] {
   return res;
 }
 
-function controlerSecteur(p: Projet, netDe: Map<string, Net>): PointERC[] {
+const NET_PHASE = /^(L1?|PHASE|LIVE|AC_?L|L_?(IN|AC|230V?|SECTEUR|ENTREE|RESEAU)|PHASE_?(IN|230V?|SECTEUR|ENTREE)|(230V?|230VAC|SECTEUR|MAINS|AC)_(L|PHASE))$/i;
+const NET_NEUTRE = /^(N|NEUTRE|NEUTRAL|AC_?N|N_?(IN|AC|230V?|SECTEUR|ENTREE|RESEAU)|(230V?|230VAC|SECTEUR|MAINS|AC)_(N|NEUTRE))$/i;
+const BROCHE_PHASE = /^(L|PHASE|LIVE|AC_?L)$/i;
+const BROCHE_NEUTRE = /^(N|NEUTRE|NEUTRAL|AC_?N)$/i;
+const sansAccent = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+const estRaccord = (c: Composant) => /^(J|X|P|CN)\d/.test(c.ref) || /\b(bornier|embase|connecteur|cordon|fiche|prise)\b/i.test(c.designation);
+/** Coupe la phase sans la consommer : la phase continue de l'autre côté. */
+const estCoupure = (c: Composant) => /^(S|SW)\d/.test(c.ref) || /interrupteur|commutateur|sectionneur|disjoncteur|arr[êe]t d'urgence/i.test(c.designation);
+
+/**
+ * Fusible du secteur : suivi depuis l'entrée de la phase. Il doit être en série, sur la phase (jamais sur le neutre),
+ * et rien ne doit être alimenté avant lui. Un interrupteur entre l'entrée et le fusible est admis.
+ */
+function controlerFusible(p: Projet, netDe: Map<string, Net>): PointERC[] {
   const res: PointERC[] = [];
-  // un porte-fusible n'est pas un fusible : il est dessiné en cadre autour du fusible qu'il tient
-  const fusibles = p.composants.filter((c) => !estSupport(c) && !estMecanique(c) && (/^F\d/.test(c.ref) || /fusible/i.test(c.designation)));
-  if (!fusibles.length) res.push({ niveau: "erreur", message: "Secteur 230 V : aucun fusible dans le schéma. Il faut un fusible en série sur la phase, juste après l'entrée.", refs: [] });
-  for (const f of fusibles) {
-    const relies = (f.broches ?? []).filter((b) => netDe.has(`${f.ref}:${b.numero}`)).length;
-    if (relies < 2) res.push({ niveau: "erreur", message: `Secteur 230 V : le fusible ${f.ref} n'est pas branché en série (ses deux broches doivent être reliées).`, refs: [f.ref] });
+  const erreur = (message: string, ...refs: string[]) => res.push({ niveau: "erreur", message: `Secteur 230 V : ${message}`, refs });
+  const avert = (message: string, ...refs: string[]) => res.push({ niveau: "avertissement", message: `Secteur 230 V : ${message}`, refs });
+  const parRef = new Map(p.composants.map((c) => [c.ref, c]));
+  const nomBroche = (ref: string, numero: string) => parRef.get(ref)?.broches?.find((b) => b.numero === numero)?.nom ?? numero;
+  const cotes = (ref: string) => p.netlist.nets.flatMap((n) => n.connexions.filter((x) => x.ref === ref).map(() => n));
+  const parleFusible = (c: Composant) => /^F\d/.test(c.ref) || /fusible/i.test(c.designation);
+  // embase avec porte-fusible intégré : le fusible est dans la pièce, avant les bornes que l'on câble
+  const integres = p.composants.filter((c) => !/^F\d/.test(c.ref) && !estSupport(c) && estRaccord(c) && /fusible/i.test(c.designation) && cotes(c.ref).length);
+  // un porte-fusible n'est pas un fusible (dessiné en cadre autour de lui), sauf s'il est câblé à sa place
+  const fusibles = p.composants.filter((c) => !estMecanique(c) && parleFusible(c) && !integres.includes(c) && (!estSupport(c) || cotes(c.ref).length >= 2));
+  if (!fusibles.length && !integres.length) {
+    erreur("aucun fusible dans le schéma. Il faut un fusible en série sur la phase, juste après l'entrée.");
+    return res;
   }
+  for (const c of integres) avert(`${c.ref} contient le fusible (${c.designation}). Vérifie sur la pièce qu'il coupe bien la phase (L) et qu'il est en place.`, c.ref);
+
+  const brocheDe = (n: Net, motif: RegExp) => n.connexions.some((x) => estRaccord(parRef.get(x.ref) ?? ({ ref: x.ref, designation: "" } as Composant)) && motif.test(sansAccent(nomBroche(x.ref, x.broche))));
+  const estNeutre = (n: Net) => NET_NEUTRE.test(sansAccent(n.nom)) || brocheDe(n, BROCHE_NEUTRE);
+  const parNom = p.netlist.nets.filter((n) => NET_PHASE.test(sansAccent(n.nom)));
+  const relieFusible = (n: Net) => n.connexions.some((x) => fusibles.some((f) => f.ref === x.ref));
+  const parBroche = p.netlist.nets.filter((n) => brocheDe(n, BROCHE_PHASE));
+  // sans net nommé L ou PHASE : la borne L d'un connecteur, de préférence celle qui touche le fusible (une prise de sortie a aussi une borne L)
+  const entrees = parNom.length ? parNom : parBroche.some(relieFusible) ? parBroche.filter(relieFusible) : parBroche;
+
+  for (const f of fusibles) {
+    const nets = cotes(f.ref);
+    if (nets.length < 2) erreur(`le fusible ${f.ref} n'est pas branché en série (ses deux broches doivent être reliées).`, f.ref);
+    else if (new Set(nets).size < 2) erreur(`le fusible ${f.ref} est court-circuité : ses deux broches sont sur le même net ${nets[0]!.nom}. Il ne protège rien.`, f.ref);
+    else if (nets.some(estNeutre)) erreur(`le fusible ${f.ref} est sur le neutre (${nets.find(estNeutre)!.nom}). S'il fond, l'appareil s'arrête mais reste sous tension : mets-le sur la phase (L).`, f.ref);
+  }
+
+  // la phase avant le fusible, à travers les interrupteurs
+  const avant = new Set<Net>(entrees.filter((n) => !n.connexions.some((x) => integres.some((c) => c.ref === x.ref))));
+  if (!entrees.length) {
+    if (fusibles.length) avert("la phase d'entrée n'est pas reconnue (net « L » ou « PHASE »). Vérifie toi-même que le fusible est sur la phase, juste après l'entrée.");
+    return res;
+  }
+  if (!avant.size) return res;
+  for (const n of avant)
+    for (const x of n.connexions) {
+      const c = parRef.get(x.ref);
+      if (c && estCoupure(c) && !fusibles.includes(c)) for (const b of c.broches ?? []) {
+        const suite = netDe.get(`${c.ref}:${b.numero}`);
+        if (suite && !estNeutre(suite) && !/^(PE|TERRE|EARTH)/i.test(suite.nom)) avant.add(suite);
+      }
+    }
+  const surPhase = fusibles.filter((f) => new Set(cotes(f.ref)).size > 1 && !cotes(f.ref).some(estNeutre) && cotes(f.ref).some((n) => avant.has(n)));
+  if (fusibles.length && !surPhase.length && !res.some((x) => x.niveau === "erreur")) erreur(`aucun fusible n'est relié à la phase d'entrée (${[...avant].map((n) => n.nom).join(", ")}).`, ...fusibles.map((f) => f.ref));
+  for (const f of surPhase) if (cotes(f.ref).every((n) => avant.has(n))) erreur(`le fusible ${f.ref} est contourné : la phase passe à côté de lui par un interrupteur.`, f.ref);
+  // la même pièce peut toucher la phase par plusieurs broches : on la cite une fois
+  const exposes = [...new Set([...avant].flatMap((n) => n.connexions.map((x) => x.ref)))].map((ref) => parRef.get(ref)).filter((c): c is Composant => !!c && !fusibles.includes(c) && !estSupport(c) && !estCoupure(c));
+  const charges = exposes.filter((c) => !estRaccord(c));
+  if (charges.length) erreur(`${charges.map((c) => `${c.ref} (${c.designation})`).join(", ")} ${charges.length > 1 ? "sont branchés" : "est branché"} sur la phase avant le fusible, donc sans protection. Branche après le fusible.`, ...charges.map((c) => c.ref));
+  const raccords = exposes.filter(estRaccord);
+  if (raccords.length > 1) avert(`${raccords.map((c) => c.ref).join(" et ")} sont reliés à la phase avant le fusible. Seule l'entrée doit l'être : une sortie se branche après le fusible.`, ...raccords.map((c) => c.ref));
+  return res;
+}
+
+function controlerSecteur(p: Projet, netDe: Map<string, Net>): PointERC[] {
+  const res = controlerFusible(p, netDe);
   const terre = p.netlist.nets.find((n) => /^(PE|TERRE|EARTH)(_\d+)?$/i.test(n.nom));
   if (!terre) res.push({ niveau: "erreur", message: "Secteur 230 V : pas de net de terre (PE). Relie la terre du bornier d'entrée aux parties métalliques et au boîtier s'il est conducteur.", refs: [] });
   else if (terre.connexions.length < 2) res.push({ niveau: "avertissement", message: "Secteur 230 V : le net de terre PE ne relie qu'une broche. Vérifie qu'il atteint les parties métalliques.", refs: terre.connexions.map((x) => x.ref) });

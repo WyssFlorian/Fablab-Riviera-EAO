@@ -77,6 +77,18 @@ export const QUESTIONS: QuestionPreEtude[] = [
     ],
   },
   {
+    id: "secteur",
+    titre: "Le secteur 230 V",
+    question: "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?",
+    aide: "Réponds oui si la carte est alimentée par le 230 V, ou si elle allume un appareil branché à une prise (lampe, chauffage, pompe…), même à travers un relais. Un chargeur USB ou un bloc 12 V qui reste dans la prise ne compte pas. Le 230 V est permis, avec des règles de sécurité en plus.",
+    type: "choix",
+    options: [
+      { valeur: "non", libelle: "Non, tout est en basse tension" },
+      { valeur: "oui", libelle: "Oui, une partie est sur le secteur 230 V" },
+      { valeur: "inconnu", libelle: "Je ne sais pas" },
+    ],
+  },
+  {
     id: "microcontroleur",
     titre: "Le programme",
     question: "La carte a-t-elle besoin d'un microcontrôleur (Arduino, ESP32…) ?",
@@ -123,7 +135,7 @@ export const QUESTIONS: QuestionPreEtude[] = [
 ];
 
 /** Questions dont la réponse est rangée dans `questions_reponses` (et pas dans un champ dédié). */
-const QUESTIONS_LIBRES = ["entrees", "sorties", "microcontroleur"] as const;
+const QUESTIONS_LIBRES = ["entrees", "sorties", "secteur", "microcontroleur"] as const;
 
 export type ReponsesPreEtude = Record<string, string>;
 
@@ -230,6 +242,7 @@ export function controlerPreEtude(p: Projet): ControlePreEtude[] {
     { libelle: "Besoin décrit", ok: b.description.trim().length >= 10 },
     { libelle: "Fonctions listées", ok: b.fonctions.length > 0 },
     { libelle: "Alimentation et tension connues", ok: Boolean(c.alimentation) && c.tension_v !== undefined },
+    { libelle: "Question du secteur 230 V répondue (oui ou non)", ok: ["oui", "non"].includes(reponseSecteur(p) ?? "") || (c.tension_v ?? 0) > 50 },
     { libelle: "Dimensions maximales fixées", ok: c.largeur_max_mm !== undefined && c.hauteur_max_mm !== undefined },
     { libelle: "Simple ou double face choisi", ok: c.faces !== undefined },
     ...(concerneSecteur(p)
@@ -411,29 +424,83 @@ export const EXIGENCES_SECTEUR = [
   "Contrôle obligatoire du circuit par un·e membre expérimenté·e avant la première mise sous tension.",
 ];
 
-const MOTS_SECTEUR = /\b(2[23]0\s?v(ac|olts?)?|secteur|prise (électrique|murale|de courant)|ampoule 230|phase et neutre)\b/gi;
-// Une mention niée (« pas de secteur », « sans 230 V », « aucune partie sur le secteur ») ne compte pas.
-const NEGATION = /\b(pas|sans|aucun|aucune|ni|jamais|non|nul|nulle|exclu|exclue|hors|évite[rz]?|plutôt que)\b[^.;:!?\n]*$/i;
-// Un adaptateur qui sort une basse tension (bloc secteur 12 V, chargeur USB) ne met pas le 230 V sur la carte.
-const ADAPTATEUR = /\b(bloc|adaptateur|chargeur|transformateur|alimentation)( externe)? (secteur|230\s?v)\b[^.;:!?\n]{0,40}?\b\d+([.,]\d+)?\s?v\b|\b(bloc|adaptateur|chargeur) (secteur|usb)\b/gi;
+const FIN = "(?![\\p{L}\\p{N}])";
+const DEBUT = "(?<![\\p{L}\\p{N}])";
+const mots = (...m: string[]) => new RegExp(`${DEBUT}(?:${m.join("|")})${FIN}`, "giu");
 
-/** Vrai si le texte parle du secteur (hors mentions niées et adaptateurs basse tension). */
-export function texteSecteur(texte: string): boolean {
-  const t = texte.replace(ADAPTATEUR, (m) => " ".repeat(m.length));
-  for (const m of t.matchAll(MOTS_SECTEUR)) {
+/** Le texte parle sans ambiguïté du secteur. */
+const MOTS_SECTEUR = mots(
+  "(?:110|115|120|127|220|230|240|380|400|415)\\s?v(?:ac|ca|olts?)?",
+  "secteur",
+  "(?:tri|mono)phasée?s?",
+  "prises? (?:électriques?|murales?|de courant|du mur)",
+  "branch\\p{L}*[^.;:!?\\n]{0,30} (?:au|dans le|sur le) mur",
+  "(?:réseau|courant) électrique (?:de la maison|domestique|public)",
+  "phase et (?:le )?neutre",
+);
+/**
+ * Appareils presque toujours branchés sur le secteur, ou charge commandée par un relais ou un triac.
+ * Ce n'est qu'un indice : la réponse « Non » à la question du secteur l'écarte.
+ */
+const INDICES_SECTEUR = mots(
+  "chauffages?(?: d'appoint)?",
+  "radiateurs? électriques?",
+  "convecteurs?",
+  "chauffe-eau",
+  "bouilloires?",
+  "cafetières?",
+  "congélateurs?",
+  "réfrigérateurs?",
+  "frigos?",
+  "lave-linge",
+  "plafonniers?",
+  "(?:ampoules?|lampes?|douilles?) (?:e14|e27|b22|gu10)",
+  "(?:relais|triacs?|optotriacs?|variateurs?)[^.;:!?\\n]{0,60}(?:lampes?|ampoules?|luminaires?|lustres?|multiprises?|prises?)",
+  "(?:lampes?|ampoules?|luminaires?|lustres?|multiprises?|prises?)[^.;:!?\\n]{0,60}(?:relais|triacs?|optotriacs?)",
+);
+// Une mention niée (« pas de secteur », « sans 230 V », « aucune partie sur le secteur ») ne compte pas.
+const NEGATION = /(?<![\p{L}\p{N}])(pas|sans|aucun|aucune|ni|jamais|non|nul|nulle|exclu|exclue|hors|évite[rz]?|plutôt que)(?![\p{L}\p{N}])[^.;:!?\n]*$/iu;
+// Un adaptateur qui sort une basse tension (bloc secteur 12 V, chargeur USB) ne met pas le 230 V sur la carte.
+const ADAPTATEUR = /\b(bloc|adaptateur|chargeur|transformateur|alimentation)( externe)? (secteur|2[23]0\s?v)\b[^.;:!?\n]{0,40}?\b\d{1,2}([.,]\d+)?\s?v\b|\b(bloc|adaptateur|chargeur) (secteur|usb)\b/gi;
+// Tenue en tension d'une pièce (« condensateur 400 V », « diode 1000 V ») : une valeur, pas un branchement.
+const TENUE = /\b(condensateurs?|diodes?|transistors?|mosfets?|varistances?|fils?|isol\w*|1n400\d)\b[^.;:!?\n]{0,30}?\b\d{3,4}\s?v\b/gi;
+
+function mentionne(texte: string, motif: RegExp): boolean {
+  const effacer = (m: string) => " ".repeat(m.length);
+  const t = texte.normalize("NFC").replace(/’/g, "'").replace(ADAPTATEUR, effacer).replace(TENUE, effacer);
+  for (const m of t.matchAll(motif)) {
     const avant = t.slice(Math.max(0, m.index! - 60), m.index);
     if (!NEGATION.test(avant)) return true;
   }
   return false;
 }
 
-/** Vrai si le projet touche au secteur 230 V (ou à plus de 50 V). Détection large, mais une mention niée ne compte pas. */
+/** Vrai si le texte parle du secteur (hors mentions niées et adaptateurs basse tension). */
+export const texteSecteur = (texte: string): boolean => mentionne(texte, MOTS_SECTEUR);
+
+/** Vrai si le texte laisse penser au secteur, sans le dire (« un relais qui allume une lampe »). */
+export const indiceSecteur = (texte: string): boolean => mentionne(texte, INDICES_SECTEUR);
+
+/** Réponse à la question « branché sur le secteur ? » : « oui », « non », « inconnu », ou rien. */
+export function reponseSecteur(p: Projet): string | undefined {
+  const q = question("secteur");
+  const r = p.besoins.questions_reponses.find((x) => x.question === q.question)?.reponse;
+  return q.options!.find((o) => o.libelle === r)?.valeur;
+}
+
+/**
+ * Vrai si le projet touche au secteur 230 V (ou à plus de 50 V). Détection large, mais une mention niée ne compte pas.
+ * La réponse « Non » écarte les simples indices, jamais un texte qui parle clairement du secteur.
+ */
 export function concerneSecteur(p: Projet): boolean {
   const b = p.besoins;
   const c = b.contraintes;
   if ((c.tension_v ?? 0) > 50) return true;
-  const textes = [c.alimentation ?? "", b.description, c.remarques ?? "", ...b.fonctions, ...b.questions_reponses.map((q) => q.reponse)];
-  return textes.some(texteSecteur);
+  const reponse = reponseSecteur(p);
+  if (reponse === "oui") return true;
+  const sauf = question("secteur").question;
+  const textes = [c.alimentation ?? "", b.description, c.remarques ?? "", ...b.fonctions, ...b.questions_reponses.filter((q) => q.question !== sauf).map((q) => q.reponse)];
+  return textes.some(texteSecteur) || (reponse !== "non" && textes.some(indiceSecteur));
 }
 
 /** Ajoute ou retire les exigences de sécurité secteur dans les vérifications du projet. */

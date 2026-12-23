@@ -28,6 +28,10 @@
     },
     "questions_reponses": [
       {
+        "question": "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?",
+        "reponse": "Non, tout est en basse tension"
+      },
+      {
         "question": "Quelle plage de température veux-tu afficher ?",
         "reponse": "De 0 à environ 55 °C, c'est pour un petit boîtier (à confirmer à l'essai)."
       },

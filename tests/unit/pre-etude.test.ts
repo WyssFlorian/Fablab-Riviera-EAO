@@ -23,6 +23,7 @@ const REPONSES = {
   entrees: "Un capteur de lumière",
   sorties: "Une LED blanche",
   alimentation: "usb",
+  secteur: "non",
   microcontroleur: "non",
   largeur: "50",
   hauteur: "30,5",

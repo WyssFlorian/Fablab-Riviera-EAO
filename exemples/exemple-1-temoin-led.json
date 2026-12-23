@@ -24,6 +24,10 @@
     },
     "questions_reponses": [
       {
+        "question": "Une partie de l'appareil est-elle branchée directement sur le secteur 230 V ?",
+        "reponse": "Non, tout est en basse tension"
+      },
+      {
         "question": "Faut-il un interrupteur ?",
         "reponse": "Non, la pile se débranche."
       }
