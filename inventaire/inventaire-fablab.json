@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22",
+ "date": "2026-12-23",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -33,8 +33,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 37.7,
-    "y": 25.1,
+    "x": 30.6,
+    "y": 31.3,
     "precision": "manuel"
    }
   },
@@ -55,8 +55,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 73,
-    "y": 16,
+    "x": 84.3,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -76,8 +76,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 16.8,
-    "y": 84.4,
+    "x": 10.6,
+    "y": 89.6,
     "precision": "manuel"
    }
   },
@@ -191,8 +191,8 @@
     }
    },
    "repere": {
-    "x": 55,
-    "y": 43.7,
+    "x": 54.7,
+    "y": 55.7,
     "precision": "manuel"
    }
   },
@@ -211,8 +211,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 25.4,
-    "y": 57.4,
+    "x": 40.3,
+    "y": 27,
     "precision": "manuel"
    }
   },
@@ -230,8 +230,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 57.8,
-    "y": 23.6,
+    "x": 58.2,
+    "y": 31.3,
     "precision": "manuel"
    }
   },
@@ -250,8 +250,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 60.6,
-    "y": 19.5,
+    "x": 61.9,
+    "y": 26.9,
     "precision": "manuel"
    }
   },
@@ -269,8 +269,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 47.8,
-    "y": 26.8,
+    "x": 43.8,
+    "y": 35.3,
     "precision": "manuel"
    }
   },
@@ -289,8 +289,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 36,
-    "y": 47.4,
+    "x": 53.9,
+    "y": 38.5,
     "precision": "manuel"
    }
   },
@@ -308,8 +308,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 21.5,
-    "y": 51.5,
+    "x": 48.6,
+    "y": 22.5,
     "precision": "manuel"
    }
   },
@@ -329,8 +329,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41.6,
-    "y": 54.5,
+    "x": 44,
+    "y": 44.6,
     "precision": "manuel"
    }
   },
@@ -362,8 +362,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 45.8,
-    "y": 30.4,
+    "x": 42.4,
+    "y": 38.9,
     "precision": "manuel"
    }
   },
@@ -381,8 +381,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 20.4,
-    "y": 50.7,
+    "x": 49.7,
+    "y": 21.3,
     "precision": "manuel"
    }
   },
@@ -419,8 +419,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 46.6,
-    "y": 29.3,
+    "x": 43.5,
+    "y": 37.4,
     "precision": "manuel"
    }
   },
@@ -440,8 +440,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 89.7,
-    "y": 70.2,
+    "x": 92.7,
+    "y": 82.8,
     "precision": "manuel"
    }
   },
@@ -476,8 +476,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 60.9,
-    "y": 13.9,
+    "x": 87,
+    "y": 87,
     "precision": "manuel"
    }
   },
@@ -497,8 +497,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 49.2,
-    "y": 46.4,
+    "x": 45.8,
+    "y": 56.3,
     "precision": "manuel"
    }
   },
@@ -568,6 +568,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 33.6,
+    "y": 11.8,
+    "precision": "manuel"
    }
   },
   {
@@ -584,6 +589,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 37,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -600,8 +610,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 38.3,
-    "y": 34.4,
+    "x": 32.4,
+    "y": 44,
     "precision": "manuel"
    }
   },
@@ -621,8 +631,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 73.7,
-    "y": 43.7,
+    "x": 78.8,
+    "y": 56,
     "precision": "manuel"
    }
   },
@@ -666,8 +676,8 @@
     }
    },
    "repere": {
-    "x": 18.2,
-    "y": 59,
+    "x": 9.2,
+    "y": 65.8,
     "precision": "manuel"
    }
   },
@@ -685,8 +695,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 23.2,
-    "y": 50.4,
+    "x": 13.7,
+    "y": 59.2,
     "precision": "manuel"
    }
   },
@@ -702,6 +712,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
+   },
+   "repere": {
+    "x": 12,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -719,8 +734,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 65.1,
-    "y": 65.8,
+    "x": 68.1,
+    "y": 80.3,
     "precision": "manuel"
    }
   },
@@ -761,8 +776,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 82.1,
-    "y": 51.6,
+    "x": 89.2,
+    "y": 65.1,
     "precision": "manuel"
    }
   },
@@ -782,8 +797,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 75.7,
-    "y": 28.1,
+    "x": 84.4,
+    "y": 36.3,
     "precision": "manuel"
    }
   },
@@ -803,8 +818,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 33.5,
-    "y": 22.5,
+    "x": 26.7,
+    "y": 25.1,
     "precision": "manuel"
    }
   },
@@ -822,6 +837,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 62,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -840,8 +860,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 76.3,
-    "y": 59.1,
+    "x": 78.2,
+    "y": 68.2,
     "precision": "manuel"
    }
   },
@@ -859,8 +879,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 76.5,
-    "y": 9.2,
+    "x": 85.2,
+    "y": 12.9,
     "precision": "manuel"
    }
   },
@@ -887,8 +907,8 @@
     }
    },
    "repere": {
-    "x": 42.5,
-    "y": 79.3,
+    "x": 37.5,
+    "y": 85.4,
     "precision": "manuel"
    }
   },
@@ -907,8 +927,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.4,
-    "y": 49.4,
+    "x": 20,
+    "y": 61.7,
     "precision": "manuel"
    }
   },
@@ -949,8 +969,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.7,
-    "y": 47.2,
+    "x": 20,
+    "y": 59.2,
     "precision": "manuel"
    }
   },
@@ -968,8 +988,8 @@
     "raison": "barrette au pas de 1,27 mm : trop fine pour la gravure du Fablab ; Connector_PinHeader_1.27mm si besoin"
    },
    "repere": {
-    "x": 48.3,
-    "y": 81,
+    "x": 43.9,
+    "y": 86.8,
     "precision": "manuel"
    }
   },
@@ -987,7 +1007,7 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 76.8,
+    "x": 89.9,
     "y": 12.6,
     "precision": "manuel"
    }
@@ -1006,8 +1026,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 29.9,
-    "y": 69.1,
+    "x": 25.6,
+    "y": 81.2,
     "precision": "manuel"
    }
   },
@@ -1038,8 +1058,8 @@
     }
    },
    "repere": {
-    "x": 74.3,
-    "y": 44.4,
+    "x": 79.4,
+    "y": 56.8,
     "precision": "manuel"
    }
   },
@@ -1071,8 +1091,8 @@
     }
    },
    "repere": {
-    "x": 82.1,
-    "y": 86.3,
+    "x": 81.3,
+    "y": 89.9,
     "precision": "manuel"
    }
   },
@@ -1091,8 +1111,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 24.9,
-    "y": 86.2,
+    "x": 19.2,
+    "y": 90.7,
     "precision": "manuel"
    }
   },
@@ -1115,8 +1135,8 @@
     "raison": "résistance de puissance : taille selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 75.1,
-    "y": 47.7,
+    "x": 79.2,
+    "y": 56.8,
     "precision": "manuel"
    }
   },
@@ -1148,8 +1168,8 @@
     }
    },
    "repere": {
-    "x": 40.8,
-    "y": 30.6,
+    "x": 34.2,
+    "y": 35.7,
     "precision": "manuel"
    }
   },
@@ -1166,8 +1186,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 75.4,
-    "y": 28.5,
+    "x": 83.9,
+    "y": 36.8,
     "precision": "manuel"
    }
   },
@@ -1187,8 +1207,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 17.3,
-    "y": 42,
+    "x": 5.6,
+    "y": 53.1,
     "precision": "manuel"
    }
   },
@@ -1205,8 +1225,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 18.7,
-    "y": 43.1,
+    "x": 7.7,
+    "y": 54.4,
     "precision": "manuel"
    }
   },
@@ -1226,8 +1246,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 17.6,
-    "y": 43.3,
+    "x": 6.3,
+    "y": 54.6,
     "precision": "manuel"
    }
   },
@@ -1244,8 +1264,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 79.1,
-    "y": 85.5,
+    "x": 78.3,
+    "y": 89.3,
     "precision": "manuel"
    }
   },
@@ -1263,8 +1283,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 82.7,
-    "y": 48.2,
+    "x": 90.6,
+    "y": 61.2,
     "precision": "manuel"
    }
   },
@@ -1303,8 +1323,8 @@
     }
    },
    "repere": {
-    "x": 73,
-    "y": 72,
+    "x": 73.9,
+    "y": 84.2,
     "precision": "case"
    }
   },
@@ -1324,8 +1344,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 71.5,
-    "y": 59,
+    "x": 73.8,
+    "y": 72.2,
     "precision": "manuel"
    }
   },
@@ -1345,8 +1365,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 85.5,
-    "y": 53.9,
+    "x": 91.4,
+    "y": 67.3,
     "precision": "manuel"
    }
   },
@@ -1366,8 +1386,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 88,
-    "y": 73.5,
+    "x": 90.2,
+    "y": 85.7,
     "precision": "manuel"
    }
   },
@@ -1387,8 +1407,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 90.2,
-    "y": 76.3,
+    "x": 92,
+    "y": 88,
     "precision": "manuel"
    }
   },
@@ -1446,8 +1466,8 @@
     }
    },
    "repere": {
-    "x": 24.3,
-    "y": 46.6,
+    "x": 14.3,
+    "y": 53.6,
     "precision": "manuel"
    }
   },
@@ -1464,8 +1484,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 14,
-    "y": 65.6,
+    "x": 12,
+    "y": 80.3,
     "precision": "manuel"
    }
   },
@@ -1483,8 +1503,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 34.9,
-    "y": 47.7,
+    "x": 28,
+    "y": 57.7,
     "precision": "manuel"
    }
   },
@@ -1502,8 +1522,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 34.6,
-    "y": 46.2,
+    "x": 27.5,
+    "y": 56.2,
     "precision": "manuel"
    }
   },
@@ -1521,8 +1541,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 31.6,
-    "y": 71,
+    "x": 25.8,
+    "y": 78.8,
     "precision": "manuel"
    }
   },
@@ -1542,8 +1562,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 75.4,
-    "y": 28.5,
+    "x": 83.9,
+    "y": 36.8,
     "precision": "manuel"
    }
   },
@@ -1564,8 +1584,8 @@
     "raison": "module à borniers, relié par fils"
    },
    "repere": {
-    "x": 54.7,
-    "y": 44.7,
+    "x": 54.3,
+    "y": 56.8,
     "precision": "manuel"
    }
   },
@@ -1583,8 +1603,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 78.8,
-    "y": 24.5,
+    "x": 86,
+    "y": 32.2,
     "precision": "manuel"
    }
   },
@@ -1604,8 +1624,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75.7,
-    "y": 46.6,
+    "x": 78.9,
+    "y": 56.3,
     "precision": "manuel"
    }
   },
@@ -1622,8 +1642,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 39.7,
-    "y": 48.9,
+    "x": 34.4,
+    "y": 56.7,
     "precision": "manuel"
    }
   },
@@ -1650,8 +1670,8 @@
     }
    },
    "repere": {
-    "x": 56.4,
-    "y": 57.7,
+    "x": 52.9,
+    "y": 66.8,
     "precision": "manuel"
    }
   },
@@ -1678,8 +1698,8 @@
     }
    },
    "repere": {
-    "x": 47.2,
-    "y": 81.5,
+    "x": 42.7,
+    "y": 87.2,
     "precision": "manuel"
    }
   },
@@ -1697,8 +1717,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 34.9,
-    "y": 78.1,
+    "x": 31.2,
+    "y": 82.6,
     "precision": "manuel"
    }
   },
@@ -1718,8 +1738,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 79.3,
-    "y": 28.8,
+    "x": 89.3,
+    "y": 37.3,
     "precision": "manuel"
    }
   },
@@ -1739,8 +1759,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 42.2,
-    "y": 31.5,
+    "x": 40.1,
+    "y": 39.2,
     "precision": "manuel"
    }
   },
@@ -1758,8 +1778,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 78.5,
-    "y": 75.1,
+    "x": 79.5,
+    "y": 86.9,
     "precision": "manuel"
    }
   },
@@ -1778,8 +1798,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 26.8,
-    "y": 29.1,
+    "x": 80,
+    "y": 28,
     "precision": "manuel"
    }
   },
@@ -1813,8 +1833,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 71.5,
-    "y": 16.3,
+    "x": 77.8,
+    "y": 17.7,
     "precision": "manuel"
    }
   },
@@ -1831,8 +1851,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 37.4,
-    "y": 34.3,
+    "x": 31.1,
+    "y": 43.9,
     "precision": "manuel"
    }
   },
@@ -1851,8 +1871,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 54.2,
-    "y": 31.2,
+    "x": 54.1,
+    "y": 40.1,
     "precision": "manuel"
    }
   },
@@ -1898,8 +1918,8 @@
     }
    },
    "repere": {
-    "x": 38,
-    "y": 78.1,
+    "x": 32.4,
+    "y": 84.5,
     "precision": "manuel"
    }
   },
@@ -1918,8 +1938,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 57.8,
-    "y": 40.8,
+    "x": 57.4,
+    "y": 44.5,
     "precision": "manuel"
    }
   },
@@ -1937,8 +1957,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 83,
-    "y": 41.9,
+    "x": 91.1,
+    "y": 54,
     "precision": "manuel"
    }
   },
@@ -1958,8 +1978,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 84.4,
-    "y": 43.4,
+    "x": 92.5,
+    "y": 55.8,
     "precision": "manuel"
    }
   },
@@ -1978,8 +1998,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 62.6,
-    "y": 54.7,
+    "x": 43.3,
+    "y": 66.7,
     "precision": "manuel"
    }
   },
@@ -1997,8 +2017,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 45.8,
-    "y": 29.9,
+    "x": 42.4,
+    "y": 38.2,
     "precision": "manuel"
    }
   },
@@ -2016,8 +2036,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 46.6,
-    "y": 30.8,
+    "x": 43.6,
+    "y": 39.4,
     "precision": "manuel"
    }
   },
@@ -2037,8 +2057,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 63.1,
-    "y": 14.4,
+    "x": 68.4,
+    "y": 15.3,
     "precision": "manuel"
    }
   },
@@ -2058,8 +2078,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 46.9,
-    "y": 31.5,
+    "x": 44,
+    "y": 40.4,
     "precision": "manuel"
    }
   },
@@ -2088,8 +2108,8 @@
     }
    },
    "repere": {
-    "x": 59.8,
-    "y": 53.6,
+    "x": 60.3,
+    "y": 66.6,
     "precision": "manuel"
    }
   },
@@ -2109,8 +2129,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 64,
-    "y": 44.1,
+    "x": 66.3,
+    "y": 56.3,
     "precision": "manuel"
    }
   },
@@ -2128,6 +2148,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 91.4,
+    "y": 53.8,
+    "precision": "manuel"
    }
   },
   {
@@ -2146,8 +2171,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 33.8,
-    "y": 17.2,
+    "x": 26,
+    "y": 16,
     "precision": "manuel"
    }
   },
@@ -2167,8 +2192,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 83.5,
-    "y": 44,
+    "x": 91.2,
+    "y": 56.5,
     "precision": "manuel"
    }
   },
@@ -2186,7 +2211,7 @@
    },
    "repere": {
     "x": 26.3,
-    "y": 70.5,
+    "y": 85,
     "precision": "manuel"
    }
   },
@@ -2203,6 +2228,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
+   },
+   "repere": {
+    "x": 88,
+    "y": 37.4,
+    "precision": "manuel"
    }
   },
   {
@@ -6453,8 +6483,8 @@
     }
    },
    "repere": {
-    "x": 28,
-    "y": 59.2,
+    "x": 21.1,
+    "y": 66.3,
     "precision": "manuel"
    }
   },
@@ -6509,8 +6539,8 @@
     }
    },
    "repere": {
-    "x": 27.5,
-    "y": 58.3,
+    "x": 20.3,
+    "y": 65.5,
     "precision": "manuel"
    }
   },
@@ -6565,8 +6595,8 @@
     }
    },
    "repere": {
-    "x": 28.9,
-    "y": 47.8,
+    "x": 20.4,
+    "y": 55.1,
     "precision": "manuel"
    }
   },
@@ -6680,8 +6710,8 @@
     }
    },
    "repere": {
-    "x": 27.3,
-    "y": 59.8,
+    "x": 20.3,
+    "y": 66.9,
     "precision": "manuel"
    }
   },
@@ -6740,8 +6770,8 @@
     }
    },
    "repere": {
-    "x": 26.6,
-    "y": 59.5,
+    "x": 19.4,
+    "y": 66.6,
     "precision": "manuel"
    }
   },
@@ -6800,8 +6830,8 @@
     }
    },
    "repere": {
-    "x": 27.5,
-    "y": 59.5,
+    "x": 20.5,
+    "y": 66.6,
     "precision": "manuel"
    }
   },
@@ -6821,8 +6851,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 26.5,
-    "y": 59.3,
+    "x": 19.3,
+    "y": 66.4,
     "precision": "manuel"
    }
   },
@@ -6842,8 +6872,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.6,
-    "y": 61,
+    "x": 20.9,
+    "y": 68,
     "precision": "manuel"
    }
   },
@@ -6863,8 +6893,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.3,
-    "y": 60.5,
+    "x": 20.4,
+    "y": 67.5,
     "precision": "manuel"
    }
   },
@@ -6919,8 +6949,8 @@
     }
    },
    "repere": {
-    "x": 26.8,
-    "y": 57.8,
+    "x": 19.4,
+    "y": 65,
     "precision": "manuel"
    }
   },
@@ -6968,8 +6998,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 24,
-    "y": 46.9,
+    "x": 14,
+    "y": 53.9,
     "precision": "manuel"
    }
   },
@@ -6987,8 +7017,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.3,
-    "y": 60.3,
+    "x": 20.4,
+    "y": 67.3,
     "precision": "manuel"
    }
   },
@@ -7005,8 +7035,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 46.4,
-    "y": 81.9,
+    "x": 44.5,
+    "y": 92.1,
     "precision": "manuel"
    }
   },
@@ -7023,8 +7053,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 27.5,
-    "y": 47.9,
+    "x": 19.9,
+    "y": 60,
     "precision": "manuel"
    }
   },
@@ -7041,8 +7071,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 73.1,
-    "y": 78.4,
+    "x": 72.7,
+    "y": 84.6,
     "precision": "manuel"
    }
   },
@@ -7093,8 +7123,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 19.3,
-    "y": 34.8,
+    "x": 6.5,
+    "y": 44.2,
     "precision": "manuel"
    }
   },
@@ -7112,8 +7142,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 73.7,
-    "y": 33.7,
+    "x": 82,
+    "y": 42.3,
     "precision": "manuel"
    }
   },
@@ -7130,8 +7160,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 65.1,
-    "y": 82.6,
+    "x": 61.6,
+    "y": 87.9,
     "precision": "manuel"
    }
   },
@@ -7148,8 +7178,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48.6,
-    "y": 10.4,
+    "x": 44.7,
+    "y": 14.9,
     "precision": "manuel"
    }
   },
@@ -7166,8 +7196,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 23.8,
-    "y": 77.8,
+    "x": 12.1,
+    "y": 25.6,
     "precision": "manuel"
    }
   },
@@ -7186,8 +7216,8 @@
     "raison": "support DIP : nombre de broches selon le circuit (DIP-NN_W7.62mm_Socket ; W15.24mm pour un DIP-40)"
    },
    "repere": {
-    "x": 43.8,
-    "y": 54.9,
+    "x": 38.3,
+    "y": 63.9,
     "precision": "manuel"
    }
   },
@@ -7204,8 +7234,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 19.6,
-    "y": 72.1,
+    "x": 10.3,
+    "y": 79.3,
     "precision": "manuel"
    }
   },
@@ -7222,8 +7252,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 67.4,
-    "y": 71.5,
+    "x": 66.7,
+    "y": 79.1,
     "precision": "manuel"
    }
   },
@@ -7240,8 +7270,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 21.9,
-    "y": 25.4,
+    "x": 7.8,
+    "y": 31.4,
     "precision": "manuel"
    }
   },
@@ -7282,8 +7312,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 31.4,
-    "y": 49.1,
+    "x": 22.9,
+    "y": 57.8,
     "precision": "manuel"
    }
   },
@@ -7300,8 +7330,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 43.3,
-    "y": 52.8,
+    "x": 37,
+    "y": 57,
     "precision": "manuel"
    }
   },
@@ -7318,8 +7348,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 53.9,
-    "y": 13.9,
+    "x": 54.3,
+    "y": 14.3,
     "precision": "manuel"
    }
   },
@@ -7336,8 +7366,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 38.1,
-    "y": 25.9,
+    "x": 31.2,
+    "y": 32.4,
     "precision": "manuel"
    }
   },
@@ -7354,8 +7384,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 19.9,
-    "y": 34.3,
+    "x": 7.2,
+    "y": 43.5,
     "precision": "manuel"
    }
   },
@@ -8114,8 +8144,8 @@
     }
    },
    "repere": {
-    "x": 17.7,
-    "y": 44.4,
+    "x": 6.7,
+    "y": 55.9,
     "precision": "manuel"
    }
   },
@@ -8283,6 +8313,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
+   },
+   "repere": {
+    "x": 55,
+    "y": 36.8,
+    "precision": "manuel"
    }
   },
   {
@@ -8299,6 +8334,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 57.1,
+    "y": 47.1,
+    "precision": "manuel"
    }
   },
   {
@@ -8315,6 +8355,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 51.4,
+    "y": 46.8,
+    "precision": "manuel"
    }
   },
   {
@@ -8331,6 +8376,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 91.8,
+    "y": 54.5,
+    "precision": "manuel"
    }
   },
   {
@@ -8348,8 +8398,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 64.4,
-    "y": 67.5,
+    "x": 67.2,
+    "y": 81.9,
     "precision": "manuel"
    }
   },
@@ -8374,6 +8424,11 @@
      "longueur_mm": 10.16,
      "largeur_mm": 9.8
     }
+   },
+   "repere": {
+    "x": 53.6,
+    "y": 89.8,
+    "precision": "manuel"
    }
   },
   {
@@ -8423,8 +8478,8 @@
     }
    },
    "repere": {
-    "x": 92.1,
-    "y": 74.8,
+    "x": 94.4,
+    "y": 86.8,
     "precision": "manuel"
    }
   },
@@ -8479,8 +8534,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 43.3,
-    "y": 53.4,
+    "x": 45.4,
+    "y": 46.4,
     "precision": "manuel"
    }
   },
@@ -8500,8 +8555,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41.7,
-    "y": 53.9,
+    "x": 44.8,
+    "y": 44.7,
     "precision": "manuel"
    }
   },
@@ -8521,8 +8576,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41.6,
-    "y": 56.9,
+    "x": 40.7,
+    "y": 44.6,
     "precision": "manuel"
    }
   },
@@ -8542,8 +8597,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 42.4,
-    "y": 53.3,
+    "x": 45.6,
+    "y": 45.4,
     "precision": "manuel"
    }
   },
@@ -8563,8 +8618,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41.5,
-    "y": 54,
+    "x": 44.6,
+    "y": 44.5,
     "precision": "manuel"
    }
   },
@@ -8584,8 +8639,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41.3,
-    "y": 53.2,
+    "x": 45.8,
+    "y": 44.3,
     "precision": "manuel"
    }
   },
@@ -8605,8 +8660,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41,
-    "y": 53.7,
+    "x": 45.1,
+    "y": 43.9,
     "precision": "manuel"
    }
   },
@@ -8626,8 +8681,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 43.1,
-    "y": 53.6,
+    "x": 45.2,
+    "y": 46.2,
     "precision": "manuel"
    }
   },
@@ -8647,8 +8702,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 43.6,
-    "y": 52.6,
+    "x": 46.5,
+    "y": 46.7,
     "precision": "manuel"
    }
   },
@@ -8668,8 +8723,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 40.9,
-    "y": 56.3,
+    "x": 41.5,
+    "y": 43.9,
     "precision": "manuel"
    }
   },
@@ -8686,8 +8741,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 41,
-    "y": 54.6,
+    "x": 43.8,
+    "y": 43.9,
     "precision": "manuel"
    }
   },
@@ -8776,8 +8831,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 46.2,
-    "y": 49.5,
+    "x": 43.6,
+    "y": 62.1,
     "precision": "manuel"
    }
   },
@@ -8884,8 +8939,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 23.1,
-    "y": 58.9,
+    "x": 38.2,
+    "y": 24.5,
     "precision": "manuel"
    }
   },
@@ -8905,8 +8960,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 22.3,
-    "y": 50.7,
+    "x": 49.7,
+    "y": 23.4,
     "precision": "manuel"
    }
   },
@@ -8924,8 +8979,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 25,
-    "y": 30,
+    "x": 78.9,
+    "y": 26,
     "precision": "zone"
    }
   },
@@ -8945,8 +9000,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 22.8,
-    "y": 30,
+    "x": 79,
+    "y": 23.6,
     "precision": "manuel"
    }
   },
@@ -8966,8 +9021,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 25.9,
-    "y": 8.9,
+    "x": 15.4,
+    "y": 14,
     "precision": "manuel"
    }
   },
@@ -8987,8 +9042,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 29.4,
-    "y": 16.2,
+    "x": 98.3,
+    "y": 30.7,
     "precision": "manuel"
    }
   },
@@ -9006,8 +9061,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 45.1,
-    "y": 80.4,
+    "x": 8.8,
+    "y": 48.5,
     "precision": "manuel"
    }
   },
@@ -9024,8 +9079,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 54.8,
-    "y": 80.4,
+    "x": 8.9,
+    "y": 58.7,
     "precision": "manuel"
    }
   },
@@ -9042,8 +9097,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 26.2,
-    "y": 77.6,
+    "x": 12.4,
+    "y": 28.2,
     "precision": "manuel"
    }
   },
@@ -9062,8 +9117,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 40,
-    "y": 58,
+    "x": 39.2,
+    "y": 42.9,
     "precision": "zone"
    }
   },
@@ -9080,8 +9135,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 40,
-    "y": 35,
+    "x": 71.1,
+    "y": 42.7,
     "precision": "zone"
    }
   },
@@ -9099,8 +9154,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 41.9,
-    "y": 11.5,
+    "x": 39.3,
+    "y": 14,
     "precision": "manuel"
    }
   },
@@ -9120,8 +9175,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 58,
-    "y": 40,
+    "x": 63.4,
+    "y": 61.9,
     "precision": "zone"
    }
   },
@@ -9140,8 +9195,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 72.1,
-    "y": 36.5,
+    "x": 67.6,
+    "y": 76.6,
     "precision": "manuel"
    }
   },
@@ -9161,8 +9216,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 64,
-    "y": 85,
+    "x": 2.9,
+    "y": 68.2,
     "precision": "zone"
    }
   },
@@ -9180,8 +9235,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 60,
-    "y": 58,
+    "x": 38.9,
+    "y": 64,
     "precision": "zone"
    }
   },
@@ -9198,8 +9253,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 56.9,
-    "y": 61.2,
+    "x": 34.6,
+    "y": 60.8,
     "precision": "manuel"
    }
   },
@@ -9217,8 +9272,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 74.2,
-    "y": 50.3,
+    "x": 48.9,
+    "y": 78.6,
     "precision": "manuel"
    }
   },
@@ -9236,8 +9291,8 @@
     "raison": "condensateur : boîtier selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 79.3,
-    "y": 57.2,
+    "x": 39.6,
+    "y": 83.8,
     "precision": "manuel"
    }
   },
@@ -9255,9 +9310,9 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 78,
-    "y": 10,
-    "precision": "zone"
+    "x": 87.5,
+    "y": 14,
+    "precision": "manuel"
    }
   },
   {
@@ -9273,8 +9328,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 61.5,
-    "y": 9.7,
+    "x": 63.2,
+    "y": 14,
     "precision": "manuel"
    }
   },
@@ -9291,8 +9346,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 72.5,
-    "y": 30.6,
+    "x": 75.6,
+    "y": 77,
     "precision": "manuel"
    }
   },
@@ -9310,8 +9365,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 43.5,
-    "y": 80.4,
+    "x": 8.8,
+    "y": 46.9,
     "precision": "manuel"
    }
   },
@@ -9329,6 +9384,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 37,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -9342,6 +9402,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 12,
+    "y": 87,
+    "precision": "case"
    }
   },
   {
@@ -9356,6 +9421,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
+   },
+   "repere": {
+    "x": 87,
+    "y": 38,
+    "precision": "case"
    }
   },
   {
@@ -9369,6 +9439,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 87,
+    "y": 87,
+    "precision": "case"
    }
   },
   {
@@ -9385,6 +9460,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 62,
+    "y": 87,
+    "precision": "case"
    }
   },
   {
@@ -9398,6 +9478,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 62,
+    "y": 38,
+    "precision": "case"
    }
   },
   {
@@ -9411,6 +9496,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 87,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -9424,6 +9514,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 12,
+    "y": 38,
+    "precision": "case"
    }
   },
   {
@@ -9437,6 +9532,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
+   },
+   "repere": {
+    "x": 12,
+    "y": 38,
+    "precision": "case"
    }
   },
   {
@@ -9450,6 +9550,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
+   },
+   "repere": {
+    "x": 12,
+    "y": 13,
+    "precision": "case"
    }
   },
   {
@@ -9463,6 +9568,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 37,
+    "y": 87,
+    "precision": "case"
    }
   },
   {
@@ -9476,6 +9586,11 @@
    "kicad": {
     "confiance": "sans_objet",
     "raison": "pièce qui ne se soude pas sur la carte"
+   },
+   "repere": {
+    "x": 37,
+    "y": 62,
+    "precision": "case"
    }
   },
   {
@@ -10443,8 +10558,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 30.7,
-    "y": 86.9,
+    "x": 20.5,
+    "y": 90.6,
     "precision": "manuel"
    }
   },
@@ -10476,8 +10591,8 @@
     }
    },
    "repere": {
-    "x": 48.3,
-    "y": 25,
+    "x": 44.4,
+    "y": 33.1,
     "precision": "manuel"
    }
   },
@@ -10532,8 +10647,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 74.6,
-    "y": 24.9,
+    "x": 80.2,
+    "y": 32.8,
     "precision": "manuel"
    }
   },
@@ -10555,8 +10670,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 68.4,
-    "y": 56.2,
+    "x": 72.6,
+    "y": 70.3,
     "precision": "manuel"
    }
   },
@@ -10601,8 +10716,8 @@
     }
    },
    "repere": {
-    "x": 28.5,
-    "y": 75.1,
+    "x": 24.7,
+    "y": 86.4,
     "precision": "manuel"
    }
   },
@@ -10744,8 +10859,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 81.9,
-    "y": 48,
+    "x": 89.7,
+    "y": 60.9,
     "precision": "manuel"
    }
   },
@@ -10760,6 +10875,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 54,
+    "y": 47,
+    "precision": "manuel"
    }
   },
   {
@@ -10777,8 +10897,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 73,
-    "y": 16,
+    "x": 84.3,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -10797,8 +10917,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 73,
-    "y": 16,
+    "x": 84.3,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -10825,8 +10945,8 @@
     }
    },
    "repere": {
-    "x": 48,
-    "y": 55,
+    "x": 43.3,
+    "y": 64.1,
     "precision": "zone"
    }
   },
@@ -10844,8 +10964,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 62,
-    "y": 18,
+    "x": 60.6,
+    "y": 26.8,
     "precision": "zone"
    }
   },
@@ -10864,8 +10984,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 28,
-    "y": 16,
+    "x": 17,
+    "y": 13.8,
     "precision": "case"
    }
   },
@@ -10882,8 +11002,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 43,
-    "y": 16,
+    "x": 39.5,
+    "y": 13.8,
     "precision": "case"
    }
   },
@@ -10902,8 +11022,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 58,
-    "y": 16,
+    "x": 61.9,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -10920,8 +11040,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 58,
-    "y": 16,
+    "x": 61.9,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -10938,8 +11058,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 73,
-    "y": 16,
+    "x": 84.3,
+    "y": 13.7,
     "precision": "case"
    }
   },
@@ -10959,8 +11079,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 20,
-    "y": 30,
+    "x": 9.8,
+    "y": 37,
     "precision": "case"
    }
   },
@@ -10979,8 +11099,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 33,
-    "y": 30,
+    "x": 27.5,
+    "y": 37,
     "precision": "case"
    }
   },
@@ -10997,8 +11117,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 61,
-    "y": 30,
+    "x": 65.4,
+    "y": 36.9,
     "precision": "case"
    }
   },
@@ -11015,8 +11135,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 75,
-    "y": 30,
+    "x": 84.4,
+    "y": 36.8,
     "precision": "case"
    }
   },
@@ -11035,8 +11155,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 18,
-    "y": 48,
+    "x": 12.3,
+    "y": 61.2,
     "precision": "case"
    }
   },
@@ -11056,8 +11176,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 27,
-    "y": 48,
+    "x": 23.2,
+    "y": 61.2,
     "precision": "case"
    }
   },
@@ -11074,8 +11194,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 35,
-    "y": 48,
+    "x": 32.9,
+    "y": 61.1,
     "precision": "case"
    }
   },
@@ -11095,8 +11215,8 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 48,
-    "y": 48,
+    "x": 48.7,
+    "y": 61.1,
     "precision": "case"
    }
   },
@@ -11115,8 +11235,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 69,
-    "y": 50,
+    "x": 73.9,
+    "y": 63.3,
     "precision": "manuel"
    }
   },
@@ -11133,8 +11253,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 11,
-    "y": 65,
+    "x": 8.5,
+    "y": 79.7,
     "precision": "case"
    }
   },
@@ -11151,8 +11271,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 22,
-    "y": 65,
+    "x": 20.7,
+    "y": 79.7,
     "precision": "case"
    }
   },
@@ -11171,8 +11291,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 33,
-    "y": 65,
+    "x": 32.8,
+    "y": 79.6,
     "precision": "case"
    }
   },
@@ -11191,8 +11311,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 48,
-    "y": 65,
+    "x": 49.3,
+    "y": 79.6,
     "precision": "case"
    }
   },
@@ -11211,8 +11331,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 62,
-    "y": 65,
+    "x": 64.7,
+    "y": 79.5,
     "precision": "case"
    }
   },
@@ -11229,8 +11349,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 75.4,
-    "y": 66.5,
+    "x": 79.3,
+    "y": 80.9,
     "precision": "manuel"
    }
   },
@@ -11249,8 +11369,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 85.1,
-    "y": 66.5,
+    "x": 89.8,
+    "y": 80.9,
     "precision": "manuel"
    }
   },
@@ -11269,8 +11389,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 10,
-    "y": 81,
+    "x": 11.3,
+    "y": 94.3,
     "precision": "case"
    }
   },
@@ -11287,8 +11407,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 19,
-    "y": 81,
+    "x": 20.4,
+    "y": 94.3,
     "precision": "case"
    }
   },
@@ -11305,8 +11425,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 30,
-    "y": 81,
+    "x": 31.6,
+    "y": 94.2,
     "precision": "case"
    }
   },
@@ -11326,8 +11446,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 64.4,
-    "y": 81.7,
+    "x": 66.4,
+    "y": 94.6,
     "precision": "manuel"
    }
   },
@@ -11346,8 +11466,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 76,
-    "y": 81,
+    "x": 78.2,
+    "y": 94,
     "precision": "case"
    }
   },
@@ -11366,8 +11486,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 88,
-    "y": 81,
+    "x": 90.3,
+    "y": 93.9,
     "precision": "case"
    }
   },
@@ -11387,8 +11507,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 12,
+    "x": 12.2,
+    "y": 10.4,
     "precision": "case"
    }
   },
@@ -11407,8 +11527,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 12,
+    "x": 12.2,
+    "y": 10.4,
     "precision": "case"
    }
   },
@@ -11428,8 +11548,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 43,
-    "y": 12,
+    "x": 37.3,
+    "y": 10.8,
     "precision": "case"
    }
   },
@@ -11448,8 +11568,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 43,
-    "y": 12,
+    "x": 37.3,
+    "y": 10.8,
     "precision": "case"
    }
   },
@@ -11466,8 +11586,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 54,
-    "y": 12,
+    "x": 54.5,
+    "y": 11,
     "precision": "case"
    }
   },
@@ -11486,8 +11606,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 62,
-    "y": 12,
+    "x": 67,
+    "y": 11.2,
     "precision": "case"
    }
   },
@@ -11505,8 +11625,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 62,
-    "y": 12,
+    "x": 67,
+    "y": 11.2,
     "precision": "case"
    }
   },
@@ -11523,8 +11643,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 70,
-    "y": 12,
+    "x": 79.5,
+    "y": 11.5,
     "precision": "case"
    }
   },
@@ -11541,8 +11661,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 77.1,
-    "y": 12.1,
+    "x": 90.5,
+    "y": 11.8,
     "precision": "manuel"
    }
   },
@@ -11559,8 +11679,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 20,
-    "y": 27,
+    "x": 5.5,
+    "y": 33.6,
     "precision": "case"
    }
   },
@@ -11579,8 +11699,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 30,
-    "y": 27,
+    "x": 19.8,
+    "y": 33.8,
     "precision": "case"
    }
   },
@@ -11600,8 +11720,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 36.8,
-    "y": 34.8,
+    "x": 30.4,
+    "y": 44.5,
     "precision": "manuel"
    }
   },
@@ -11619,8 +11739,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 38,
-    "y": 26.5,
+    "x": 31.2,
+    "y": 33.3,
     "precision": "manuel"
    }
   },
@@ -11639,8 +11759,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 46,
-    "y": 27,
+    "x": 42.6,
+    "y": 34.2,
     "precision": "case"
    }
   },
@@ -11658,7 +11778,7 @@
    },
    "repere": {
     "x": 54,
-    "y": 27,
+    "y": 34.3,
     "precision": "case"
    }
   },
@@ -11675,8 +11795,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 62.3,
-    "y": 27.6,
+    "x": 65.7,
+    "y": 35.3,
     "precision": "manuel"
    }
   },
@@ -11695,8 +11815,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 76.7,
-    "y": 27.3,
+    "x": 86,
+    "y": 35.2,
     "precision": "manuel"
    }
   },
@@ -11714,7 +11834,7 @@
    },
    "repere": {
     "x": 56,
-    "y": 44,
+    "y": 56,
     "precision": "case"
    }
   },
@@ -11731,8 +11851,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 64,
-    "y": 44,
+    "x": 66.3,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -11751,8 +11871,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 73,
-    "y": 44,
+    "x": 77.8,
+    "y": 56.3,
     "precision": "case"
    }
   },
@@ -11769,8 +11889,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 80,
-    "y": 44,
+    "x": 86.8,
+    "y": 56.4,
     "precision": "case"
    }
   },
@@ -11802,8 +11922,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 47,
-    "y": 55,
+    "x": 44.7,
+    "y": 67.9,
     "precision": "case"
    }
   },
@@ -11822,8 +11942,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 60,
-    "y": 55,
+    "x": 60.4,
+    "y": 68.1,
     "precision": "case"
    }
   },
@@ -11840,8 +11960,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 75,
-    "y": 55,
+    "x": 78.5,
+    "y": 68.3,
     "precision": "case"
    }
   },
@@ -11860,8 +11980,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 85.8,
-    "y": 54.9,
+    "x": 91.6,
+    "y": 68.3,
     "precision": "manuel"
    }
   },
@@ -11880,8 +12000,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 45,
-    "y": 72,
+    "x": 42.7,
+    "y": 83.9,
     "precision": "case"
    }
   },
@@ -11911,8 +12031,8 @@
     }
    },
    "repere": {
-    "x": 58,
-    "y": 72,
+    "x": 57.2,
+    "y": 84.1,
     "precision": "case"
    }
   },
@@ -11931,8 +12051,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 58,
-    "y": 72,
+    "x": 57.2,
+    "y": 84.1,
     "precision": "case"
    }
   },
@@ -11961,8 +12081,8 @@
     }
    },
    "repere": {
-    "x": 73,
-    "y": 72,
+    "x": 73.9,
+    "y": 84.2,
     "precision": "case"
    }
   },
@@ -11977,6 +12097,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 59.3,
+    "y": 22.1,
+    "precision": "manuel"
    }
   },
   {
@@ -11995,8 +12120,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 89.1,
-    "y": 73.7,
+    "x": 91.3,
+    "y": 85.8,
     "precision": "manuel"
    }
   },
@@ -12015,8 +12140,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 15,
-    "y": 45,
+    "x": 3.3,
+    "y": 56.5,
     "precision": "case"
    }
   },
@@ -12033,8 +12158,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 25,
-    "y": 45,
+    "x": 16.2,
+    "y": 56.7,
     "precision": "case"
    }
   },
@@ -12053,8 +12178,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 37,
-    "y": 45,
+    "x": 31.6,
+    "y": 56.9,
     "precision": "case"
    }
   },
@@ -12071,8 +12196,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 46,
-    "y": 45,
+    "x": 43.2,
+    "y": 57,
     "precision": "case"
    }
   },
@@ -12089,8 +12214,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 14,
-    "y": 57,
+    "x": 4.9,
+    "y": 69.5,
     "precision": "case"
    }
   },
@@ -12107,8 +12232,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 35,
-    "y": 57,
+    "x": 30.3,
+    "y": 69.8,
     "precision": "case"
    }
   },
@@ -12125,8 +12250,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 45.1,
-    "y": 56.8,
+    "x": 42.4,
+    "y": 69.7,
     "precision": "manuel"
    }
   },
@@ -12143,8 +12268,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 12,
-    "y": 70,
+    "x": 5.4,
+    "y": 81.8,
     "precision": "case"
    }
   },
@@ -12161,8 +12286,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 30,
-    "y": 70,
+    "x": 25.8,
+    "y": 82,
     "precision": "case"
    }
   },
@@ -12179,8 +12304,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 11.3,
-    "y": 83.2,
+    "x": 7.3,
+    "y": 92.8,
     "precision": "manuel"
    }
   },
@@ -12197,8 +12322,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 30,
-    "y": 83,
+    "x": 27.1,
+    "y": 92.8,
     "precision": "case"
    }
   },
@@ -12215,8 +12340,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 45,
-    "y": 83,
+    "x": 43,
+    "y": 93,
     "precision": "case"
    }
   },
@@ -12233,8 +12358,8 @@
     "raison": "condensateur : boîtier selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 22,
-    "y": 12,
+    "x": 2.2,
+    "y": 7.7,
     "precision": "case"
    }
   },
@@ -12254,8 +12379,8 @@
     "raison": "condensateur : boîtier selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 32,
-    "y": 12,
+    "x": 18.2,
+    "y": 8.3,
     "precision": "case"
    }
   },
@@ -12272,8 +12397,8 @@
     "raison": "condensateur électrolytique : diamètre et pas selon la valeur (CP_Radial_D…), à mesurer"
    },
    "repere": {
-    "x": 40,
-    "y": 12,
+    "x": 31,
+    "y": 8.8,
     "precision": "case"
    }
   },
@@ -12291,8 +12416,8 @@
     "raison": "condensateur électrolytique : diamètre et pas selon la valeur (CP_Radial_D…), à mesurer"
    },
    "repere": {
-    "x": 48,
-    "y": 12,
+    "x": 43.8,
+    "y": 9.3,
     "precision": "case"
    }
   },
@@ -12309,8 +12434,8 @@
     "raison": "condensateur électrolytique : diamètre et pas selon la valeur (CP_Radial_D…), à mesurer"
    },
    "repere": {
-    "x": 55,
-    "y": 12,
+    "x": 54.8,
+    "y": 9.8,
     "precision": "case"
    }
   },
@@ -12327,8 +12452,8 @@
     "raison": "condensateur : boîtier selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 63,
-    "y": 12,
+    "x": 67.5,
+    "y": 10.3,
     "precision": "case"
    }
   },
@@ -12345,8 +12470,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 12,
+    "x": 86.3,
+    "y": 11,
     "precision": "case"
    }
   },
@@ -12363,8 +12488,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 23,
+    "x": 83.7,
+    "y": 27.3,
     "precision": "case"
    }
   },
@@ -12383,8 +12508,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 75,
-    "y": 23,
+    "x": 83.7,
+    "y": 27.3,
     "precision": "case"
    }
   },
@@ -12411,8 +12536,8 @@
     }
    },
    "repere": {
-    "x": 21,
-    "y": 23,
+    "x": 4,
+    "y": 24.4,
     "precision": "case"
    }
   },
@@ -12439,8 +12564,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 23,
+    "x": 20.4,
+    "y": 25,
     "precision": "case"
    }
   },
@@ -12457,8 +12582,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 18,
-    "y": 37,
+    "x": 3.7,
+    "y": 42.5,
     "precision": "case"
    }
   },
@@ -12475,8 +12600,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 30,
-    "y": 37,
+    "x": 20.1,
+    "y": 43,
     "precision": "case"
    }
   },
@@ -12494,8 +12619,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 40.1,
-    "y": 31.5,
+    "x": 33.3,
+    "y": 36.8,
     "precision": "manuel"
    }
   },
@@ -12512,8 +12637,8 @@
     "raison": "résistance de puissance : taille selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 45,
-    "y": 37,
+    "x": 40.5,
+    "y": 43.7,
     "precision": "case"
    }
   },
@@ -12530,8 +12655,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 19.4,
-    "y": 49,
+    "x": 8.5,
+    "y": 55.9,
     "precision": "manuel"
    }
   },
@@ -12548,8 +12673,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 28,
-    "y": 52,
+    "x": 20,
+    "y": 59.4,
     "precision": "case"
    }
   },
@@ -12566,8 +12691,8 @@
     "raison": "résistance de puissance : taille selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 25,
-    "y": 52,
+    "x": 16.2,
+    "y": 59.2,
     "precision": "case"
    }
   },
@@ -12584,8 +12709,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 75,
-    "y": 52,
+    "x": 78.4,
+    "y": 61.2,
     "precision": "case"
    }
   },
@@ -12602,8 +12727,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 87,
-    "y": 52,
+    "x": 93.2,
+    "y": 61.6,
     "precision": "case"
    }
   },
@@ -12623,8 +12748,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 13,
-    "y": 73,
+    "x": 6,
+    "y": 77.8,
     "precision": "case"
    }
   },
@@ -12641,8 +12766,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 23,
-    "y": 73,
+    "x": 17.3,
+    "y": 78.2,
     "precision": "case"
    }
   },
@@ -12659,8 +12784,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 33,
-    "y": 73,
+    "x": 28.6,
+    "y": 78.5,
     "precision": "case"
    }
   },
@@ -12677,8 +12802,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 64.5,
-    "y": 73,
+    "x": 63.8,
+    "y": 79.5,
     "precision": "zone"
    }
   },
@@ -12696,8 +12821,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 66,
-    "y": 87,
+    "x": 64.5,
+    "y": 90,
     "precision": "zone"
    }
   },
@@ -12714,8 +12839,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 49.5,
-    "y": 62.5,
+    "x": 47,
+    "y": 70.1,
     "precision": "manuel"
    }
   },
@@ -12748,8 +12873,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12782,8 +12907,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12816,8 +12941,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12850,8 +12975,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12884,8 +13009,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12918,8 +13043,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12952,8 +13077,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -12986,8 +13111,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13020,8 +13145,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13054,8 +13179,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13088,8 +13213,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13122,8 +13247,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13156,8 +13281,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13190,8 +13315,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13224,8 +13349,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13265,8 +13390,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13299,8 +13424,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13340,8 +13465,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13374,8 +13499,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13415,8 +13540,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13434,8 +13559,8 @@
     "raison": "résistance de puissance : taille selon le modèle, à mesurer"
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13468,8 +13593,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13502,8 +13627,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13543,8 +13668,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13577,8 +13702,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13611,8 +13736,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13645,8 +13770,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13679,8 +13804,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13713,8 +13838,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13747,8 +13872,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13781,8 +13906,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13815,8 +13940,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13849,8 +13974,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13883,8 +14008,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13917,8 +14042,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13951,8 +14076,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -13985,8 +14110,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14019,8 +14144,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14053,8 +14178,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14087,8 +14212,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14121,8 +14246,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14155,8 +14280,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14189,8 +14314,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14223,8 +14348,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14257,8 +14382,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14291,8 +14416,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14325,8 +14450,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14359,8 +14484,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14393,8 +14518,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14427,8 +14552,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14461,8 +14586,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14495,8 +14620,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14529,8 +14654,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14563,8 +14688,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14604,8 +14729,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14638,8 +14763,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14672,8 +14797,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14701,8 +14826,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14720,8 +14845,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14738,8 +14863,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 57,
-    "y": 42,
+    "x": 56.6,
+    "y": 50,
     "precision": "zone"
    }
   },
@@ -14772,8 +14897,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14806,8 +14931,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14840,8 +14965,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14874,8 +14999,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14908,8 +15033,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14942,8 +15067,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -14976,8 +15101,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15010,8 +15135,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15044,8 +15169,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15078,8 +15203,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15112,8 +15237,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15146,8 +15271,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15180,8 +15305,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15214,8 +15339,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15248,8 +15373,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15277,8 +15402,8 @@
     }
    },
    "repere": {
-    "x": 32,
-    "y": 48,
+    "x": 24.5,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -15295,8 +15420,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 23,
-    "y": 10,
+    "x": 7.7,
+    "y": 14.7,
     "precision": "case"
    }
   },
@@ -15313,8 +15438,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 32,
-    "y": 10,
+    "x": 20.7,
+    "y": 14.6,
     "precision": "case"
    }
   },
@@ -15331,8 +15456,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 42,
-    "y": 10,
+    "x": 35.1,
+    "y": 14.4,
     "precision": "case"
    }
   },
@@ -15349,8 +15474,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 51,
-    "y": 10,
+    "x": 48.1,
+    "y": 14.3,
     "precision": "case"
    }
   },
@@ -15367,8 +15492,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 60,
-    "y": 10,
+    "x": 61.1,
+    "y": 14.2,
     "precision": "case"
    }
   },
@@ -15385,8 +15510,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 71,
-    "y": 10,
+    "x": 77.1,
+    "y": 14.1,
     "precision": "case"
    }
   },
@@ -15405,8 +15530,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 84,
-    "y": 10,
+    "x": 96,
+    "y": 13.9,
     "precision": "case"
    }
   },
@@ -15425,8 +15550,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 20,
-    "y": 23,
+    "x": 5.7,
+    "y": 31.1,
     "precision": "case"
    }
   },
@@ -15443,8 +15568,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 29,
-    "y": 23,
+    "x": 18,
+    "y": 31,
     "precision": "case"
    }
   },
@@ -15463,8 +15588,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 39,
-    "y": 23,
+    "x": 31.7,
+    "y": 30.9,
     "precision": "case"
    }
   },
@@ -15491,8 +15616,8 @@
     }
    },
    "repere": {
-    "x": 48,
-    "y": 23,
+    "x": 44,
+    "y": 30.8,
     "precision": "case"
    }
   },
@@ -15511,8 +15636,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 57,
-    "y": 23,
+    "x": 56.3,
+    "y": 30.7,
     "precision": "case"
    }
   },
@@ -15529,8 +15654,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 67,
-    "y": 23,
+    "x": 70,
+    "y": 30.6,
     "precision": "case"
    }
   },
@@ -15547,8 +15672,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 85,
-    "y": 23,
+    "x": 94.8,
+    "y": 30.4,
     "precision": "case"
    }
   },
@@ -15565,8 +15690,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 52,
-    "y": 33,
+    "x": 49.4,
+    "y": 42.2,
     "precision": "case"
    }
   },
@@ -15583,8 +15708,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 65,
-    "y": 33,
+    "x": 66.5,
+    "y": 42.1,
     "precision": "case"
    }
   },
@@ -15601,8 +15726,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 75,
-    "y": 33,
+    "x": 79.7,
+    "y": 42,
     "precision": "case"
    }
   },
@@ -15619,8 +15744,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 83,
-    "y": 33,
+    "x": 90.3,
+    "y": 41.9,
     "precision": "case"
    }
   },
@@ -15637,8 +15762,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 20,
-    "y": 45,
+    "x": 9.2,
+    "y": 55.1,
     "precision": "case"
    }
   },
@@ -15656,8 +15781,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 32.8,
-    "y": 46.4,
+    "x": 25.3,
+    "y": 56.4,
     "precision": "manuel"
    }
   },
@@ -15674,8 +15799,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 47,
-    "y": 45,
+    "x": 43,
+    "y": 54.9,
     "precision": "case"
    }
   },
@@ -15694,8 +15819,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 61.5,
-    "y": 45,
+    "x": 61.2,
+    "y": 54.8,
     "precision": "zone"
    }
   },
@@ -15712,8 +15837,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 45,
+    "x": 78.2,
+    "y": 54.7,
     "precision": "case"
    }
   },
@@ -15730,8 +15855,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 85,
-    "y": 45,
+    "x": 90.9,
+    "y": 54.6,
     "precision": "case"
    }
   },
@@ -15748,8 +15873,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 20,
-    "y": 57,
+    "x": 10.8,
+    "y": 66.6,
     "precision": "case"
    }
   },
@@ -15767,8 +15892,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 32,
-    "y": 57,
+    "x": 25.2,
+    "y": 66.6,
     "precision": "case"
    }
   },
@@ -15785,8 +15910,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 57,
+    "x": 44.4,
+    "y": 66.5,
     "precision": "case"
    }
   },
@@ -15803,8 +15928,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 57,
-    "y": 57,
+    "x": 55.2,
+    "y": 66.4,
     "precision": "case"
    }
   },
@@ -15821,8 +15946,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 66,
-    "y": 57,
+    "x": 66.1,
+    "y": 66.3,
     "precision": "case"
    }
   },
@@ -15839,8 +15964,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 57,
+    "x": 76.9,
+    "y": 66.3,
     "precision": "case"
    }
   },
@@ -15857,8 +15982,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 85,
-    "y": 57,
+    "x": 89,
+    "y": 66.2,
     "precision": "case"
    }
   },
@@ -15875,8 +16000,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 18,
-    "y": 70,
+    "x": 10.2,
+    "y": 78.1,
     "precision": "case"
    }
   },
@@ -15894,8 +16019,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 32,
-    "y": 70,
+    "x": 26.2,
+    "y": 78,
     "precision": "case"
    }
   },
@@ -15912,8 +16037,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 70,
+    "x": 44.5,
+    "y": 77.9,
     "precision": "case"
    }
   },
@@ -15930,8 +16055,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 57,
-    "y": 70,
+    "x": 54.9,
+    "y": 77.9,
     "precision": "case"
    }
   },
@@ -15948,8 +16073,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 66,
-    "y": 70,
+    "x": 65.2,
+    "y": 77.8,
     "precision": "case"
    }
   },
@@ -15966,8 +16091,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 70,
+    "x": 75.6,
+    "y": 77.8,
     "precision": "case"
    }
   },
@@ -15984,8 +16109,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 85,
-    "y": 70,
+    "x": 87.1,
+    "y": 77.7,
     "precision": "case"
    }
   },
@@ -16005,8 +16130,8 @@
     "raison": "pile ou accu : reliée par un support, un boîtier ou des fils"
    },
    "repere": {
-    "x": 17,
-    "y": 85,
+    "x": 10.9,
+    "y": 90,
     "precision": "case"
    }
   },
@@ -16026,8 +16151,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 32,
-    "y": 85,
+    "x": 27.2,
+    "y": 90,
     "precision": "case"
    }
   },
@@ -16044,8 +16169,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 32,
-    "y": 85,
+    "x": 27.2,
+    "y": 90,
     "precision": "case"
    }
   },
@@ -16065,8 +16190,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 32,
-    "y": 85,
+    "x": 27.2,
+    "y": 90,
     "precision": "case"
    }
   },
@@ -16083,8 +16208,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 47,
-    "y": 85,
+    "x": 43.6,
+    "y": 89.9,
     "precision": "case"
    }
   },
@@ -16101,8 +16226,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 57,
-    "y": 85,
+    "x": 54.5,
+    "y": 89.9,
     "precision": "case"
    }
   },
@@ -16119,8 +16244,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 66,
-    "y": 85,
+    "x": 64.4,
+    "y": 89.8,
     "precision": "case"
    }
   },
@@ -16137,8 +16262,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 75,
-    "y": 85,
+    "x": 74.2,
+    "y": 89.8,
     "precision": "case"
    }
   },
@@ -16155,8 +16280,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 85,
-    "y": 85,
+    "x": 85.2,
+    "y": 89.7,
     "precision": "case"
    }
   },
@@ -16173,8 +16298,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 28,
-    "y": 5,
+    "x": 14.2,
+    "y": 6.5,
     "precision": "case"
    }
   },
@@ -16191,8 +16316,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 28,
-    "y": 15,
+    "x": 15.3,
+    "y": 19.4,
     "precision": "case"
    }
   },
@@ -16209,8 +16334,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 28,
-    "y": 26,
+    "x": 16.5,
+    "y": 32.6,
     "precision": "case"
    }
   },
@@ -16227,8 +16352,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 28,
-    "y": 36,
+    "x": 17.4,
+    "y": 43.9,
     "precision": "case"
    }
   },
@@ -16245,8 +16370,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 40,
-    "y": 30,
+    "x": 32.8,
+    "y": 38.2,
     "precision": "zone"
    }
   },
@@ -16263,8 +16388,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 41,
-    "y": 18,
+    "x": 33.6,
+    "y": 24.6,
     "precision": "zone"
    }
   },
@@ -16283,8 +16408,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 54,
-    "y": 18,
+    "x": 50.6,
+    "y": 26,
     "precision": "zone"
    }
   },
@@ -16301,8 +16426,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 68,
-    "y": 12,
+    "x": 68.3,
+    "y": 20.5,
     "precision": "zone"
    }
   },
@@ -16319,8 +16444,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 82,
-    "y": 15,
+    "x": 84.8,
+    "y": 25.5,
     "precision": "zone"
    }
   },
@@ -16337,8 +16462,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 78,
-    "y": 28,
+    "x": 78.9,
+    "y": 39,
     "precision": "zone"
    }
   },
@@ -16355,8 +16480,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 22,
-    "y": 51,
+    "x": 11.1,
+    "y": 59.3,
     "precision": "case"
    }
   },
@@ -16373,8 +16498,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 30,
-    "y": 51,
+    "x": 21.3,
+    "y": 59.6,
     "precision": "case"
    }
   },
@@ -16401,8 +16526,8 @@
     "raison": "support DIP : nombre de broches selon le circuit (DIP-NN_W7.62mm_Socket ; W15.24mm pour un DIP-40)"
    },
    "repere": {
-    "x": 40,
-    "y": 51,
+    "x": 33.7,
+    "y": 60,
     "precision": "case"
    }
   },
@@ -16419,8 +16544,8 @@
     "raison": "support ZIF : empreinte du fabricant, à relever sur la pièce"
    },
    "repere": {
-    "x": 48,
-    "y": 51,
+    "x": 43.2,
+    "y": 60.3,
     "precision": "case"
    }
   },
@@ -16446,8 +16571,8 @@
     }
    },
    "repere": {
-    "x": 58,
-    "y": 51,
+    "x": 54.9,
+    "y": 60.6,
     "precision": "case"
    }
   },
@@ -16464,8 +16589,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 20,
-    "y": 61,
+    "x": 9.6,
+    "y": 69.1,
     "precision": "case"
    }
   },
@@ -16482,8 +16607,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 30,
-    "y": 61,
+    "x": 22,
+    "y": 69.3,
     "precision": "case"
    }
   },
@@ -16500,8 +16625,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 19,
-    "y": 76,
+    "x": 10,
+    "y": 82.8,
     "precision": "case"
    }
   },
@@ -16518,8 +16643,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 29,
-    "y": 76,
+    "x": 21.9,
+    "y": 82.7,
     "precision": "case"
    }
   },
@@ -16546,8 +16671,8 @@
     }
    },
    "repere": {
-    "x": 39,
-    "y": 76,
+    "x": 33.5,
+    "y": 82.7,
     "precision": "case"
    }
   },
@@ -16574,8 +16699,8 @@
     }
    },
    "repere": {
-    "x": 48,
-    "y": 76,
+    "x": 43.5,
+    "y": 82.7,
     "precision": "case"
    }
   },
@@ -16601,8 +16726,8 @@
     }
    },
    "repere": {
-    "x": 19,
-    "y": 87,
+    "x": 11.1,
+    "y": 92.1,
     "precision": "case"
    }
   },
@@ -16619,8 +16744,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 29,
-    "y": 87,
+    "x": 22.7,
+    "y": 91.9,
     "precision": "case"
    }
   },
@@ -16646,8 +16771,8 @@
     }
    },
    "repere": {
-    "x": 57,
-    "y": 85,
+    "x": 53.2,
+    "y": 89.9,
     "precision": "zone"
    }
   },
@@ -16664,8 +16789,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 55,
-    "y": 73,
+    "x": 51.2,
+    "y": 80.1,
     "precision": "zone"
    }
   },
@@ -16682,8 +16807,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 56,
-    "y": 60,
+    "x": 52.4,
+    "y": 68.9,
     "precision": "zone"
    }
   },
@@ -16700,8 +16825,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 80,
-    "y": 45,
+    "x": 79.6,
+    "y": 55.8,
     "precision": "zone"
    }
   },
@@ -16718,8 +16843,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 83,
-    "y": 70,
+    "x": 80.5,
+    "y": 77.7,
     "precision": "zone"
    }
   },
@@ -16738,8 +16863,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 24,
-    "y": 12,
+    "x": 8.5,
+    "y": 13.1,
     "precision": "case"
    }
   },
@@ -16758,8 +16883,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 32,
-    "y": 12,
+    "x": 20.1,
+    "y": 13,
     "precision": "case"
    }
   },
@@ -16778,8 +16903,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 40,
-    "y": 12,
+    "x": 31.8,
+    "y": 13,
     "precision": "case"
    }
   },
@@ -16798,8 +16923,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 12,
+    "x": 43.5,
+    "y": 12.9,
     "precision": "case"
    }
   },
@@ -16816,8 +16941,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 47.7,
-    "y": 11.9,
+    "x": 43.1,
+    "y": 12.8,
     "precision": "manuel"
    }
   },
@@ -16834,8 +16959,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 23,
-    "y": 35,
+    "x": 8.1,
+    "y": 38.4,
     "precision": "case"
    }
   },
@@ -16852,8 +16977,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 31,
-    "y": 35,
+    "x": 19.4,
+    "y": 38.4,
     "precision": "case"
    }
   },
@@ -16870,8 +16995,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 40,
-    "y": 35,
+    "x": 32.2,
+    "y": 38.3,
     "precision": "case"
    }
   },
@@ -16888,8 +17013,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 35,
+    "x": 43.5,
+    "y": 38.3,
     "precision": "case"
    }
   },
@@ -16906,8 +17031,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 35,
+    "x": 43.5,
+    "y": 38.3,
     "precision": "case"
    }
   },
@@ -16924,8 +17049,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 57,
-    "y": 20,
+    "x": 56.6,
+    "y": 21.9,
     "precision": "zone"
    }
   },
@@ -16942,8 +17067,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 73,
-    "y": 10,
+    "x": 80.2,
+    "y": 10.5,
     "precision": "zone"
    }
   },
@@ -16960,8 +17085,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 74,
-    "y": 20,
+    "x": 81.2,
+    "y": 21.8,
     "precision": "zone"
    }
   },
@@ -16978,8 +17103,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 57,
-    "y": 33,
+    "x": 56.4,
+    "y": 36.1,
     "precision": "zone"
    }
   },
@@ -16996,8 +17121,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 22,
-    "y": 52,
+    "x": 7.4,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -17014,8 +17139,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 32,
-    "y": 52,
+    "x": 21.3,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -17032,8 +17157,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 40,
-    "y": 52,
+    "x": 32.4,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -17050,8 +17175,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 48,
-    "y": 52,
+    "x": 43.6,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -17068,8 +17193,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 56,
-    "y": 52,
+    "x": 54.7,
+    "y": 56.2,
     "precision": "case"
    }
   },
@@ -17086,8 +17211,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 22,
-    "y": 63,
+    "x": 7.9,
+    "y": 67.4,
     "precision": "case"
    }
   },
@@ -17104,8 +17229,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 31,
-    "y": 63,
+    "x": 20.2,
+    "y": 67.4,
     "precision": "case"
    }
   },
@@ -17122,8 +17247,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 40,
-    "y": 63,
+    "x": 32.6,
+    "y": 67.4,
     "precision": "case"
    }
   },
@@ -17140,8 +17265,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 48,
-    "y": 63,
+    "x": 43.6,
+    "y": 67.3,
     "precision": "case"
    }
   },
@@ -17158,8 +17283,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 56,
-    "y": 63,
+    "x": 54.6,
+    "y": 67.3,
     "precision": "case"
    }
   },
@@ -17176,8 +17301,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 22,
-    "y": 77,
+    "x": 8.5,
+    "y": 81.2,
     "precision": "case"
    }
   },
@@ -17194,8 +17319,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 31,
-    "y": 77,
+    "x": 20.6,
+    "y": 81.2,
     "precision": "case"
    }
   },
@@ -17214,8 +17339,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 40,
-    "y": 77,
+    "x": 32.8,
+    "y": 81.1,
     "precision": "case"
    }
   },
@@ -17234,8 +17359,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 48,
-    "y": 77,
+    "x": 43.6,
+    "y": 81.1,
     "precision": "case"
    }
   },
@@ -17252,8 +17377,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 56,
-    "y": 77,
+    "x": 54.4,
+    "y": 81.1,
     "precision": "case"
    }
   },
@@ -17270,8 +17395,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 20,
-    "y": 90,
+    "x": 6.4,
+    "y": 93.5,
     "precision": "case"
    }
   },
@@ -17288,8 +17413,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 39,
-    "y": 90,
+    "x": 31.6,
+    "y": 93.6,
     "precision": "case"
    }
   },
@@ -17306,8 +17431,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 48,
-    "y": 90,
+    "x": 43.6,
+    "y": 93.6,
     "precision": "case"
    }
   },
@@ -17324,8 +17449,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 60,
-    "y": 90,
+    "x": 59.6,
+    "y": 93.6,
     "precision": "case"
    }
   },
@@ -17342,8 +17467,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 65,
-    "y": 77,
+    "x": 66.6,
+    "y": 81.1,
     "precision": "case"
    }
   },
@@ -17360,8 +17485,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 82,
-    "y": 77,
+    "x": 89.7,
+    "y": 81.1,
     "precision": "case"
    }
   },
@@ -17378,8 +17503,8 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 75,
-    "y": 90,
+    "x": 79.6,
+    "y": 93.6,
     "precision": "case"
    }
   },
@@ -17396,8 +17521,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 25,
-    "y": 11,
+    "x": 2.4,
+    "y": 3.7,
     "precision": "case"
    }
   },
@@ -17414,8 +17539,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 43,
-    "y": 11,
+    "x": 34.4,
+    "y": 4.6,
     "precision": "case"
    }
   },
@@ -17432,8 +17557,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 25,
-    "y": 31,
+    "x": 7.9,
+    "y": 34.4,
     "precision": "case"
    }
   },
@@ -17450,8 +17575,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 43,
-    "y": 31,
+    "x": 35.7,
+    "y": 34.6,
     "precision": "case"
    }
   },
@@ -17468,8 +17593,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 24,
-    "y": 52,
+    "x": 10.9,
+    "y": 59.1,
     "precision": "case"
    }
   },
@@ -17486,8 +17611,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 42,
-    "y": 52,
+    "x": 35.4,
+    "y": 58.9,
     "precision": "case"
    }
   },
@@ -17504,8 +17629,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 21.7,
-    "y": 80.8,
+    "x": 12.9,
+    "y": 84.9,
     "precision": "manuel"
    }
   },
@@ -17523,8 +17648,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 42,
-    "y": 80,
+    "x": 36.7,
+    "y": 83.7,
     "precision": "case"
    }
   },
@@ -17541,8 +17666,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 57.1,
-    "y": 17.1,
+    "x": 57.9,
+    "y": 15.2,
     "precision": "manuel"
    }
   },
@@ -17559,8 +17684,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 73,
-    "y": 18,
+    "x": 82.9,
+    "y": 17.1,
     "precision": "zone"
    }
   },
@@ -17577,8 +17702,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 57.9,
-    "y": 59.9,
+    "x": 56,
+    "y": 66.4,
     "precision": "manuel"
    }
   },
@@ -17597,8 +17722,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 60,
-    "y": 85,
+    "x": 57,
+    "y": 87,
     "precision": "zone"
    }
   },
@@ -17616,8 +17741,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 68.4,
-    "y": 54.8,
+    "x": 69.7,
+    "y": 61.5,
     "precision": "manuel"
    }
   },
@@ -17634,8 +17759,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 80,
-    "y": 62,
+    "x": 82.7,
+    "y": 68,
     "precision": "zone"
    }
   },
@@ -17652,8 +17777,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 82,
-    "y": 85,
+    "x": 80.9,
+    "y": 86.3,
     "precision": "zone"
    }
   },
@@ -17670,8 +17795,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 86,
-    "y": 50,
+    "x": 92.8,
+    "y": 56.5,
     "precision": "zone"
    }
   },
@@ -17688,8 +17813,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 30,
-    "y": 80,
+    "x": 24.9,
+    "y": 85.3,
     "precision": "zone"
    }
   },
@@ -17706,8 +17831,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 42,
-    "y": 72,
+    "x": 39.3,
+    "y": 78,
     "precision": "zone"
    }
   },
@@ -17724,8 +17849,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 32.5,
-    "y": 73.9,
+    "x": 27.6,
+    "y": 80,
     "precision": "manuel"
    }
   },
@@ -17742,8 +17867,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 33.3,
-    "y": 23.8,
+    "x": 24.7,
+    "y": 32.5,
     "precision": "manuel"
    }
   },
@@ -17760,8 +17885,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 33.8,
-    "y": 25.9,
+    "x": 25.6,
+    "y": 34.7,
     "precision": "manuel"
    }
   },
@@ -17778,8 +17903,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 25,
-    "y": 52,
+    "x": 16.2,
+    "y": 60.7,
     "precision": "zone"
    }
   },
@@ -17796,8 +17921,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 45,
-    "y": 15,
+    "x": 40.2,
+    "y": 22.7,
     "precision": "zone"
    }
   },
@@ -17816,8 +17941,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 50.3,
-    "y": 34.5,
+    "x": 48.3,
+    "y": 42.7,
     "precision": "manuel"
    }
   },
@@ -17834,8 +17959,8 @@
     "raison": "pièce reliée par des fils ou montée en façade : pas d'empreinte sur la carte (un bornier ou un connecteur la relie)"
    },
    "repere": {
-    "x": 63,
-    "y": 48,
+    "x": 65.3,
+    "y": 55.4,
     "precision": "zone"
    }
   },
@@ -17852,8 +17977,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 73,
-    "y": 18,
+    "x": 79,
+    "y": 24.8,
     "precision": "zone"
    }
   },
@@ -17870,8 +17995,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 79.7,
-    "y": 13,
+    "x": 88.4,
+    "y": 19.2,
     "precision": "manuel"
    }
   },
@@ -17888,8 +18013,8 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 84,
-    "y": 70,
+    "x": 91.6,
+    "y": 74.6,
     "precision": "zone"
    }
   }
@@ -17909,7 +18034,7 @@
   },
   {
    "id": "T1",
-   "nom": "Composants actifs : relais, modules, Arduino, capteurs, LEDs (photo à actualiser)",
+   "nom": "Composants actifs : relais, modules, Arduino, capteurs, LEDs",
    "photo": "photos/tiroir-t1.jpg"
   },
   {
