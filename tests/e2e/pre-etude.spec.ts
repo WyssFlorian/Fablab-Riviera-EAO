@@ -87,7 +87,7 @@ test("confirmé : formulaire compact et check-list", async ({ page }) => {
   await page.getByRole("radio", { name: "Confirmé" }).check();
   await nouveauProjet(page, "Thermomètre");
   const q = page.locator("#questionnaire");
-  await expect(q.locator(".grille-compacte .cellule")).toHaveCount(10);
+  await expect(q.locator(".grille-compacte .cellule")).toHaveCount(11);
   await expect(q.locator(".astuce")).toHaveCount(0);
   await q.getByLabel("Que doit faire ta carte ?").fill("Afficher la température sur un écran OLED");
   await q.getByRole("radio", { name: "Pile 9 V" }).check();

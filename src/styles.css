@@ -102,6 +102,7 @@ dl.resume dd { margin: 3px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .message.erreur { background: var(--bad-bg); color: var(--ink); border-left: 4px solid var(--bad); }
 .message.avertissement { background: var(--warn-bg); color: var(--ink); border-left: 4px solid var(--warn); }
 .message.succes { background: var(--ok-bg); color: var(--ink); border-left: 4px solid var(--ok); }
+.message > .ligne { margin-top: 10px; }
 
 .etapes { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; list-style: none; margin: 0; padding: 0; }
 .etape { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; display: grid; gap: 10px; align-content: start; min-width: 0; }

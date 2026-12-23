@@ -7,6 +7,9 @@ import { readFileSync } from "node:fs";
  */
 export async function ouvrirExemple(page: Page, nom: string): Promise<void> {
   await page.getByRole("button", { name: nom }).click();
+  // un projet commencé et pas enregistré : la page demande avant de le remplacer (testé dans protection.spec.ts)
+  const continuer = page.getByRole("button", { name: "Continuer sans enregistrer" });
+  if (await continuer.isVisible()) await continuer.click();
   await toutDeplier(page);
 }
 
