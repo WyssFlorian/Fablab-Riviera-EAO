@@ -360,7 +360,7 @@ export function reglesAtelier(p: Projet, inv: FicheInventaire[]): string[] {
   const texte = (c: Projet["composants"][number]) => `${c.designation} ${c.valeur ?? ""}`;
   res.push("Boîtier : choisis entre un boîtier imprimé en 3D (étape 8) et un boîtier du commerce à commander ; compare la taille, le prix et le délai.");
   if (concerneSecteur(p))
-    res.push("Câblage 230 V : prends du fil de récupération dans le tiroir T12 (hors inventaire de l'EAO). Vérifie avec un·e animateur·ice que la section et l'isolation conviennent au courant.");
+    res.push("Câblage 230 V : prends du fil de récupération dans le tiroir T11 (hors inventaire de l'EAO). Vérifie avec un·e animateur·ice que la section et l'isolation conviennent au courant.");
   const modules = p.composants.filter((c) => MODULE_ENFICHABLE.test(texte(c))).map((c) => c.ref);
   if (modules.length) {
     const b = barrettesT4(inv);
@@ -680,7 +680,7 @@ export function construireInvitePieces(p: Projet, inv: FicheInventaire[], tiroir
     ...avertis.map((t) => `- Tiroir ${t.id} : ${t.avertissement} Si tu proposes une pièce de ce tiroir, ajoute ce rappel dans « points_a_verifier ».`),
     "- Règles d'atelier du Fablab :",
     "  · Boîtier : propose les deux options, imprimer un boîtier en 3D (étape 8 du logiciel) ou acheter un boîtier du commerce (donne alors « recherche_web »).",
-    "  · Câblage 230 V : du fil de récupération est disponible dans le tiroir T12 (pas dans la liste ci-dessous) ; propose-le plutôt que d'acheter du fil.",
+    "  · Câblage 230 V : du fil de récupération est disponible dans le tiroir T11 (pas dans la liste ci-dessous) ; propose-le plutôt que d'acheter du fil.",
     `  · Dès qu'un module s'enfiche (Arduino Nano, ESP32, module…) : barrettes femelles 2,54 mm de 20 contacts du tiroir T4, à couper à la pince${barrettesT4(inv) ? ` (inventaire_id ${barrettesT4(inv)!.id})` : ""}.`,
     `  · Pâte thermique (montage sur dissipateur) : rangée avec les modules Peltier${pateThermique(inv) ? `, tiroir ${pateThermique(inv)!.tiroir} (inventaire_id ${pateThermique(inv)!.id})` : ""}.`,
     `  · Gaine thermorétractable du tiroir T4${gainesT4(inv).length ? ` (inventaire_id ${gainesT4(inv).map((f) => f.id).join(", ")})` : ""} : un rouleau pour les petits fils de moins de 4 mm et un pour les câbles de 6 à 13 mm. Entre 4 et 6 mm, il n'y en a pas : à commander.`,
