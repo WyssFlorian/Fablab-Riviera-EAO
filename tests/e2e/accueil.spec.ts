@@ -54,7 +54,7 @@ test("créer un projet puis l'enregistrer", async ({ page }) => {
   await expect(page.locator("#resume-projet")).toContainText("Veilleuse de nuit");
   const [telechargement] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Enregistrer" }).click(),
+    page.locator("#enregistrer").click(),
   ]);
   expect(telechargement.suggestedFilename()).toBe("Fablab-Riviera-EAO-veilleuse-de-nuit.json");
 });
@@ -71,7 +71,7 @@ test("la case « PC de l'atelier » choisie au début est enregistrée dans le p
   await page.getByLabel(/Calculer sur le PC de l'atelier quand il répond/).check();
   await page.getByRole("button", { name: "Nouveau projet" }).click();
   await expect(page.locator("#resume-projet")).toContainText("PC de l'atelier quand il répond");
-  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Enregistrer" }).click()]);
+  const [telechargement] = await Promise.all([page.waitForEvent("download"), page.locator("#enregistrer").click()]);
   const json = JSON.parse(await (await telechargement.createReadStream()).toArray().then((b) => Buffer.concat(b).toString("utf8")));
   expect(json.meta.pc_atelier).toBe(true);
   // l'exemple n'a pas la case : elle se décoche à l'ouverture

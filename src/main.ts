@@ -158,6 +158,7 @@ function gabarit(): string {
   ).join("");
 
   return `
+  <a class="lien-evitement" href="#titre-projet" id="lien-evitement">Aller à l'étape en cours</a>
   <div class="wrap">
     <header class="hero">
       <div class="hero-haut">
@@ -188,11 +189,15 @@ function gabarit(): string {
     </div>
 
     <nav class="barre-etapes" id="barre-etapes" aria-label="Étapes du projet">
-      <p class="etape-actuelle" id="etape-actuelle" aria-live="polite"></p>
+      <div class="reperes">
+        <p class="etape-actuelle"><span id="etape-lue"></span> <span id="etape-actuelle" aria-live="polite"></span></p>
+        <button class="btn discret enregistrer-barre" type="button" id="enregistrer-barre" hidden><span id="etat-enregistre"></span></button>
+      </div>
       <ol>${pastilles}</ol>
     </nav>
 
-    <section class="bloc" aria-labelledby="titre-projet">
+    <main id="contenu">
+    <section class="bloc" id="section-projet" aria-labelledby="titre-projet">
       <h2 id="titre-projet">Ton projet</h2>
       <p class="intro">Ton projet tient dans un seul fichier <code>.json</code>. Enregistre-le sur ton ordinateur pour le reprendre plus tard ou le montrer à un·e animateur·ice.</p>
       <div class="panneau">
@@ -229,6 +234,8 @@ function gabarit(): string {
         <dl>${LEXIQUE.map((x) => `<div><dt>${echapper(x.mot)}</dt><dd>${echapper(x.definition)}</dd></div>`).join("")}</dl>
       </details>
     </section>
+
+    </main>
 
     <footer class="pied">
       <span>Fablab-Riviera · EAO ${VERSION}</span>
@@ -347,9 +354,44 @@ function rendreEtat(): void {
     }
   }
   rendreGuide(courante);
-  const actuelle = document.getElementById("etape-actuelle");
-  const mc = MODULES.find((m) => m.id === courante)!;
-  if (actuelle) actuelle.textContent = projet ? `Étape ${mc.numero} sur ${MODULES.length} · ${mc.titre}` : "Crée ou ouvre un projet pour commencer";
+  rendreReperes();
+}
+
+/** Étape que la personne lit : la dernière dont le titre est passé sous la barre ; rien au-dessus de l'étape 1. */
+function etapeLue(): Etape | null {
+  const limite = ($("#barre-etapes").getBoundingClientRect().bottom || 0) + 60;
+  let lue: Etape | null = null;
+  for (const m of MODULES) {
+    const r = document.getElementById(`etape-${m.id}`)?.getBoundingClientRect();
+    if (r && r.top <= limite) lue = m.id;
+  }
+  return lue;
+}
+
+let derniereLecture = "";
+/** Barre : l'étape lue, la prochaine à faire si c'est une autre, et si le projet est enregistré. */
+function rendreReperes(): void {
+  const lue = etapeLue();
+  const courante = etats ? etapeCourante(etats) : null;
+  const cle = JSON.stringify([lue, courante, !!projet, nonEnregistre]);
+  if (cle === derniereLecture) return;
+  derniereLecture = cle;
+  const nom = (id: Etape) => {
+    const m = MODULES.find((x) => x.id === id)!;
+    return `${m.numero} · ${m.court}`;
+  };
+  $("#etape-lue").textContent = !projet ? "" : lue ? `Tu lis : ${nom(lue)}` : "Tu lis : ton projet";
+  $("#etape-actuelle").innerHTML = !projet
+    ? "Crée ou ouvre un projet pour commencer"
+    : !courante || courante === lue
+      ? "C'est l'étape à faire"
+      : `<a href="#etape-${courante}" data-aller="${courante}">À faire : ${echapper(nom(courante))}</a>`;
+  for (const a of document.querySelectorAll<HTMLElement>("[data-pastille]")) a.classList.toggle("lue", a.dataset.pastille === lue);
+  const bouton = $("#enregistrer-barre");
+  bouton.hidden = !projet;
+  bouton.classList.toggle("a-enregistrer", nonEnregistre);
+  bouton.setAttribute("aria-label", nonEnregistre ? "Enregistrer le projet (changements pas encore dans un fichier)" : "Enregistrer le projet (rien de nouveau)");
+  $("#etat-enregistre").textContent = nonEnregistre ? "Enregistrer" : "Enregistré";
 }
 
 /** Mode débutant : à l'étape en cours, une seule chose à faire maintenant, avec un bouton qui y amène. */
@@ -523,6 +565,7 @@ function afficherProjet(origine?: Etape): void {
 function noterEnregistre(oui: boolean): void {
   nonEnregistre = !oui;
   ecrireNonEnregistre(!oui);
+  rendreReperes();
 }
 
 /** Le travail d'une étape a changé le projet. */
@@ -770,6 +813,23 @@ function demarrer(): void {
   $("#exemple-2").addEventListener("click", () => ouvrirTexte(exemple2, "Exemple"));
   $("#exemple-3").addEventListener("click", () => ouvrirTexte(exemple3, "Exemple"));
   $("#enregistrer").addEventListener("click", () => void telecharger());
+  $("#enregistrer-barre").addEventListener("click", () => void telecharger());
+  $("#lien-evitement").addEventListener("click", (e) => {
+    if (!etats) return;
+    e.preventDefault();
+    allerA(etapeCourante(etats));
+  });
+  let attendu = false;
+  const suivreLecture = () => {
+    if (attendu) return;
+    attendu = true;
+    requestAnimationFrame(() => {
+      attendu = false;
+      rendreReperes();
+    });
+  };
+  addEventListener("scroll", suivreLecture, { passive: true });
+  addEventListener("resize", suivreLecture);
   $("#messages").addEventListener("click", (e) => {
     const b = (e.target as Element).closest<HTMLElement>("[data-remplacer], [data-secours]");
     if (b?.dataset.remplacer) void repondreRemplacement(b.dataset.remplacer);

@@ -73,6 +73,7 @@ test("réglages CNC dangereux et carte démesurée : la page reste vivante et le
   p.carte.largeur_mm = 5000;
   p.carte.hauteur_mm = 5000;
   await page.locator("#ouvrir").setInputFiles(fichier(p));
+  await expect(page.locator('[data-echec="cnc"]')).toBeAttached(); // le fichier est lu
   await toutDeplier(page);
   await expect(page.locator('[data-echec="cnc"]')).toContainText("trop grande");
   await expect(page.locator("#montage .panneau").first()).toBeVisible();
