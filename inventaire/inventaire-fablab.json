@@ -401,9 +401,9 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 74.3,
-    "y": 26.6,
-    "precision": "manuel"
+    "x": 94,
+    "y": 14.3,
+    "precision": "zone"
    }
   },
   {
@@ -546,11 +546,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
-   },
-   "repere": {
-    "x": 48.6,
-    "y": 73.6,
-    "precision": "manuel"
    }
   },
   {
@@ -1876,9 +1871,9 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 53.6,
-    "y": 29.7,
-    "precision": "manuel"
+    "x": 57.9,
+    "y": 42.9,
+    "precision": "zone"
    }
   },
   {
@@ -2280,9 +2275,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.4,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2344,9 +2339,9 @@
     }
    },
    "repere": {
-    "x": 41.4,
-    "y": 26.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2375,9 +2370,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 26.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2406,9 +2401,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.4,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2437,9 +2432,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2468,9 +2463,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 24.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2499,9 +2494,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 24.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2567,9 +2562,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2635,9 +2630,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2703,9 +2698,9 @@
     }
    },
    "repere": {
-    "x": 41.1,
-    "y": 25.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2771,9 +2766,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.4,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2835,8 +2830,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -2903,8 +2898,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -2924,9 +2919,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -2988,9 +2983,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3051,8 +3046,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -3114,9 +3109,9 @@
     }
    },
    "repere": {
-    "x": 41.4,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3177,9 +3172,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 26.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3240,8 +3235,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -3303,8 +3298,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -3366,9 +3361,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3387,9 +3382,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.4,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3455,9 +3450,9 @@
     }
    },
    "repere": {
-    "x": 40.9,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3486,9 +3481,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3517,9 +3512,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3548,9 +3543,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3569,9 +3564,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.9,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3632,9 +3627,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3695,8 +3690,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -3758,8 +3753,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -3779,9 +3774,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.5,
-    "y": 26.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3800,9 +3795,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.4,
-    "y": 35.3,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -3831,9 +3826,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3862,9 +3857,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3893,9 +3888,9 @@
     }
    },
    "repere": {
-    "x": 40.7,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3924,9 +3919,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 24.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3945,9 +3940,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.5,
-    "y": 25.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -3983,9 +3978,9 @@
     }
    },
    "repere": {
-    "x": 41.4,
-    "y": 25.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4013,8 +4008,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4044,9 +4039,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4065,9 +4060,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 26.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4086,9 +4081,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4107,9 +4102,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.6,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4128,9 +4123,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 26.4,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4149,9 +4144,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 40.9,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4179,9 +4174,9 @@
     }
    },
    "repere": {
-    "x": 26.7,
-    "y": 35.3,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -4200,9 +4195,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4221,9 +4216,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4242,9 +4237,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4272,8 +4267,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4303,9 +4298,9 @@
     }
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4324,9 +4319,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4345,9 +4340,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 26.6,
-    "y": 35.1,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -4375,8 +4370,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4405,9 +4400,9 @@
     }
    },
    "repere": {
-    "x": 42,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4469,9 +4464,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4536,9 +4531,9 @@
     }
    },
    "repere": {
-    "x": 24.7,
-    "y": 23.3,
-    "precision": "manuel"
+    "x": 6.3,
+    "y": 7.9,
+    "precision": "zone"
    }
   },
   {
@@ -4555,8 +4550,8 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4585,8 +4580,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4613,8 +4608,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4643,9 +4638,9 @@
     }
    },
    "repere": {
-    "x": 26.8,
-    "y": 34.9,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -4664,9 +4659,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4685,8 +4680,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -4706,9 +4701,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4737,9 +4732,9 @@
     }
    },
    "repere": {
-    "x": 40.7,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4768,9 +4763,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4789,9 +4784,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.8,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4810,9 +4805,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.1,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4831,9 +4826,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4862,9 +4857,9 @@
     }
    },
    "repere": {
-    "x": 41.3,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4883,9 +4878,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 26.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -4946,9 +4941,9 @@
     }
    },
    "repere": {
-    "x": 40.8,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5013,9 +5008,9 @@
     }
    },
    "repere": {
-    "x": 40.6,
-    "y": 26.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5034,9 +5029,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41,
-    "y": 25,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5101,9 +5096,9 @@
     }
    },
    "repere": {
-    "x": 40.6,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5168,9 +5163,9 @@
     }
    },
    "repere": {
-    "x": 41.3,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5235,9 +5230,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.3,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5298,9 +5293,9 @@
     }
    },
    "repere": {
-    "x": 41.9,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5366,9 +5361,9 @@
     }
    },
    "repere": {
-    "x": 41,
-    "y": 26.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5429,9 +5424,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5450,9 +5445,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.3,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5481,9 +5476,9 @@
     }
    },
    "repere": {
-    "x": 40.9,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5512,9 +5507,9 @@
     }
    },
    "repere": {
-    "x": 40.5,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5543,9 +5538,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5564,9 +5559,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 40.8,
-    "y": 26.3,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5595,9 +5590,9 @@
     }
    },
    "repere": {
-    "x": 41.7,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5662,9 +5657,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5729,9 +5724,9 @@
     }
    },
    "repere": {
-    "x": 41.7,
-    "y": 26.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5750,9 +5745,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5813,9 +5808,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5876,9 +5871,9 @@
     }
    },
    "repere": {
-    "x": 41.3,
-    "y": 25.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -5944,9 +5939,9 @@
     }
    },
    "repere": {
-    "x": 41,
-    "y": 26.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6012,9 +6007,9 @@
     }
    },
    "repere": {
-    "x": 41.9,
-    "y": 26.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6075,9 +6070,9 @@
     }
    },
    "repere": {
-    "x": 41.5,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6138,9 +6133,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.5,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6159,9 +6154,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 42.4,
-    "y": 25.3,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6180,9 +6175,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6201,9 +6196,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.6,
-    "y": 26.1,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6222,9 +6217,9 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6241,9 +6236,9 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 32.4,
-    "y": 36.5,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -6262,9 +6257,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27.1,
-    "y": 35.1,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -6283,9 +6278,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.8,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6308,9 +6303,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.1,
-    "y": 26,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6329,8 +6324,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -6350,9 +6345,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.2,
-    "y": 26.2,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6371,8 +6366,8 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -6392,9 +6387,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.4,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6413,9 +6408,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.4,
-    "y": 25.6,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -6965,8 +6960,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -7091,8 +7086,8 @@
     }
    },
    "repere": {
-    "x": 27,
-    "y": 35,
+    "x": 25.1,
+    "y": 38.6,
     "precision": "zone"
    }
   },
@@ -7280,9 +7275,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 41.3,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7405,9 +7400,9 @@
     }
    },
    "repere": {
-    "x": 40.9,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7440,9 +7435,9 @@
     }
    },
    "repere": {
-    "x": 41.6,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7585,9 +7580,9 @@
     }
    },
    "repere": {
-    "x": 40.8,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7730,9 +7725,9 @@
     }
    },
    "repere": {
-    "x": 42,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7885,9 +7880,9 @@
     }
    },
    "repere": {
-    "x": 42.2,
-    "y": 25.9,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -7987,9 +7982,9 @@
     }
    },
    "repere": {
-    "x": 41.2,
-    "y": 25.7,
-    "precision": "manuel"
+    "x": 25.8,
+    "y": 15,
+    "precision": "zone"
    }
   },
   {
@@ -8148,9 +8143,9 @@
     "raison": "lot de pièces différentes : empreinte à choisir pour chaque pièce"
    },
    "repere": {
-    "x": 31.8,
-    "y": 34.7,
-    "precision": "manuel"
+    "x": 25.1,
+    "y": 38.6,
+    "precision": "zone"
    }
   },
   {
@@ -8167,9 +8162,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 22,
-    "y": 31.3,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8186,9 +8181,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 21.7,
-    "y": 31.7,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8205,9 +8200,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 21.7,
-    "y": 31.3,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8224,9 +8219,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 21.9,
-    "y": 31.5,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8243,9 +8238,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 21.3,
-    "y": 30.7,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8262,9 +8257,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 22,
-    "y": 31.1,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8281,9 +8276,9 @@
     "raison": "accessoire mécanique : pas d'empreinte sur la carte"
    },
    "repere": {
-    "x": 25.8,
-    "y": 31.1,
-    "precision": "manuel"
+    "x": 5.9,
+    "y": 21.4,
+    "precision": "zone"
    }
   },
   {
@@ -8433,9 +8428,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 50.6,
-    "y": 41.1,
-    "precision": "manuel"
+    "x": 68.9,
+    "y": 49.3,
+    "precision": "zone"
    }
   },
   {
@@ -8482,6 +8477,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
+   },
+   "repere": {
+    "x": 78.3,
+    "y": 47.1,
+    "precision": "zone"
    }
   },
   {
@@ -8499,9 +8499,9 @@
     "raison": "bornier : pas (5,00 ou 5,08 mm) et perçage à mesurer sur la pièce"
    },
    "repere": {
-    "x": 54.1,
-    "y": 36.9,
-    "precision": "manuel"
+    "x": 78.3,
+    "y": 47.1,
+    "precision": "zone"
    }
   },
   {
@@ -8745,8 +8745,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 58,
-    "y": 25,
+    "x": 57.2,
+    "y": 14.3,
     "precision": "zone"
    }
   },
@@ -8763,8 +8763,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 68,
-    "y": 30,
+    "x": 94,
+    "y": 22.1,
     "precision": "zone"
    }
   },
@@ -8781,9 +8781,9 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 70.3,
-    "y": 36,
-    "precision": "manuel"
+    "x": 85.4,
+    "y": 43.9,
+    "precision": "zone"
    }
   },
   {
@@ -8799,8 +8799,8 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 68,
-    "y": 30,
+    "x": 95.1,
+    "y": 46.4,
     "precision": "zone"
    }
   },
@@ -8835,9 +8835,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 10,
-    "y": 61.7,
-    "precision": "manuel"
+    "x": 19.6,
+    "y": 53.2,
+    "precision": "zone"
    }
   },
   {
@@ -8853,9 +8853,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 51,
-    "y": 55.6,
-    "precision": "manuel"
+    "x": 45.4,
+    "y": 57.9,
+    "precision": "zone"
    }
   },
   {
@@ -8872,9 +8872,9 @@
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
    },
    "repere": {
-    "x": 56.9,
-    "y": 74,
-    "precision": "manuel"
+    "x": 54.8,
+    "y": 82.1,
+    "precision": "zone"
    }
   },
   {
@@ -8891,6 +8891,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "aucune empreinte KiCad sûre pour ce nom : à relever sur la pièce (fiche technique ou pied à coulisse)"
+   },
+   "repere": {
+    "x": 39.2,
+    "y": 80.7,
+    "precision": "zone"
    }
   },
   {
@@ -8906,9 +8911,9 @@
     "raison": "pièce qui ne se soude pas sur la carte"
    },
    "repere": {
-    "x": 22.4,
-    "y": 47.9,
-    "precision": "manuel"
+    "x": 6.3,
+    "y": 62.9,
+    "precision": "zone"
    }
   },
   {
@@ -9592,9 +9597,9 @@
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
    },
    "repere": {
-    "x": 83.2,
-    "y": 82.6,
-    "precision": "manuel"
+    "x": 86.1,
+    "y": 68.6,
+    "precision": "zone"
    }
   },
   {
@@ -9908,9 +9913,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 48,
-    "y": 43.7,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -9973,9 +9978,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 48.9,
-    "y": 45.2,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10038,9 +10043,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 47.8,
-    "y": 39.6,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10103,9 +10108,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 46.4,
-    "y": 41.5,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10168,9 +10173,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 46.6,
-    "y": 41.1,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10233,9 +10238,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 46.9,
-    "y": 41.1,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10298,9 +10303,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 48.3,
-    "y": 41.1,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10363,9 +10368,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 48.9,
-    "y": 40,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10428,9 +10433,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 47.8,
-    "y": 39.6,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10493,9 +10498,9 @@
    },
    "libre_service": true,
    "repere": {
-    "x": 47.2,
-    "y": 37.4,
-    "precision": "manuel"
+    "x": 48.6,
+    "y": 33.6,
+    "precision": "zone"
    }
   },
   {
@@ -10731,9 +10736,9 @@
     }
    },
    "repere": {
-    "x": 37.4,
-    "y": 21.8,
-    "precision": "manuel"
+    "x": 27.3,
+    "y": 17,
+    "precision": "zone"
    }
   },
   {
@@ -10822,11 +10827,6 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
-   },
-   "repere": {
-    "x": 63,
-    "y": 20,
-    "precision": "zone"
    }
   },
   {
