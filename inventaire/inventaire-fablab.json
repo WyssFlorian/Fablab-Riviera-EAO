@@ -18018,6 +18018,36 @@
     "y": 74.6,
     "precision": "zone"
    }
+  },
+  {
+   "id": "cmd-filament-led-3v-1800k-17mm",
+   "nom": "Filament LED 3 V flamme de bougie 1800 K (17 mm)",
+   "valeur": "3 V 1800 K",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "30 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Filament LED COB 3 V 1800 K, 17 × 3,8 mm",
+   "prix_estimatif_chf": 0.4,
+   "dimensions": {
+    "longueur_mm": 17,
+    "largeur_mm": 3.8
+   }
+  },
+  {
+   "id": "cmd-matrice-led-ws2812b-8x8",
+   "nom": "Matrice LED RGB WS2812B 8×8 (64 LED)",
+   "valeur": "8×8 RGB",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "WS2812B-64, 5050 RGB, 8×8 pixels",
+   "prix_estimatif_chf": 1.2,
+   "dimensions": {
+    "longueur_mm": 80,
+    "largeur_mm": 80
+   }
   }
  ],
  "tiroirs": [
