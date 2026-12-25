@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-25",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -18002,6 +18002,21 @@
     "x": 91.6,
     "y": 74.6,
     "precision": "zone"
+   }
+  },
+  {
+   "id": "cmd-filament-led-3v-1800k-17mm",
+   "nom": "Filament LED 3 V flamme de bougie 1800 K (17 mm)",
+   "valeur": "3 V 1800 K",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "30 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "Filament LED COB 3 V 1800 K, 17 × 3,8 mm",
+   "prix_estimatif_chf": 0.4,
+   "dimensions": {
+    "longueur_mm": 17,
+    "largeur_mm": 3.8
    }
   }
  ],
