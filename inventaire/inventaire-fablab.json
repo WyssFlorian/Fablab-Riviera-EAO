@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23",
+ "date": "2026-12-25",
  "source": "Composants Fablab-Riviera",
  "composants": [
   {
@@ -739,8 +739,8 @@
    "nom": "Cartes LOLIN D32 Pro V2 (ESP32-WROVER 16 Mo)",
    "valeur": "16MB",
    "famille": "Microcontrôleurs",
-   "tiroir": "P1",
-   "emplacement": "à ranger",
+   "tiroir": "P2",
+   "emplacement": "à localiser",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "ESP32-WROVER",
@@ -931,8 +931,8 @@
    "id": "nl-120-cartes-nodemcu-v3-esp8266-ch34",
    "nom": "Cartes NodeMCU v3 ESP8266 (CH340)",
    "famille": "Microcontrôleurs",
-   "tiroir": "P1",
-   "emplacement": "à ranger (vérifier emplacement)",
+   "tiroir": "T1",
+   "emplacement": "à localiser (regroupées avec les autres cartes ESP8266)",
    "quantite": "2",
    "statut": "vérifié sur place",
    "reference": "ESP8266",
@@ -947,6 +947,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 73.9,
+    "y": 84.2,
+    "precision": "zone"
    }
   },
   {
@@ -6586,8 +6591,8 @@
    "nom": "Diode 1N4148",
    "valeur": "Diode signal",
    "famille": "Semi-conducteurs",
-   "tiroir": "P1",
-   "emplacement": "à ranger",
+   "tiroir": "T2",
+   "emplacement": "T2-Gauche (à ranger)",
    "quantite": "inconnue",
    "statut": "vérifié sur place",
    "reference": "1N4148",
@@ -6634,6 +6639,11 @@
      "longueur_mm": 7.62,
      "largeur_mm": 2
     }
+   },
+   "repere": {
+    "x": 20.3,
+    "y": 66.9,
+    "precision": "manuel"
    }
   },
   {
@@ -10827,6 +10837,11 @@
    "kicad": {
     "confiance": "a_verifier",
     "raison": "module ou carte : pas d'empreinte dans la bibliothèque officielle KiCad ; relever ses broches (points de montage) ou le poser sur une barrette femelle 2,54 mm"
+   },
+   "repere": {
+    "x": 81.4,
+    "y": 12.1,
+    "precision": "zone"
    }
   },
   {
