@@ -18018,6 +18018,21 @@
     "longueur_mm": 17,
     "largeur_mm": 3.8
    }
+  },
+  {
+   "id": "cmd-matrice-led-ws2812b-8x8",
+   "nom": "Matrice LED RGB WS2812B 8×8 (64 LED)",
+   "valeur": "8×8 RGB",
+   "famille": "Affichage & LEDs",
+   "tiroir": "NL",
+   "quantite": "3 commandés",
+   "statut": "commande en cours, emplacement à confirmer",
+   "reference": "WS2812B-64, 5050 RGB, 8×8 pixels",
+   "prix_estimatif_chf": 1.2,
+   "dimensions": {
+    "longueur_mm": 80,
+    "largeur_mm": 80
+   }
   }
  ],
  "tiroirs": [
